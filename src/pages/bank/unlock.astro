@@ -1,16 +1,32 @@
 ---
-import Layout from '../../layouts/layout.astro';
+import '../styles/global.css';
 ---
 
-<Layout title="Unlock SavannaBank" hideChat={true}>
-	<main class="min-h-[80vh] flex items-center justify-center bg-slate-50 dark:bg-[#0b0f19] px-4">
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Unlock SavannaBank | RMG</title>
+		<script is:inline>
+			if (localStorage.getItem('rmg_theme') === 'dark' || (!('rmg_theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+				document.documentElement.classList.add('dark');
+			} else {
+				document.documentElement.classList.remove('dark');
+			}
+		</script>
+	</head>
+	<body class="bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-200 font-sans antialiased flex items-center justify-center min-h-screen">
+		
 		<div class="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-2xl text-center relative overflow-hidden">
 			
 			<!-- Background Glow -->
 			<div class="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-teal-500/20 blur-3xl rounded-full pointer-events-none"></div>
 
+			<!-- Bank Icon -->
 			<div class="w-16 h-16 bg-teal-100 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 rounded-2xl flex items-center justify-center mx-auto mb-6 relative z-10">
-				<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+				<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+				</svg>
 			</div>
 
 			<h1 class="text-2xl font-bold text-slate-900 dark:text-white mb-2 relative z-10">Security Check</h1>
@@ -33,50 +49,49 @@ import Layout from '../../layouts/layout.astro';
 				<a href="/portal" class="text-sm font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors">Cancel & return to portal</a>
 			</div>
 		</div>
-	</main>
 
-	<script is:inline>
-		const form = document.getElementById('unlockForm');
-		const submitBtn = document.getElementById('submitBtn');
-		const errorMsg = document.getElementById('errorMsg');
-		const token = localStorage.getItem('rmg_token');
+		<script is:inline>
+			const form = document.getElementById('unlockForm');
+			const submitBtn = document.getElementById('submitBtn');
+			const errorMsg = document.getElementById('errorMsg');
+			const token = localStorage.getItem('rmg_token');
 
-		// If no token at all, kick to login
-		if (!token) window.location.href = '/login';
+			// If no token at all, kick to login
+			if (!token) window.location.href = '/login';
 
-		form.addEventListener('submit', async (e) => {
-			e.preventDefault();
-			submitBtn.innerText = "Verifying...";
-			errorMsg.classList.add('hidden');
+			form.addEventListener('submit', async (e) => {
+				e.preventDefault();
+				submitBtn.innerText = "Verifying...";
+				errorMsg.classList.add('hidden');
 
-			const password = document.getElementById('password').value;
+				const password = document.getElementById('password').value;
 
-			try {
-				// We send the password to a new endpoint to verify it
-				const response = await fetch('https://rmg-api-e46k.onrender.com/api/verify-password', {
-					method: 'POST',
-					headers: { 
-						'Content-Type': 'application/json',
-						'Authorization': `Bearer ${token}`
-					},
-					body: JSON.stringify({ password })
-				});
+				try {
+					const response = await fetch('https://rmg-api-e46k.onrender.com/api/verify-password', {
+						method: 'POST',
+						headers: { 
+							'Content-Type': 'application/json',
+							'Authorization': `Bearer ${token}`
+						},
+						body: JSON.stringify({ password })
+					});
 
-				if (response.ok) {
-					// Create a temporary vault token that lasts for 15 minutes
-					localStorage.setItem('bank_vault_token', Date.now() + (15 * 60 * 1000));
-					window.location.href = '/bank';
-				} else {
-					const data = await response.json();
-					errorMsg.innerText = data.detail || "Incorrect password.";
+					if (response.ok) {
+						// Create a temporary vault token that lasts for 15 minutes
+						localStorage.setItem('bank_vault_token', Date.now() + (15 * 60 * 1000));
+						window.location.href = '/bank';
+					} else {
+						const data = await response.json();
+						errorMsg.innerText = data.detail || "Incorrect password.";
+						errorMsg.classList.remove('hidden');
+						submitBtn.innerText = "Unlock Bank";
+					}
+				} catch (err) {
+					errorMsg.innerText = "Cannot connect to server.";
 					errorMsg.classList.remove('hidden');
 					submitBtn.innerText = "Unlock Bank";
 				}
-			} catch (err) {
-				errorMsg.innerText = "Cannot connect to server.";
-				errorMsg.classList.remove('hidden');
-				submitBtn.innerText = "Unlock Bank";
-			}
-		});
-	</script>
-</Layout>
+			});
+		</script>
+	</body>
+</html>

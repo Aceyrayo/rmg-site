@@ -222,6 +222,7 @@ const { title } = Astro.props;
 		<div class="flex-1 flex flex-col h-[100dvh] overflow-hidden w-full">
 			
 			<!-- Top Bar -->
+						<!-- Top Bar -->
 			<header class="h-16 bg-white dark:bg-[#080b12] border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 md:px-8 shrink-0 transition-colors duration-200">
 				<div class="flex items-center gap-4">
 					<button class="md:hidden text-slate-500 hover:text-slate-900 dark:hover:text-white" onclick="toggleSidebar()">
@@ -233,11 +234,23 @@ const { title } = Astro.props;
 						<span class="text-slate-900 dark:text-white font-semibold">{title}</span>
 					</div>
 				</div>
+				
+				<!-- Right Side App Buttons -->
 				<div class="flex items-center gap-3">
+					<!-- BizManager Button -->
 					<a id="topBizBtn" href="/biz" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors">
 						<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-						<span id="topBizLabel">BizManager</span>
+						BizManager
 					</a>
+
+					<!-- SavannaBank Button -->
+					<a id="topBankBtn" href="/bank/unlock" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white shadow-sm transition-colors">
+						<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11m16-11v11M8 14v3m4-3v3m4-3v3"></path>
+						</svg>
+						SavannaBank
+					</a>
+
 					<div class="hidden sm:flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700">
 						<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Online
 					</div>
