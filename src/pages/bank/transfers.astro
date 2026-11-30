@@ -1,114 +1,59 @@
 ---
 import BankLayout from '../../layouts/BankLayout.astro';
 ---
-<BankLayout title="Send Money, Top-Up & FX Swap">
-	<div class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-6">
-		<div class="card p-6 space-y-4">
-			<h2 class="text-lg font-bold text-slate-900 dark:text-white">Deposit / Top Up Wallet</h2>
-			<p class="text-xs text-slate-500">Fund via M-Pesa, Airtel Money, Bank Transfer, PayPal, or Card.</p>
-			<form id="depForm" class="space-y-3">
-				<div>
-					<label class="text-xs font-semibold text-slate-500">Target Wallet</label>
-					<select id="depWallet" class="inp mt-1"></select>
-				</div>
-				<div>
-					<label class="text-xs font-semibold text-slate-500">Payment Method</label>
-					<select id="depChannel" class="inp mt-1">
-						<option>M-Pesa</option>
-						<option>Airtel Money</option>
-						<option>PayPal</option>
-						<option>Bank Transfer</option>
-						<option>Card</option>
-						<option>SavannaWallet</option>
-					</select>
-				</div>
-				<div>
-					<label class="text-xs font-semibold text-slate-500">Source Phone / PayPal Email / Bank Ref</label>
-					<input id="depSource" type="text" placeholder="2547... or name@paypal.com" class="inp mt-1" />
-				</div>
-				<div>
-					<label class="text-xs font-semibold text-slate-500">Amount</label>
-					<input id="depAmount" type="number" step="0.01" min="1" required class="inp mt-1" />
-				</div>
-				<div>
-					<label class="text-xs font-semibold text-slate-500">Transaction PIN (if set)</label>
-					<input id="depPin" type="password" maxlength="6" class="inp mt-1" />
-				</div>
-				<button class="btn btn-p w-full">Deposit Funds</button>
-			</form>
-		</div>
-
-		<div class="card p-6 space-y-4">
-			<h2 class="text-lg font-bold text-slate-900 dark:text-white">Instant FX Currency Swap</h2>
-			<p class="text-xs text-slate-500">Convert between KES, USD, EUR, GBP, NGN, ZAR, UGX & TZS wallets.</p>
-			<form id="fxForm" class="space-y-3">
-				<div>
-					<label class="text-xs font-semibold text-slate-500">From Wallet</label>
-					<select id="fxFrom" class="inp mt-1"></select>
-				</div>
-				<div>
-					<label class="text-xs font-semibold text-slate-500">To Wallet</label>
-					<select id="fxTo" class="inp mt-1"></select>
-				</div>
-				<div>
-					<label class="text-xs font-semibold text-slate-500">Amount to Convert</label>
-					<input id="fxAmount" type="number" step="0.01" min="0.01" required class="inp mt-1" />
-				</div>
-				<div>
-					<label class="text-xs font-semibold text-slate-500">Transaction PIN (if set)</label>
-					<input id="fxPin" type="password" maxlength="6" class="inp mt-1" />
-				</div>
-				<button class="btn btn-p w-full">Swap Currencies</button>
-			</form>
-		</div>
-	</div>
-
+<BankLayout title="Send Money">
+	<div id="app" class="max-w-6xl mx-auto"></div>
 	<script is:inline>
-		(() => {
-			const init = async () => {
-				const wallets = await BANK.api('/wallets');
-				const active = wallets.filter(w => w.status === 'Active');
-				const opts = active.map(w => `<option value="${w.id}">${esc(w.label)} (${w.currency}) — ${BANK.fmtMoney(w.balance, w.currency)}</option>`).join('');
-				document.getElementById('depWallet').innerHTML = opts;
-				document.getElementById('fxFrom').innerHTML = opts;
-				document.getElementById('fxTo').innerHTML = opts;
-				if (active.length > 1) document.getElementById('fxTo').selectedIndex = 1;
-			};
-
-			document.getElementById('depForm').onsubmit = async (e) => {
-				e.preventDefault();
-				try {
-					const r = await BANK.api('/deposit', BANK.json('POST', {
-						wallet_id: Number(document.getElementById('depWallet').value),
-						channel: document.getElementById('depChannel').value,
-						source_detail: document.getElementById('depSource').value.trim(),
-						amount: Number(document.getElementById('depAmount').value),
-						pin: document.getElementById('depPin').value.trim() || null
-					}));
-					toast(r.message);
-					document.getElementById('depAmount').value = '';
-					document.getElementById('depPin').value = '';
-					await init();
-				} catch (err) { toast(err.message, true); }
-			};
-
-			document.getElementById('fxForm').onsubmit = async (e) => {
-				e.preventDefault();
-				try {
-					const r = await BANK.api('/fx/swap', BANK.json('POST', {
-						from_wallet_id: Number(document.getElementById('fxFrom').value),
-						to_wallet_id: Number(document.getElementById('fxTo').value),
-						amount: Number(document.getElementById('fxAmount').value),
-						pin: document.getElementById('fxPin').value.trim() || null
-					}));
-					toast(r.message);
-					document.getElementById('fxAmount').value = '';
-					document.getElementById('fxPin').value = '';
-					await init();
-				} catch (err) { toast(err.message, true); }
-			};
-
-			init().catch(err => toast(err.message, true));
-		})();
+BANK.ready.then(async () => {
+ const B = BANK, e = B.esc, app = document.getElementById('app'), qs = new URLSearchParams(location.search); let tab = qs.get('tab') || 'bank', accts = [], bens = [], recent = [], rates = null, chan = 'M-Pesa';
+ const CH = { 'M-Pesa': ['📱', '2547XXXXXXXX', 'Mobile number'], 'Airtel Money': ['📲', '2547XXXXXXXX', 'Mobile number'], 'Bank Transfer': ['🏦', 'Account number', 'Bank account number'], 'PayPal': ['🅿️', 'name@email.com', 'PayPal email'], 'Card': ['💳', 'Card number', 'Card number'] };
+ const src = () => accts.filter(a => a.kind === 'fiat' && a.status === 'Active'), g = id => document.getElementById(id);
+ const catSel = () => `<div><label class="bk-lbl">Category</label><select id="cat" class="bk-in">${B.P.categories.map(c => `<option>${e(c)}</option>`).join('')}</select></div>`;
+ const forms = {
+  bank: () => `<div><label class="bk-lbl">From</label>${B.acctSelect(src(), 'from')}</div><div><label class="bk-lbl">To SavannaBank account number</label><input id="to" class="bk-in font-mono" placeholder="SB0000000000" autocomplete="off"><div id="who" class="text-sm mt-1.5 min-h-[1.25rem]"></div></div>
+   <div><label class="bk-lbl">Amount</label><input id="amt" class="bk-in text-lg font-bold" inputmode="decimal" placeholder="0.00"><p class="bk-hint">Free and instant. Converted automatically if the recipient holds a different currency.</p></div><div class="grid sm:grid-cols-2 gap-3">${catSel()}<div><label class="bk-lbl">Note (optional)</label><input id="note" class="bk-in" maxlength="80" placeholder="What is it for?"></div></div>
+   <label class="flex items-center gap-2 text-sm"><input id="save" type="checkbox"> Save this recipient as a beneficiary</label>`,
+  ext: () => `<div><label class="bk-lbl">From</label>${B.acctSelect(src(), 'from')}</div><div><label class="bk-lbl">Send via</label><div id="chans" class="grid grid-cols-3 sm:grid-cols-5 gap-2">${Object.entries(CH).map(([k, v]) => `<button type="button" data-ch="${k}" class="rounded-xl border p-2.5 text-center text-xs font-semibold transition-colors ${k === chan ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20' : 'border-slate-200 dark:border-slate-700'}"><div class="text-xl">${v[0]}</div>${k.replace(' Transfer', '')}</button>`).join('')}</div><p id="chnote" class="bk-hint"></p></div>
+   <div><label class="bk-lbl" id="rlabel">${CH[chan][2]}</label><input id="to" class="bk-in" placeholder="${CH[chan][1]}" autocomplete="off"></div><div><label class="bk-lbl">Amount</label><input id="amt" class="bk-in text-lg font-bold" inputmode="decimal" placeholder="0.00"><div id="fee" class="bk-hint"></div></div>
+   <div class="grid sm:grid-cols-2 gap-3">${catSel()}<div><label class="bk-lbl">Note (optional)</label><input id="note" class="bk-in" maxlength="80"></div></div><label class="flex items-center gap-2 text-sm"><input id="save" type="checkbox"> Save this recipient as a beneficiary</label>`,
+  own: () => `<div class="grid sm:grid-cols-2 gap-3"><div><label class="bk-lbl">From</label>${B.acctSelect(src(), 'from')}</div><div><label class="bk-lbl">To</label>${B.acctSelect(src(), 'toacc')}</div></div>
+   <div><label class="bk-lbl">Amount</label><input id="amt" class="bk-in text-lg font-bold" inputmode="decimal" placeholder="0.00"><div id="fxnote" class="bk-hint"></div></div>` };
+ const draw = () => {
+  app.innerHTML = `<div class="bk-fade">${B.head('Send money', 'Pay anyone, anywhere — SavannaBank users, mobile money, banks and cards')}
+   <div class="grid lg:grid-cols-3 gap-6"><div class="lg:col-span-2"><div class="mb-4">${B.tabs([['bank', '🏦 SavannaBank'], ['ext', '📱 Mobile & bank'], ['own', '🔁 My accounts']], tab)}</div>
+    <form id="form" class="bk-card p-6 space-y-4">${src().length ? forms[tab]() : B.empty('🏦', 'No active account', 'Open or unfreeze an account first.')}<button class="bk-btn bk-p w-full !py-3 text-base" ${src().length ? '' : 'disabled'}>Continue</button></form></div>
+    <div class="space-y-4"><div class="bk-card"><div class="px-5 pt-5 pb-2 font-extrabold">Saved beneficiaries</div>${bens.length ? bens.map(b => `<div class="bk-row"><div class="bk-ic">${b.channel === 'SavannaBank' ? '🏦' : (CH[b.channel] || ['👤'])[0]}</div><button data-ben="${b.id}" class="min-w-0 flex-1 text-left"><p class="text-sm font-semibold truncate">${e(b.name)}</p><p class="text-xs text-slate-500 truncate">${e(b.channel)} · ${e(b.destination)}</p></button><button data-delben="${b.id}" class="text-slate-400 hover:text-rose-500" title="Remove">✕</button></div>`).join('') : '<p class="text-sm text-slate-500 px-5 pb-5">Nobody saved yet. Tick “Save as beneficiary” when you send.</p>'}</div>
+     <div class="bk-card"><div class="px-5 pt-5 pb-2 font-extrabold">Recent payments</div>${recent.length ? recent.map(t => B.txRow(t)).join('') : '<p class="text-sm text-slate-500 px-5 pb-5">No payments yet.</p>'}</div></div></div></div>`;
+  wire(); };
+ const wire = () => {
+  const form = g('form'); app.querySelector('[data-tab]') && app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
+  if (!src().length) return;
+  if (tab === 'bank') { let t; g('to').oninput = () => { clearTimeout(t); const v = g('to').value.trim().toUpperCase(), w = g('who'); if (!/^SB\d{10}$/.test(v)) { w.innerHTML = v.length > 3 ? '<span class="text-slate-400">Enter the full 12-character account number</span>' : ''; return; } w.innerHTML = '<span class="text-slate-400">Checking…</span>';
+   t = setTimeout(async () => { try { const r = await B.get('/lookup?account=' + v); w.innerHTML = `<span class="text-emerald-600 font-semibold">✓ ${e(r.name)}</span> <span class="text-slate-500">· ${e(r.currency)} account${r.own ? ' (yours)' : ''}</span>`; } catch (x) { w.innerHTML = `<span class="text-rose-500">${e(x.message)}</span>`; } }, 350); }; }
+  if (tab === 'ext') { const note = () => { const a = accts.find(x => x.id == g('from').value), ok = a && B.P.channels[chan].includes(a.currency); g('chnote').innerHTML = ok ? '' : `<span class="text-amber-600">${chan} supports ${B.P.channels[chan].join(', ')} accounts. Pick a matching account.</span>`; };
+   const fee = async () => { const a = accts.find(x => x.id == g('from').value), v = g('amt').value.trim(); if (!a || !v || isNaN(v) || +v <= 0) { g('fee').textContent = ''; return; } try { const r = await B.get(`/quote?channel=${encodeURIComponent(chan)}&currency=${a.currency}&amount=${encodeURIComponent(v)}`); g('fee').innerHTML = `Fee <b>${B.fmt(r.fee, a.currency)}</b> · Total <b>${B.fmt(r.total, a.currency)}</b>`; } catch (x) { g('fee').innerHTML = `<span class="text-rose-500">${e(x.message)}</span>`; } };
+   let t; g('amt').oninput = () => { clearTimeout(t); t = setTimeout(fee, 350); }; g('from').onchange = () => { note(); fee(); }; note();
+   g('chans').onclick = ev => { const b = ev.target.closest('[data-ch]'); if (!b) return; chan = b.dataset.ch; const keep = { to: g('to').value, amt: g('amt').value, from: g('from').value }; draw(); g('from').value = keep.from; g('amt').value = keep.amt; g('amt').dispatchEvent(new Event('input')); }; }
+  if (tab === 'own') { const est = async () => { const a = accts.find(x => x.id == g('from').value), b = accts.find(x => x.id == g('toacc').value), v = +g('amt').value; if (!a || !b) return; if (a.currency === b.currency) { g('fxnote').textContent = 'Same currency — free and instant.'; return; }
+    if (!rates) { try { rates = await B.get('/markets'); } catch (x) { return; } } const pu = c => (rates.fx.find(f => f.currency === c) || {}).per_usd; const rec = v ? v / pu(a.currency) * pu(b.currency) * (1 - rates.fx_spread / 100) : 0; g('fxnote').innerHTML = `Converted at the live rate (${rates.fx_spread}% spread).${v ? ' You receive about <b>' + B.fmt(rec, b.currency) + '</b>.' : ''}`; };
+   ['from', 'toacc'].forEach(i => g(i).onchange = est); g('amt').oninput = est; if (src().length > 1) g('toacc').selectedIndex = 1; est(); }
+  form.onsubmit = async ev => { ev.preventDefault(); const a = accts.find(x => x.id == g('from').value), amt = g('amt').value.trim(); if (!amt || isNaN(amt) || +amt <= 0) return B.toast('Enter an amount', true);
+   try {
+    if (tab === 'bank') { const to = g('to').value.trim().toUpperCase(); if (!/^SB\d{10}$/.test(to)) return B.toast('Enter a valid SavannaBank account number', true); const who = await B.get('/lookup?account=' + to);
+     const pin = await B.review('Confirm payment', [['To', e(who.name)], ['Account', to], ['Amount', B.fmt(amt, a.currency)], ['Fee', 'Free'], who.currency !== a.currency ? ['Recipient gets', 'converted to ' + who.currency] : null].filter(Boolean), { confirm: 'Send money' }); if (!pin) return;
+     const r = await B.post('/transfer/internal', { from_account_id: a.id, to_account_number: to, amount: amt, note: g('note').value, category: g('cat').value, pin, save_beneficiary: g('save').checked }); B.toast(r.message); }
+    else if (tab === 'ext') { const to = g('to').value.trim(); if (!to) return B.toast('Enter the recipient', true); const q = await B.get(`/quote?channel=${encodeURIComponent(chan)}&currency=${a.currency}&amount=${encodeURIComponent(amt)}`);
+     const pin = await B.review('Confirm payment', [['Via', e(chan)], ['To', e(to)], ['Amount', B.fmt(amt, a.currency)], ['Fee', B.fmt(q.fee, a.currency)], ['Total debited', B.fmt(q.total, a.currency)]], { confirm: 'Send money' }); if (!pin) return;
+     const r = await B.post('/payout', { from_account_id: a.id, channel: chan, recipient: to, amount: amt, note: g('note').value, category: g('cat').value, pin, save_beneficiary: g('save').checked, name: '' }); B.toast(r.message); }
+    else { const b = accts.find(x => x.id == g('toacc').value); if (a.id === b.id) return B.toast('Choose two different accounts', true); const pin = await B.review('Confirm transfer', [['From', e(a.label)], ['To', e(b.label)], ['Amount', B.fmt(amt, a.currency)]], { confirm: 'Move money', pin: false }); if (!pin) return;
+     const r = await B.post('/transfer/internal', { from_account_id: a.id, to_account_number: b.account_number, amount: amt, category: 'Own transfer' }); B.toast(r.message); }
+    load();
+   } catch (x) { B.toast(x.message, true); } }; };
+ app.addEventListener('click', async ev => { const d = ev.target.closest('[data-delben]'), b = ev.target.closest('[data-ben]');
+  if (d) { try { await B.del('/beneficiaries/' + d.dataset.delben); B.toast('Removed'); load(); } catch (x) { B.toast(x.message, true); } }
+  else if (b) { const x = bens.find(i => i.id == b.dataset.ben); if (x.channel === 'SavannaBank') { tab = 'bank'; draw(); g('to').value = x.destination; g('to').dispatchEvent(new Event('input')); } else { tab = 'ext'; chan = x.channel; draw(); g('to').value = x.destination; } } });
+ const load = async () => { try { [accts, bens, recent] = await Promise.all([B.get('/accounts'), B.get('/beneficiaries'), B.get('/transactions?limit=60')]); recent = recent.filter(t => ['Transfer sent', 'Payout'].includes(t.tx_type)).slice(0, 6); draw(); } catch (x) { app.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${e(x.message)}</div>`; } };
+ load();
+});
 	</script>
 </BankLayout>

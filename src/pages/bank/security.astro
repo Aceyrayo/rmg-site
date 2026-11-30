@@ -1,68 +1,36 @@
 ---
 import BankLayout from '../../layouts/BankLayout.astro';
 ---
-<BankLayout title="SavannaBank Security Vault">
-	<div class="max-w-3xl mx-auto card p-6 space-y-5">
-		<div>
-			<h2 class="text-lg font-bold text-slate-900 dark:text-white">Transaction PIN & Anti-Phishing Controls</h2>
-			<p id="secStatusText" class="text-xs text-slate-500 mt-0.5">Configure PIN protection for transfers, swaps, and loan disbursements.</p>
-		</div>
-		<form id="secForm" class="space-y-4">
-			<div class="grid sm:grid-cols-2 gap-4">
-				<div>
-					<label class="text-xs font-semibold text-slate-500">Current PIN (only if PIN already set)</label>
-					<input id="curPin" type="password" maxlength="6" class="inp mt-1" />
-				</div>
-				<div>
-					<label class="text-xs font-semibold text-slate-500">New 4–6 Digit Transaction PIN</label>
-					<input id="newPin" type="password" maxlength="6" placeholder="e.g. 4829" class="inp mt-1" />
-				</div>
-			</div>
-			<div class="grid sm:grid-cols-2 gap-4">
-				<div>
-					<label class="text-xs font-semibold text-slate-500">Require PIN Above Amount</label>
-					<input id="pinThreshold" type="number" step="100" min="0" value="5000" class="inp mt-1" />
-				</div>
-				<div>
-					<label class="text-xs font-semibold text-slate-500">Anti-Phishing Phrase</label>
-					<input id="antiPhish" type="text" required value="SAVANNA-GUARD" class="inp mt-1" />
-				</div>
-			</div>
-			<label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-				<input id="twoFa" type="checkbox" checked class="rounded" />
-				<span>Enforce multi-factor session verification</span>
-			</label>
-			<button class="btn btn-p">Save Security Controls</button>
-		</form>
-	</div>
-
+<BankLayout title="Security Centre">
+	<div id="app" class="max-w-6xl mx-auto"></div>
 	<script is:inline>
-		(() => {
-			BANK.api('/overview').then(ov => {
-				const s = ov.security || {};
-				document.getElementById('pinThreshold').value = s.require_pin_above ?? 5000;
-				document.getElementById('antiPhish').value = s.anti_phish_phrase || 'SAVANNA-GUARD';
-				document.getElementById('twoFa').checked = s.two_fa_enabled !== false;
-				document.getElementById('secStatusText').textContent = s.has_pin
-					? `PIN is active · Current IP: ${s.client_ip || 'unknown'}`
-					: `No PIN set yet (set one above to protect transfers & loans) · Current IP: ${s.client_ip || 'unknown'}`;
-			}).catch(e => toast(e.message, true));
-
-			document.getElementById('secForm').onsubmit = async (e) => {
-				e.preventDefault();
-				try {
-					const r = await BANK.api('/security', BANK.json('PUT', {
-						current_pin: document.getElementById('curPin').value.trim() || null,
-						new_pin: document.getElementById('newPin').value.trim() || null,
-						require_pin_above: Number(document.getElementById('pinThreshold').value || 0),
-						anti_phish_phrase: document.getElementById('antiPhish').value.trim(),
-						two_fa_enabled: document.getElementById('twoFa').checked
-					}));
-					toast(r.message);
-					document.getElementById('curPin').value = '';
-					document.getElementById('newPin').value = '';
-				} catch (err) { toast(err.message, true); }
-			};
-		})();
+BANK.ready.then(async () => {
+ const B = BANK, e = B.esc, app = document.getElementById('app'); let p = B.P, act = [], reqs = [];
+ const draw = () => { const L = p.limits, T = p.tiers, kyc = reqs.find(r => r.kind === 'kyc' && r.status === 'Pending');
+  const checks = [['Transaction PIN set', p.pin_set], ['Anti-phishing phrase set', !!p.anti_phish], ['Account verified (level 2+)', p.kyc_tier >= 2], ['Personal limits tightened', L.per_tx_usd < L.tier_per_tx_usd || L.daily_usd < L.tier_daily_usd], ['Trusted-payee mode on', p.whitelist_only]], score = Math.round(checks.filter(c => c[1]).length / checks.length * 100);
+  app.innerHTML = `<div class="bk-fade">${B.head('Security centre', 'Control how your money is protected')}
+   <div class="grid lg:grid-cols-3 gap-4"><div class="bk-card p-6 text-center"><p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Security score</p><div class="text-emerald-500 flex justify-center">${B.ring(score, 110)}</div><div class="text-left mt-4 space-y-1.5">${checks.map(c => `<p class="text-sm flex gap-2"><span>${c[1] ? '✅' : '⬜'}</span><span class="${c[1] ? '' : 'text-slate-500'}">${e(c[0])}</span></p>`).join('')}</div></div>
+    <div class="bk-card p-6 lg:col-span-2"><div class="flex items-start justify-between flex-wrap gap-3"><div><p class="text-xs font-bold uppercase tracking-wider text-slate-400">Verification level</p><p class="text-2xl font-extrabold mt-1">Level ${p.kyc_tier} · ${e(p.tier_name)}</p></div>${kyc ? B.badge('Upgrade under review', 'amber') : p.kyc_tier < 3 ? '<button id="kyc" class="bk-btn bk-p">Upgrade level</button>' : B.badge('Highest level', 'green')}</div>
+     <div class="grid sm:grid-cols-3 gap-3 mt-5">${[1, 2, 3].map(t => `<div class="rounded-xl border p-3 text-sm ${t === p.kyc_tier ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/15' : 'border-slate-200 dark:border-slate-700 opacity-80'}"><p class="font-bold">Level ${t} · ${e(T[t].name)}</p><p class="text-xs text-slate-500 mt-1">Up to $${B.num(T[t].per_tx_usd, 0)} per payment<br>$${B.num(T[t].daily_usd, 0)} per day</p></div>`).join('')}</div>
+     <p class="text-sm text-slate-500 mt-4">Your current limits: <b>$${B.num(L.per_tx_usd, 0)}</b> per payment and <b>$${B.num(L.daily_usd, 0)}</b> per day. Higher levels unlock larger business loans too.</p></div></div>
+   <div class="grid lg:grid-cols-2 gap-4 mt-4"><div class="bk-card p-6"><p class="font-extrabold mb-1">Preferences & limits</p><p class="text-sm text-slate-500 mb-4">Changes need your PIN.</p><div class="space-y-3.5">
+     <div><label class="bk-lbl">Anti-phishing phrase</label><input id="ph" class="bk-in" maxlength="24" value="${e(p.anti_phish)}"></div>
+     <div class="grid grid-cols-2 gap-3"><div><label class="bk-lbl">Per-payment limit (USD)</label><input id="lp" class="bk-in" inputmode="decimal" value="${Math.round(L.per_tx_usd)}"></div><div><label class="bk-lbl">Daily limit (USD)</label><input id="ld" class="bk-in" inputmode="decimal" value="${Math.round(L.daily_usd)}"></div></div>
+     <div><label class="bk-lbl">Home currency (for insights & net worth)</label><select id="hc" class="bk-in">${Object.entries(p.fiat).map(([c, n]) => `<option value="${c}" ${c === p.home_currency ? 'selected' : ''}>${c} — ${e(n)}</option>`).join('')}</select></div>
+     <label class="flex items-start gap-3 text-sm"><input id="wl" type="checkbox" class="mt-1" ${p.whitelist_only ? 'checked' : ''}><span><b>Trusted-payee mode</b> — only allow payments to saved beneficiaries. Great protection against scams.</span></label><button id="save" class="bk-btn bk-p w-full">Save preferences</button></div></div>
+    <div class="space-y-4"><div class="bk-card p-6"><p class="font-extrabold mb-1">Transaction PIN</p><p class="text-sm text-slate-500 mb-4">Approves every payment. After 5 wrong tries it locks for 15 minutes.</p><button id="pin" class="bk-btn">Change PIN</button></div>
+     <div class="bk-card p-6 ${p.status === 'Frozen' ? 'border-sky-300' : ''}"><p class="font-extrabold mb-1">${p.status === 'Frozen' ? '❄️ Banking is frozen' : 'Emergency freeze'}</p><p class="text-sm text-slate-500 mb-4">${p.status === 'Frozen' ? 'Outgoing payments are blocked. Unfreeze with your PIN when you are ready.' : 'Lost your phone or suspect fraud? Freeze all outgoing money instantly. You can still receive money.'}</p>${p.status === 'Frozen' ? '<button id="unf" class="bk-btn bk-p">Unfreeze with PIN</button>' : '<button id="frz" class="bk-btn bk-d">Freeze my banking now</button> <button id="out" class="bk-btn">Sign out all devices</button>'}</div></div></div>
+   <div class="bk-card mt-4 overflow-hidden"><div class="px-6 pt-6 pb-2 font-extrabold">Recent security activity</div>${act.length ? act.slice(0, 12).map(a => `<div class="bk-row"><div class="bk-ic">${a.action.startsWith('LOGIN') ? (a.action === 'LOGIN' ? '🔑' : '🚫') : '🛡️'}</div><div class="min-w-0 flex-1"><p class="text-sm font-semibold">${e(a.action.replace('BANK_', '').replace(/_/g, ' ').toLowerCase().replace(/^./, c => c.toUpperCase()))}</p><p class="text-xs text-slate-500 truncate">${e(a.detail)}</p></div><span class="text-xs text-slate-400 flex-none">${e(a.time.slice(0, 16))}</span></div>`).join('') : '<p class="text-sm text-slate-500 px-6 pb-6">No activity yet.</p>'}</div></div>`;
+  const on = (id, fn) => { const x = app.querySelector('#' + id); if (x) x.onclick = fn; }, run = async fn => { try { await fn(); } catch (x) { B.toast(x.message, true); } };
+  on('save', () => run(async () => { const pin = await B.review('Save preferences', [['Phrase', e(app.querySelector('#ph').value)], ['Per payment', '$' + app.querySelector('#lp').value], ['Daily', '$' + app.querySelector('#ld').value], ['Trusted payees only', app.querySelector('#wl').checked ? 'On' : 'Off']], { confirm: 'Save' }); if (!pin) return;
+   p = await B.put('/security/settings', { pin, anti_phish: app.querySelector('#ph').value, per_tx_limit_usd: +app.querySelector('#lp').value || 0, daily_limit_usd: +app.querySelector('#ld').value || 0, whitelist_only: app.querySelector('#wl').checked, home_currency: app.querySelector('#hc').value }); B.P = p; B.toast('Preferences saved'); load(); }));
+  on('pin', () => run(async () => { const v = await B.form('Change PIN', [{ k: 'o', l: 'Current PIN', t: 'pin', req: 1 }, { k: 'n', l: 'New PIN (4–6 digits)', t: 'pin', req: 1 }, { k: 'c', l: 'Confirm new PIN', t: 'pin', req: 1 }], { submit: 'Change PIN' }); if (!v) return; if (v.n !== v.c) return B.toast('New PINs do not match', true); await B.post('/security/pin', { old_pin: v.o, new_pin: v.n }); B.toast('PIN changed'); }));
+  on('frz', () => run(async () => { if (!confirm('Freeze all outgoing banking now?')) return; await B.post('/security/freeze'); B.toast('Banking frozen'); location.reload(); }));
+  on('unf', () => run(async () => { const v = await B.form('Unfreeze banking', [{ k: 'pin', l: 'Your PIN', t: 'pin', req: 1 }], { submit: 'Unfreeze' }); if (!v) return; await B.post('/security/unfreeze', { pin: v.pin }); B.toast('Banking is active again'); location.reload(); }));
+  on('out', () => run(async () => { if (!confirm('Sign out on every device, including this one?')) return; await fetch(B.API + '/api/me/sessions/revoke', { method: 'POST', headers: { Authorization: 'Bearer ' + localStorage.getItem('rmg_token') } }); localStorage.clear(); location.href = '/login'; }));
+  on('kyc', () => run(async () => { const tiers = [2, 3].filter(t => t > p.kyc_tier), v = await B.form('Upgrade your level', [{ k: 'tier', l: 'Level', t: 'select', o: tiers.map(t => [t, `Level ${t} · ${p.tiers[t].name} — $${B.num(p.tiers[t].per_tx_usd, 0)} per payment`]) }, { k: 'note', l: 'Tell us about yourself', t: 'textarea', p: 'ID type and number, occupation, source of income…', hint: 'Our compliance team will contact you if more documents are needed.' }], { submit: 'Request upgrade' }); if (!v) return; const r = await B.post('/kyc', { tier: +v.tier, note: v.note }); B.toast(r.message); load(); })); };
+ const load = async () => { try { [p, act, reqs] = await Promise.all([B.get('/profile'), B.get('/security/activity'), B.get('/requests')]); B.P = p; draw(); } catch (x) { app.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${e(x.message)}</div>`; } };
+ app.innerHTML = B.skel(5); load();
+});
 	</script>
 </BankLayout>

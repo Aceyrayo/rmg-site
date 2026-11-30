@@ -12,6 +12,7 @@ const nav = [
 	['Customers', '/biz/customers', 'view', 'M17 20h5v-2a3 3 0 00-5.4-1.9M17 20H7m10 0v-2c0-.7-.1-1.3-.4-1.9M7 20H2v-2a3 3 0 015.4-1.9M7 20v-2c0-.7.1-1.3.4-1.9m0 0a5 5 0 019.2 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'],
 	['Expenses', '/biz/expenses', 'finance', 'M12 8c-1.7 0-3 .9-3 2s1.3 2 3 2 3 .9 3 2-1.3 2-3 2m0-8c1.1 0 2.1.4 2.6 1M12 8V7m0 1v8m0 0v1m0-1c-1.1 0-2.1-.4-2.6-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
 	['Reports', '/biz/reports', 'finance', 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'],
+	['Report Center', '/biz/report-center', 'finance', 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.6a1 1 0 01.7.3l5.4 5.4a1 1 0 01.3.7V19a2 2 0 01-2 2z'],
 	['Team', '/biz/team', 'team', 'M12 4.4a4 4 0 110 5.2M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m12-10l2 2 4-4'],
 	['Settings', '/biz/settings', 'settings', 'M10.3 4.3c.4-1.8 3-1.8 3.4 0a1.7 1.7 0 002.6 1c1.5-1 3.3.8 2.3 2.3a1.7 1.7 0 001 2.6c1.8.4 1.8 3 0 3.4a1.7 1.7 0 00-1 2.6c1 1.5-.8 3.3-2.3 2.3a1.7 1.7 0 00-2.6 1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 00-2.6-1c-1.5 1-3.3-.8-2.3-2.3a1.7 1.7 0 00-1-2.6c-1.8-.4-1.8-3 0-3.4a1.7 1.7 0 001-2.6c-1-1.5.8-3.3 2.3-2.3.9.5 2.1.1 2.6-1zM15 12a3 3 0 11-6 0 3 3 0 016 0z']
 ];
@@ -43,7 +44,8 @@ const nav = [
 				))}
 			</nav>
 			<div class="p-3 border-t border-slate-200 dark:border-slate-800 space-y-1 text-sm">
-				<a href="/portal" class="block px-3 py-2 rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">← RMG Portal</a>
+				<a id="backLink" href="/portal" class="block px-3 py-2 rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">← RMG Portal</a>
+				<a id="clientsLink" href="/admin/bizmanager" class="hidden px-3 py-2 rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">All BizManager clients</a>
 				<button id="logout" class="w-full text-left px-3 py-2 rounded-md text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20">Sign out</button>
 			</div>
 		</aside>
@@ -99,6 +101,9 @@ const nav = [
 			(async () => {
 				const g = id => document.getElementById(id);
 				if (!localStorage.getItem('rmg_token')) { location.href = '/login'; return; }
+				// Admins came from the admin side, so "back" must return them to the admin dashboard, never the client portal
+				const isAdmin = localStorage.getItem('rmg_role') === 'admin';
+				if (isAdmin) { const b = g('backLink'); b.href = '/dashboard'; b.textContent = '← Admin Dashboard'; const c = g('clientsLink'); c.classList.remove('hidden'); c.classList.add('block'); }
 				const side = g('side'), ov = g('ov'), tog = () => { side.classList.toggle('-translate-x-full'); ov.classList.toggle('hidden'); };
 				g('menu').onclick = tog; ov.onclick = tog;
 				g('logout').onclick = () => { localStorage.clear(); location.replace('/login'); };
@@ -111,6 +116,7 @@ const nav = [
 					document.querySelectorAll('[data-perm-link]').forEach(a => a.classList.toggle('hidden', !ws.perms.includes(a.dataset.permLink)));
 					const dl = ws.days_left;
 					g('planBadge').innerHTML = ws.plan === 'active' ? badge('Active', 'green') : ws.plan === 'trial' ? badge(dl >= 0 ? 'Trial · ' + dl + ' day' + (dl === 1 ? '' : 's') + ' left' : 'Trial ended', dl > 3 ? 'blue' : 'amber') : badge('Suspended', 'red');
+					if (isAdmin) g('planBadge').insertAdjacentHTML('afterbegin', badge('Admin view', 'red') + ' ');
 					if (!ws.writable) g('banner').innerHTML = `<div class="bg-amber-50 dark:bg-amber-900/20 border-b border-amber-200 dark:border-amber-900/50 text-amber-800 dark:text-amber-300 text-sm px-6 py-3">Your ${ws.plan === 'trial' ? 'free trial has ended' : 'account is inactive'}. You can still view your data, but changes are disabled. <a class="underline font-semibold" href="/contact?topic=Sales%20enquiry">Contact RMG to activate BizManager</a>.</div>`;
 					gate.innerHTML = ''; content.classList.remove('hidden');
 					BIZ._ok();
