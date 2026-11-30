@@ -41,5 +41,7 @@ BANK.ready.then(async () => {
  const load = async () => { try { [o, ins] = await Promise.all([B.get('/overview'), B.get('/insights?days=30').catch(() => null)]); draw(); } catch (x) { app.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${e(x.message)}</div>`; } };
  load();
 });
+
+
 	</script>
 </BankLayout>
