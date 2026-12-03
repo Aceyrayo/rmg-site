@@ -1,0 +1,250 @@
+---
+import StudioLayout from '../../layouts/StudioLayout.astro';
+---
+<StudioLayout
+  title="My Studio & Personalization | ReezGames"
+  description="Personalize your ReezGames profile, games, engine projects, and creator APIs."
+  icon="/brands/reezgames-icon.svg"
+  themeColor="#f8fafc"
+>
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 py-12">
+
+    <!-- GUEST LOCK SCREEN (shown only when not logged in) -->
+    <div id="guestGate" class="hidden max-w-xl mx-auto bg-white border border-slate-200 rounded-3xl p-8 text-center shadow-sm">
+      <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-black uppercase tracking-wider mb-3">
+        Members Only
+      </span>
+      <h1 class="text-3xl font-black text-slate-950 mb-2">Sign In to Personalize ReezGames</h1>
+      <p class="text-slate-600 text-sm mb-6">
+        Personalizing My Games, My Library, Engine Projects, and Creator APIs requires signing in and creating a gaming account.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="/signup?next=/reezgames/workspace" class="px-6 py-3 rounded-xl bg-slate-950 hover:bg-blue-600 text-white font-black text-xs uppercase tracking-wider transition-colors">
+          Create Account &amp; Gaming Profile →
+        </a>
+        <a href="/login?next=/reezgames/workspace" class="px-6 py-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-black text-xs uppercase tracking-wider transition-colors">
+          Sign In
+        </a>
+      </div>
+    </div>
+
+    <!-- PERSONALIZED STUDIO (shown only when authenticated + has gaming account) -->
+    <div id="memberStudio" class="hidden space-y-10">
+
+      <!-- HEADER + PROFILE PERSONALIZATION -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-black uppercase tracking-wider mb-2">
+            <span>Personalized Gaming Account</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight">
+            Welcome, <span id="gamerTagHeading" class="text-blue-600">Player</span>
+          </h1>
+          <p id="gamerBioText" class="text-slate-600 text-sm mt-1"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="/my-games" class="px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-950 hover:bg-blue-600 text-white transition-colors">
+            My Games &amp; Library →
+          </a>
+          <a href="/reezgames/engine" class="px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition-colors">
+            Reez Engine
+          </a>
+        </div>
+      </div>
+
+      <!-- TWO COLUMNS: CREATED GAMES/PROJECTS + CREATOR APIS -->
+      <div class="grid lg:grid-cols-2 gap-8">
+
+        <!-- CREATED GAMES & ENGINE PROJECTS -->
+        <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 shadow-sm space-y-5">
+          <div>
+            <span class="text-xs font-black uppercase tracking-widest text-blue-600">Engine &amp; Creations</span>
+            <h2 class="text-2xl font-black text-slate-950 mt-0.5">Games &amp; Projects I Created</h2>
+          </div>
+
+          <form id="projectForm" class="space-y-3 rounded-2xl bg-slate-50 border border-slate-200 p-4">
+            <input
+              id="projTitle"
+              type="text"
+              required
+              placeholder="New game or project title (e.g. Sky Hopper)"
+              class="w-full rounded-xl bg-white border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-950"
+            />
+            <div class="grid grid-cols-2 gap-3">
+              <select id="projGenre" class="rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900">
+                <option value="Arcade">Arcade</option>
+                <option value="Puzzle">Puzzle</option>
+                <option value="Platformer">Platformer</option>
+                <option value="Strategy">Strategy</option>
+              </select>
+              <select id="projStatus" class="rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900">
+                <option value="Draft">Draft</option>
+                <option value="Published">Published</option>
+              </select>
+            </div>
+            <input
+              id="projNotes"
+              type="text"
+              placeholder="Short build note or mechanic..."
+              class="w-full rounded-xl bg-white border border-slate-300 px-3.5 py-2 text-xs text-slate-800"
+            />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-950 hover:bg-blue-600 text-white font-black text-xs uppercase tracking-wider transition-colors cursor-pointer">
+              + Save Game Project
+            </button>
+          </form>
+
+          <div id="projectsList" class="space-y-3"></div>
+        </section>
+
+        <!-- CREATOR APIS -->
+        <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 shadow-sm space-y-5">
+          <div>
+            <span class="text-xs font-black uppercase tracking-widest text-blue-600">Developer &amp; Modding</span>
+            <h2 class="text-2xl font-black text-slate-950 mt-0.5">APIs for Creating Games</h2>
+            <p class="text-slate-600 text-xs mt-1">Generate personal creator keys for your custom games and builds.</p>
+          </div>
+
+          <form id="keyForm" class="flex gap-2.5 rounded-2xl bg-slate-50 border border-slate-200 p-4">
+            <input
+              id="keyLabel"
+              type="text"
+              required
+              placeholder="Key label (e.g. Web Build v1)"
+              class="flex-1 rounded-xl bg-white border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-950"
+            />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-slate-950 text-white font-black text-xs uppercase tracking-wider transition-colors cursor-pointer shrink-0">
+              Generate Key
+            </button>
+          </form>
+
+          <div id="newKeyReveal" class="hidden rounded-2xl bg-blue-50 border border-blue-200 p-4 text-xs text-slate-900">
+            <p class="font-black text-blue-700 uppercase mb-1">Copy your key now — shown once:</p>
+            <code id="newKeyCode" class="block font-mono bg-white border border-blue-200 rounded-lg px-3 py-2 break-all"></code>
+          </div>
+
+          <div id="keysList" class="space-y-2.5"></div>
+        </section>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script is:inline>
+    (async function () {
+      const API_BASE = 'https://rmg-api-e46k.onrender.com';
+      const token = localStorage.getItem('rmg_token');
+      const guestGate = document.getElementById('guestGate');
+      const memberStudio = document.getElementById('memberStudio');
+
+      if (!token) {
+        guestGate.classList.remove('hidden');
+        return;
+      }
+
+      const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+
+      const accRes = await fetch(`${API_BASE}/api/games/account/me`, { headers });
+      if (!accRes.ok) {
+        guestGate.classList.remove('hidden');
+        return;
+      }
+      const acc = await accRes.json();
+      if (!acc.has_gaming_account) {
+        window.location.href = '/gaming-setup?next=' + encodeURIComponent('/reezgames/workspace');
+        return;
+      }
+
+      memberStudio.classList.remove('hidden');
+      document.getElementById('gamerTagHeading').textContent = acc.profile.gamer_tag;
+      document.getElementById('gamerBioText').textContent = acc.profile.bio || `Primary Studio: ${acc.profile.favorite_studio}`;
+
+      const projectsList = document.getElementById('projectsList');
+      const keysList = document.getElementById('keysList');
+
+      async function loadProjects() {
+        const res = await fetch(`${API_BASE}/api/games/projects`, { headers });
+        const rows = res.ok ? await res.json() : [];
+        if (!rows.length) {
+          projectsList.innerHTML = '<p class="text-xs text-slate-500">No created games or engine projects yet.</p>';
+          return;
+        }
+        projectsList.innerHTML = rows.map(p => `
+          <div class="rounded-2xl border border-slate-200 p-4 flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-sm font-black text-slate-950">${p.title}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-blue-50 text-blue-700">${p.genre}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-slate-100 text-slate-700">${p.status}</span>
+              </div>
+              <p class="text-xs text-slate-500">${p.engine}${p.notes ? ' • ' + p.notes : ''}</p>
+            </div>
+            <button type="button" data-del-proj="${p.id}" class="text-xs font-bold text-red-600 hover:underline cursor-pointer">Delete</button>
+          </div>
+        `).join('');
+      }
+
+      async function loadKeys() {
+        const res = await fetch(`${API_BASE}/api/games/creator-keys`, { headers });
+        const rows = res.ok ? await res.json() : [];
+        if (!rows.length) {
+          keysList.innerHTML = '<p class="text-xs text-slate-500">No creator API keys generated yet.</p>';
+          return;
+        }
+        keysList.innerHTML = rows.map(k => `
+          <div class="rounded-2xl border border-slate-200 px-4 py-3 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-bold text-slate-950">${k.label}</p>
+              <p class="text-xs font-mono text-slate-500">${k.prefix} • ${k.status}</p>
+            </div>
+            <span class="text-[11px] font-bold text-slate-400">${k.created_at.slice(0, 10)}</span>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('projectForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await fetch(`${API_BASE}/api/games/projects`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            title: document.getElementById('projTitle').value.trim(),
+            genre: document.getElementById('projGenre').value,
+            status: document.getElementById('projStatus').value,
+            notes: document.getElementById('projNotes').value.trim(),
+          })
+        });
+        if (res.ok) {
+          e.target.reset();
+          loadProjects();
+        }
+      });
+
+      projectsList.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-del-proj]');
+        if (!btn) return;
+        await fetch(`${API_BASE}/api/games/projects/${btn.dataset.delProj}`, { method: 'DELETE', headers });
+        loadProjects();
+      });
+
+      document.getElementById('keyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await fetch(`${API_BASE}/api/games/creator-keys`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ label: document.getElementById('keyLabel').value.trim() })
+        });
+        if (res.ok) {
+          const created = await res.json();
+          document.getElementById('newKeyCode').textContent = created.api_key;
+          document.getElementById('newKeyReveal').classList.remove('hidden');
+          e.target.reset();
+          loadKeys();
+        }
+      });
+
+      loadProjects();
+      loadKeys();
+    })();
+  </script>
+</StudioLayout>

@@ -1,0 +1,32 @@
+---
+// src/pages/reezgames/careers.astro
+import StudioLayout from '../../layouts/StudioLayout.astro';
+const jobs = [
+  { role: 'Frontend Game Developer', type: 'Remote · Full-Time', desc: 'Build snappy browser games and clean UI with modern web tools.' },
+  { role: 'Game Designer', type: 'Remote · Full-Time', desc: 'Craft fun mechanics, fair pacing, and satisfying replay loops.' },
+  { role: 'Community Manager', type: 'Remote · Full-Time', desc: 'Host events, highlight top players, and keep the community active.' },
+];
+---
+<StudioLayout title="Careers | ReezGames" description="Careers at ReezGames." icon="/brands/reezgames-icon.svg" themeColor="#f8fafc">
+  <div class="max-w-4xl mx-auto px-5 sm:px-8 py-12">
+    <div class="text-center mb-10">
+      <span class="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 mb-3">Careers</span>
+      <h1 class="text-4xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">Join <span class="text-blue-600">ReezGames</span></h1>
+      <p class="text-slate-600 text-lg">Help us build cheerful, replayable games for everyone.</p>
+    </div>
+    <div class="space-y-5">
+      {jobs.map((j) => (
+        <div class="bg-white border border-slate-200 hover:border-blue-500 rounded-3xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
+          <div>
+            <span class="text-xs font-black uppercase tracking-wider text-blue-600">{j.type}</span>
+            <h2 class="text-2xl font-black text-slate-950 mt-0.5 mb-1">{j.role}</h2>
+            <p class="text-slate-600 text-sm">{j.desc}</p>
+          </div>
+          <a href="mailto:careers@reezgames.com" class="shrink-0 px-5 py-2.5 rounded-xl bg-slate-950 hover:bg-blue-600 text-white font-black text-xs uppercase tracking-wider transition-colors">
+            Apply →
+          </a>
+        </div>
+      ))}
+    </div>
+  </div>
+</StudioLayout>

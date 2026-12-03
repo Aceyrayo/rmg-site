@@ -1,0 +1,32 @@
+---
+// src/pages/reezgames/community.astro
+import StudioLayout from '../../layouts/StudioLayout.astro';
+const cards = [
+  { title: 'Discord Server', desc: 'Chat, share scores, and join casual game nights.', href: 'https://discord.gg/reezgames', cta: 'Join Discord →', ext: true },
+  { title: 'Community Events', desc: 'Friendly score challenges and seasonal events.', href: '/reezgames/tournaments', cta: 'View Events →', ext: false },
+  { title: 'Leaderboards', desc: 'See who holds the top spots in Memory Match.', href: '/reezgames/leaderboards', cta: 'See Leaders →', ext: false },
+  { title: 'Feedback Hub', desc: 'Share game ideas and suggestions with the studio.', href: '/feedback?studio=reez', cta: 'Send Feedback →', ext: false },
+];
+---
+<StudioLayout title="Community | ReezGames" description="ReezGames community hub." icon="/brands/reezgames-icon.svg" themeColor="#f8fafc">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 py-12">
+    <div class="text-center mb-10">
+      <span class="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 mb-3">Community</span>
+      <h1 class="text-4xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">Join the <span class="text-blue-600">Crew</span></h1>
+      <p class="text-slate-600 text-lg max-w-xl mx-auto">Connect with players, swap tips, and help shape upcoming games.</p>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {cards.map((c) => (
+        <div class="flex flex-col justify-between bg-white border border-slate-200 hover:border-blue-500 rounded-3xl p-6 shadow-sm transition-all">
+          <div>
+            <h2 class="text-xl font-black text-slate-950 mb-2">{c.title}</h2>
+            <p class="text-slate-600 text-sm leading-relaxed mb-6">{c.desc}</p>
+          </div>
+          <a href={c.href} target={c.ext ? '_blank' : undefined} rel={c.ext ? 'noopener noreferrer' : undefined} class="text-xs font-black uppercase tracking-wider text-blue-600 hover:text-slate-950 transition">
+            {c.cta}
+          </a>
+        </div>
+      ))}
+    </div>
+  </div>
+</StudioLayout>

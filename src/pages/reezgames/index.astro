@@ -1,42 +1,150 @@
 ---
-import StudioPage from '../../components/StudioPage.astro';
+import StudioLayout from '../../layouts/StudioLayout.astro';
 
-const s = {
-	name: 'ReezGames',
-	icon: '/brands/reezgames-icon.svg',
-	tagline: 'Bright, friendly games made to be loved and replayed.',
-	description: 'ReezGames is a new game studio crafting bright, easy-to-love games for everyone. Coming soon — join the waitlist.',
-	headA: 'Games made to be', headB: 'replayed', headC: '.',
-	sub: 'ReezGames is a new studio crafting colourful, easy-to-love games for everyone. Our first titles are on the way — be the first to play.',
-	games: [
-		{ title: 'Title reveal soon', genre: 'Arcade', tags: ['Mobile', 'Casual'], blurb: 'A bright, fast game you can pick up in seconds and still be chasing high scores weeks later.', art: 'from-violet-600/60 via-fuchsia-600/40 to-rose-500/50' },
-		{ title: 'Title reveal soon', genre: 'Puzzle', tags: ['Mobile', 'Relaxing'], blurb: 'Clever puzzles with a calm, satisfying rhythm — made for coffee breaks and late nights.', art: 'from-fuchsia-600/60 via-pink-500/40 to-orange-400/50' },
-		{ title: 'Title reveal soon', genre: 'Adventure', tags: ['PC', 'Co-op'], blurb: 'A charming world to explore on your own or with friends. Details coming soon.', art: 'from-indigo-600/60 via-violet-600/40 to-fuchsia-500/50' }
-	],
-	aboutTitle: 'Play should feel good.',
-	pillars: [
-		['Easy to pick up', 'Clear, welcoming design so anyone can jump in and have fun straight away.'],
-		['Made with care', 'Every animation, sound and detail is polished before it reaches you.'],
-		['Play your way', 'Short sessions or long ones, solo or with friends — it fits your life.'],
-		['Safe & secure', 'Your account and player data are protected with enterprise-grade security.']
-	],
-	partnerText: 'ReezGames is supported by RMG Technologies, whose secure, high-performance infrastructure powers our accounts, servers and player data — so the experience is fast, reliable and safe from day one.',
-	faq: [
-		['When will the first game launch?', 'We are still building. Release dates and trailers will be announced here first — join the waitlist and we will email you.'],
-		['Which platforms will you support?', 'Platforms will be confirmed per game. We are starting with the ones our players use most.'],
-		['Is it free to join the waitlist?', 'Absolutely. Joining is free and you can unsubscribe at any time.'],
-		['How are you connected to RMG Technologies?', 'RMG Technologies is our technology partner. Visit them from the link above to learn more about the platform behind our games.']
-	],
-	sister: { name: 'ClutchCo', href: '/clutchco', icon: '/brands/clutchco-icon.svg' },
-	theme: {
-		bg: '#0d0716', grid: 'rgba(217,70,239,0.10)', shadow: 'rgba(217,70,239,0.45)',
-		glowA: 'bg-violet-600/30', glowB: 'bg-rose-500/20',
-		grad: 'from-violet-400 via-fuchsia-400 to-rose-400',
-		btn: 'bg-gradient-to-r from-violet-500 via-fuchsia-500 to-rose-500 hover:brightness-110',
-		cta: 'from-violet-600 via-fuchsia-600 to-rose-500',
-		chip: 'border-fuchsia-400/30 text-fuchsia-200 bg-fuchsia-500/10',
-		dot: 'bg-fuchsia-400', ring: 'focus:ring-fuchsia-500', link: 'text-fuchsia-300'
-	}
-};
+const spotlightGames = [
+  {
+    title: 'Memory Match',
+    genre: 'Puzzle · Free',
+    status: 'Playable Now',
+    href: '/reezgames/play',
+    cta: 'Play Free →',
+    badgeClass: 'bg-blue-600 text-white',
+    btnClass: 'bg-slate-950 hover:bg-blue-600 text-white',
+    blurb: 'Flip cards fast, spot pairs, and beat your personal best move count.',
+  },
+  {
+    title: 'Neon Reflex',
+    genre: 'Arcade · Free',
+    status: 'Playable Now',
+    href: '/reezgames/games#playable',
+    cta: 'Play Free →',
+    badgeClass: 'bg-sky-500 text-white',
+    btnClass: 'bg-blue-600 hover:bg-slate-950 text-white',
+    blurb: 'Tap rising targets before the timer slips and stack crisp streak multipliers.',
+  },
+  {
+    title: 'Color Blitz',
+    genre: 'Reflex · Free',
+    status: 'Playable Now',
+    href: '/reezgames/games#playable',
+    cta: 'Play Free →',
+    badgeClass: 'bg-slate-950 text-white',
+    btnClass: 'bg-slate-950 hover:bg-blue-600 text-white',
+    blurb: 'Match the target shade under pressure in fast 30-second rounds.',
+  },
+];
+
+const pillars = [
+  { num: '01', title: 'Free & Instant', desc: 'Jump straight into playable browser games with zero friction.' },
+  { num: '02', title: 'Crisp & Playful', desc: 'Clean layouts, punchy blue-and-black contrast, and lively feedback.' },
+  { num: '03', title: 'Replayable Loops', desc: 'Short rounds built for quick breaks and beating your own score.' },
+  { num: '04', title: 'Powered by RMG', desc: 'Reliable infrastructure supporting leaderboards and studio tools.' },
+];
 ---
-<StudioPage s={s} basePath="/reezgames" />
+<StudioLayout
+  title="ReezGames — Bright, Free Browser Games"
+  description="Play free browser games from ReezGames — fast, fun, and easy to replay."
+  icon="/brands/reezgames-icon.svg"
+  themeColor="#f8fafc"
+>
+  <div class="max-w-6xl mx-auto px-5 sm:px-8">
+
+    <!-- HERO -->
+    <section class="relative pt-14 pb-16 sm:pt-20 sm:pb-24 text-center">
+      <div class="pointer-events-none absolute top-6 left-1/2 -translate-x-1/2 w-[560px] h-[240px] rounded-full bg-blue-400/15 blur-3xl"></div>
+
+      <div class="relative max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-black uppercase tracking-wider mb-6">
+          <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+          <span>ReezGames Arcade • Free to Play</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-slate-950 leading-[1.04] mb-6">
+          Bright games made to
+          <span class="block text-blue-600">love &amp; replay.</span>
+        </h1>
+
+        <p class="text-base sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed mb-9">
+          Play free mini-games right in your browser, chase top scores on the leaderboard, and explore what is coming next in the library.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <a
+            href="/reezgames/games"
+            class="px-8 py-3.5 rounded-2xl font-black text-white bg-slate-950 hover:bg-blue-600 shadow-[0_10px_25px_rgba(15,23,42,0.16)] hover:-translate-y-0.5 transition-all"
+          >
+            Browse Free Games →
+          </a>
+          <a
+            href="/reezgames/play"
+            class="px-7 py-3.5 rounded-2xl font-extrabold text-blue-700 bg-white hover:bg-blue-50 border border-blue-200 shadow-sm hover:-translate-y-0.5 transition-all"
+          >
+            Play Memory Match
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPOTLIGHT FREE GAMES -->
+    <section class="py-10 sm:py-14">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-black uppercase tracking-widest text-blue-600">Playable Now</span>
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-slate-950 mt-1">Free Games in the Arcade</h2>
+        </div>
+        <a href="/reezgames/games" class="text-sm font-extrabold text-blue-600 hover:text-slate-950 transition">
+          See full library →
+        </a>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        {spotlightGames.map((g) => (
+          <article class="group flex flex-col justify-between rounded-3xl bg-white border border-slate-200 hover:border-blue-500 p-6 shadow-sm hover:shadow-[0_14px_35px_rgba(37,99,235,0.12)] hover:-translate-y-1 transition-all duration-200">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">{g.genre}</span>
+                <span class={`text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${g.badgeClass}`}>
+                  {g.status}
+                </span>
+              </div>
+              <h3 class="text-2xl font-black text-slate-950 group-hover:text-blue-600 transition-colors mb-2">
+                {g.title}
+              </h3>
+              <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                {g.blurb}
+              </p>
+            </div>
+            <a
+              href={g.href}
+              class={`inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider w-fit transition-colors ${g.btnClass}`}
+            >
+              {g.cta}
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- PILLARS -->
+    <section id="about" class="py-12 sm:py-16 scroll-mt-24">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-black uppercase tracking-widest text-blue-600">Studio Philosophy</span>
+        <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-slate-950 mt-1 mb-2">Play Should Feel Good</h2>
+        <p class="text-slate-600 text-base">Clean design, quick rounds, and zero clutter.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {pillars.map((p) => (
+          <div class="rounded-3xl bg-white border border-slate-200 hover:border-blue-400 p-6 shadow-sm transition-colors">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-slate-950 text-sky-400 font-black text-xs mb-4">
+              {p.num}
+            </span>
+            <h3 class="text-lg font-black text-slate-950 mb-1.5">{p.title}</h3>
+            <p class="text-slate-600 text-sm leading-relaxed">{p.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+  </div>
+</StudioLayout>

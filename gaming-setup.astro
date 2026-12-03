@@ -1,0 +1,148 @@
+---
+import StudioLayout from '../layouts/StudioLayout.astro';
+---
+<StudioLayout
+  title="Create Gaming Account | ReezGames"
+  description="Set up your ReezGames gamer tag and creator profile."
+  icon="/brands/reezgames-icon.svg"
+  themeColor="#f8fafc"
+>
+  <div class="max-w-xl mx-auto px-5 sm:px-8 py-14">
+    <div class="bg-white border border-slate-200 rounded-3xl p-7 sm:p-9 shadow-sm">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-black uppercase tracking-wider mb-4">
+        Step 2 • Gaming Account
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight mb-2">
+        Create Your <span class="text-blue-600">Gaming Account</span>
+      </h1>
+      <p class="text-slate-600 text-sm mb-7">
+        Choose your gamer tag and studio preference. Once created, you will enter ReezGames where you can personalize your library, engine projects, and creator APIs.
+      </p>
+
+      <form id="gamingSetupForm" class="space-y-5">
+        <div>
+          <label for="gamer_tag" class="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
+            Gamer Tag / Handle
+          </label>
+          <input
+            id="gamer_tag"
+            type="text"
+            minlength="3"
+            maxlength="24"
+            required
+            placeholder="e.g. PixelVanguard"
+            class="w-full rounded-xl bg-slate-50 border border-slate-300 px-4 py-3 text-sm font-bold text-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-600"
+          />
+        </div>
+
+        <div>
+          <label for="favorite_studio" class="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
+            Primary Studio
+          </label>
+          <select
+            id="favorite_studio"
+            class="w-full rounded-xl bg-slate-50 border border-slate-300 px-4 py-3 text-sm font-bold text-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-600"
+          >
+            <option value="ReezGames">ReezGames (Arcade &amp; Creation)</option>
+            <option value="ClutchCo">ClutchCo (Competitive &amp; Esports)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="bio" class="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
+            Player / Creator Bio
+          </label>
+          <textarea
+            id="bio"
+            rows="3"
+            maxlength="240"
+            placeholder="Puzzle speedrunner, indie game maker, or tournament challenger..."
+            class="w-full rounded-xl bg-slate-50 border border-slate-300 px-4 py-3 text-sm text-slate-950 focus:outline-none focus:ring-2 focus:ring-blue-600"
+          ></textarea>
+        </div>
+
+        <button
+          id="saveGamingBtn"
+          type="submit"
+          class="w-full py-3.5 px-6 rounded-xl bg-slate-950 hover:bg-blue-600 text-white font-black text-sm uppercase tracking-wider transition-colors cursor-pointer"
+        >
+          Create Gaming Account &amp; Enter ReezGames →
+        </button>
+
+        <p id="setupErr" class="hidden text-sm font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-2.5 text-center"></p>
+      </form>
+    </div>
+  </div>
+
+  <script is:inline>
+    (async function () {
+      const API_BASE = 'https://rmg-api-e46k.onrender.com';
+      const token = localStorage.getItem('rmg_token');
+      if (!token) {
+        window.location.href = '/login?next=' + encodeURIComponent('/gaming-setup');
+        return;
+      }
+
+      const params = new URLSearchParams(location.search);
+      const rawNext = params.get('next') || localStorage.getItem('rmg_gaming_next') || '/reezgames';
+      const dest = (rawNext.startsWith('/') && !rawNext.startsWith('//')) ? rawNext : '/reezgames';
+
+      try {
+        const check = await fetch(`${API_BASE}/api/games/account/me`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (check.ok) {
+          const info = await check.json();
+          if (info.has_gaming_account && info.profile) {
+            document.getElementById('gamer_tag').value = info.profile.gamer_tag || '';
+            document.getElementById('favorite_studio').value = info.profile.favorite_studio || 'ReezGames';
+            document.getElementById('bio').value = info.profile.bio || '';
+          }
+        }
+      } catch (_) {}
+
+      const form = document.getElementById('gamingSetupForm');
+      const btn = document.getElementById('saveGamingBtn');
+      const errEl = document.getElementById('setupErr');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errEl.classList.add('hidden');
+        btn.disabled = true;
+        btn.textContent = 'Creating Gaming Account…';
+
+        try {
+          const res = await fetch(`${API_BASE}/api/games/account/create`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              gamer_tag: document.getElementById('gamer_tag').value.trim(),
+              favorite_studio: document.getElementById('favorite_studio').value,
+              bio: document.getElementById('bio').value.trim()
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            errEl.textContent = data.detail || 'Could not create gaming account.';
+            errEl.classList.remove('hidden');
+            btn.disabled = false;
+            btn.textContent = 'Create Gaming Account & Enter ReezGames →';
+            return;
+          }
+
+          localStorage.setItem('rmg_gamer_tag', data.gamer_tag);
+          localStorage.removeItem('rmg_gaming_next');
+          window.location.href = dest.includes('gaming-setup') ? '/reezgames' : dest;
+        } catch (_) {
+          errEl.textContent = 'Network error. Please try again.';
+          errEl.classList.remove('hidden');
+          btn.disabled = false;
+          btn.textContent = 'Create Gaming Account & Enter ReezGames →';
+        }
+      });
+    })();
+  </script>
+</StudioLayout>

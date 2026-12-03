@@ -1,33 +1,31 @@
 ---
+// src/pages/reezgames/engine.astro
 import StudioLayout from '../../layouts/StudioLayout.astro';
+const features = [
+  { title: 'Visual Editor', desc: 'Design levels and test game loops quickly in the browser.' },
+  { title: 'Instant Publishing', desc: 'Ship playable mini-games straight to the library.' },
+  { title: 'Clean UI Kit', desc: 'High-contrast buttons, score counters, and responsive grids.' },
+  { title: 'Team Play', desc: 'Iterate on ideas and test builds together.' },
+];
 ---
-<StudioLayout title="Create | ReezGames" icon="/brands/reezgames-icon.svg" basePath="/reezgames">
-	<div class="max-w-5xl mx-auto px-5 py-24 min-h-screen">
-		<div class="text-center mb-16">
-			<span class="text-xs font-bold tracking-widest text-fuchsia-400 uppercase">Coming Soon</span>
-			<h1 class="text-4xl md:text-5xl font-black text-white mt-2 mb-4">Reez Engine</h1>
-			<p class="text-white/60 text-lg max-w-2xl mx-auto">Build your own games right in the browser. Drag, drop, and publish to the ReezGames library.</p>
-		</div>
-
-		<div class="bg-[#111] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col h-[600px]">
-			<div class="h-12 border-b border-white/10 flex items-center justify-between px-4 bg-[#1a1a1a]">
-				<div class="flex gap-2">
-					<div class="w-3 h-3 rounded-full bg-red-500"></div>
-					<div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-					<div class="w-3 h-3 rounded-full bg-green-500"></div>
-				</div>
-				<span class="text-xs font-bold text-white/50">Untitled Project</span>
-				<button class="bg-fuchsia-600 text-white text-xs font-bold px-3 py-1.5 rounded">Publish</button>
-			</div>
-			<div class="flex-1 flex">
-				<div class="w-16 border-r border-white/10 bg-[#151515] flex flex-col items-center py-4 gap-4">
-					<div class="w-10 h-10 bg-white/10 rounded-lg cursor-pointer hover:bg-white/20"></div>
-					<div class="w-10 h-10 bg-white/10 rounded-lg cursor-pointer hover:bg-white/20"></div>
-				</div>
-				<div class="flex-1 bg-[#0d0716] relative flex items-center justify-center overflow-hidden" style="background-image: radial-gradient(rgba(255,255,255,0.1) 1px, transparent 1px); background-size: 20px 20px;">
-					<div class="absolute border border-fuchsia-500 bg-fuchsia-500/20 w-32 h-32 flex items-center justify-center text-white/50 text-xs font-bold">Player</div>
-				</div>
-			</div>
-		</div>
-	</div>
+<StudioLayout title="Reez Engine | ReezGames" description="Build mini-games with Reez Engine." icon="/brands/reezgames-icon.svg" themeColor="#f8fafc">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 py-12">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <img src="/brands/reezgames-icon.svg" alt="Reez Engine" class="w-20 h-20 mx-auto rounded-2xl border border-slate-200 shadow-sm mb-5" />
+      <span class="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 mb-3">Creator Tools</span>
+      <h1 class="text-4xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">Reez <span class="text-blue-600">Engine</span></h1>
+      <p class="text-slate-600 text-lg mb-7">Fast browser game creation designed for bite-sized, replayable fun.</p>
+      <a href="/reezgames/games" class="inline-flex items-center px-7 py-3 rounded-2xl bg-slate-950 hover:bg-blue-600 text-white font-black text-sm transition-colors">
+        Try Library Games →
+      </a>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {features.map((f) => (
+        <div class="bg-white border border-slate-200 hover:border-blue-500 rounded-3xl p-6 shadow-sm transition-colors">
+          <h2 class="text-lg font-black text-slate-950 mb-2">{f.title}</h2>
+          <p class="text-slate-600 text-sm leading-relaxed">{f.desc}</p>
+        </div>
+      ))}
+    </div>
+  </div>
 </StudioLayout>

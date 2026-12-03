@@ -1,25 +1,93 @@
 ---
-import GamingPage from '../../components/GamingPage.astro';
+import StudioLayout from '../../layouts/StudioLayout.astro';
 ---
-<GamingPage title="Tournaments" icon="/brands/reezgames-icon.svg" basePath="/reezgames" heroText="Tournaments" subtitle="Compete in high-stakes events and win exclusive prizes.">
-	<div class="space-y-4">
-		<div class="flex flex-col md:flex-row items-center justify-between p-6 bg-white/5 border border-white/10 rounded-2xl hover:border-fuchsia-500/50 transition-colors">
-			<div>
-				<h3 class="text-xl font-bold text-white">Weekly Memory Blitz</h3>
-				<p class="text-sm text-white/50 mt-1">Prize Pool: 5,000 Coins</p>
-			</div>
-			<div class="mt-4 md:mt-0 text-right">
-				<span class="text-xs font-bold text-fuchsia-400 bg-fuchsia-500/10 px-3 py-1 rounded-full border border-fuchsia-500/20">Starts in 2 days</span>
-			</div>
-		</div>
-		<div class="flex flex-col md:flex-row items-center justify-between p-6 bg-white/5 border border-white/10 rounded-2xl opacity-50">
-			<div>
-				<h3 class="text-xl font-bold text-white">Monthly Grandmaster Cup</h3>
-				<p class="text-sm text-white/50 mt-1">Prize Pool: $500 Cash</p>
-			</div>
-			<div class="mt-4 md:mt-0 text-right">
-				<span class="text-xs font-bold text-white/50 border border-white/10 px-3 py-1 rounded-full">Registration Closed</span>
-			</div>
-		</div>
-	</div>
-</GamingPage>
+<StudioLayout title="Tournaments | ReezGames" icon="/brands/reezgames-icon.svg" themeColor="#0d0716" basePath="/reezgames">
+  <div class="min-h-screen bg-gradient-to-br from-[#1a0b2e] via-[#07091a] to-[#1a0b2e] py-16 px-5">
+    <div class="max-w-6xl mx-auto px-5">
+      <!-- HERO -->
+      <div class="text-center mb-16">
+        <h1 class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-400 to-pink-400 mb-6 uppercase tracking-tighter">Tournaments</h1>
+        <p class="text-white/60 text-lg max-w-xl mx-auto">Compete in high-stakes events and win exclusive prizes. Climb the leaderboards and prove your skills.</p>
+      </div>
+
+      <!-- TOURNAMENT CARDS -->
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Tournament 1 -->
+        <article class="bg-[#1a1225]/40 border border-white/10 rounded-2xl p-6 hover:border-fuchsia-500/50 transition-colors">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h3 class="text-xl font-bold text-white mb-2">Weekly Memory Blitz</h3>
+              <span class="text-xs font-bold text-fuchsia-400 bg-fuchsia-500/10 px-2 py-1 rounded border border-white/10">Prize Pool: 5,000 Coins</span>
+            </div>
+            <span class="bg-white/5 text-fuchsia-300 text-xs font-bold px-3 py-1 rounded-full border border-white/10">Open</span>
+          </div>
+          <p class="text-white/60 mb-6">Test your memory against players worldwide. Lowest moves wins.</p>
+          <div class="flex gap-2">
+            <a href="/reezgames/play" class="flex-1 bg-gradient-to-r from-fuchsia-500 via-pink-500 to-rose-500 hover:brightness-110 text-white font-bold py-2 px-4 rounded-lg text-center shadow-lg transition-all duration-300">Join Now</a>
+            <a href="/reezgames/leaderboards" class="bg-white/5 text-white/70 hover:text-white px-4 py-2 rounded-lg transition-colors">View Leaderboard</a>
+          </div>
+        </article>
+
+        <!-- Tournament 2 -->
+        <article class="bg-[#1a1225]/40 border border-white/10 rounded-2xl p-6 hover:border-fuchsia-500/50 transition-colors">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h3 class="text-xl font-bold text-white mb-2">Monthly Grandmaster Cup</h3>
+              <span class="text-xs font-bold text-amber-400 bg-amber-500/10 px-2 py-1 rounded border border-white/10">Prize Pool: $500 Cash</span>
+            </div>
+            <span class="bg-white/5 text-white/50 text-xs font-bold px-3 py-1 rounded-full border border-white/10">Registration Closed</span>
+          </div>
+          <p class="text-white/60 mb-6">The ultimate test of speed and skill. Compete for cash and glory.</p>
+          <div class="flex gap-2">
+            <a href="#" class="flex-1 bg-white/10 border border-white/10 text-white/60 hover:text-white hover:bg-white/5 font-bold py-2 px-4 rounded-lg transition-all duration-300">Notify Me</a>
+            <a href="/reezgames/leaderboards" class="bg-white/5 text-white/70 hover:text-white px-4 py-2 rounded-lg transition-colors">View Leaderboard</a>
+          </div>
+        </article>
+
+        <!-- Tournament 3 -->
+        <article class="bg-[#1a1225]/40 border border-white/10 rounded-2xl p-6 hover:border-fuchsia-500/50 transition-colors">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h3 class="text-xl font-bold text-white mb-2">Community Weekend Cup</h3>
+              <span class="text-xs font-bold text-purple-400 bg-purple-500/10 px-2 py-1 rounded border border-white/10">Prize Pool: 1,000 Coins</span>
+            </div>
+            <span class="bg-white/5 text-fuchsia-300 text-xs font-bold px-3 py-1 rounded-full border border-white/10">Starts Tomorrow</span>
+          </div>
+          <p class="text-white/60 mb-6">A fun weekend tournament for all skill levels.</p>
+          <div class="flex gap-2">
+            <a href="#" class="flex-1 bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-600 hover:brightness-110 text-white font-bold py-2 px-4 rounded-lg text-center shadow-lg transition-all duration-300">Register</a>
+            <a href="/reezgames/leaderboards" class="bg-white/5 text-white/70 hover:text-white px-4 py-2 rounded-lg transition-colors">View Leaderboard</a>
+          </div>
+        </article>
+      </div>
+
+      <!-- PAST WINNERS -->
+      <section class="mt-16 text-center">
+        <h2 class="text-2xl md:text-3xl font-black text-white mb-8">Recent Champions</h2>
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="bg-[#1a1225]/40 border border-white/10 rounded-2xl p-6">
+            <div class="w-12 h-12 mx-auto bg-fuchsia-600/20 text-fuchsia-400 rounded-full flex items-center justify-center mb-4">
+              <span class="text-sm font-bold">S</span>
+            </div>
+            <h4 class="font-bold text-white mb-1">ShadowStrike</h4>
+            <p class="text-white/60 text-sm">Weekly Memory Blitz Champion</p>
+          </div>
+          <div class="bg-[#1a1225]/40 border border-white/10 rounded-2xl p-6">
+            <div class="w-12 h-12 mx-auto bg-purple-600/20 text-purple-400 rounded-full flex items-center justify-center mb-4">
+              <span class="text-sm font-bold">N</span>
+            </div>
+            <h4 class="font-bold text-white mb-1">NeonBlade</h4>
+            <p class="text-white/60 text-sm">Community Weekend Cup Runner-up</p>
+          </div>
+          <div class="bg-[#1a1225]/40 border border-white/10 rounded-2xl p-6">
+            <div class="w-12 h-12 mx-auto bg-pink-600/20 text-pink-400 rounded-full flex items-center justify-center mb-4">
+              <span class="text-sm font-bold">P</span>
+            </div>
+            <h4 class="font-bold text-white mb-1">PixelKing</h4>
+            <p class="text-white/60 text-sm">Pixel Puzzle Speedrun Record</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</StudioLayout>

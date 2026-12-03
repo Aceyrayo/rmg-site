@@ -1,60 +1,306 @@
 ---
 import StudioLayout from '../../layouts/StudioLayout.astro';
 
-const categories = [
-	{ name: 'Available Now', games: [
-		{ title: 'Memory Match', genre: 'Puzzle', status: 'Playable', link: '/reezgames/play', img: 'https://images.unsplash.com/photo-1614680376573-df3480f0c6ff?q=80&w=600&auto=format&fit=crop', color: 'from-fuchsia-500 to-purple-600' }
-	]},
-	{ name: 'Coming Soon', games: [
-		{ title: 'Neon Drift', genre: 'Racing', status: 'Q3 2026', link: '#', img: 'https://images.unsplash.com/photo-1552820728-8b83bb6b773f?q=80&w=600&auto=format&fit=crop', color: 'from-blue-500 to-cyan-500' },
-		{ title: 'Puzzle Kingdom', genre: 'Adventure', status: 'Q4 2026', link: '#', img: 'https://images.unsplash.com/photo-1605810230434-7631ac76ec81?q=80&w=600&auto=format&fit=crop', color: 'from-amber-500 to-orange-600' }
-	]}
+const freeGames = [
+	{
+		id: 'memory-match',
+		title: 'Memory Match',
+		genre: 'Puzzle',
+		tag: 'Free • Playable',
+		href: '/reezgames/play',
+		cta: 'Play Full Board →',
+		img: 'https://images.unsplash.com/photo-1614680376573-df3480f0c6ff?q=80&w=600&auto=format&fit=crop',
+		desc: 'Flip matching pairs in as few moves as possible and submit your score to the leaderboard.'
+	},
+	{
+		id: 'neon-reflex',
+		title: 'Neon Reflex',
+		genre: 'Arcade',
+		tag: 'Free • Playable',
+		href: '#reflex-arcade',
+		cta: 'Play Below ↓',
+		img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=600&auto=format&fit=crop',
+		desc: 'Hit the glowing blue target pad as fast as you can over 20 seconds to stack your score.'
+	},
+	{
+		id: 'color-blitz',
+		title: 'Color Blitz',
+		genre: 'Reflex',
+		tag: 'Free • Playable',
+		href: '#blitz-arcade',
+		cta: 'Play Below ↓',
+		img: 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=600&auto=format&fit=crop',
+		desc: 'Pick the matching swatch color before the 25-second clock runs out.'
+	}
+];
+
+const upcomingGames = [
+	{
+		title: 'Neon Drift',
+		genre: 'Racing',
+		status: 'In Studio',
+		img: 'https://images.unsplash.com/photo-1552820728-8b83bb6b773f?q=80&w=600&auto=format&fit=crop',
+		desc: 'High-speed corners and tight arcade drifting coming to the library.'
+	},
+	{
+		title: 'Puzzle Kingdom',
+		genre: 'Adventure',
+		status: 'In Studio',
+		img: 'https://images.unsplash.com/photo-1605810230434-7631ac76ec81?q=80&w=600&auto=format&fit=crop',
+		desc: 'Stage-based puzzle quests with bright worlds and co-op modes.'
+	}
 ];
 ---
-<StudioLayout title="Game Library | ReezGames" icon="/brands/reezgames-icon.svg">
-	<div class="min-h-screen bg-gradient-to-br from-[#1a0b2e] via-[#0d0716] to-[#1a0b2e]">
-		<div class="max-w-6xl mx-auto px-5 py-12">
-			
-			<div class="text-center mb-12">
-				<h1 class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-400 to-purple-400 mb-4 uppercase tracking-tighter">The Arcade</h1>
-				<p class="text-fuchsia-200/60 text-lg">Play instantly in your browser.</p>
+<StudioLayout
+	title="Game Library | ReezGames"
+	description="Play free browser games in the ReezGames library."
+	icon="/brands/reezgames-icon.svg"
+	themeColor="#f8fafc"
+>
+	<div class="max-w-6xl mx-auto px-5 sm:px-8 py-12">
+
+		<!-- HEADER -->
+		<div class="text-center mb-12">
+			<span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 mb-3">
+				3 Free Games Ready
+			</span>
+			<h1 class="text-4xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">
+				The Game <span class="text-blue-600">Library</span>
+			</h1>
+			<p class="text-slate-600 text-lg max-w-xl mx-auto">
+				Play free titles right in your browser with no sign-up required.
+			</p>
+		</div>
+
+		<!-- FREE PLAYABLE GAMES -->
+		<section id="playable" class="mb-14 scroll-mt-24">
+			<div class="flex items-center gap-3 mb-6">
+				<h2 class="text-xl sm:text-2xl font-black text-slate-950">Free &amp; Playable Now</h2>
+				<span class="px-3 py-0.5 rounded-full text-xs font-extrabold bg-slate-950 text-white">3 Games</span>
+				<div class="h-px bg-slate-200 flex-1"></div>
 			</div>
 
-			<div class="space-y-12">
-				{categories.map(cat => (
-					<div>
-						<div class="flex items-center gap-4 mb-6">
-							<h2 class="text-xl font-bold text-white uppercase tracking-wider">{cat.name}</h2>
-							<div class="h-px bg-white/10 flex-1"></div>
+			<div class="grid md:grid-cols-3 gap-6">
+				{freeGames.map((g) => (
+					<article class="group flex flex-col justify-between rounded-3xl bg-white border border-slate-200 hover:border-blue-500 overflow-hidden shadow-sm hover:shadow-[0_14px_35px_rgba(37,99,235,0.12)] hover:-translate-y-1 transition-all duration-200">
+						<div>
+							<div class="relative h-40 bg-slate-950 overflow-hidden">
+								<img src={g.img} alt={g.title} class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-500" />
+								<div class="absolute top-3 left-3 flex items-center gap-2">
+									<span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-white/95 text-slate-950">{g.genre}</span>
+									<span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-blue-600 text-white">{g.tag}</span>
+								</div>
+							</div>
+							<div class="p-6">
+								<h3 class="text-2xl font-black text-slate-950 group-hover:text-blue-600 transition-colors mb-2">{g.title}</h3>
+								<p class="text-slate-600 text-sm leading-relaxed">{g.desc}</p>
+							</div>
 						</div>
-						
-						<!-- Landscape Cards Grid -->
-						<div class="grid md:grid-cols-2 gap-6">
-							{cat.games.map(g => (
-								<a href={g.link} class="group relative rounded-2xl overflow-hidden bg-[#1a1225] border border-white/10 hover:border-fuchsia-500/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_10px_40px_-10px_rgba(217,70,239,0.3)] flex flex-row h-48">
-									<!-- Left Side Image -->
-									<div class="w-1/2 relative overflow-hidden">
-										<img src={g.img} alt={g.title} class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" />
-										<div class="absolute inset-0 bg-gradient-to-r from-transparent to-[#1a1225]"></div>
-									</div>
-									
-									<!-- Right Side Content -->
-									<div class="w-1/2 p-6 flex flex-col justify-center">
-										<div class="mb-2 flex items-center gap-2">
-											<span class="bg-black/50 text-white text-[10px] font-bold px-2 py-1 rounded border border-white/10 uppercase">{g.genre}</span>
-											<span class="bg-fuchsia-600 text-white text-[10px] font-bold px-2 py-1 rounded shadow-sm">{g.status}</span>
-										</div>
-										<h3 class="text-2xl font-black text-white mb-4 group-hover:text-fuchsia-400 transition-colors">{g.title}</h3>
-										<div class={`inline-flex items-center justify-center bg-gradient-to-r ${g.color} text-white font-bold py-2 px-6 rounded-lg mt-auto w-fit shadow-lg group-hover:brightness-110`}>
-											{g.link === '#' ? 'Details' : 'Play Now'} →
-										</div>
-									</div>
-								</a>
-							))}
+						<div class="px-6 pb-6">
+							<a href={g.href} class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-950 hover:bg-blue-600 text-white transition-colors">
+								{g.cta}
+							</a>
+						</div>
+					</article>
+				))}
+			</div>
+		</section>
+
+		<!-- PLAYABLE GAME #2: NEON REFLEX -->
+		<section id="reflex-arcade" class="mb-12 scroll-mt-24">
+			<div class="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm">
+				<div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+					<div>
+						<span class="text-xs font-black uppercase tracking-widest text-blue-600">Free Mini-Game #2</span>
+						<h2 class="text-2xl sm:text-3xl font-black text-slate-950">Neon Reflex</h2>
+						<p class="text-slate-600 text-sm">Click the active blue pad as many times as you can in 20 seconds.</p>
+					</div>
+					<div class="flex items-center gap-3">
+						<div class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-black text-slate-950">
+							Time: <span id="reflex-time" class="text-blue-600">20</span>s
+						</div>
+						<div class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-black text-slate-950">
+							Hits: <span id="reflex-score" class="text-blue-600">0</span>
+						</div>
+						<button id="reflex-start" type="button" class="px-5 py-2 rounded-xl text-xs font-black uppercase bg-blue-600 hover:bg-slate-950 text-white transition-colors cursor-pointer">
+							Start Round
+						</button>
+					</div>
+				</div>
+
+				<div id="reflex-pad-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-3"></div>
+			</div>
+		</section>
+
+		<!-- PLAYABLE GAME #3: COLOR BLITZ -->
+		<section id="blitz-arcade" class="mb-14 scroll-mt-24">
+			<div class="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm">
+				<div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+					<div>
+						<span class="text-xs font-black uppercase tracking-widest text-blue-600">Free Mini-Game #3</span>
+						<h2 class="text-2xl sm:text-3xl font-black text-slate-950">Color Blitz</h2>
+						<p class="text-slate-600 text-sm">Match the target color name before the 25-second timer runs out.</p>
+					</div>
+					<div class="flex items-center gap-3">
+						<div class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-black text-slate-950">
+							Time: <span id="blitz-time" class="text-blue-600">25</span>s
+						</div>
+						<div class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-black text-slate-950">
+							Score: <span id="blitz-score" class="text-blue-600">0</span>
+						</div>
+						<button id="blitz-start" type="button" class="px-5 py-2 rounded-xl text-xs font-black uppercase bg-slate-950 hover:bg-blue-600 text-white transition-colors cursor-pointer">
+							Start Blitz
+						</button>
+					</div>
+				</div>
+
+				<div class="flex flex-col sm:flex-row items-center justify-between gap-6 rounded-2xl bg-slate-50 border border-slate-200 p-5">
+					<div class="text-center sm:text-left">
+						<p class="text-xs font-bold uppercase tracking-wider text-slate-500">Target Color</p>
+						<p id="blitz-target" class="text-2xl font-black text-slate-950 mt-0.5">Press Start Blitz</p>
+					</div>
+					<div id="blitz-choices" class="grid grid-cols-4 gap-3 w-full sm:w-auto"></div>
+				</div>
+			</div>
+		</section>
+
+		<!-- UPCOMING -->
+		<section>
+			<div class="flex items-center gap-3 mb-6">
+				<h2 class="text-xl sm:text-2xl font-black text-slate-950">Coming to the Library</h2>
+				<div class="h-px bg-slate-200 flex-1"></div>
+			</div>
+
+			<div class="grid md:grid-cols-2 gap-6">
+				{upcomingGames.map((u) => (
+					<div class="rounded-3xl bg-white border border-slate-200 overflow-hidden shadow-sm flex flex-col sm:flex-row">
+						<div class="sm:w-2/5 h-44 sm:h-auto bg-slate-900">
+							<img src={u.img} alt={u.title} class="w-full h-full object-cover opacity-80" />
+						</div>
+						<div class="sm:w-3/5 p-6 flex flex-col justify-center">
+							<div class="flex items-center gap-2 mb-2">
+								<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-slate-100 text-slate-700 border border-slate-200">{u.genre}</span>
+								<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-blue-50 text-blue-700 border border-blue-200">{u.status}</span>
+							</div>
+							<h3 class="text-xl font-black text-slate-950 mb-1.5">{u.title}</h3>
+							<p class="text-slate-600 text-sm leading-relaxed">{u.desc}</p>
 						</div>
 					</div>
 				))}
 			</div>
-		</div>
+		</section>
+
 	</div>
+
+	<script is:inline>
+		// --- NEON REFLEX LOGIC ---
+		const padGrid = document.getElementById('reflex-pad-grid');
+		const reflexTimeEl = document.getElementById('reflex-time');
+		const reflexScoreEl = document.getElementById('reflex-score');
+		const reflexStartBtn = document.getElementById('reflex-start');
+		let activePad = 0, reflexScore = 0, reflexTime = 20, reflexTimer = null, reflexRunning = false;
+
+		function renderPads() {
+			padGrid.innerHTML = '';
+			for (let i = 0; i < 6; i++) {
+				const btn = document.createElement('button');
+				btn.type = 'button';
+				const isTarget = reflexRunning && i === activePad;
+				btn.className = `h-20 rounded-2xl font-black text-xs uppercase border transition-all cursor-pointer ${
+					isTarget
+						? 'bg-blue-600 text-white border-blue-700 shadow-md scale-[1.03]'
+						: 'bg-slate-50 text-slate-400 border-slate-200 hover:border-slate-300'
+				}`;
+				btn.textContent = isTarget ? 'HIT!' : `Pad ${i + 1}`;
+				btn.onclick = () => {
+					if (!reflexRunning || i !== activePad) return;
+					reflexScore++;
+					reflexScoreEl.textContent = reflexScore;
+					let next = Math.floor(Math.random() * 6);
+					if (next === activePad) next = (activePad + 1) % 6;
+					activePad = next;
+					renderPads();
+				};
+				padGrid.appendChild(btn);
+			}
+		}
+
+		reflexStartBtn.addEventListener('click', () => {
+			clearInterval(reflexTimer);
+			reflexScore = 0;
+			reflexTime = 20;
+			reflexRunning = true;
+			activePad = Math.floor(Math.random() * 6);
+			reflexScoreEl.textContent = '0';
+			reflexTimeEl.textContent = '20';
+			renderPads();
+			reflexTimer = setInterval(() => {
+				reflexTime--;
+				reflexTimeEl.textContent = String(reflexTime);
+				if (reflexTime <= 0) {
+					clearInterval(reflexTimer);
+					reflexRunning = false;
+					renderPads();
+				}
+			}, 1000);
+		});
+		renderPads();
+
+		// --- COLOR BLITZ LOGIC ---
+		const palette = [
+			{ name: 'Cobalt Blue', hex: '#2563eb' },
+			{ name: 'Sky Cyan', hex: '#0284c7' },
+			{ name: 'Ink Navy', hex: '#0f172a' },
+			{ name: 'Indigo', hex: '#4f46e5' }
+		];
+		const blitzTargetEl = document.getElementById('blitz-target');
+		const blitzChoicesEl = document.getElementById('blitz-choices');
+		const blitzTimeEl = document.getElementById('blitz-time');
+		const blitzScoreEl = document.getElementById('blitz-score');
+		const blitzStartBtn = document.getElementById('blitz-start');
+		let blitzScore = 0, blitzTime = 25, blitzTimer = null, blitzRunning = false, blitzAnswer = null;
+
+		function nextBlitzRound() {
+			const shuffled = [...palette].sort(() => Math.random() - 0.5);
+			blitzAnswer = shuffled[Math.floor(Math.random() * shuffled.length)];
+			blitzTargetEl.textContent = blitzAnswer.name;
+			blitzChoicesEl.innerHTML = '';
+			shuffled.forEach((c) => {
+				const sw = document.createElement('button');
+				sw.type = 'button';
+				sw.className = 'h-14 w-full sm:w-14 rounded-2xl border-2 border-white shadow-sm hover:scale-105 transition-transform cursor-pointer';
+				sw.style.backgroundColor = c.hex;
+				sw.setAttribute('aria-label', c.name);
+				sw.onclick = () => {
+					if (!blitzRunning) return;
+					if (c.name === blitzAnswer.name) {
+						blitzScore++;
+						blitzScoreEl.textContent = String(blitzScore);
+					}
+					nextBlitzRound();
+				};
+				blitzChoicesEl.appendChild(sw);
+			});
+		}
+
+		blitzStartBtn.addEventListener('click', () => {
+			clearInterval(blitzTimer);
+			blitzScore = 0;
+			blitzTime = 25;
+			blitzRunning = true;
+			blitzScoreEl.textContent = '0';
+			blitzTimeEl.textContent = '25';
+			nextBlitzRound();
+			blitzTimer = setInterval(() => {
+				blitzTime--;
+				blitzTimeEl.textContent = String(blitzTime);
+				if (blitzTime <= 0) {
+					clearInterval(blitzTimer);
+					blitzRunning = false;
+					blitzTargetEl.textContent = `Done! Score: ${blitzScore}`;
+				}
+			}, 1000);
+		});
+		nextBlitzRound();
+	</script>
 </StudioLayout>
