@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "cross-env NODE_OPTIONS=--max-old-space-size=4096 astro build",
+    "build": "cross-env NODE_OPTIONS=--max-old-space-size=6144 astro build",
     "preview": "astro preview",
     "astro": "astro"
   },
