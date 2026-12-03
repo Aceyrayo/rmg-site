@@ -1,0 +1,64 @@
+---
+import StudioLayout from '../../layouts/StudioLayout.astro';
+---
+<StudioLayout title="Play | Reaction Test" icon="/brands/clutchco-icon.svg">
+	<div class="min-h-screen bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#1a0b00] via-[#07091a] to-black flex flex-col items-center justify-center py-12 px-4 relative overflow-hidden">
+		
+		<div class="w-full max-w-2xl flex items-center justify-between mb-6 relative z-10">
+			<a href="/clutchco/games" class="text-white/60 hover:text-white flex items-center gap-2 text-sm font-bold bg-white/5 hover:bg-white/10 px-4 py-2 rounded-full transition-all">
+				← Back
+			</a>
+			<div class="text-white font-bold bg-black/50 px-6 py-2 rounded-full border border-white/10">
+				Best: <span id="best-time" class="text-orange-400">-- ms</span>
+			</div>
+		</div>
+
+		<div class="bg-[#14111a]/80 backdrop-blur-xl border border-white/10 rounded-[2rem] p-6 sm:p-10 w-full max-w-2xl shadow-[0_0_50px_rgba(249,115,22,0.1)] relative z-10 flex flex-col items-center">
+			<h2 class="text-3xl font-black text-white mb-2 uppercase tracking-tight">Reaction Test</h2>
+			<p class="text-white/60 text-sm mb-8 text-center">Click the box as soon as it turns green.</p>
+			<div id="reaction-box" class="w-full h-64 bg-red-500/20 border border-red-500/50 rounded-2xl flex items-center justify-center cursor-pointer transition-colors duration-200 select-none">
+				<span id="reaction-text" class="text-white font-black text-2xl sm:text-3xl">Click to start</span>
+			</div>
+		</div>
+	</div>
+
+	<script is:inline>
+		const box = document.getElementById('reaction-box');
+		const text = document.getElementById('reaction-text');
+		const bestEl = document.getElementById('best-time');
+		let state = 'idle', startTime, timeout;
+		let best = localStorage.getItem('clutch_best') || '--';
+
+		bestEl.innerText = best + (best !== '--' ? ' ms' : '');
+
+		box.onclick = () => {
+			if (state === 'idle') {
+				state = 'waiting';
+				box.className = 'w-full h-64 bg-red-500/20 border border-red-500/50 rounded-2xl flex items-center justify-center cursor-pointer transition-colors duration-200 select-none';
+				text.innerText = 'Wait for green...';
+				timeout = setTimeout(() => {
+					state = 'ready';
+					box.className = 'w-full h-64 bg-emerald-500 border border-emerald-400 rounded-2xl flex items-center justify-center cursor-pointer transition-colors duration-0 select-none shadow-[0_0_40px_rgba(16,185,129,0.4)]';
+					text.innerText = 'CLICK NOW!';
+					startTime = Date.now();
+				}, Math.random() * 2000 + 1500);
+			} else if (state === 'waiting') {
+				clearTimeout(timeout);
+				state = 'idle';
+				box.className = 'w-full h-64 bg-red-500/20 border border-red-500/50 rounded-2xl flex items-center justify-center cursor-pointer transition-colors duration-200 select-none';
+				text.innerText = 'Too early! Click to retry.';
+			} else if (state === 'ready') {
+				const time = Date.now() - startTime;
+				state = 'idle';
+				box.className = 'w-full h-64 bg-white/10 border border-white/20 rounded-2xl flex items-center justify-center cursor-pointer transition-colors duration-200 select-none';
+				text.innerText = time + ' ms. Click to play again.';
+				
+				if (best === '--' || time < parseInt(best)) {
+					best = time;
+					localStorage.setItem('clutch_best', best);
+					bestEl.innerText = best + ' ms';
+				}
+			}
+		};
+	</script>
+</StudioLayout>

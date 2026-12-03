@@ -1,7 +1,56 @@
 ---
-// Minimal dark shell for the game-studio pages (no RMG navbar — each studio has its own identity).
 import '../styles/global.css';
 const { title, description, icon, themeColor = '#0b0f19' } = Astro.props;
+
+const isReez = icon.includes('reez');
+const name = isReez ? 'ReezGames' : 'ClutchCo';
+const accentColor = isReez ? 'bg-fuchsia-600 hover:bg-fuchsia-500' : 'bg-orange-600 hover:bg-orange-500';
+const homeLink = isReez ? '/reezgames' : '/clutchco';
+
+const icons = {
+	games: 'M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+	leaderboards: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
+	tournaments: 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z',
+	community: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
+	news: 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z',
+	support: 'M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z',
+	engine: 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4',
+	careers: 'M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
+	about: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+	store: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z',
+	feedback: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'
+};
+
+const mainLinks = isReez ? [
+	{ label: 'Library', href: '/reezgames/games', icon: icons.games },
+	{ label: 'Leaders', href: '/reezgames/leaderboards', icon: icons.leaderboards },
+	{ label: 'Tournaments', href: '/reezgames/tournaments', icon: icons.tournaments },
+	{ label: 'Community', href: '/reezgames/community', icon: icons.community },
+	{ label: 'Engine', href: '/reezgames/engine', icon: icons.engine }
+] : [
+	{ label: 'Library', href: '/clutchco/games', icon: icons.games },
+	{ label: 'Ranked', href: '/clutchco/leaderboards', icon: icons.leaderboards },
+	{ label: 'Esports', href: '/clutchco/tournaments', icon: icons.tournaments },
+	{ label: 'Community', href: '/clutchco/community', icon: icons.community },
+	{ label: 'Engine', href: '/clutchco/engine', icon: icons.engine }
+];
+
+// THIS IS WHERE YOU ADD THE FEEDBACK LINK
+const moreLinks = isReez ? [
+	{ label: 'Feedback', href: '/feedback?studio=reez', icon: icons.feedback },
+	{ label: 'News', href: '/reezgames/news', icon: icons.news },
+	{ label: 'Support', href: '/reezgames/support', icon: icons.support },
+	{ label: 'Careers', href: '/reezgames/careers', icon: icons.careers },
+	{ label: 'About', href: '/reezgames#about', icon: icons.about },
+	{ label: 'Store', href: '/reezgames/store', icon: icons.store }
+] : [
+	{ label: 'Feedback', href: '/feedback?studio=clutch', icon: icons.feedback },
+	{ label: 'Patch Notes', href: '/clutchco/news', icon: icons.news },
+	{ label: 'Support', href: '/clutchco/support', icon: icons.support },
+	{ label: 'Careers', href: '/clutchco/careers', icon: icons.careers },
+	{ label: 'About', href: '/clutchco#about', icon: icons.about },
+	{ label: 'Store', href: '/clutchco/store', icon: icons.store }
+];
 ---
 <html lang="en" class="scroll-smooth">
 	<head>
@@ -9,14 +58,69 @@ const { title, description, icon, themeColor = '#0b0f19' } = Astro.props;
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{title}</title>
 		<meta name="description" content={description} />
-		<meta property="og:title" content={title} />
-		<meta property="og:description" content={description} />
 		<meta property="og:image" content={icon.replace('-icon.svg', '-og.png')} />
 		<meta name="theme-color" content={themeColor} />
 		<link rel="icon" type="image/svg+xml" href={icon} />
 		<script is:inline src="/rmg-client.js"></script>
 	</head>
-	<body class="antialiased font-sans text-white selection:bg-white/20" style={`background:${themeColor}`}>
-		<slot />
+	<body class="antialiased font-sans text-white selection:bg-white/20 min-h-screen flex flex-col" style={`background:${themeColor}`}>
+		
+		<!-- GLOBAL STUDIO NAVIGATION -->
+		<header class="sticky top-0 z-50 backdrop-blur-md border-b border-white/10 bg-black/40">
+			<div class="max-w-7xl mx-auto px-5 py-3 flex items-center justify-between">
+				
+				<!-- Logo -->
+				<a href={homeLink} class="flex items-center gap-3 hover:opacity-80 transition-opacity shrink-0">
+					<img src={icon} alt={`${name} logo`} width="38" height="38" class="rounded-xl shadow-lg" />
+					<span class="font-extrabold tracking-tight text-xl text-white hidden lg:block">{name}</span>
+				</a>
+
+				<!-- Navigation -->
+				<nav class="hidden md:flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-white/60">
+					
+					<!-- Main Links -->
+					{mainLinks.map(link => (
+						<a href={link.href} class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/5 hover:text-white transition-all">
+							<svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={link.icon}></path></svg>
+							<span class="hidden lg:block">{link.label}</span>
+						</a>
+					))}
+
+					<!-- Dropdown Menu (More) -->
+					<div class="relative group">
+						<button class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/5 hover:text-white transition-all">
+							<svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+							<span class="hidden lg:block">More</span>
+						</button>
+						<!-- Dropdown Content -->
+						<div class="absolute right-0 mt-2 w-48 bg-[#0b0f19] border border-white/10 rounded-xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 overflow-hidden">
+							{moreLinks.map(link => (
+								<a href={link.href} class="flex items-center gap-3 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white/70 hover:bg-white/5 hover:text-white transition-colors">
+									<svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={link.icon}></path></svg>
+									{link.label}
+								</a>
+							))}
+						</div>
+					</div>
+				</nav>
+
+				<!-- Right Side Buttons -->
+				<div class="flex items-center gap-3 shrink-0">
+					<a href="/" class="hidden sm:flex items-center gap-1.5 text-xs font-bold text-white/50 hover:text-white transition-colors px-3 py-2 rounded-lg hover:bg-white/10">
+						<svg class="w-4 h-4" viewBox="0 0 32 32" fill="none"><path d="M16 2L30 10V22L16 30L2 22V10L16 2Z" stroke="currentColor" stroke-width="2"/><path d="M16 8L23 12V20L16 24L9 20V12L16 8Z" fill="currentColor"/></svg>RMG
+					</a>
+					<a href={`${homeLink}#notify`} class={`text-xs font-bold px-5 py-2 rounded-full text-white shadow-lg hover:scale-105 transition-all ${accentColor}`}>Notify me</a>
+				</div>
+			</div>
+		</header>
+
+		<div class="flex-grow">
+			<slot />
+		</div>
+
+		<!-- FOOTER -->
+		<footer class="border-t border-white/10 mt-auto py-8 text-center text-white/40 text-xs">
+			<p>© {new Date().getFullYear()} {name}. All rights reserved. Powered by RMG Technologies.</p>
+		</footer>
 	</body>
 </html>

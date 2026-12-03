@@ -1,6 +1,6 @@
 ---
-import StudioPage from '../components/StudioPage.astro';
-// ✏️ EDIT ME: all the text, game slots and colours for this page live in this one object.
+import StudioPage from '../../components/StudioPage.astro';
+
 const s = {
 	name: 'ReezGames',
 	icon: '/brands/reezgames-icon.svg',
@@ -39,4 +39,4 @@ const s = {
 	}
 };
 ---
-<StudioPage s={s} />
+<StudioPage s={s} basePath="/reezgames" />

@@ -1,0 +1,141 @@
+---
+import '../styles/global.css';
+export const prerender = false;
+---
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Community Feedback | RMG Gaming</title>
+	</head>
+	<body class="antialiased font-sans text-white min-h-screen flex flex-col" id="main-body">
+		
+		<!-- Header -->
+		<header class="sticky top-0 z-50 backdrop-blur-md border-b border-white/10 bg-black/40">
+			<div class="max-w-4xl mx-auto px-5 py-3 flex items-center justify-between">
+				<a href="/" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+					<div id="header-icon" class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold">
+						<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+					</div>
+					<span class="font-extrabold tracking-tight text-xl text-white" id="studio-name">Loading...</span>
+				</a>
+				<a href="/" class="text-sm font-bold text-white/50 hover:text-white transition-colors">Back to RMG</a>
+			</div>
+		</header>
+
+		<!-- Main Content -->
+		<main class="flex-grow max-w-4xl w-full mx-auto px-5 py-12">
+			<div class="text-center mb-12">
+				<h1 class="text-4xl md:text-5xl font-black mb-4 uppercase tracking-tighter">Community Feedback</h1>
+				<p class="text-white/60 text-lg">Post your ideas, report bugs, or just say hi to the devs.</p>
+			</div>
+			
+			<!-- Post Box -->
+			<div id="post-box" class="bg-white/5 border rounded-2xl p-6 mb-8 shadow-lg">
+				<div class="flex gap-4">
+					<div id="user-avatar" class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold shrink-0">YOU</div>
+					<div class="flex-1">
+						<textarea id="post-input" rows="3" class="w-full bg-transparent border-none text-white placeholder-white/40 focus:ring-0 resize-none outline-none text-lg" placeholder="What's on your mind?"></textarea>
+					</div>
+				</div>
+				<div class="flex justify-between items-center mt-4 pt-4 border-t border-white/10">
+					<div class="flex gap-2"></div>
+					<button id="post-btn" class="text-white font-bold px-6 py-2 rounded-full transition-colors disabled:opacity-50">Post</button>
+				</div>
+			</div>
+
+			<!-- Feed -->
+			<div id="feed" class="space-y-4">
+				<!-- Post 1 -->
+				<div class="bg-white/5 border border-white/10 rounded-2xl p-6 transition-all hover:border-white/20">
+					<div class="flex items-start gap-4">
+						<div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white font-bold text-lg shrink-0">S</div>
+						<div class="flex-1">
+							<div class="flex items-center gap-2 mb-1">
+								<h3 class="text-white font-bold">ShadowStrike</h3>
+								<span class="text-xs text-white/40">@shadow_99 · 2h ago</span>
+								<span id="dev-badge-1" class="text-[10px] px-2 py-0.5 rounded font-bold uppercase text-white">Dev</span>
+							</div>
+							<p class="text-white/80">The new update is insane! The new UI is so satisfying. Great job team 🔥</p>
+							<div class="flex items-center gap-6 mt-4">
+								<button class="flex items-center gap-2 text-white/50 hover:text-emerald-400 transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg><span class="text-sm font-bold">24</span></button>
+								<button class="flex items-center gap-2 text-white/50 hover:text-blue-400 transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg><span class="text-sm font-bold">4</span></button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</main>
+
+				<script>
+			// 1. Read the URL parameter
+			const params = new URLSearchParams(window.location.search);
+			const studio = params.get('studio');
+			const isReez = studio === 'reez';
+
+			// 2. Setup Theme Colors
+			const accent = isReez ? '#d946ef' : '#f97316';
+			const bg = isReez ? '#0d0716' : '#07091a';
+			const glow = isReez ? 'rgba(217,70,239,0.2)' : 'rgba(249,115,22,0.2)';
+
+			// 3. Apply to Elements safely (The ! tells TypeScript the element exists)
+			document.body.style.background = bg;
+			document.getElementById('studio-name')!.innerText = isReez ? 'ReezGames' : 'ClutchCo';
+			document.title = `Feedback | ${isReez ? 'ReezGames' : 'ClutchCo'}`;
+			
+			const headerIcon = document.getElementById('header-icon')!;
+			headerIcon.style.background = accent;
+
+			const postBox = document.getElementById('post-box')!;
+			postBox.style.borderColor = accent;
+			postBox.style.boxShadow = `0 10px 40px ${glow}`;
+
+			const userAvatar = document.getElementById('user-avatar')!;
+			userAvatar.style.background = accent;
+
+			const postBtn = document.getElementById('post-btn')! as HTMLButtonElement;
+			postBtn.style.background = accent;
+
+			const devBadge = document.getElementById('dev-badge-1')!;
+			devBadge.style.background = accent;
+
+			// 4. Posting Logic
+			const postInput = document.getElementById('post-input')! as HTMLTextAreaElement;
+			const feed = document.getElementById('feed')!;
+
+			postBtn.onclick = () => {
+				const text = postInput.value.trim();
+				if (!text) return;
+
+				postBtn.innerText = "Posting...";
+				postBtn.disabled = true;
+
+				setTimeout(() => {
+					const newPost = document.createElement('div');
+					newPost.className = 'bg-white/5 border rounded-2xl p-6 transition-all';
+					newPost.style.borderColor = accent;
+					newPost.innerHTML = `
+						<div class="flex items-start gap-4">
+							<div class="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shrink-0" style="background: ${accent};">YOU</div>
+							<div class="flex-1">
+								<div class="flex items-center gap-2 mb-1">
+									<h3 class="text-white font-bold">You</h3>
+									<span class="text-xs text-white/40">Just now</span>
+								</div>
+								<p class="text-white/80">${text}</p>
+								<div class="flex items-center gap-6 mt-4">
+									<button class="flex items-center gap-2 text-white/50 hover:text-emerald-400 transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg><span class="text-sm font-bold">0</span></button>
+									<button class="flex items-center gap-2 text-white/50 hover:text-blue-400 transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg><span class="text-sm font-bold">0</span></button>
+								</div>
+							</div>
+						</div>
+					`;
+					feed.prepend(newPost);
+					postInput.value = '';
+					postBtn.innerText = "Post";
+					postBtn.disabled = false;
+				}, 500);
+			};
+		</script>
+	</body>
+</html>

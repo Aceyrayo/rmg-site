@@ -1,0 +1,19 @@
+---
+import StudioLayout from '../layouts/StudioLayout.astro';
+const { title, subtitle, icon, basePath, heroText } = Astro.props;
+---
+<StudioLayout title={title} icon={icon}>
+	<div class="min-h-screen bg-gradient-to-br from-[#0d0716] to-black py-16 px-5">
+		<div class="max-w-4xl mx-auto">
+			<div class="text-center mb-12">
+				<h1 class="text-4xl md:text-5xl font-black text-white mb-4 uppercase tracking-tighter">{heroText}</h1>
+				<p class="text-white/60 text-lg">{subtitle}</p>
+			</div>
+			
+			<!-- The main content area -->
+			<div class="bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-8 backdrop-blur-md">
+				<slot />
+			</div>
+		</div>
+	</div>
+</StudioLayout>

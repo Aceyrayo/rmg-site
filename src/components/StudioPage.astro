@@ -2,7 +2,12 @@
 // One template, two studios. Edit the config in reezgames.astro / clutchco.astro.
 import StudioLayout from '../layouts/StudioLayout.astro';
 
-// Define the type for the Game object
+const { s, basePath } = Astro.props; 
+const t = s.theme;
+const year = new Date().getFullYear();
+
+type Pillar = [string, string];
+type FAQ = [string, string];
 type Game = {
 	art: string;
 	title: string;
@@ -10,15 +15,8 @@ type Game = {
 	genre: string;
 	tags: string[];
 };
-
-type Pillar = [string, string];
-type FAQ = [string, string];
-
-const { s } = Astro.props;
-const t = s.theme;
-const year = new Date().getFullYear();
 ---
-<StudioLayout title={`${s.name} — Coming Soon`} description={s.description} icon={s.icon} themeColor={t.bg}>
+<StudioLayout title={`${s.name} — Coming Soon`} description={s.description} icon={s.icon} themeColor={t.bg} basePath={basePath}>
 <style>
 	@keyframes floaty { 0%,100% { transform: translateY(0) rotate(0) } 50% { transform: translateY(-14px) rotate(3deg) } }
 	@keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
@@ -27,21 +25,10 @@ const year = new Date().getFullYear();
 	.marquee { animation: marquee 28s linear infinite }
 	.shine { background-size: 200% auto; animation: shine 6s linear infinite }
 	.grid-bg { background-image: linear-gradient(var(--g) 1px, transparent 1px), linear-gradient(90deg, var(--g) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%) }
+	.scroll-margin { scroll-margin-top: 80px; }
 </style>
 
-<!-- NAV -->
-<header class="sticky top-0 z-40 backdrop-blur-md border-b border-white/10" style={`background:${t.bg}cc`}>
-	<div class="max-w-6xl mx-auto px-5 py-3 flex items-center justify-between">
-		<a href="#top" class="flex items-center gap-3"><img src={s.icon} alt={`${s.name} logo`} width="38" height="38" class="rounded-xl" /><span class="font-extrabold tracking-tight text-lg">{s.name}</span></a>
-		<nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-white/70">
-			<a href="#games" class="hover:text-white transition-colors">Games</a>
-			<a href="#about" class="hover:text-white transition-colors">About</a>
-			<a href="#partner" class="hover:text-white transition-colors">Partner</a>
-			<a href="#faq" class="hover:text-white transition-colors">FAQ</a>
-		</nav>
-		<a href="#notify" class={`text-sm font-bold px-5 py-2 rounded-full text-white transition-all ${t.btn}`}>Notify me</a>
-	</div>
-</header>
+
 
 <main id="top" class="relative overflow-hidden">
 	<!-- HERO -->
@@ -54,7 +41,7 @@ const year = new Date().getFullYear();
 			<div class={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 mb-6 text-xs font-bold tracking-[0.2em] uppercase ${t.chip}`}>
 				<span class={`w-2 h-2 rounded-full animate-pulse ${t.dot}`}></span> Coming Soon
 			</div>
-			<h1 class="text-5xl sm:text-7xl font-black tracking-tight leading-[1.05] mb-6">
+			<h1 class="text-5xl sm:text-7xl font-black tracking-tight leading-[1.05] mb-6 text-white">
 				{s.headA} <span class={`shine bg-gradient-to-r bg-clip-text text-transparent ${t.grad}`}>{s.headB}</span>{s.headC}
 			</h1>
 			<p class="text-lg sm:text-xl text-white/70 max-w-2xl mx-auto mb-10 leading-relaxed">{s.sub}</p>
@@ -78,18 +65,18 @@ const year = new Date().getFullYear();
 	</div>
 
 	<!-- GAMES -->
-	<section id="games" class="max-w-6xl mx-auto px-5 py-24">
-		<div class="text-center mb-14"><p class={`text-xs font-bold tracking-[0.25em] uppercase mb-3 ${t.link}`}>The lineup</p><h2 class="text-3xl sm:text-5xl font-black tracking-tight">First titles in development</h2><p class="text-white/60 mt-4 max-w-xl mx-auto">Names, trailers and release dates are announced here first. Join the waitlist so you never miss a reveal.</p></div>
+	<section id="games" class="scroll-margin max-w-6xl mx-auto px-5 py-24">
+		<div class="text-center mb-14"><p class={`text-xs font-bold tracking-[0.25em] uppercase mb-3 ${t.link}`}>The lineup</p><h2 class="text-3xl sm:text-5xl font-black tracking-tight text-white">First titles in development</h2><p class="text-white/60 mt-4 max-w-xl mx-auto">Names, trailers and release dates are announced here first. Join the waitlist so you never miss a reveal.</p></div>
 		<div class="grid md:grid-cols-3 gap-6">
 			{s.games.map((g: Game, i: number) => (
 				<article class="group relative rounded-3xl border border-white/10 overflow-hidden bg-white/[0.04] hover:-translate-y-2 transition-transform duration-300">
 					<div class={`relative h-56 bg-gradient-to-br ${g.art} flex items-center justify-center overflow-hidden`}>
 						<img src={s.icon} alt="" class="w-28 h-28 opacity-20 blur-[2px] group-hover:opacity-35 group-hover:scale-110 transition-all duration-500" />
-						<span class="absolute top-4 left-4 text-[10px] font-black tracking-widest uppercase bg-black/40 backdrop-blur px-3 py-1 rounded-full">Game {String(i + 1).padStart(2, '0')}</span>
-						<span class="absolute bottom-4 right-4 flex items-center gap-1.5 text-[10px] font-bold tracking-widest uppercase bg-black/50 backdrop-blur px-3 py-1 rounded-full"><svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>Locked</span>
+						<span class="absolute top-4 left-4 text-[10px] font-black tracking-widest uppercase bg-black/40 backdrop-blur px-3 py-1 rounded-full text-white">Game {String(i + 1).padStart(2, '0')}</span>
+						<span class="absolute bottom-4 right-4 flex items-center gap-1.5 text-[10px] font-bold tracking-widest uppercase bg-black/50 backdrop-blur px-3 py-1 rounded-full text-white"><svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>Locked</span>
 					</div>
 					<div class="p-6">
-						<h3 class="text-xl font-extrabold mb-1">{g.title}</h3>
+						<h3 class="text-xl font-extrabold mb-1 text-white">{g.title}</h3>
 						<p class="text-white/60 text-sm leading-relaxed mb-4">{g.blurb}</p>
 						<div class="flex flex-wrap gap-2">{[g.genre, ...g.tags].map(x => <span class={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${t.chip}`}>{x}</span>)}</div>
 					</div>
@@ -98,20 +85,34 @@ const year = new Date().getFullYear();
 		</div>
 	</section>
 
-	<!-- ABOUT / PILLARS -->
-	<section id="about" class="border-y border-white/10 bg-white/[0.02]">
-		<div class="max-w-6xl mx-auto px-5 py-24">
-			<div class="text-center mb-14"><p class={`text-xs font-bold tracking-[0.25em] uppercase mb-3 ${t.link}`}>What we stand for</p><h2 class="text-3xl sm:text-5xl font-black tracking-tight">{s.aboutTitle}</h2></div>
-			<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-				{s.pillars.map(([title, d]: Pillar, i: number) => (
-					<div class="rounded-2xl border border-white/10 bg-white/[0.04] p-6"><div class={`w-10 h-10 rounded-xl flex items-center justify-center font-black mb-4 text-white ${t.btn}`}>{i + 1}</div><h3 class="font-bold mb-2">{title}</h3><p class="text-sm text-white/60 leading-relaxed">{d}</p></div>
-				))}
+	<!-- ENTER THE ARCADE CTA -->
+	<section id="play" class="scroll-margin border-y border-white/10 bg-white/[0.02] py-24">
+		<div class="max-w-4xl mx-auto px-5">
+			<div class="relative rounded-[2rem] overflow-hidden group shadow-2xl">
+				<div class={`absolute inset-0 bg-gradient-to-r ${t.cta} opacity-90 transition-opacity group-hover:opacity-100`}></div>
+				<div class="relative z-10 p-10 sm:p-20 text-center">
+					<h2 class="text-4xl sm:text-6xl font-black text-white tracking-tight mb-4 uppercase drop-shadow-lg">Ready to Play?</h2>
+					<p class="text-white/90 text-lg mb-10 max-w-xl mx-auto font-medium">Enter the arcade to play our free web games, explore upcoming titles, and see what's new in the {s.name} universe.</p>
+					<a href={`${basePath}/games`} class="inline-block bg-white text-slate-900 font-black text-lg px-10 py-4 rounded-full shadow-2xl hover:scale-105 transition-transform duration-300">
+						ENTER THE LIBRARY →
+					</a>
+				</div>
 			</div>
 		</div>
 	</section>
 
+	<!-- ABOUT / PILLARS -->
+	<section id="about" class="scroll-margin max-w-6xl mx-auto px-5 py-24">
+		<div class="text-center mb-14"><p class={`text-xs font-bold tracking-[0.25em] uppercase mb-3 ${t.link}`}>What we stand for</p><h2 class="text-3xl sm:text-5xl font-black tracking-tight text-white">{s.aboutTitle}</h2></div>
+		<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+			{s.pillars.map(([title, d]: Pillar, i: number) => (
+				<div class="rounded-2xl border border-white/10 bg-white/[0.04] p-6"><div class={`w-10 h-10 rounded-xl flex items-center justify-center font-black mb-4 text-white ${t.btn}`}>{i + 1}</div><h3 class="font-bold mb-2 text-white">{title}</h3><p class="text-sm text-white/60 leading-relaxed">{d}</p></div>
+			))}
+		</div>
+	</section>
+
 	<!-- PARTNERSHIP -->
-	<section id="partner" class="max-w-5xl mx-auto px-5 py-24">
+	<section id="partner" class="scroll-margin max-w-5xl mx-auto px-5 py-24">
 		<div class="relative rounded-[2rem] border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-8 sm:p-14 overflow-hidden">
 			<div class={`absolute -bottom-24 -right-24 w-72 h-72 rounded-full blur-[90px] pointer-events-none ${t.glowA}`}></div>
 			<div class="relative flex flex-col md:flex-row items-center gap-10">
@@ -124,7 +125,7 @@ const year = new Date().getFullYear();
 				</div>
 				<div class="text-center md:text-left">
 					<p class={`text-xs font-bold tracking-[0.25em] uppercase mb-2 ${t.link}`}>In partnership with</p>
-					<h2 class="text-2xl sm:text-3xl font-black tracking-tight mb-3">RMG Technologies</h2>
+					<h2 class="text-2xl sm:text-3xl font-black tracking-tight mb-3 text-white">RMG Technologies</h2>
 					<p class="text-white/65 leading-relaxed mb-6">{s.partnerText}</p>
 					<a href="/" class="inline-flex items-center gap-2 text-sm font-bold bg-white text-slate-900 px-6 py-2.5 rounded-full hover:bg-white/90 transition-colors">Visit RMG Technologies <span aria-hidden="true">→</span></a>
 				</div>
@@ -133,9 +134,9 @@ const year = new Date().getFullYear();
 	</section>
 
 	<!-- WAITLIST CTA -->
-	<section id="notify" class="px-5 pb-24">
+	<section id="notify" class="scroll-margin px-5 pb-24">
 		<div class={`max-w-4xl mx-auto rounded-[2rem] p-10 sm:p-16 text-center bg-gradient-to-br ${t.cta}`}>
-			<h2 class="text-3xl sm:text-4xl font-black tracking-tight mb-3">Be first in line.</h2>
+			<h2 class="text-3xl sm:text-4xl font-black tracking-tight mb-3 text-white">Be first in line.</h2>
 			<p class="text-white/80 mb-8 max-w-lg mx-auto">Get launch news, early-access invites and behind-the-scenes updates from {s.name}. No spam — ever.</p>
 			<form class="waitlist-form max-w-md mx-auto" data-brand={s.name}>
 				<div class="flex flex-col sm:flex-row gap-3">
@@ -148,11 +149,11 @@ const year = new Date().getFullYear();
 	</section>
 
 	<!-- FAQ -->
-	<section id="faq" class="max-w-3xl mx-auto px-5 pb-24">
-		<h2 class="text-3xl font-black tracking-tight text-center mb-10">Questions</h2>
+	<section id="faq" class="scroll-margin max-w-3xl mx-auto px-5 pb-24">
+		<h2 class="text-3xl font-black tracking-tight text-center mb-10 text-white">Questions</h2>
 		<div class="rounded-2xl border border-white/10 divide-y divide-white/10 bg-white/[0.03]">
 			{s.faq.map(([q, a]: FAQ) => (
-				<details class="group p-6"><summary class="flex justify-between items-center cursor-pointer list-none font-semibold">{q}<span class="text-white/40 group-open:rotate-45 transition-transform text-2xl leading-none">+</span></summary><p class="text-white/60 text-sm leading-relaxed mt-3">{a}</p></details>
+				<details class="group p-6"><summary class="flex justify-between items-center cursor-pointer list-none font-semibold text-white">{q}<span class="text-white/40 group-open:rotate-45 transition-transform text-2xl leading-none">+</span></summary><p class="text-white/60 text-sm leading-relaxed mt-3">{a}</p></details>
 			))}
 		</div>
 	</section>
@@ -161,13 +162,13 @@ const year = new Date().getFullYear();
 <!-- FOOTER -->
 <footer class="border-t border-white/10">
 	<div class="max-w-6xl mx-auto px-5 py-12 grid md:grid-cols-3 gap-10 text-sm">
-		<div><div class="flex items-center gap-3 mb-3"><img src={s.icon} alt="" width="34" height="34" class="rounded-lg" /><span class="font-extrabold text-lg">{s.name}</span></div><p class="text-white/50 leading-relaxed max-w-xs">{s.tagline}</p></div>
+		<div><div class="flex items-center gap-3 mb-3"><img src={s.icon} alt="" width="34" height="34" class="rounded-lg" /><span class="font-extrabold text-lg text-white">{s.name}</span></div><p class="text-white/50 leading-relaxed max-w-xs">{s.tagline}</p></div>
 		<div>
-			<h4 class="font-bold mb-3">Also in the family</h4>
-			<a href={s.sister.href} class="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] p-3 transition-colors"><img src={s.sister.icon} alt="" width="40" height="40" class="rounded-lg" /><span><span class="block font-bold">{s.sister.name}</span><span class="text-xs text-white/50">Coming soon →</span></span></a>
+			<h4 class="font-bold mb-3 text-white">Also in the family</h4>
+			<a href={s.sister.href} class="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] p-3 transition-colors"><img src={s.sister.icon} alt="" width="40" height="40" class="rounded-lg" /><span><span class="block font-bold text-white">{s.sister.name}</span><span class="text-xs text-white/50">Coming soon →</span></span></a>
 		</div>
 		<div>
-			<h4 class="font-bold mb-3">Links</h4>
+			<h4 class="font-bold mb-3 text-white">Links</h4>
 			<ul class="space-y-2 text-white/60"><li><a href="/" class="hover:text-white">RMG Technologies</a></li><li><a href="/contact" class="hover:text-white">Contact</a></li><li><a href="/privacy" class="hover:text-white">Privacy Policy</a></li><li><a href="/terms" class="hover:text-white">Terms of Service</a></li></ul>
 		</div>
 	</div>
@@ -175,6 +176,7 @@ const year = new Date().getFullYear();
 </footer>
 
 <script is:inline define:vars={{ brand: s.name }}>
+	// --- WAITLIST LOGIC ---
 	document.querySelectorAll('.waitlist-form').forEach(form => {
 		const input = form.querySelector('input'), btn = form.querySelector('button'), msg = form.querySelector('.form-msg'), label = btn.textContent;
 		form.addEventListener('submit', async e => {
@@ -185,11 +187,6 @@ const year = new Date().getFullYear();
 			if (r.ok) input.value = '';
 			btn.disabled = false; btn.textContent = label;
 		});
-	});
-	// Show a social-proof line once there are enough sign-ups to look good
-	RMG.call('/api/waitlist/count?brand=' + encodeURIComponent(brand)).then(r => {
-		const el = document.querySelector('.join-count');
-		if (r.ok && r.data.count >= 10 && el) { el.textContent = 'Join ' + r.data.count.toLocaleString() + ' others already on the list'; el.classList.remove('hidden'); }
 	});
 </script>
 </StudioLayout>
