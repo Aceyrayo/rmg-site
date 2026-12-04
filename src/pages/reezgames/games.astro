@@ -57,47 +57,47 @@ const upcomingGames = [
 	icon="/brands/reezgames-icon.svg"
 	themeColor="#f8fafc"
 >
-	<div class="max-w-6xl mx-auto px-5 sm:px-8 py-12">
+	<div class="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
 
 		<!-- HEADER -->
-		<div class="text-center mb-12">
+		<div class="text-center mb-8 sm:mb-12">
 			<span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 mb-3">
 				3 Free Games Ready
 			</span>
-			<h1 class="text-4xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">
+			<h1 class="text-3xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">
 				The Game <span class="text-blue-600">Library</span>
 			</h1>
-			<p class="text-slate-600 text-lg max-w-xl mx-auto">
+			<p class="text-slate-600 text-sm sm:text-lg max-w-xl mx-auto">
 				Play free titles right in your browser with no sign-up required.
 			</p>
 		</div>
 
 		<!-- FREE PLAYABLE GAMES -->
-		<section id="playable" class="mb-14 scroll-mt-24">
-			<div class="flex items-center gap-3 mb-6">
-				<h2 class="text-xl sm:text-2xl font-black text-slate-950">Free &amp; Playable Now</h2>
-				<span class="px-3 py-0.5 rounded-full text-xs font-extrabold bg-slate-950 text-white">3 Games</span>
+		<section id="playable" class="mb-10 sm:mb-14 scroll-mt-24">
+			<div class="flex items-center gap-3 mb-5 sm:mb-6">
+				<h2 class="text-lg sm:text-2xl font-black text-slate-950">Free &amp; Playable Now</h2>
+				<span class="px-3 py-0.5 rounded-full text-xs font-extrabold bg-slate-950 text-white shrink-0">3 Games</span>
 				<div class="h-px bg-slate-200 flex-1"></div>
 			</div>
 
-			<div class="grid md:grid-cols-3 gap-6">
+			<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
 				{freeGames.map((g) => (
-					<article class="group flex flex-col justify-between rounded-3xl bg-white border border-slate-200 hover:border-blue-500 overflow-hidden shadow-sm hover:shadow-[0_14px_35px_rgba(37,99,235,0.12)] hover:-translate-y-1 transition-all duration-200">
+					<article class="group flex flex-col justify-between rounded-2xl sm:rounded-3xl bg-white border border-slate-200 hover:border-blue-500 overflow-hidden shadow-sm hover:shadow-[0_14px_35px_rgba(37,99,235,0.12)] transition-all duration-200">
 						<div>
-							<div class="relative h-40 bg-slate-950 overflow-hidden">
+							<div class="relative h-36 sm:h-40 bg-slate-950 overflow-hidden">
 								<img src={g.img} alt={g.title} class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-500" />
-								<div class="absolute top-3 left-3 flex items-center gap-2">
+								<div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
 									<span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-white/95 text-slate-950">{g.genre}</span>
 									<span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-blue-600 text-white">{g.tag}</span>
 								</div>
 							</div>
-							<div class="p-6">
-								<h3 class="text-2xl font-black text-slate-950 group-hover:text-blue-600 transition-colors mb-2">{g.title}</h3>
-								<p class="text-slate-600 text-sm leading-relaxed">{g.desc}</p>
+							<div class="p-5 sm:p-6">
+								<h3 class="text-xl sm:text-2xl font-black text-slate-950 group-hover:text-blue-600 transition-colors mb-2">{g.title}</h3>
+								<p class="text-slate-600 text-xs sm:text-sm leading-relaxed">{g.desc}</p>
 							</div>
 						</div>
-						<div class="px-6 pb-6">
-							<a href={g.href} class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-950 hover:bg-blue-600 text-white transition-colors">
+						<div class="px-5 sm:px-6 pb-5 sm:pb-6">
+							<a href={g.href} class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-950 hover:bg-blue-600 text-white transition-colors">
 								{g.cta}
 							</a>
 						</div>
@@ -107,83 +107,83 @@ const upcomingGames = [
 		</section>
 
 		<!-- PLAYABLE GAME #2: NEON REFLEX -->
-		<section id="reflex-arcade" class="mb-12 scroll-mt-24">
-			<div class="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm">
-				<div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+		<section id="reflex-arcade" class="mb-8 sm:mb-12 scroll-mt-24">
+			<div class="rounded-2xl sm:rounded-3xl bg-white border border-slate-200 p-4 sm:p-8 shadow-sm">
+				<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
 					<div>
 						<span class="text-xs font-black uppercase tracking-widest text-blue-600">Free Mini-Game #2</span>
-						<h2 class="text-2xl sm:text-3xl font-black text-slate-950">Neon Reflex</h2>
-						<p class="text-slate-600 text-sm">Click the active blue pad as many times as you can in 20 seconds.</p>
+						<h2 class="text-xl sm:text-3xl font-black text-slate-950">Neon Reflex</h2>
+						<p class="text-slate-600 text-xs sm:text-sm">Tap the active blue pad as many times as you can in 20 seconds.</p>
 					</div>
-					<div class="flex items-center gap-3">
-						<div class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-black text-slate-950">
+					<div class="flex flex-wrap items-center gap-2 sm:gap-3">
+						<div class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-black text-slate-950 tabular-nums">
 							Time: <span id="reflex-time" class="text-blue-600">20</span>s
 						</div>
-						<div class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-black text-slate-950">
+						<div class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-black text-slate-950 tabular-nums">
 							Hits: <span id="reflex-score" class="text-blue-600">0</span>
 						</div>
-						<button id="reflex-start" type="button" class="px-5 py-2 rounded-xl text-xs font-black uppercase bg-blue-600 hover:bg-slate-950 text-white transition-colors cursor-pointer">
+						<button id="reflex-start" type="button" class="flex-1 sm:flex-none px-4 sm:px-5 py-2 rounded-xl text-xs font-black uppercase bg-blue-600 hover:bg-slate-950 text-white transition-colors cursor-pointer">
 							Start Round
 						</button>
 					</div>
 				</div>
 
-				<div id="reflex-pad-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-3"></div>
+				<div id="reflex-pad-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 sm:gap-3"></div>
 			</div>
 		</section>
 
 		<!-- PLAYABLE GAME #3: COLOR BLITZ -->
-		<section id="blitz-arcade" class="mb-14 scroll-mt-24">
-			<div class="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm">
-				<div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+		<section id="blitz-arcade" class="mb-10 sm:mb-14 scroll-mt-24">
+			<div class="rounded-2xl sm:rounded-3xl bg-white border border-slate-200 p-4 sm:p-8 shadow-sm">
+				<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
 					<div>
 						<span class="text-xs font-black uppercase tracking-widest text-blue-600">Free Mini-Game #3</span>
-						<h2 class="text-2xl sm:text-3xl font-black text-slate-950">Color Blitz</h2>
-						<p class="text-slate-600 text-sm">Match the target color name before the 25-second timer runs out.</p>
+						<h2 class="text-xl sm:text-3xl font-black text-slate-950">Color Blitz</h2>
+						<p class="text-slate-600 text-xs sm:text-sm">Tap the matching color swatch before the 25-second timer runs out.</p>
 					</div>
-					<div class="flex items-center gap-3">
-						<div class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-black text-slate-950">
+					<div class="flex flex-wrap items-center gap-2 sm:gap-3">
+						<div class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-black text-slate-950 tabular-nums">
 							Time: <span id="blitz-time" class="text-blue-600">25</span>s
 						</div>
-						<div class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-black text-slate-950">
+						<div class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-black text-slate-950 tabular-nums">
 							Score: <span id="blitz-score" class="text-blue-600">0</span>
 						</div>
-						<button id="blitz-start" type="button" class="px-5 py-2 rounded-xl text-xs font-black uppercase bg-slate-950 hover:bg-blue-600 text-white transition-colors cursor-pointer">
+						<button id="blitz-start" type="button" class="flex-1 sm:flex-none px-4 sm:px-5 py-2 rounded-xl text-xs font-black uppercase bg-slate-950 hover:bg-blue-600 text-white transition-colors cursor-pointer">
 							Start Blitz
 						</button>
 					</div>
 				</div>
 
-				<div class="flex flex-col sm:flex-row items-center justify-between gap-6 rounded-2xl bg-slate-50 border border-slate-200 p-5">
+				<div class="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5">
 					<div class="text-center sm:text-left">
-						<p class="text-xs font-bold uppercase tracking-wider text-slate-500">Target Color</p>
-						<p id="blitz-target" class="text-2xl font-black text-slate-950 mt-0.5">Press Start Blitz</p>
+						<p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Target Color</p>
+						<p id="blitz-target" class="text-xl sm:text-2xl font-black text-slate-950 mt-0.5">Press Start Blitz</p>
 					</div>
-					<div id="blitz-choices" class="grid grid-cols-4 gap-3 w-full sm:w-auto"></div>
+					<div id="blitz-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 w-full sm:w-auto"></div>
 				</div>
 			</div>
 		</section>
 
 		<!-- UPCOMING -->
 		<section>
-			<div class="flex items-center gap-3 mb-6">
-				<h2 class="text-xl sm:text-2xl font-black text-slate-950">Coming to the Library</h2>
+			<div class="flex items-center gap-3 mb-5 sm:mb-6">
+				<h2 class="text-lg sm:text-2xl font-black text-slate-950">Coming to the Library</h2>
 				<div class="h-px bg-slate-200 flex-1"></div>
 			</div>
 
-			<div class="grid md:grid-cols-2 gap-6">
+			<div class="grid md:grid-cols-2 gap-5 sm:gap-6">
 				{upcomingGames.map((u) => (
-					<div class="rounded-3xl bg-white border border-slate-200 overflow-hidden shadow-sm flex flex-col sm:flex-row">
-						<div class="sm:w-2/5 h-44 sm:h-auto bg-slate-900">
+					<div class="rounded-2xl sm:rounded-3xl bg-white border border-slate-200 overflow-hidden shadow-sm flex flex-col sm:flex-row">
+						<div class="sm:w-2/5 h-40 sm:h-auto bg-slate-900 shrink-0">
 							<img src={u.img} alt={u.title} class="w-full h-full object-cover opacity-80" />
 						</div>
-						<div class="sm:w-3/5 p-6 flex flex-col justify-center">
-							<div class="flex items-center gap-2 mb-2">
+						<div class="sm:w-3/5 p-5 sm:p-6 flex flex-col justify-center">
+							<div class="flex flex-wrap items-center gap-2 mb-2">
 								<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-slate-100 text-slate-700 border border-slate-200">{u.genre}</span>
 								<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-blue-50 text-blue-700 border border-blue-200">{u.status}</span>
 							</div>
-							<h3 class="text-xl font-black text-slate-950 mb-1.5">{u.title}</h3>
-							<p class="text-slate-600 text-sm leading-relaxed">{u.desc}</p>
+							<h3 class="text-lg sm:text-xl font-black text-slate-950 mb-1.5">{u.title}</h3>
+							<p class="text-slate-600 text-xs sm:text-sm leading-relaxed">{u.desc}</p>
 						</div>
 					</div>
 				))}
@@ -193,7 +193,6 @@ const upcomingGames = [
 	</div>
 
 	<script is:inline>
-		// --- NEON REFLEX LOGIC ---
 		const padGrid = document.getElementById('reflex-pad-grid');
 		const reflexTimeEl = document.getElementById('reflex-time');
 		const reflexScoreEl = document.getElementById('reflex-score');
@@ -206,16 +205,16 @@ const upcomingGames = [
 				const btn = document.createElement('button');
 				btn.type = 'button';
 				const isTarget = reflexRunning && i === activePad;
-				btn.className = `h-20 rounded-2xl font-black text-xs uppercase border transition-all cursor-pointer ${
+				btn.className = `h-16 sm:h-20 rounded-xl sm:rounded-2xl font-black text-xs uppercase border transition-all cursor-pointer touch-manipulation ${
 					isTarget
-						? 'bg-blue-600 text-white border-blue-700 shadow-md scale-[1.03]'
-						: 'bg-slate-50 text-slate-400 border-slate-200 hover:border-slate-300'
+						? 'bg-blue-600 text-white border-blue-700 shadow-md scale-[1.02]'
+						: 'bg-slate-50 text-slate-500 border-slate-200 hover:border-slate-300'
 				}`;
-				btn.textContent = isTarget ? 'HIT!' : `Pad ${i + 1}`;
+				btn.textContent = isTarget ? 'TAP NOW!' : `Pad ${i + 1}`;
 				btn.onclick = () => {
 					if (!reflexRunning || i !== activePad) return;
 					reflexScore++;
-					reflexScoreEl.textContent = reflexScore;
+					reflexScoreEl.textContent = String(reflexScore);
 					let next = Math.floor(Math.random() * 6);
 					if (next === activePad) next = (activePad + 1) % 6;
 					activePad = next;
@@ -246,7 +245,6 @@ const upcomingGames = [
 		});
 		renderPads();
 
-		// --- COLOR BLITZ LOGIC ---
 		const palette = [
 			{ name: 'Cobalt Blue', hex: '#2563eb' },
 			{ name: 'Sky Cyan', hex: '#0284c7' },
@@ -268,7 +266,7 @@ const upcomingGames = [
 			shuffled.forEach((c) => {
 				const sw = document.createElement('button');
 				sw.type = 'button';
-				sw.className = 'h-14 w-full sm:w-14 rounded-2xl border-2 border-white shadow-sm hover:scale-105 transition-transform cursor-pointer';
+				sw.className = 'h-12 sm:h-14 w-full sm:w-16 rounded-xl sm:rounded-2xl border-2 border-white shadow-sm active:scale-95 hover:scale-105 transition-transform cursor-pointer touch-manipulation';
 				sw.style.backgroundColor = c.hex;
 				sw.setAttribute('aria-label', c.name);
 				sw.onclick = () => {

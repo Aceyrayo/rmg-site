@@ -9,21 +9,21 @@ const features = [
 ];
 ---
 <StudioLayout title="Reez Engine | ReezGames" description="Build mini-games with Reez Engine." icon="/brands/reezgames-icon.svg" themeColor="#f8fafc">
-  <div class="max-w-6xl mx-auto px-5 sm:px-8 py-12">
-    <div class="text-center max-w-2xl mx-auto mb-12">
-      <img src="/brands/reezgames-icon.svg" alt="Reez Engine" class="w-20 h-20 mx-auto rounded-2xl border border-slate-200 shadow-sm mb-5" />
+  <div class="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
+    <div class="text-center max-w-2xl mx-auto mb-9 sm:mb-12">
+      <img src="/brands/reezgames-icon.svg" alt="Reez Engine" class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-2xl border border-slate-200 shadow-sm mb-4 sm:mb-5" />
       <span class="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 mb-3">Creator Tools</span>
-      <h1 class="text-4xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">Reez <span class="text-blue-600">Engine</span></h1>
-      <p class="text-slate-600 text-lg mb-7">Fast browser game creation designed for bite-sized, replayable fun.</p>
-      <a href="/reezgames/games" class="inline-flex items-center px-7 py-3 rounded-2xl bg-slate-950 hover:bg-blue-600 text-white font-black text-sm transition-colors">
+      <h1 class="text-3xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">Reez <span class="text-blue-600">Engine</span></h1>
+      <p class="text-slate-600 text-sm sm:text-lg mb-6 sm:mb-7">Fast browser game creation designed for bite-sized, replayable fun.</p>
+      <a href="/reezgames/games" class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3 rounded-2xl bg-slate-950 hover:bg-blue-600 text-white font-black text-xs sm:text-sm transition-colors">
         Try Library Games →
       </a>
     </div>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
       {features.map((f) => (
-        <div class="bg-white border border-slate-200 hover:border-blue-500 rounded-3xl p-6 shadow-sm transition-colors">
-          <h2 class="text-lg font-black text-slate-950 mb-2">{f.title}</h2>
-          <p class="text-slate-600 text-sm leading-relaxed">{f.desc}</p>
+        <div class="bg-white border border-slate-200 hover:border-blue-500 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm transition-colors">
+          <h2 class="text-base sm:text-lg font-black text-slate-950 mb-1.5 sm:mb-2">{f.title}</h2>
+          <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">{f.desc}</p>
         </div>
       ))}
     </div>

@@ -2,38 +2,41 @@
 import StudioLayout from '../../layouts/StudioLayout.astro';
 ---
 <StudioLayout title="Leaderboards | ReezGames" description="Top Memory Match scores on ReezGames." icon="/brands/reezgames-icon.svg" themeColor="#f8fafc">
-  <div class="max-w-5xl mx-auto px-5 sm:px-8 py-12">
-    <div class="text-center mb-10">
+  <div class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
+    <div class="text-center mb-8 sm:mb-10">
       <span class="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 mb-3">
         Hall of Fame
       </span>
-      <h1 class="text-4xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">
+      <h1 class="text-3xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">
         Top <span class="text-blue-600">Players</span>
       </h1>
-      <p class="text-slate-600 text-lg max-w-xl mx-auto">
+      <p class="text-slate-600 text-sm sm:text-lg max-w-xl mx-auto">
         Fewer moves means a higher rank in Memory Match.
       </p>
     </div>
 
-    <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm overflow-x-auto">
-      <table class="w-full text-left border-collapse">
+    <div class="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-3 sm:p-7 shadow-sm overflow-x-auto">
+      <table class="w-full text-left border-collapse min-w-[300px]">
         <thead>
-          <tr class="border-b border-slate-200 text-xs font-black uppercase tracking-wider text-slate-500">
-            <th class="py-3.5 px-4">Rank</th>
-            <th class="py-3.5 px-4">Player</th>
-            <th class="py-3.5 px-4 text-right">Moves</th>
+          <tr class="border-b border-slate-200 text-[11px] sm:text-xs font-black uppercase tracking-wider text-slate-500">
+            <th class="py-3 px-2.5 sm:px-4">Rank</th>
+            <th class="py-3 px-2.5 sm:px-4">Player</th>
+            <th class="py-3 px-2.5 sm:px-4 text-right">Moves</th>
           </tr>
         </thead>
-        <tbody id="leaderboard-body" class="divide-y divide-slate-100"></tbody>
+        <tbody id="leaderboard-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
       </table>
     </div>
 
-    <div class="mt-7 flex flex-col items-center gap-3">
-      <button id="refresh-lb" class="bg-slate-950 hover:bg-blue-600 text-white font-black py-3 px-7 rounded-2xl transition-colors cursor-pointer">
+    <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+      <button type="button" id="refresh-lb" class="w-full sm:w-auto bg-slate-950 hover:bg-blue-600 text-white font-black py-3 px-7 rounded-2xl text-xs sm:text-sm transition-colors cursor-pointer">
         Refresh Leaderboard
       </button>
-      <div id="lb-status" class="text-center text-slate-500 text-sm"></div>
+      <a href="/reezgames/play" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-black py-3 px-7 rounded-2xl text-xs sm:text-sm text-center transition-colors">
+        Play Memory Match →
+      </a>
     </div>
+    <div id="lb-status" class="mt-3 text-center text-slate-500 text-xs sm:text-sm"></div>
   </div>
 </StudioLayout>
 
@@ -41,6 +44,7 @@ import StudioLayout from '../../layouts/StudioLayout.astro';
   const body = document.getElementById('leaderboard-body');
   const status = document.getElementById('lb-status');
   const refreshBtn = document.getElementById('refresh-lb');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
   async function loadLeaderboard() {
     try {
@@ -53,18 +57,29 @@ import StudioLayout from '../../layouts/StudioLayout.astro';
         return;
       }
 
-      body.innerHTML = data.map((entry, i) => `
-        <tr class="hover:bg-blue-50/50 transition-colors">
-          <td class="py-4 px-4 font-black ${i === 0 ? 'text-blue-600' : 'text-slate-950'}">#${entry.rank}</td>
-          <td class="py-4 px-4 text-slate-950 font-bold flex items-center gap-3">
-            <div class="w-8 h-8 rounded-xl bg-slate-950 text-white flex items-center justify-center text-xs font-black">
-              ${entry.player_name.charAt(0).toUpperCase()}
-            </div>
-            <span>${entry.player_name}</span>
-          </td>
-          <td class="py-4 px-4 text-right font-mono font-bold text-blue-600">${entry.score} moves</td>
-        </tr>
-      `).join('');
+      if (!data.length) {
+        body.innerHTML = '<tr><td colspan="3" class="py-6 px-4 text-center text-slate-500">No scores recorded yet. Play a round to claim #1!</td></tr>';
+        status.textContent = '0 scores recorded.';
+        return;
+      }
+
+      body.innerHTML = data.map((entry, i) => {
+        const pname = String(entry.player_name || 'Player');
+        return `
+          <tr class="hover:bg-blue-50/50 transition-colors">
+            <td class="py-3.5 px-2.5 sm:px-4 font-black whitespace-nowrap ${i === 0 ? 'text-blue-600' : 'text-slate-950'}">#${esc(entry.rank)}</td>
+            <td class="py-3.5 px-2.5 sm:px-4 text-slate-950 font-bold">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-950 text-white flex items-center justify-center text-xs font-black shrink-0">
+                  ${esc(pname.charAt(0).toUpperCase())}
+                </div>
+                <span class="truncate">${esc(pname)}</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-2.5 sm:px-4 text-right font-mono font-bold text-blue-600 whitespace-nowrap">${esc(entry.score)} moves</td>
+          </tr>
+        `;
+      }).join('');
 
       status.textContent = `Showing ${data.length} top scores for Memory Match.`;
     } catch (e) {

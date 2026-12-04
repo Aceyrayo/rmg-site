@@ -13,28 +13,28 @@ const items = [
 ];
 ---
 <StudioLayout title="Store | ReezGames" description="Cosmetics and goodies from ReezGames." icon="/brands/reezgames-icon.svg" themeColor="#f8fafc">
-  <div class="max-w-6xl mx-auto px-5 sm:px-8 py-12">
-    <div class="text-center mb-10">
+  <div class="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
+    <div class="text-center mb-8 sm:mb-10">
       <span class="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 mb-3">
         Extras &amp; Perks
       </span>
-      <h1 class="text-4xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">
+      <h1 class="text-3xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">
         The <span class="text-blue-600">Store</span>
       </h1>
-      <p class="text-slate-600 text-lg max-w-xl mx-auto">Optional cosmetics and fan items — all core games stay free to play.</p>
+      <p class="text-slate-600 text-sm sm:text-lg max-w-xl mx-auto">Optional cosmetics and fan items — all core games stay free to play.</p>
     </div>
 
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
       {items.map((item) => (
-        <article class="flex flex-col justify-between bg-white border border-slate-200 hover:border-blue-500 rounded-3xl p-6 text-center shadow-sm transition-all">
+        <article class="flex flex-col justify-between bg-white border border-slate-200 hover:border-blue-500 rounded-2xl sm:rounded-3xl p-5 sm:p-6 text-center shadow-sm transition-all">
           <div>
-            <div class="w-16 h-16 mx-auto bg-blue-50 border border-blue-100 rounded-2xl flex items-center justify-center mb-4 text-3xl">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 mx-auto bg-blue-50 border border-blue-100 rounded-2xl flex items-center justify-center mb-3.5 sm:mb-4 text-2xl sm:text-3xl">
               {item.icon}
             </div>
-            <h2 class="text-lg font-black text-slate-950 mb-2">{item.name}</h2>
-            <p class="text-slate-600 text-sm leading-relaxed mb-6">{item.desc}</p>
+            <h2 class="text-base sm:text-lg font-black text-slate-950 mb-1.5 sm:mb-2">{item.name}</h2>
+            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed mb-5 sm:mb-6">{item.desc}</p>
           </div>
-          <a href="/reezgames/games" class="inline-flex items-center justify-center bg-slate-950 hover:bg-blue-600 text-white font-black text-xs uppercase tracking-wider py-2.5 px-4 rounded-xl transition-colors">
+          <a href="/reezgames/games" class="w-full inline-flex items-center justify-center bg-slate-950 hover:bg-blue-600 text-white font-black text-xs uppercase tracking-wider py-2.5 px-4 rounded-xl transition-colors">
             Play Free Games →
           </a>
         </article>
