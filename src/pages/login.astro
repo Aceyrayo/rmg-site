@@ -4,7 +4,7 @@ import Layout from '../layouts/layout.astro';
 
 <Layout title="Login" hideChat>
 	<div class="flex min-h-screen bg-white">
-		
+
 		<!-- Left Side: Fixed Graphic & Branding -->
 		<div class="hidden lg:flex w-1/2 bg-slate-900 fixed h-screen left-0 top--5 p-12 flex-col justify-between overflow-hidden">
 			<div class="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-blue-900/20 to-slate-900 pointer-events-none"></div>
@@ -56,15 +56,15 @@ import Layout from '../layouts/layout.astro';
 						<input id="remember" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
 						<label for="remember" class="ml-2 text-sm text-slate-600">Remember me for 30 days</label>
 					</div>
-					
+
 					<button type="submit" id="submitBtn" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-4 rounded-lg transition-all shadow-md mt-4">
 						Sign In
 					</button>
-					
+
 					<p id="errorMsg" class="text-red-600 text-sm text-center hidden bg-red-50 py-2 rounded-lg border border-red-200"></p>
-					
+
 					<div class="text-center text-sm text-slate-500 mt-6 pt-6">
-						Don't have an account? <a href="/signup" class="text-slate-900 font-semibold hover:underline">Create an account</a>
+						Don't have an account? <a id="signupLink" href="/signup" class="text-slate-900 font-semibold hover:underline">Create an account</a>
 					</div>
 				</form>
 			</div>
@@ -72,32 +72,43 @@ import Layout from '../layouts/layout.astro';
 	</div>
 
 	<script is:inline>
-const g = id => document.getElementById(id);
-const form = g('loginForm'), submitBtn = g('submitBtn'), errorMsg = g('errorMsg');
-const rememberedUser = localStorage.getItem('rmg_remember_user');
-if (rememberedUser) { g('username').value = rememberedUser; g('remember').checked = true; }
-g('togglePassword').addEventListener('click', () => { const p = g('password'); p.type = p.type === 'password' ? 'text' : 'password'; });
-const fail = (msg, extra = '') => { errorMsg.innerHTML = ''; errorMsg.append(msg); if (extra) errorMsg.insertAdjacentHTML('beforeend', extra); errorMsg.classList.remove('hidden'); submitBtn.disabled = false; submitBtn.innerText = 'Sign In'; };
-const justVerified = new URLSearchParams(location.search).get('verified');
-if (justVerified) { errorMsg.className = 'text-emerald-700 text-sm text-center bg-emerald-50 py-2 rounded-lg border border-emerald-200'; errorMsg.innerText = 'Account verified — you can sign in now.'; }
-form.addEventListener('submit', async (e) => {
-	e.preventDefault();
-	submitBtn.disabled = true; submitBtn.innerText = 'Authenticating...';
-	errorMsg.className = 'text-red-600 text-sm text-center hidden bg-red-50 py-2 rounded-lg border border-red-200';
-	const body = new URLSearchParams({ username: g('username').value.trim(), password: g('password').value });
-	const r = await RMG.call('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() }, () => { submitBtn.innerText = 'Waking up secure server…'; });
-	if (!r.ok) return fail(r.message, r.status === 403 ? ' <a class="underline font-semibold" href="/verify">Enter your code</a>' : '');
-	const d = r.data;
-	localStorage.setItem('rmg_token', d.access_token); localStorage.setItem('rmg_role', d.role);
-	localStorage.setItem('rmg_name', d.first_name); localStorage.setItem('rmg_email', d.email);
-	if (g('remember').checked) localStorage.setItem('rmg_remember_user', g('username').value.trim()); else localStorage.removeItem('rmg_remember_user');
-	// A plan chosen on the pricing page becomes a plan request for our team
-	const plan = localStorage.getItem('rmg_plan'), goBiz = plan === 'bizmanager' && d.role !== 'admin';
-	if (plan && plan !== 'developer' && plan !== 'bizmanager' && d.role !== 'admin') {
-		try { await fetch(RMG.API + '/api/tickets', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + d.access_token }, body: JSON.stringify({ subject: 'Plan request: ' + plan, category: 'Billing Question', description: 'New account requesting the ' + plan + ' plan.' }) }); } catch (_) {}
-	}
-	localStorage.removeItem('rmg_plan');
-	window.location.href = d.role === 'admin' ? '/dashboard' : (goBiz ? '/biz' : '/portal');
-});
-</script>
+		const safeNext = (val) => (val && val.startsWith('/') && !val.startsWith('//')) ? val : null;
+		const nextTarget = safeNext(new URLSearchParams(location.search).get('next') || localStorage.getItem('rmg_next'));
+		if (nextTarget) {
+			document.getElementById('signupLink').href = '/signup?next=' + encodeURIComponent(nextTarget);
+		}
+
+		const g = id => document.getElementById(id);
+		const form = g('loginForm'), submitBtn = g('submitBtn'), errorMsg = g('errorMsg');
+		const rememberedUser = localStorage.getItem('rmg_remember_user');
+		if (rememberedUser) { g('username').value = rememberedUser; g('remember').checked = true; }
+		g('togglePassword').addEventListener('click', () => { const p = g('password'); p.type = p.type === 'password' ? 'text' : 'password'; });
+		const fail = (msg, extra = '') => { errorMsg.innerHTML = ''; errorMsg.append(msg); if (extra) errorMsg.insertAdjacentHTML('beforeend', extra); errorMsg.classList.remove('hidden'); submitBtn.disabled = false; submitBtn.innerText = 'Sign In'; };
+		const justVerified = new URLSearchParams(location.search).get('verified');
+		if (justVerified) { errorMsg.className = 'text-emerald-700 text-sm text-center bg-emerald-50 py-2 rounded-lg border border-emerald-200'; errorMsg.innerText = 'Account verified — you can sign in now.'; }
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			submitBtn.disabled = true; submitBtn.innerText = 'Authenticating...';
+			errorMsg.className = 'text-red-600 text-sm text-center hidden bg-red-50 py-2 rounded-lg border border-red-200';
+			const body = new URLSearchParams({ username: g('username').value.trim(), password: g('password').value });
+			const r = await RMG.call('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() }, () => { submitBtn.innerText = 'Waking up secure server…'; });
+			if (!r.ok) return fail(r.message, r.status === 403 ? ' <a class="underline font-semibold" href="/verify">Enter your code</a>' : '');
+			const d = r.data;
+			localStorage.setItem('rmg_token', d.access_token); localStorage.setItem('rmg_role', d.role);
+			localStorage.setItem('rmg_name', d.first_name); localStorage.setItem('rmg_email', d.email);
+			if (g('remember').checked) localStorage.setItem('rmg_remember_user', g('username').value.trim()); else localStorage.removeItem('rmg_remember_user');
+			// A plan chosen on the pricing page becomes a plan request for our team
+			const plan = localStorage.getItem('rmg_plan'), goBiz = plan === 'bizmanager' && d.role !== 'admin';
+			if (plan && plan !== 'developer' && plan !== 'bizmanager' && d.role !== 'admin') {
+				try { await fetch(RMG.API + '/api/tickets', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + d.access_token }, body: JSON.stringify({ subject: 'Plan request: ' + plan, category: 'Billing Question', description: 'New account requesting the ' + plan + ' plan.' }) }); } catch (_) {}
+			}
+			localStorage.removeItem('rmg_plan');
+			localStorage.removeItem('rmg_next');
+			if (nextTarget && d.role !== 'admin') {
+				window.location.href = nextTarget;
+			} else {
+				window.location.href = d.role === 'admin' ? '/dashboard' : (goBiz ? '/biz' : '/portal');
+			}
+		});
+	</script>
 </Layout>

@@ -4,7 +4,7 @@ import Layout from '../layouts/layout.astro';
 
 <Layout title="Register" hideChat>
 	<div class="flex min-h-screen bg-white">
-		
+
 		<!-- Left Side: Fixed Graphic & Branding -->
 		<div class="hidden lg:flex w-1/2 bg-slate-900 fixed h-screen left-0 top-2 p-12 flex-col justify-between overflow-hidden">
 			<div class="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-slate-800/50 to-slate-900 pointer-events-none"></div>
@@ -18,7 +18,7 @@ import Layout from '../layouts/layout.astro';
 			<div class="relative z-10">
 				<h1 class="text-5xl font-bold text-white mb-6 leading-tight tracking-tight">Join the elite.</h1>
 				<p class="text-slate-400 text-lg max-w-md mb-8">Get access to high-performance trading APIs, military-grade security protocols, and dedicated support.</p>
-				
+
 				<ul class="space-y-4 text-sm text-slate-300">
 					<li class="flex items-center gap-3"><span class="text-emerald-500 font-bold">✓</span> 99.99% Uptime SLA</li>
 					<li class="flex items-center gap-3"><span class="text-emerald-500 font-bold">✓</span> End-to-end encryption</li>
@@ -40,7 +40,7 @@ import Layout from '../layouts/layout.astro';
 				</div>
 
 				<div id="planBanner" class="hidden mb-6 rounded-lg border border-blue-200 bg-blue-50 text-blue-800 text-sm px-4 py-3"></div>
-<form id="signupForm" class="space-y-5">
+				<form id="signupForm" class="space-y-5">
 					<div class="grid grid-cols-2 gap-5">
 						<div>
 							<label class="block text-sm font-semibold text-slate-700 mb-1">First Name</label>
@@ -100,15 +100,15 @@ import Layout from '../layouts/layout.astro';
 						<input id="terms" type="checkbox" required class="mt-1 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
 						<label for="terms" class="ml-2 text-sm text-slate-600">I agree to the <a href="/terms" target="_blank" class="text-blue-600 font-semibold hover:underline">Terms of Service</a> and <a href="/privacy" target="_blank" class="text-blue-600 font-semibold hover:underline">Privacy Policy</a>.</label>
 					</div>
-					
+
 					<button type="submit" id="submitBtn" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-4 rounded-lg transition-all shadow-md mt-4">
 						Register Account
 					</button>
-					
+
 					<p id="errorMsg" class="text-red-600 text-sm text-center hidden bg-red-50 py-2 rounded-lg border border-red-200"></p>
-					
+
 					<div class="text-center text-sm text-slate-500 mt-4">
-						Already have an account? <a href="/login" class="text-slate-900 font-semibold hover:underline">Log in</a>
+						Already have an account? <a id="loginLink" href="/login" class="text-slate-900 font-semibold hover:underline">Log in</a>
 					</div>
 				</form>
 			</div>
@@ -116,6 +116,13 @@ import Layout from '../layouts/layout.astro';
 	</div>
 
 	<script is:inline>
+		const safeNext = (val) => (val && val.startsWith('/') && !val.startsWith('//')) ? val : null;
+		const nextParam = safeNext(new URLSearchParams(location.search).get('next'));
+		if (nextParam) {
+			localStorage.setItem('rmg_next', nextParam);
+			document.getElementById('loginLink').href = '/login?next=' + encodeURIComponent(nextParam);
+		}
+
 		const togglePassword = document.getElementById('togglePassword');
 		const passwordInput = document.getElementById('password');
 		togglePassword.addEventListener('click', () => {
@@ -127,9 +134,9 @@ import Layout from '../layouts/layout.astro';
 			const val = passwordInput.value;
 			const bars = [document.getElementById('bar1'), document.getElementById('bar2'), document.getElementById('bar3'), document.getElementById('bar4')];
 			const text = document.getElementById('strengthText');
-			
+
 			bars.forEach(bar => { bar.className = 'flex-1 bg-slate-200 rounded'; });
-			
+
 			let strength = 0;
 			if (val.length >= 8) strength++;
 			if (val.match(/[A-Z]/)) strength++;
@@ -158,31 +165,32 @@ import Layout from '../layouts/layout.astro';
 		}
 
 		const form = document.getElementById('signupForm');
-const submitBtn = document.getElementById('submitBtn');
-const errorMsg = document.getElementById('errorMsg');
-const PLANS = { developer: 'Developer (free)', professional: 'Professional — $99/mo', enterprise: 'Enterprise — custom', bizmanager: 'BizManager — 14-day free trial' };
-const wanted = new URLSearchParams(location.search).get('plan');
-if (wanted && PLANS[wanted]) {
-	localStorage.setItem('rmg_plan', wanted);
-	const b = document.getElementById('planBanner'); b.innerHTML = 'You are signing up for the <b>' + PLANS[wanted] + '</b> plan. Our team will confirm it once your account is verified.'; b.classList.remove('hidden');
-}
-const fail = (msg) => { errorMsg.innerText = msg; errorMsg.classList.remove('hidden'); submitBtn.disabled = false; submitBtn.innerText = 'Register Account'; };
-form.addEventListener('submit', async (e) => {
-	e.preventDefault();
-	errorMsg.classList.add('hidden');
-	const pw = document.getElementById('password').value;
-	if (pw.length < 8) return fail('Password must be at least 8 characters.');
-	submitBtn.disabled = true; submitBtn.innerText = 'Processing...';
-	const payload = {
-		first_name: document.getElementById('first_name').value.trim(), last_name: document.getElementById('last_name').value.trim(),
-		company_name: document.getElementById('company_name').value.trim(), job_title: document.getElementById('job_title').value.trim(),
-		email: document.getElementById('email').value.trim(), phone: document.getElementById('phone').value.trim(),
-		username: document.getElementById('username').value.trim(), password: pw
-	};
-	const r = await RMG.call('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }, () => { submitBtn.innerText = 'Waking up secure server…'; });
-	if (!r.ok) return fail(r.message);
-	localStorage.setItem('verify_email', payload.email);
-	window.location.href = '/verify';
-});
-</script>
+		const submitBtn = document.getElementById('submitBtn');
+		const errorMsg = document.getElementById('errorMsg');
+		const PLANS = { developer: 'Developer (free)', professional: 'Professional — $99/mo', enterprise: 'Enterprise — custom', bizmanager: 'BizManager — 14-day free trial' };
+		const wanted = new URLSearchParams(location.search).get('plan');
+		if (wanted && PLANS[wanted]) {
+			localStorage.setItem('rmg_plan', wanted);
+			const b = document.getElementById('planBanner'); b.innerHTML = 'You are signing up for the <b>' + PLANS[wanted] + '</b> plan. Our team will confirm it once your account is verified.'; b.classList.remove('hidden');
+		}
+		const fail = (msg) => { errorMsg.innerText = msg; errorMsg.classList.remove('hidden'); submitBtn.disabled = false; submitBtn.innerText = 'Register Account'; };
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			errorMsg.classList.add('hidden');
+			const pw = document.getElementById('password').value;
+			if (pw.length < 8) return fail('Password must be at least 8 characters.');
+			submitBtn.disabled = true; submitBtn.innerText = 'Processing...';
+			const payload = {
+				first_name: document.getElementById('first_name').value.trim(), last_name: document.getElementById('last_name').value.trim(),
+				company_name: document.getElementById('company_name').value.trim(), job_title: document.getElementById('job_title').value.trim(),
+				email: document.getElementById('email').value.trim(), phone: document.getElementById('phone').value.trim(),
+				username: document.getElementById('username').value.trim(), password: pw
+			};
+			const r = await RMG.call('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }, () => { submitBtn.innerText = 'Waking up secure server…'; });
+			if (!r.ok) return fail(r.message);
+			localStorage.setItem('verify_email', payload.email);
+			const storedNext = safeNext(localStorage.getItem('rmg_next'));
+			window.location.href = storedNext ? '/verify?next=' + encodeURIComponent(storedNext) : '/verify';
+		});
+	</script>
 </Layout>
