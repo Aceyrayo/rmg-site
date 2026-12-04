@@ -6,136 +6,439 @@ export const prerender = false;
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Community Feedback | RMG Gaming</title>
+		<title>Community Feedback | RMG</title>
+		<script is:inline>
+			if (localStorage.getItem('rmg_theme') === 'dark' || (!('rmg_theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+				document.documentElement.classList.add('dark');
+			} else {
+				document.documentElement.classList.remove('dark');
+			}
+		</script>
 	</head>
-	<body class="antialiased font-sans text-white min-h-screen flex flex-col" id="main-body">
-		
-		<!-- Header -->
-		<header class="sticky top-0 z-50 backdrop-blur-md border-b border-white/10 bg-black/40">
-			<div class="max-w-4xl mx-auto px-5 py-3 flex items-center justify-between">
-				<a href="/" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
-					<div id="header-icon" class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold">
-						<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+	<body id="main-body" class="antialiased font-sans bg-slate-50 dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col selection:bg-blue-600 selection:text-white transition-colors duration-200">
+
+		<!-- TOP BAR -->
+		<header class="sticky top-0 z-50 pt-3 px-4 sm:px-6">
+			<div class="max-w-5xl mx-auto rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 py-3 shadow-sm flex items-center justify-between gap-4">
+				<div class="flex items-center gap-3 min-w-0">
+					<div id="header-icon" class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold shadow-sm shrink-0 bg-blue-600">
+						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+						</svg>
 					</div>
-					<span class="font-extrabold tracking-tight text-xl text-white" id="studio-name">Loading...</span>
-				</a>
-				<a href="/" class="text-sm font-bold text-white/50 hover:text-white transition-colors">Back to RMG</a>
+					<div class="min-w-0">
+						<div class="flex items-center gap-2">
+							<span id="studio-name" class="font-extrabold tracking-tight text-base sm:text-lg text-slate-900 dark:text-white truncate">Community Hub</span>
+							<span id="studio-pill" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"></span>
+						</div>
+						<p class="text-xs text-slate-500 dark:text-slate-400 truncate">Live community threads &amp; dev notes</p>
+					</div>
+				</div>
+
+				<div class="flex items-center gap-2.5 shrink-0">
+					<span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60">
+						<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+						Live Feed
+					</span>
+					<a
+						id="backToPortalLink"
+						href="/portal"
+						class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition-all"
+					>
+						<span>← Back to Portal</span>
+					</a>
+				</div>
 			</div>
 		</header>
 
-		<!-- Main Content -->
-		<main class="flex-grow max-w-4xl w-full mx-auto px-5 py-12">
-			<div class="text-center mb-12">
-				<h1 class="text-4xl md:text-5xl font-black mb-4 uppercase tracking-tighter">Community Feedback</h1>
-				<p class="text-white/60 text-lg">Post your ideas, report bugs, or just say hi to the devs.</p>
-			</div>
-			
-			<!-- Post Box -->
-			<div id="post-box" class="bg-white/5 border rounded-2xl p-6 mb-8 shadow-lg">
-				<div class="flex gap-4">
-					<div id="user-avatar" class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold shrink-0">YOU</div>
-					<div class="flex-1">
-						<textarea id="post-input" rows="3" class="w-full bg-transparent border-none text-white placeholder-white/40 focus:ring-0 resize-none outline-none text-lg" placeholder="What's on your mind?"></textarea>
+		<!-- MAIN CONTENT -->
+		<main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+
+			<!-- HERO HEADER -->
+			<section class="rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+				<div class="space-y-2 max-w-2xl">
+					<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 text-[11px] font-bold uppercase tracking-wider">
+						<span>Live Discussion</span>
+					</div>
+					<h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+						Community Feedback
+					</h1>
+					<p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+						Share feature ideas, report issues, and jump into live replies from fellow players, creators, and the engineering team.
+					</p>
+				</div>
+
+				<div class="flex items-center gap-3 shrink-0">
+					<div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 px-4 py-3 text-center">
+						<p id="postCountStat" class="text-xl font-extrabold text-slate-900 dark:text-white">3</p>
+						<p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Posts</p>
+					</div>
+					<div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 px-4 py-3 text-center">
+						<p id="replyCountStat" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">6</p>
+						<p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Replies</p>
 					</div>
 				</div>
-				<div class="flex justify-between items-center mt-4 pt-4 border-t border-white/10">
-					<div class="flex gap-2"></div>
-					<button id="post-btn" class="text-white font-bold px-6 py-2 rounded-full transition-colors disabled:opacity-50">Post</button>
-				</div>
-			</div>
+			</section>
 
-			<!-- Feed -->
-			<div id="feed" class="space-y-4">
-				<!-- Post 1 -->
-				<div class="bg-white/5 border border-white/10 rounded-2xl p-6 transition-all hover:border-white/20">
-					<div class="flex items-start gap-4">
-						<div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white font-bold text-lg shrink-0">S</div>
-						<div class="flex-1">
-							<div class="flex items-center gap-2 mb-1">
-								<h3 class="text-white font-bold">ShadowStrike</h3>
-								<span class="text-xs text-white/40">@shadow_99 · 2h ago</span>
-								<span id="dev-badge-1" class="text-[10px] px-2 py-0.5 rounded font-bold uppercase text-white">Dev</span>
-							</div>
-							<p class="text-white/80">The new update is insane! The new UI is so satisfying. Great job team 🔥</p>
-							<div class="flex items-center gap-6 mt-4">
-								<button class="flex items-center gap-2 text-white/50 hover:text-emerald-400 transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg><span class="text-sm font-bold">24</span></button>
-								<button class="flex items-center gap-2 text-white/50 hover:text-blue-400 transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg><span class="text-sm font-bold">4</span></button>
+			<!-- COMPOSER CARD -->
+			<section id="post-box" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm space-y-4">
+				<div class="flex items-start gap-4">
+					<div id="user-avatar" class="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-extrabold text-sm shrink-0 shadow-sm bg-blue-600">
+						YOU
+					</div>
+					<div class="flex-1 space-y-3">
+						<div class="flex flex-wrap items-center justify-between gap-2">
+							<span id="composerAuthorLabel" class="text-xs font-bold text-slate-700 dark:text-slate-300">Posting as Member</span>
+							<div class="flex flex-wrap gap-1.5" id="topicPills">
+								<button type="button" data-topic="Idea" class="topic-btn px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white transition-all cursor-pointer">Idea</button>
+								<button type="button" data-topic="Bug" class="topic-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all cursor-pointer">Bug</button>
+								<button type="button" data-topic="Showcase" class="topic-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all cursor-pointer">Showcase</button>
+								<button type="button" data-topic="General" class="topic-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all cursor-pointer">General</button>
 							</div>
 						</div>
+						<textarea
+							id="post-input"
+							rows="3"
+							class="w-full rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 resize-none transition-all"
+							placeholder="Share feedback, suggest a feature, or ask the community..."
+						></textarea>
 					</div>
 				</div>
+
+				<div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+					<p class="text-xs text-slate-400">Comments and replies appear live in this feed.</p>
+					<button
+						id="post-btn"
+						type="button"
+						class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-white shadow-sm hover:-translate-y-0.5 transition-all cursor-pointer disabled:opacity-50 bg-blue-600 hover:bg-blue-500"
+					>
+						<span>Publish Post</span>
+						<span>→</span>
+					</button>
+				</div>
+			</section>
+
+			<!-- FILTER & SORT BAR -->
+			<div class="flex flex-wrap items-center justify-between gap-3 px-1">
+				<div class="flex flex-wrap items-center gap-2" id="filterBar">
+					<button type="button" data-filter="All" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 transition-all cursor-pointer">All</button>
+					<button type="button" data-filter="Idea" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 transition-all cursor-pointer">Ideas</button>
+					<button type="button" data-filter="Bug" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 transition-all cursor-pointer">Bugs</button>
+					<button type="button" data-filter="Showcase" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 transition-all cursor-pointer">Showcases</button>
+				</div>
+				<span class="text-xs font-medium text-slate-400">Click any thread's reply count to expand or add a comment</span>
 			</div>
+
+			<!-- LIVE FEED -->
+			<div id="feed" class="space-y-5"></div>
 		</main>
 
-				<script>
-			// 1. Read the URL parameter
-			const params = new URLSearchParams(window.location.search);
-			const studio = params.get('studio');
-			const isReez = studio === 'reez';
+		<script is:inline>
+			(function () {
+				const params = new URLSearchParams(window.location.search);
+				const studio = (params.get('studio') || '').toLowerCase();
+				const isReez = studio === 'reez';
+				const isClutch = studio === 'clutch';
 
-			// 2. Setup Theme Colors
-			const accent = isReez ? '#d946ef' : '#f97316';
-			const bg = isReez ? '#0d0716' : '#07091a';
-			const glow = isReez ? 'rgba(217,70,239,0.2)' : 'rgba(249,115,22,0.2)';
+				const accent = isReez ? '#d946ef' : isClutch ? '#ea580c' : '#2563eb';
+				const storedName = localStorage.getItem('rmg_name') || localStorage.getItem('rmg_gamer_tag') || 'You';
+				const initials = storedName.trim().slice(0, 2).toUpperCase() || 'YOU';
 
-			// 3. Apply to Elements safely (The ! tells TypeScript the element exists)
-			document.body.style.background = bg;
-			document.getElementById('studio-name')!.innerText = isReez ? 'ReezGames' : 'ClutchCo';
-			document.title = `Feedback | ${isReez ? 'ReezGames' : 'ClutchCo'}`;
-			
-			const headerIcon = document.getElementById('header-icon')!;
-			headerIcon.style.background = accent;
+				const studioNameEl = document.getElementById('studio-name');
+				const studioPillEl = document.getElementById('studio-pill');
+				const headerIconEl = document.getElementById('header-icon');
+				const userAvatarEl = document.getElementById('user-avatar');
+				const postBtnEl = document.getElementById('post-btn');
+				const authorLabelEl = document.getElementById('composerAuthorLabel');
+				const portalLinkEl = document.getElementById('backToPortalLink');
 
-			const postBox = document.getElementById('post-box')!;
-			postBox.style.borderColor = accent;
-			postBox.style.boxShadow = `0 10px 40px ${glow}`;
+				if (studioNameEl) {
+					studioNameEl.textContent = isReez ? 'ReezGames Feedback' : isClutch ? 'ClutchCo Feedback' : 'RMG Community Feedback';
+				}
+				if (studioPillEl && (isReez || isClutch)) {
+					studioPillEl.textContent = isReez ? 'ReezGames' : 'ClutchCo';
+					studioPillEl.classList.remove('hidden');
+				}
+				if (headerIconEl) headerIconEl.style.background = accent;
+				if (userAvatarEl) {
+					userAvatarEl.style.background = accent;
+					userAvatarEl.textContent = initials;
+				}
+				if (postBtnEl) postBtnEl.style.background = accent;
+				if (authorLabelEl) authorLabelEl.textContent = 'Posting as ' + storedName;
+				if (portalLinkEl && localStorage.getItem('rmg_role') === 'admin') {
+					portalLinkEl.href = '/dashboard';
+					portalLinkEl.innerHTML = '<span>← Back to Dashboard</span>';
+				}
+				document.title = `Community Feedback | ${isReez ? 'ReezGames' : isClutch ? 'ClutchCo' : 'RMG'}`;
 
-			const userAvatar = document.getElementById('user-avatar')!;
-			userAvatar.style.background = accent;
+				const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+					'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+				}[c]));
 
-			const postBtn = document.getElementById('post-btn')! as HTMLButtonElement;
-			postBtn.style.background = accent;
+				const storageKey = 'rmg_live_feedback_' + (studio || 'all');
+				const defaultPosts = [
+					{
+						id: 'p1',
+						author: 'ShadowStrike',
+						handle: '@shadow_99',
+						badge: 'Dev',
+						topic: 'Showcase',
+						time: '2h ago',
+						body: 'The rounded cards and live thread replies make browsing community ideas way easier. Drop your feature requests below and we will tag what is going into the next sprint.',
+						votes: 24,
+						voted: false,
+						openReplies: true,
+						replies: [
+							{ id: 'r1', author: 'PixelVanguard', time: '1h ago', text: 'Love how clean the layout is! Would also love a quick filter for engine builds.' },
+							{ id: 'r2', author: 'NeonBlade', time: '38m ago', text: 'Seconding this—being able to see live replies right under each post helps a lot.' }
+						]
+					},
+					{
+						id: 'p2',
+						author: 'Amina K.',
+						handle: '@amina_ops',
+						badge: 'Member',
+						topic: 'Idea',
+						time: '4h ago',
+						body: 'It would be great to pin release notes at the top of the feed whenever a new studio or workspace update ships.',
+						votes: 15,
+						voted: false,
+						openReplies: false,
+						replies: [
+							{ id: 'r3', author: 'ShadowStrike', time: '2h ago', text: 'Good call—we can add a pinned patch/release badge right above the feed.' }
+						]
+					}
+				];
 
-			const devBadge = document.getElementById('dev-badge-1')!;
-			devBadge.style.background = accent;
+				let posts;
+				try {
+					posts = JSON.parse(localStorage.getItem(storageKey) || 'null') || defaultPosts;
+				} catch (_) {
+					posts = defaultPosts;
+				}
 
-			// 4. Posting Logic
-			const postInput = document.getElementById('post-input')! as HTMLTextAreaElement;
-			const feed = document.getElementById('feed')!;
+				let selectedTopic = 'Idea';
+				let activeFilter = 'All';
 
-			postBtn.onclick = () => {
-				const text = postInput.value.trim();
-				if (!text) return;
+				const savePosts = () => {
+					try { localStorage.setItem(storageKey, JSON.stringify(posts)); } catch (_) {}
+				};
 
-				postBtn.innerText = "Posting...";
-				postBtn.disabled = true;
+				const updateStats = () => {
+					const postStat = document.getElementById('postCountStat');
+					const replyStat = document.getElementById('replyCountStat');
+					if (postStat) postStat.textContent = String(posts.length);
+					const totalReplies = posts.reduce((sum, p) => sum + (p.replies?.length || 0), 0);
+					if (replyStat) replyStat.textContent = String(totalReplies);
+				};
 
-				setTimeout(() => {
-					const newPost = document.createElement('div');
-					newPost.className = 'bg-white/5 border rounded-2xl p-6 transition-all';
-					newPost.style.borderColor = accent;
-					newPost.innerHTML = `
-						<div class="flex items-start gap-4">
-							<div class="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shrink-0" style="background: ${accent};">YOU</div>
-							<div class="flex-1">
-								<div class="flex items-center gap-2 mb-1">
-									<h3 class="text-white font-bold">You</h3>
-									<span class="text-xs text-white/40">Just now</span>
-								</div>
-								<p class="text-white/80">${text}</p>
-								<div class="flex items-center gap-6 mt-4">
-									<button class="flex items-center gap-2 text-white/50 hover:text-emerald-400 transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg><span class="text-sm font-bold">0</span></button>
-									<button class="flex items-center gap-2 text-white/50 hover:text-blue-400 transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg><span class="text-sm font-bold">0</span></button>
-								</div>
+				const topicBadgeClass = (topic) => {
+					if (topic === 'Bug') return 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-800/60';
+					if (topic === 'Showcase') return 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/60';
+					if (topic === 'General') return 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+					return 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200/80 dark:border-blue-800/60';
+				};
+
+				const renderFeed = () => {
+					updateStats();
+					const feedEl = document.getElementById('feed');
+					if (!feedEl) return;
+
+					const visible = activeFilter === 'All'
+						? posts
+						: posts.filter((p) => p.topic === activeFilter);
+
+					if (!visible.length) {
+						feedEl.innerHTML = `
+							<div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-10 text-center">
+								<p class="font-bold text-slate-900 dark:text-white">No posts in "${esc(activeFilter)}" yet</p>
+								<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Be the first to start a thread in this category.</p>
 							</div>
-						</div>
-					`;
-					feed.prepend(newPost);
-					postInput.value = '';
-					postBtn.innerText = "Post";
-					postBtn.disabled = false;
-				}, 500);
-			};
+						`;
+						return;
+					}
+
+					feedEl.innerHTML = visible.map((p) => {
+						const av = (p.author || 'U').trim().slice(0, 2).toUpperCase();
+						const repliesHtml = (p.replies || []).map((r) => `
+							<div class="rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/90 px-4 py-3">
+								<div class="flex items-center justify-between gap-2 mb-1">
+									<span class="text-xs font-bold text-slate-900 dark:text-white">${esc(r.author)}</span>
+									<span class="text-[11px] text-slate-400">${esc(r.time)}</span>
+								</div>
+								<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${esc(r.text)}</p>
+							</div>
+						`).join('');
+
+						return `
+							<article class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-all space-y-4">
+								<div class="flex items-start gap-4">
+									<div class="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-extrabold text-xs shrink-0 shadow-sm" style="background:${accent}">
+										${esc(av)}
+									</div>
+									<div class="flex-1 min-w-0">
+										<div class="flex flex-wrap items-center gap-2 mb-1.5">
+											<h3 class="text-sm font-extrabold text-slate-900 dark:text-white">${esc(p.author)}</h3>
+											${p.handle ? `<span class="text-xs text-slate-400">${esc(p.handle)}</span>` : ''}
+											<span class="text-xs text-slate-400">· ${esc(p.time)}</span>
+											<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${topicBadgeClass(p.topic)}">${esc(p.topic)}</span>
+											${p.badge ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider text-white" style="background:${accent}">${esc(p.badge)}</span>` : ''}
+										</div>
+										<p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${esc(p.body)}</p>
+
+										<div class="flex items-center gap-4 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+											<button
+												type="button"
+												data-vote="${esc(p.id)}"
+												class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+													p.voted
+														? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+														: 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 hover:text-emerald-700'
+												}"
+											>
+												<span>▲</span>
+												<span>${p.votes}</span>
+											</button>
+
+											<button
+												type="button"
+												data-toggle-replies="${esc(p.id)}"
+												class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-blue-50 hover:text-blue-700 transition-all cursor-pointer"
+											>
+												<span>💬</span>
+												<span>${(p.replies || []).length} ${(p.replies || []).length === 1 ? 'Reply' : 'Replies'}</span>
+											</button>
+										</div>
+									</div>
+								</div>
+
+								<div class="${p.openReplies ? 'block' : 'hidden'} pl-0 sm:pl-14 space-y-3 pt-1">
+									<div class="space-y-2.5">${repliesHtml}</div>
+									<form data-reply-form="${esc(p.id)}" class="flex gap-2">
+										<input
+											type="text"
+											required
+											placeholder="Write a live reply..."
+											class="flex-1 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+										/>
+										<button
+											type="submit"
+											class="px-4 py-2 rounded-xl text-xs font-extrabold text-white transition-all cursor-pointer shrink-0"
+											style="background:${accent}"
+										>
+											Reply
+										</button>
+									</form>
+								</div>
+							</article>
+						`;
+					}).join('');
+				};
+
+				// Topic selection in composer
+				document.querySelectorAll('.topic-btn').forEach((btn) => {
+					btn.addEventListener('click', () => {
+						selectedTopic = btn.dataset.topic || 'Idea';
+						document.querySelectorAll('.topic-btn').forEach((b) => {
+							const active = b.dataset.topic === selectedTopic;
+							b.className = active
+								? 'topic-btn px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white transition-all cursor-pointer'
+								: 'topic-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all cursor-pointer';
+						});
+					});
+				});
+
+				// Category filter bar
+				document.querySelectorAll('.filter-btn').forEach((btn) => {
+					btn.addEventListener('click', () => {
+						activeFilter = btn.dataset.filter || 'All';
+						document.querySelectorAll('.filter-btn').forEach((b) => {
+							const active = b.dataset.filter === activeFilter;
+							b.className = active
+								? 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 transition-all cursor-pointer'
+								: 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 transition-all cursor-pointer';
+						});
+						renderFeed();
+					});
+				});
+
+				// Publish new post
+				const postInputEl = document.getElementById('post-input');
+				if (postBtnEl && postInputEl) {
+					postBtnEl.addEventListener('click', () => {
+						const text = postInputEl.value.trim();
+						if (!text) return;
+						postBtnEl.disabled = true;
+						posts.unshift({
+							id: 'p_' + Date.now(),
+							author: storedName,
+							handle: localStorage.getItem('rmg_gamer_tag') ? '@' + localStorage.getItem('rmg_gamer_tag') : '',
+							badge: '',
+							topic: selectedTopic,
+							time: 'Just now',
+							body: text,
+							votes: 1,
+							voted: true,
+							openReplies: true,
+							replies: []
+						});
+						savePosts();
+						postInputEl.value = '';
+						postBtnEl.disabled = false;
+						renderFeed();
+					});
+				}
+
+				// Delegated feed interactions: upvotes, reply drawer toggle, and adding replies
+				const feedContainer = document.getElementById('feed');
+				if (feedContainer) {
+					feedContainer.addEventListener('click', (e) => {
+						const voteBtn = e.target.closest('[data-vote]');
+						if (voteBtn) {
+							const post = posts.find((x) => x.id === voteBtn.dataset.vote);
+							if (!post) return;
+							post.voted = !post.voted;
+							post.votes += post.voted ? 1 : -1;
+							savePosts();
+							renderFeed();
+							return;
+						}
+
+						const toggleBtn = e.target.closest('[data-toggle-replies]');
+						if (toggleBtn) {
+							const post = posts.find((x) => x.id === toggleBtn.dataset.toggleReplies);
+							if (!post) return;
+							post.openReplies = !post.openReplies;
+							savePosts();
+							renderFeed();
+						}
+					});
+
+					feedContainer.addEventListener('submit', (e) => {
+						const form = e.target.closest('[data-reply-form]');
+						if (!form) return;
+						e.preventDefault();
+						const input = form.querySelector('input');
+						const replyText = input ? input.value.trim() : '';
+						if (!replyText) return;
+						const post = posts.find((x) => x.id === form.dataset.replyForm);
+						if (!post) return;
+						post.replies = post.replies || [];
+						post.replies.push({
+							id: 'r_' + Date.now(),
+							author: storedName,
+							time: 'Just now',
+							text: replyText
+						});
+						post.openReplies = true;
+						savePosts();
+						renderFeed();
+					});
+				}
+
+				renderFeed();
+			})();
 		</script>
 	</body>
 </html>
