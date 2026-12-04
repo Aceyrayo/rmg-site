@@ -1,46 +1,45 @@
 ---
 import BizLayout from '../../layouts/BizLayout.astro';
 ---
-<BizLayout title="Customers & Statements">
+<BizLayout title="Customers">
 	<div id="app" class="max-w-6xl mx-auto"></div>
 	<script is:inline>
 BIZ.ready.then(async () => {
- const app = document.getElementById('app'), g = id => document.getElementById(id); let all = [], view = [];
+ const app = document.getElementById('app'), g = id => document.getElementById(id);
+ let all = [], view = [], busy = false;
  const F = [
-  { k: 'name', l: 'Customer / Company Name', req: 1 },
-  { k: 'email', l: 'Billing Email', t: 'email' },
-  { k: 'phone', l: 'Phone Number' },
-  { k: 'address', l: 'Physical / Billing Address' },
-  { k: 'notes', l: 'Tax PIN / Credit Terms / Notes', t: 'textarea' }
+  { k: 'name', l: 'Name / company', req: 1 },
+  { k: 'email', l: 'Email', t: 'email' },
+  { k: 'phone', l: 'Phone' },
+  { k: 'address', l: 'Address' },
+  { k: 'notes', l: 'Notes', t: 'textarea' }
  ];
 
  app.innerHTML = pageHead(
-  'Customers & Accounts Receivable',
+  'Customers',
   '<span id="cnt"></span>',
-  '<button id="ex" class="btn">Export CSV</button>' + (BIZ.can('sell') ? '<button id="im" class="btn">Import CSV</button><button id="nw" class="btn btn-p">+ New Customer</button>' : '')
+  '<div class="flex flex-wrap gap-2"><button type="button" id="ex" class="btn">Export CSV</button>' + (BIZ.can('sell') ? '<button type="button" id="im" class="btn">Import CSV</button><button type="button" id="nw" class="btn btn-p">+ New customer</button>' : '') + '</div>'
  ) + `
-  <div class="card mt-6">
-   <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center gap-3">
-    <input id="q" class="inp sm:max-w-xs" placeholder="Search name, email, phone, PIN…">
-    <label class="flex items-center gap-2 text-sm font-medium"><input id="ow" type="checkbox"> Owing balance only</label>
+  <div class="card mt-6 overflow-hidden">
+   <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+    <input id="q" class="inp w-full sm:max-w-xs" placeholder="Search customers…">
+    <label class="flex items-center gap-2 text-sm cursor-pointer"><input id="ow" type="checkbox"> Owing money only</label>
    </div>
    <div id="tb" class="overflow-x-auto"></div>
   </div>`;
 
  const draw = () => {
-  const q = g('q').value.toLowerCase();
-  view = all.filter(c => (!g('ow').checked || c.balance > 0) && (c.name + ' ' + (c.email || '') + ' ' + (c.phone || '') + ' ' + (c.notes || '')).toLowerCase().includes(q));
-  g('cnt').textContent = `${view.length} accounts · ${fmt(all.reduce((s, c) => s + c.balance, 0))} total receivable`;
+  const q = g('q').value.trim().toLowerCase();
+  view = all.filter(c => (!g('ow').checked || numVal(c.balance) > 0) && ((c.name || '') + ' ' + (c.email || '') + ' ' + (c.phone || '')).toLowerCase().includes(q));
+  const owed = all.reduce((s, c) => s + numVal(c.balance), 0);
+  g('cnt').textContent = `${view.length} customers · ${fmt(owed)} owed to you`;
+
   table(g('tb'), [
-   { h: 'Account', f: c => `<b>${esc(c.name)}</b><div class="text-xs text-slate-500">${esc(c.email || '')} ${esc(c.phone || '')}</div>` },
-   { h: 'Total Billed', f: c => fmt(c.billed) },
-   { h: 'Balance Due', f: c => c.balance ? '<b class="text-amber-600">' + fmt(c.balance) + '</b>' : '<span class="text-slate-400">—</span>' },
-   { h: 'Docs', f: c => c.documents },
-   { h: '', f: c => `<div class="flex flex-wrap gap-1.5 justify-end">
-    <button class="btn !py-1 !px-2.5 !text-xs" data-s="${c.id}">Statement</button>
-    ${BIZ.can('sell') ? `<a class="btn !py-1 !px-2.5 !text-xs" href="/biz/pos?mode=invoice&customer=${c.id}">Invoice</a><button class="btn !py-1 !px-2.5 !text-xs" data-e="${c.id}">Edit</button>` : ''}
-    ${BIZ.can('void') ? `<button class="btn btn-d !py-1 !px-2.5 !text-xs" data-d="${c.id}">Delete</button>` : ''}
-   </div>` }
+   { h: 'Customer', f: c => `<b>${esc(c.name)}</b><div class="text-xs text-slate-500">${esc(c.email || '')}${c.email && c.phone ? ' · ' : ''}${esc(c.phone || '')}</div>` },
+   { h: 'Total billed', f: c => '<span class="tabular-nums">' + fmt(c.billed) + '</span>' },
+   { h: 'Owes', f: c => numVal(c.balance) > 0.004 ? '<b class="text-amber-600 tabular-nums">' + fmt(c.balance) + '</b>' : '—' },
+   { h: 'Documents', f: c => esc(c.documents ?? 0) },
+   { h: '', f: c => `<div class="flex flex-wrap gap-1 justify-end"><button type="button" class="btn" data-s="${c.id}">Statement</button>${BIZ.can('sell') ? `<a class="btn" href="/biz/pos?mode=invoice&customer=${encodeURIComponent(c.id)}">Invoice</a><button type="button" class="btn" data-e="${c.id}">Edit</button>` : ''}${BIZ.can('void') ? `<button type="button" class="btn btn-d" data-d="${c.id}">Delete</button>` : ''}</div>` }
   ], view);
  };
 
@@ -60,109 +59,133 @@ BIZ.ready.then(async () => {
   return rows;
  }
 
+ function printStatement(c, docs) {
+  const w = window.open('', '_blank');
+  if (!w) return toast('Allow pop-ups to print', true);
+  const b = BIZ.ws || {};
+  const activeDocs = (docs || []).filter(d => d.status !== 'Void');
+  const billed = activeDocs.reduce((s, d) => s + numVal(d.total), 0);
+  const paid = activeDocs.reduce((s, d) => s + numVal(d.paid), 0);
+  const balance = activeDocs.reduce((s, d) => s + numVal(d.balance), 0);
+  let run = 0;
+  const rowsHtml = (docs || []).map(d => {
+   const isVoid = d.status === 'Void';
+   const amt = isVoid ? 0 : numVal(d.total);
+   const pmt = isVoid ? 0 : numVal(d.paid);
+   run += (amt - pmt);
+   return `<tr class="${isVoid ? 'void' : ''}"><td>${esc(d.date)}</td><td class="mono">${esc(d.number)}</td><td>${esc(d.kind === 'invoice' ? 'Invoice' : 'Receipt')} · ${esc(d.status)}</td><td class="r">${amt.toFixed(2)}</td><td class="r">${pmt.toFixed(2)}</td><td class="r"><b>${run.toFixed(2)}</b></td></tr>`;
+  }).join('');
+
+  w.document.write(`<html><head><title>Statement · ${esc(c.name)}</title><style>*{box-sizing:border-box}body{font-family:system-ui,sans-serif;color:#0f172a;max-width:820px;margin:24px auto;padding:0 16px;font-size:13px}h1{margin:0;font-size:20px}table{width:100%;border-collapse:collapse;margin-top:16px}th{text-align:left;background:#0f172a;color:#fff;padding:7px 8px;font-size:11px;text-transform:uppercase}td{padding:7px 8px;border-bottom:1px solid #e2e8f0}.r{text-align:right}.mono{font-family:ui-monospace,monospace}.m{color:#64748b}.void td{color:#94a3b8;text-decoration:line-through}.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.box{border:1px solid #e2e8f0;border-radius:8px;padding:10px}.box b{display:block;font-size:16px;margin-top:4px}</style></head><body>
+   <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><h1>${esc(b.name || 'Business')}</h1><div class="m">${esc([b.address, b.phone, b.email].filter(Boolean).join(' · '))}</div></div><div style="text-align:right"><b>ACCOUNT STATEMENT</b><div class="m">Generated ${esc(today())}<br>Currency: ${esc(b.currency || '')}</div></div></div>
+   <div style="margin-top:16px"><b>Customer:</b> ${esc(c.name)}<div class="m">${esc([c.email, c.phone, c.address].filter(Boolean).join(' · '))}</div></div>
+   <div class="sum"><div class="box"><span class="m">Total Billed</span><b>${billed.toFixed(2)}</b></div><div class="box"><span class="m">Total Paid</span><b>${paid.toFixed(2)}</b></div><div class="box"><span class="m">Balance Due</span><b>${balance.toFixed(2)}</b></div></div>
+   <table><thead><tr><th>Date</th><th>Document</th><th>Type / Status</th><th class="r">Billed</th><th class="r">Paid</th><th class="r">Running Bal.</th></tr></thead><tbody>${rowsHtml || '<tr><td colspan="6" class="m">No documents recorded.</td></tr>'}</tbody></table>
+  </body></html>`);
+  w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+ }
+
  g('tb').onclick = async e => {
   const b = e.target.closest('button');
-  if (!b) return;
-  const id = b.dataset.s || b.dataset.e || b.dataset.d, c = all.find(x => x.id == id);
+  if (!b || busy) return;
+  const id = b.dataset.s || b.dataset.e || b.dataset.d;
+  const c = all.find(x => String(x.id) === String(id));
+  if (!c) return;
+  busy = true;
   try {
    if (b.dataset.e) {
-    const v = await ask('Edit Customer', F, c);
+    const v = await ask('Edit customer', F, c);
     if (!v) return;
     await bapi('/customers/' + id, bjson('PATCH', v));
-    BIZ.sec.log('EDIT_CUSTOMER', c.name);
     toast('Saved');
-    load();
+    await load();
    } else if (b.dataset.d) {
-    const sec = await BIZ.sec.confirmSensitive('Delete Customer Account', c.name);
-    if (!sec) return;
+    if (!confirm('Delete ' + c.name + '?')) return;
     await bapi('/customers/' + id, { method: 'DELETE' });
-    toast('Customer deleted');
-    load();
+    toast('Deleted');
+    await load();
    } else if (b.dataset.s) {
-    const docs = await bapi('/sales?customer_id=' + id);
-    const live = docs.filter(x => x.status !== 'Void');
-    const nowMs = Date.now();
-    const aging = { cur: 0, d30: 0, d60: 0, d90: 0 };
-    live.forEach(x => {
-     if (x.balance <= 0) return;
-     const refDate = x.due_date || x.date;
-     const age = Math.floor((nowMs - new Date(refDate).getTime()) / 864e5);
-     if (age <= 0) aging.cur += x.balance;
-     else if (age <= 30) aging.d30 += x.balance;
-     else if (age <= 60) aging.d60 += x.balance;
-     else aging.d90 += x.balance;
+    const docs = await bapi('/sales?customer_id=' + encodeURIComponent(id));
+    let run = 0;
+    const ledger = (docs || []).map(d => {
+     const isVoid = d.status === 'Void';
+     const netDelta = isVoid ? 0 : (numVal(d.total) - numVal(d.paid));
+     run += netDelta;
+     return { ...d, _running: run };
     });
 
     const d = document.createElement('dialog');
-    d.className = 'card p-0 w-[calc(100vw-1.5rem)] sm:w-full max-w-3xl mx-auto my-auto backdrop:bg-slate-950/70 text-slate-900 dark:text-slate-200 rounded-2xl overflow-hidden';
-    d.innerHTML = `<div class="p-5 sm:p-6 space-y-4 max-h-[88dvh] overflow-y-auto">
+    d.className = 'card p-0 w-[calc(100vw-1.5rem)] sm:w-full max-w-3xl mx-auto backdrop:bg-slate-900/60 text-slate-900 dark:text-slate-200 overflow-hidden';
+    d.innerHTML = `<div class="p-5 sm:p-6 space-y-4 max-h-[85dvh] overflow-y-auto">
      <div class="flex flex-wrap justify-between items-start gap-3">
       <div>
-       <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Account Statement</span>
-       <h2 class="font-extrabold text-lg sm:text-xl">${esc(c.name)}</h2>
-       <p class="text-xs text-slate-500">${esc(c.email || '')} ${c.phone ? '· ' + esc(c.phone) : ''}</p>
+       <h2 class="font-bold text-lg text-slate-900 dark:text-white">${esc(c.name)}</h2>
+       <p class="text-xs sm:text-sm text-slate-500">${esc([c.email, c.phone, c.address].filter(Boolean).join(' · ') || 'No contact details')}</p>
+       <p class="text-xs sm:text-sm text-slate-500 mt-1">Billed <b class="tabular-nums">${fmt(c.billed)}</b> · Owes <b class="text-amber-600 tabular-nums">${fmt(c.balance)}</b></p>
       </div>
-      <div class="flex gap-2">
-       <button class="btn !text-xs" data-csv>CSV</button>
-       <button class="btn btn-p !text-xs" data-pr>Print Statement</button>
-      </div>
+      <button type="button" class="btn" data-pr>Print statement</button>
      </div>
-
-     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><span class="text-slate-500 block">Current</span><b class="text-sm">${fmt(aging.cur)}</b></div>
-      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><span class="text-slate-500 block">1–30 Days</span><b class="text-sm text-amber-500">${fmt(aging.d30)}</b></div>
-      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><span class="text-slate-500 block">31–60 Days</span><b class="text-sm text-orange-500">${fmt(aging.d60)}</b></div>
-      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><span class="text-slate-500 block">60+ Days</span><b class="text-sm text-red-500">${fmt(aging.d90)}</b></div>
-     </div>
-
-     <div id="sx" class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl"></div>
-     <div class="flex justify-between items-center pt-2">
-      <span class="text-sm">Total Balance Due: <b class="text-base text-amber-600">${fmt(c.balance)}</b></span>
-      <button class="btn" data-x>Close</button>
-     </div>
+     <div id="sx" class="max-h-80 overflow-y-auto overflow-x-auto border border-slate-100 dark:border-slate-800 rounded-lg"></div>
+     <div class="flex justify-end"><button type="button" class="btn" data-x>Close</button></div>
     </div>`;
     document.body.appendChild(d);
     d.showModal();
     d.querySelector('[data-x]').onclick = () => { d.close(); d.remove(); };
+    d.querySelector('[data-pr]').onclick = () => printStatement(c, docs || []);
     table(d.querySelector('#sx'), [
-     { h: 'Doc #', f: s => '<span class="font-mono text-xs font-semibold">' + esc(s.number) + '</span>' },
-     { h: 'Date', f: s => esc(s.date) },
-     { h: 'Due', f: s => esc(s.due_date || '—') },
-     { h: 'Billed', f: s => fmt(s.total) },
-     { h: 'Paid', f: s => fmt(s.paid) },
-     { h: 'Balance', f: s => '<b>' + fmt(s.balance) + '</b>' },
-     { h: 'Status', f: s => docStatus(s) }
-    ], docs);
-    d.querySelector('[data-csv]').onclick = () => downloadCsv(`statement_${c.name.replace(/\W+/g, '_')}.csv`, docs.map(s => ({ number: s.number, date: s.date, due_date: s.due_date || '', total: s.total, paid: s.paid, balance: s.balance, status: s.status })));
-    d.querySelector('[data-pr]').onclick = () => printTable('Statement of Account · ' + c.name, ['number', 'date', 'due_date', 'total', 'paid', 'balance', 'status'], docs);
+     { h: 'Number', f: s => '<span class="font-mono text-xs whitespace-nowrap">' + esc(s.number) + '</span>' },
+     { h: 'Date', f: s => '<span class="whitespace-nowrap">' + esc(s.date) + '</span>' },
+     { h: 'Total', f: s => '<span class="tabular-nums">' + fmt(s.total) + '</span>' },
+     { h: 'Paid', f: s => '<span class="tabular-nums">' + fmt(s.paid) + '</span>' },
+     { h: 'Running Bal.', f: s => '<b class="tabular-nums">' + fmt(s._running) + '</b>' },
+     { h: '', f: s => docStatus(s) }
+    ], ledger);
    }
   } catch (err) { toast(err.message, true); }
+  finally { busy = false; }
  };
 
- if (g('nw')) {
-  g('nw').onclick = async () => { const v = await ask('New Customer', F); if (!v) return; try { await bapi('/customers', bjson('POST', v)); toast('Customer added'); load(); } catch (e) { toast(e.message, true); } };
+ if (BIZ.can('sell')) {
+  g('nw').onclick = async () => {
+   if (busy) return;
+   const v = await ask('New customer', F);
+   if (!v) return;
+   busy = true;
+   try { await bapi('/customers', bjson('POST', v)); toast('Customer added'); await load(); }
+   catch (e) { toast(e.message, true); }
+   finally { busy = false; }
+  };
+
   g('im').onclick = () => {
    const d = document.createElement('dialog');
-   d.className = 'card p-0 w-[calc(100vw-1.5rem)] sm:w-full max-w-lg mx-auto my-auto backdrop:bg-slate-950/70 text-slate-900 dark:text-slate-200 rounded-2xl';
-   d.innerHTML = `<div class="p-6 space-y-4"><h2 class="text-lg font-bold">Import Customers from CSV</h2><p class="text-sm text-slate-500">Columns: <code>name, email, phone, address, notes</code>.</p><a href="#" id="tpl" class="text-sm text-blue-500 hover:underline">Download sample CSV</a><input type="file" id="fl" accept=".csv,text/csv" class="inp"><p id="pv" class="text-sm text-slate-500"></p><div class="flex justify-end gap-2"><button class="btn" data-x>Cancel</button><button class="btn btn-p" id="go" disabled>Import</button></div></div>`;
-   document.body.appendChild(d); d.showModal(); let items = []; const close = () => { d.close(); d.remove(); }; d.querySelector('[data-x]').onclick = close;
-   d.querySelector('#tpl').onclick = e => {
-    e.preventDefault();
-    const sample = `name,email,phone,address,notes\n"Naivas Supermarket Ltd",procurement@naivas.co.ke,+254 711 082 000,"Mombasa Rd, Nairobi","PIN: P051123456A · 30-day LPO terms"\n"Artcaffe Coffee & Bakery",purchasing@artcaffe.co.ke,+254 701 222 333,"Westlands, Nairobi","Monthly bulk supply"\n`;
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([sample], { type: 'text/csv' })); a.download = 'customers-template.csv'; a.click();
-   };
+   d.className = 'card p-0 w-[calc(100vw-1.5rem)] sm:w-full max-w-lg mx-auto backdrop:bg-slate-900/60 text-slate-900 dark:text-slate-200 overflow-hidden';
+   d.innerHTML = `<div class="p-5 sm:p-6 space-y-4"><h2 class="text-lg font-bold">Import customers from CSV</h2><p class="text-sm text-slate-500">Columns: <code>name, email, phone, address, notes</code>. Only <b>name</b> is required.</p><input type="file" id="fl" accept=".csv,text/csv" class="inp w-full"><p id="pv" class="text-sm text-slate-500"></p><div class="flex justify-end gap-2"><button type="button" class="btn" data-x>Cancel</button><button type="button" class="btn btn-p" id="go" disabled>Import</button></div></div>`;
+   document.body.appendChild(d);
+   d.showModal();
+   let items = [];
+   const close = () => { d.close(); d.remove(); };
+   d.querySelector('[data-x]').onclick = close;
    d.querySelector('#fl').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return; const rows = parseCsv(await f.text());
-    const head = (rows.shift() || []).map(h => h.trim().toLowerCase()); const ix = k => head.indexOf(k);
-    items = rows.map(r => ({ name: (r[ix('name')] || '').trim(), email: (r[ix('email')] || '').trim(), phone: (r[ix('phone')] || '').trim(), address: (r[ix('address')] || '').trim(), notes: (r[ix('notes')] || '').trim() })).filter(x => x.name);
-    d.querySelector('#pv').textContent = ix('name') < 0 ? 'No "name" column found.' : items.length + ' customers ready.';
+    const f = e.target.files[0]; if (!f) return;
+    const rows = parseCsv(await f.text());
+    const head = (rows.shift() || []).map(h => h.trim().toLowerCase()), ix = k => head.indexOf(k);
+    items = rows.map(r => ({
+     name: (r[ix('name')] || '').trim(),
+     email: (r[ix('email')] || '').trim(),
+     phone: (r[ix('phone')] || '').trim(),
+     address: (r[ix('address')] || '').trim(),
+     notes: (r[ix('notes')] || '').trim()
+    })).filter(x => x.name);
+    d.querySelector('#pv').textContent = ix('name') < 0 ? 'No "name" column found.' : items.length + ' customers ready to import.';
     d.querySelector('#go').disabled = !items.length || ix('name') < 0;
    };
    d.querySelector('#go').onclick = async () => {
-    const btn = d.querySelector('#go'); btn.disabled = true; btn.textContent = 'Importing…'; let ok = 0;
+    const btn = d.querySelector('#go'); btn.disabled = true; btn.textContent = 'Importing…';
+    let ok = 0;
     for (const item of items) { try { await bapi('/customers', bjson('POST', item)); ok++; } catch (_) {} }
-    BIZ.sec.log('IMPORT_CUSTOMERS', `${ok} accounts`);
-    toast(`${ok} customer(s) imported`); close(); load();
+    toast(`${ok} customer(s) imported`);
+    close();
+    await load();
    };
   };
  }
