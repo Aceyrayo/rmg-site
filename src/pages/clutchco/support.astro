@@ -1,0 +1,72 @@
+---
+import StudioLayout from '../../layouts/StudioLayout.astro';
+
+const faqs = [
+	{
+		q: 'How do I report packet loss or hit-reg lag in a match?',
+		a: 'Note your match/round context and region, test your reflex timing in /clutchco/play, and post a Bug thread in ClutchCo Live Feedback or open a support ticket from your RMG Portal.'
+	},
+	{
+		q: 'How do squad brackets and check-ins work?',
+		a: 'Teams confirm their roster ahead of bracket lock. Any late substitute or seed dispute is reviewed by tournament ops before Round 1 starts.'
+	},
+	{
+		q: 'Can I save custom scrim maps and round settings?',
+		a: 'Yes. Use the Clutch Engine grid builder to place spawns, sites, and cover, set your round timer, and copy the JSON match preset.'
+	}
+];
+---
+<StudioLayout title="Support & Ops Help | ClutchCo" icon="/brands/clutchco-icon.svg">
+	<div class="min-h-screen bg-[#08090d] text-white py-12 px-4 sm:px-6">
+		<div class="max-w-5xl mx-auto space-y-8">
+			<div class="rounded-3xl bg-gradient-to-br from-zinc-900 via-[#150c06] to-zinc-900 border border-zinc-800 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+				<div class="space-y-2 max-w-2xl">
+					<span class="text-xs font-mono uppercase tracking-widest text-orange-400">Player &amp; Squad Support</span>
+					<h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight">ClutchCo Support</h1>
+					<p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+						Troubleshooting match connections, tournament rules, or account sync? Start here or jump straight to live community triage.
+					</p>
+				</div>
+				<div class="flex flex-wrap gap-3 shrink-0">
+					<a href="/feedback?studio=clutch" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-xs font-extrabold uppercase">
+						Live Feedback →
+					</a>
+					<a href="/portal/settings" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold">
+						Portal Tickets
+					</a>
+				</div>
+			</div>
+
+			<div class="grid md:grid-cols-3 gap-4">
+				<div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 space-y-1.5">
+					<p class="text-[11px] font-mono uppercase text-orange-400">Matchmaking &amp; Netcode</p>
+					<p class="text-sm font-black text-white">128Hz Relay Status</p>
+					<p class="text-xs text-zinc-400">Low-latency routing backed by RMG infrastructure.</p>
+				</div>
+				<div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 space-y-1.5">
+					<p class="text-[11px] font-mono uppercase text-amber-400">Esports Rulings</p>
+					<p class="text-sm font-black text-white">Bracket &amp; Fair Play</p>
+					<p class="text-xs text-zinc-400">Competitive integrity standards for cups and ladders.</p>
+				</div>
+				<div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 space-y-1.5">
+					<p class="text-[11px] font-mono uppercase text-emerald-400">Account &amp; Portal</p>
+					<p class="text-sm font-black text-white">RMG Identity Sync</p>
+					<p class="text-xs text-zinc-400">Manage profile and security from your RMG Portal.</p>
+				</div>
+			</div>
+
+			<div class="space-y-3">
+				<h2 class="text-lg font-black uppercase tracking-tight">Frequently Asked Questions</h2>
+				{faqs.map((f) => (
+					<details class="group rounded-2xl bg-zinc-900 border border-zinc-800 p-5">
+						<summary class="font-bold text-sm text-white cursor-pointer list-none flex items-center justify-between gap-4">
+							<span>{f.q}</span>
+							<span class="text-orange-400 font-mono group-open:rotate-45 transition-transform">+</span>
+						</summary>
+						<p class="text-xs sm:text-sm text-zinc-400 mt-3 leading-relaxed">{f.a}</p>
+					</details>
+				))}
+			</div>
+		</div>
+	</div>
+</StudioLayout>

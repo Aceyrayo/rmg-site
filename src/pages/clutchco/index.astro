@@ -1,42 +1,115 @@
 ---
-import StudioPage from '../../components/StudioPage.astro';
+import StudioLayout from '../../layouts/StudioLayout.astro';
 
-const s = {
-	name: 'ClutchCo',
-	icon: '/brands/clutchco-icon.svg',
-	tagline: 'Competitive games where every round counts.',
-	description: 'ClutchCo is a competitive game studio building fast, skill-first games. Coming soon — join the waitlist.',
-	headA: 'Built for the', headB: 'clutch', headC: '.',
-	sub: 'ClutchCo is a competitive studio making fast, skill-first games where every round counts. Our first titles are in the works.',
-	games: [
-		{ title: 'Title reveal soon', genre: 'Competitive', tags: ['PC', 'Ranked'], blurb: 'Tight, tactical rounds where one smart play can flip the whole match.', art: 'from-amber-500/60 via-orange-600/40 to-red-600/50' },
-		{ title: 'Title reveal soon', genre: 'Strategy', tags: ['PC', 'Online'], blurb: 'Outthink your opponent in fast matches built around bold decisions.', art: 'from-orange-500/60 via-red-600/40 to-rose-700/50' },
-		{ title: 'Title reveal soon', genre: 'Arena', tags: ['Console', 'Team'], blurb: 'Team-based action with low-latency play and a serious competitive ladder.', art: 'from-yellow-500/60 via-orange-500/40 to-red-500/50' }
-	],
-	aboutTitle: 'Win the moment.',
-	pillars: [
-		['Skill first', 'Matches are decided by decisions and execution — not luck or grinding.'],
-		['Fair play', 'Competitive integrity is designed in from the start, with player trust at the centre.'],
-		['Lightning fast', 'Low-latency, responsive play so every input counts when it matters most.'],
-		['Community driven', 'We build with our players — feedback shapes what we make next.']
-	],
-	partnerText: 'ClutchCo is supported by RMG Technologies, whose low-latency, high-reliability systems underpin our matchmaking, servers and player accounts — built for the moments where milliseconds decide the game.',
-	faq: [
-		['When will the first game launch?', 'We are still building. Release dates and trailers will be announced here first — join the waitlist and we will email you.'],
-		['Will there be ranked or esports play?', 'Competitive play is the heart of ClutchCo. Details on ranked ladders and events will be shared as we get closer to launch.'],
-		['Is it free to join the waitlist?', 'Absolutely. Joining is free and you can unsubscribe at any time.'],
-		['How are you connected to RMG Technologies?', 'RMG Technologies is our technology partner. Visit them from the link above to learn more about the platform behind our games.']
-	],
-	sister: { name: 'ReezGames', href: '/reezgames', icon: '/brands/reezgames-icon.svg' },
-	theme: {
-		bg: '#07091a', grid: 'rgba(249,115,22,0.10)', shadow: 'rgba(249,115,22,0.45)',
-		glowA: 'bg-orange-600/25', glowB: 'bg-red-600/20',
-		grad: 'from-amber-300 via-orange-400 to-red-500',
-		btn: 'bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 hover:brightness-110',
-		cta: 'from-amber-500 via-orange-600 to-red-600',
-		chip: 'border-orange-400/30 text-orange-200 bg-orange-500/10',
-		dot: 'bg-orange-400', ring: 'focus:ring-orange-500', link: 'text-orange-300'
-	}
-};
+const modes = [
+	{ code: '5V5 TACTICAL', name: 'Strike Protocol', tick: '128Hz', desc: 'Single-life objective rounds where utility lineups and economy calls win series.', tag: 'Ranked Ready' },
+	{ code: 'ARENA DUEL', name: 'Zero-G Blitz', tick: '128Hz', desc: 'Fast 3-minute 1v1 / 2v2 aim and movement brackets with instant respawn.', tag: 'Esports' },
+	{ code: 'COMMANDER', name: 'Frontline Siege', tick: '64Hz', desc: 'Squad-based territory control with live radar callouts and team rotations.', tag: 'Squads' }
+];
 ---
-<StudioPage s={s} basePath="/clutchco" />
+<StudioLayout title="ClutchCo | Competitive Esports & Tactical Arena" icon="/brands/clutchco-icon.svg">
+	<div class="min-h-screen bg-[#08090d] text-white">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-12">
+
+			<!-- TACTICAL HERO -->
+			<section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-zinc-950 via-[#150c06] to-zinc-950 border border-orange-500/25 p-6 sm:p-10 shadow-2xl">
+				<div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-orange-500/15 blur-3xl"></div>
+				<div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+					<div class="lg:col-span-7 space-y-4">
+						<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/15 border border-orange-400/30 text-orange-300 text-xs font-extrabold uppercase tracking-wider">
+							<span class="w-2 h-2 rounded-full bg-orange-400 animate-pulse"></span>
+							<span>Season 04 · Competitive Circuit</span>
+						</div>
+						<h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-none uppercase">
+							Every Round <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-500 to-red-500">Is Earned.</span>
+						</h1>
+						<p class="text-zinc-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+							ClutchCo is a skill-first competitive gaming world built for crisp aim, tight round timers, team coordination, and high-stakes brackets—powered by RMG low-latency infrastructure.
+						</p>
+						<div class="flex flex-wrap gap-3 pt-2">
+							<a href="/clutchco/play" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:brightness-110 text-zinc-950 font-black text-xs uppercase tracking-wider shadow-lg transition-all">
+								Enter Aim &amp; Reflex Lab →
+							</a>
+							<a href="/clutchco/tournaments" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs uppercase tracking-wider transition-all">
+								View Brackets
+							</a>
+							<a href="/clutchco/engine" class="px-5 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold text-xs uppercase tracking-wider transition-all">
+								Map &amp; Rule Builder
+							</a>
+						</div>
+					</div>
+
+					<!-- LIVE SCRIM TELEMETRY CARD -->
+					<div class="lg:col-span-5 rounded-2xl bg-zinc-950/90 border border-zinc-800 p-5 space-y-4">
+						<div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+							<span class="text-xs font-mono uppercase tracking-wider text-orange-400">Live Scrim Feed</span>
+							<span class="text-[11px] font-mono text-emerald-400">PING 11ms · EU/AF/NA</span>
+						</div>
+						<div class="grid grid-cols-3 items-center text-center py-2">
+							<div>
+								<p class="text-xs font-bold text-zinc-400">VANGUARD 5</p>
+								<p id="teamAScore" class="text-3xl font-black text-white mt-1">11</p>
+							</div>
+							<div class="space-y-1">
+								<span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-zinc-800 text-zinc-300">ROUND 21</span>
+								<p id="scrimCallout" class="text-[11px] text-orange-300 font-semibold">Match point tension</p>
+							</div>
+							<div>
+								<p class="text-xs font-bold text-zinc-400">APEX ZERO</p>
+								<p id="teamBScore" class="text-3xl font-black text-orange-400 mt-1">9</p>
+							</div>
+						</div>
+						<button id="simRoundBtn" type="button" class="w-full py-2.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/40 text-orange-300 text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer">
+							Simulate Next Round Clutch
+						</button>
+					</div>
+				</div>
+			</section>
+
+			<!-- COMPETITIVE MODES -->
+			<section class="space-y-4">
+				<div class="flex items-center justify-between">
+					<h2 class="text-xl font-black uppercase tracking-tight">Competitive Playlists</h2>
+					<a href="/clutchco/games" class="text-xs font-bold text-orange-400 hover:underline">All Arena Titles →</a>
+				</div>
+				<div class="grid md:grid-cols-3 gap-5">
+					{modes.map((m) => (
+						<div class="rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-orange-500/50 p-6 flex flex-col justify-between gap-4 transition-all">
+							<div class="space-y-2">
+								<div class="flex items-center justify-between text-[11px] font-mono">
+									<span class="text-orange-400 font-bold">{m.code}</span>
+									<span class="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">{m.tag}</span>
+								</div>
+								<h3 class="text-xl font-black text-white">{m.name}</h3>
+								<p class="text-xs text-zinc-400 leading-relaxed">{m.desc}</p>
+							</div>
+							<div class="flex items-center justify-between pt-3 border-t border-zinc-800 text-xs font-mono text-zinc-400">
+								<span>Server: {m.tick}</span>
+								<a href="/clutchco/leaderboards" class="text-orange-400 font-sans font-bold hover:underline">Ladder →</a>
+							</div>
+						</div>
+					))}
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<script is:inline>
+		(function () {
+			const calls = [
+				'1v2 post-plant clutch—defuse stuck at 0.4s!',
+				'Clean economy eco-round win on B site.',
+				'Entry frag opens the lane with zero trades.',
+				'Timeout called—tactical rotation set.'
+			];
+			let a = 11, b = 9, idx = 0;
+			document.getElementById('simRoundBtn')?.addEventListener('click', () => {
+				if (Math.random() > 0.42) a++; else b++;
+				document.getElementById('teamAScore').textContent = String(a);
+				document.getElementById('teamBScore').textContent = String(b);
+				document.getElementById('scrimCallout').textContent = calls[idx % calls.length];
+				idx++;
+			});
+		})();
+	</script>
+</StudioLayout>

@@ -6,6 +6,7 @@ import '../../styles/global.css';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Unlock SavannaBank | RMG</title>
     <script is:inline>
       if (localStorage.getItem('rmg_theme') === 'dark' || (!('rmg_theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -15,10 +16,8 @@ import '../../styles/global.css';
       }
     </script>
   </head>
-  <body class="bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-200 font-sans antialiased flex items-center justify-center min-h-screen">
-    <!-- No top navigation on this page -->
-
-    <div class="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-2xl text-center relative overflow-hidden">
+  <body class="bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-200 font-sans antialiased flex items-center justify-center min-h-screen p-4 overflow-x-hidden">
+    <div class="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl text-center relative overflow-hidden min-w-0">
       <div class="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-teal-500/20 blur-3xl rounded-full pointer-events-none"></div>
 
       <div class="w-16 h-16 bg-teal-100 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 rounded-2xl flex items-center justify-center mx-auto mb-6 relative z-10">
@@ -27,20 +26,20 @@ import '../../styles/global.css';
         </svg>
       </div>
 
-      <h1 class="text-2xl font-bold text-slate-900 dark:text-white mb-2 relative z-10">Security Check</h1>
-      <p class="text-sm text-slate-500 dark:text-slate-400 mb-8 relative z-10">Please enter your account password to access SavannaBank.</p>
+      <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-2 relative z-10">Security Check</h1>
+      <p id="lockSub" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-6 relative z-10">Please enter your account password to access SavannaBank.</p>
 
       <form id="unlockForm" class="space-y-4 text-left relative z-10">
         <div>
-          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Password</label>
-          <input type="password" id="password" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all" placeholder="••••••••">
+          <label for="password" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Password</label>
+          <input type="password" id="password" autocomplete="current-password" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all" placeholder="••••••••">
         </div>
 
-        <button type="submit" id="submitBtn" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 px-4 rounded-lg shadow-md transition-all mt-4">
+        <button type="submit" id="submitBtn" class="w-full bg-teal-600 hover:bg-teal-500 disabled:opacity-60 text-white font-bold py-3 px-4 rounded-lg shadow-md transition-all mt-4 cursor-pointer">
           Unlock Bank
         </button>
 
-        <p id="errorMsg" class="text-red-500 text-sm text-center hidden bg-red-50 dark:bg-red-900/20 py-2 rounded-lg border border-red-200 dark:border-red-900/50 mt-4"></p>
+        <p id="errorMsg" class="text-red-500 text-xs sm:text-sm text-center hidden bg-red-50 dark:bg-red-900/20 py-2 px-3 rounded-lg border border-red-200 dark:border-red-900/50 mt-4 break-words"></p>
       </form>
 
       <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 relative z-10">
@@ -52,14 +51,24 @@ import '../../styles/global.css';
       const form = document.getElementById('unlockForm');
       const submitBtn = document.getElementById('submitBtn');
       const errorMsg = document.getElementById('errorMsg');
+      const lockSub = document.getElementById('lockSub');
       const token = localStorage.getItem('rmg_token');
 
-      // If no token at all, kick to login
-      if (!token) window.location.href = '/login';
+      if (!token) window.location.replace('/login');
+
+      try {
+        const reason = sessionStorage.getItem('bank_lock_reason');
+        if (reason) {
+          lockSub.textContent = `${reason}. Enter your account password to unlock SavannaBank.`;
+          sessionStorage.removeItem('bank_lock_reason');
+        }
+      } catch (_) {}
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        submitBtn.innerText = "Verifying...";
+        if (submitBtn.disabled) return;
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Verifying...';
         errorMsg.classList.add('hidden');
 
         const password = document.getElementById('password').value;
@@ -75,19 +84,21 @@ import '../../styles/global.css';
           });
 
           if (response.ok) {
-            // Create a temporary vault token that lasts for 15 minutes
-            localStorage.setItem('bank_vault_token', Date.now() + (15 * 60 * 1000));
-            window.location.href = '/bank';
+            localStorage.setItem('bank_vault_token', String(Date.now() + (15 * 60 * 1000)));
+            window.location.replace('/bank');
           } else {
-            const data = await response.json();
-            errorMsg.innerText = data.detail || "Incorrect password.";
+            localStorage.removeItem('bank_vault_token');
+            const data = await response.json().catch(() => ({}));
+            errorMsg.innerText = data.detail || 'Incorrect password.';
             errorMsg.classList.remove('hidden');
-            submitBtn.innerText = "Unlock Bank";
+            submitBtn.disabled = false;
+            submitBtn.innerText = 'Unlock Bank';
           }
         } catch (err) {
-          errorMsg.innerText = "Cannot connect to server.";
+          errorMsg.innerText = 'Cannot connect to server.';
           errorMsg.classList.remove('hidden');
-          submitBtn.innerText = "Unlock Bank";
+          submitBtn.disabled = false;
+          submitBtn.innerText = 'Unlock Bank';
         }
       });
     </script>

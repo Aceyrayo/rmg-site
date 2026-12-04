@@ -2,21 +2,74 @@
 import BankLayout from '../../layouts/BankLayout.astro';
 ---
 <BankLayout title="Markets">
-	<div id="app" class="max-w-6xl mx-auto"></div>
+	<div id="app" class="max-w-6xl mx-auto px-2 sm:px-0 overflow-x-hidden"></div>
 	<script is:inline>
 BANK.ready.then(async () => {
- const B = BANK, e = B.esc, app = document.getElementById('app'); let tab = 'crypto', mk, q = '';
- const perUsd = c => { const f = mk.fx.find(x => x.currency === c); if (f) return f.per_usd; const k = mk.crypto.find(x => x.symbol === c); return k ? 1 / k.usd : null; };
- const draw = () => { const hc = mk.home_currency, all = [...mk.fx.map(f => f.currency), ...mk.crypto.map(c => c.symbol)];
-  const body = tab === 'crypto' ? `<div class="bk-card overflow-x-auto"><table class="bk-table"><thead><tr><th>Asset</th><th class="text-right">Price (USD)</th><th class="text-right">24h</th><th class="text-right">Buy</th><th class="text-right">Sell</th><th class="text-right">In ${e(hc)}</th><th></th></tr></thead><tbody>${mk.crypto.filter(c => (c.symbol + c.name).toLowerCase().includes(q)).map(c => `<tr><td><div class="flex items-center gap-3">${B.coin(c.symbol, 32)}<div><b>${e(c.symbol)}</b><p class="text-xs text-slate-500">${e(c.name)}</p></div></div></td><td class="text-right font-semibold">$${B.num(c.usd, c.usd < 10 ? 4 : 2)}</td><td class="text-right font-semibold ${c.change_24h >= 0 ? 'text-emerald-600' : 'text-rose-500'}">${c.change_24h >= 0 ? '▲' : '▼'} ${Math.abs(c.change_24h).toFixed(2)}%</td><td class="text-right">$${B.num(c.buy, c.buy < 10 ? 4 : 2)}</td><td class="text-right">$${B.num(c.sell, c.sell < 10 ? 4 : 2)}</td><td class="text-right">${B.fmt(c.home, hc)}</td><td class="text-right"><a href="/bank/crypto" class="bk-btn bk-p !py-1 !px-3 text-xs">Trade</a></td></tr>`).join('')}</tbody></table></div><p class="text-xs text-slate-500 mt-3">Buy and sell prices include a ${mk.crypto_spread}% spread.</p>`
-   : tab === 'fx' ? `<div class="bk-card overflow-x-auto"><table class="bk-table"><thead><tr><th>Currency</th><th class="text-right">Per 1 USD</th><th class="text-right">Per 1 ${e(hc)}</th></tr></thead><tbody>${mk.fx.filter(f => (f.currency + f.name).toLowerCase().includes(q)).map(f => `<tr><td><div class="flex items-center gap-3"><span class="text-2xl">${B.FLAG[f.currency] || ''}</span><div><b>${e(f.currency)}</b><p class="text-xs text-slate-500">${e(f.name)}</p></div></div></td><td class="text-right font-semibold">${f.per_usd == null ? '—' : B.num(f.per_usd, 4)}</td><td class="text-right">${f.per_home == null ? '—' : B.num(f.per_home, 4)}</td></tr>`).join('')}</tbody></table></div><p class="text-xs text-slate-500 mt-3">Converting between your accounts uses these rates with a ${mk.fx_spread}% spread.</p>`
-   : `<div class="bk-card p-6 max-w-xl"><div class="grid grid-cols-2 gap-3"><div class="col-span-2"><label class="bk-lbl">Amount</label><input id="c_amt" class="bk-in text-2xl font-extrabold" inputmode="decimal" value="100"></div><div><label class="bk-lbl">From</label><select id="c_from" class="bk-in">${all.map(c => `<option ${c === hc ? 'selected' : ''}>${c}</option>`).join('')}</select></div><div><label class="bk-lbl">To</label><select id="c_to" class="bk-in">${all.map(c => `<option ${c === 'USD' ? 'selected' : ''}>${c}</option>`).join('')}</select></div></div><div id="c_out" class="mt-5 rounded-2xl p-5 text-white" style="background:linear-gradient(135deg,#047857,#0e7490)"></div></div>`;
-  app.innerHTML = `<div class="bk-fade">${B.head('Markets', 'Live crypto prices and exchange rates · updated ' + e(mk.updated) + (mk.stale ? ' (cached)' : ''), '<button id="rf" class="bk-btn">Refresh</button>')}<div class="flex flex-wrap items-center gap-3 mb-5">${B.tabs([['crypto', '₿ Crypto'], ['fx', '💱 Currencies'], ['conv', '🧮 Converter']], tab)}${tab !== 'conv' ? `<input id="q" class="bk-in !w-56" placeholder="Search…" value="${e(q)}">` : ''}</div>${body}</div>`;
-  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); }); app.querySelector('#rf').onclick = load; const qi = app.querySelector('#q'); if (qi) qi.oninput = () => { q = qi.value.toLowerCase(); const pos = qi.selectionStart; draw(); const n = app.querySelector('#q'); n.focus(); n.setSelectionRange(pos, pos); };
-  if (tab === 'conv') { const calc = () => { const a = +app.querySelector('#c_amt').value || 0, f = app.querySelector('#c_from').value, t = app.querySelector('#c_to').value, usd = a / perUsd(f), mid = usd * perUsd(t), crypto = mk.crypto.some(x => x.symbol === f || x.symbol === t), cust = mid * (1 - (crypto ? mk.crypto_spread : mk.fx_spread) / 100);
-    app.querySelector('#c_out').innerHTML = `<p class="text-xs text-white/70">${B.num(a)} ${e(f)} =</p><p class="text-3xl font-extrabold tracking-tight">${B.fmt(mid, t)}</p><p class="text-xs text-white/70 mt-2">Market rate · with SavannaBank's ${crypto ? mk.crypto_spread : mk.fx_spread}% spread you would get about <b class="text-white">${B.fmt(cust, t)}</b></p>`; }; ['c_amt', 'c_from', 'c_to'].forEach(i => app.querySelector('#' + i).oninput = calc); calc(); } };
- const load = async () => { try { mk = await B.get('/markets'); draw(); } catch (x) { app.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${e(x.message)}</div>`; } };
- app.innerHTML = B.skel(6); load(); setInterval(() => { if (tab !== 'conv' && !q) load(); }, 30000);
+ const B = BANK, e = B.esc, app = document.getElementById('app');
+ let tab = 'crypto', mk, q = '';
+ const n = v => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
+ const fxArr = () => (mk && Array.isArray(mk.fx) ? mk.fx : []);
+ const crArr = () => (mk && Array.isArray(mk.crypto) ? mk.crypto : []);
+
+ const perUsd = c => {
+  if (c === 'USD') return 1;
+  const f = fxArr().find(x => x.currency === c);
+  if (f && n(f.per_usd) > 0) return n(f.per_usd);
+  const k = crArr().find(x => x.symbol === c);
+  return k && n(k.usd) > 0 ? 1 / n(k.usd) : null;
+ };
+
+ const draw = () => {
+  const hc = (mk && mk.home_currency) || (B.P && B.P.home_currency) || 'USD';
+  const all = [...fxArr().map(f => f.currency), ...crArr().map(c => c.symbol)];
+  const crSpread = n(mk && mk.crypto_spread);
+  const fxSpread = n(mk && mk.fx_spread);
+
+  const body = tab === 'crypto'
+    ? `<div class="bk-card overflow-x-auto"><table class="bk-table min-w-[540px] tabular-nums"><thead><tr><th>Asset</th><th class="text-right">Price (USD)</th><th class="text-right">24h</th><th class="text-right">Buy</th><th class="text-right">Sell</th><th class="text-right">In ${e(hc)}</th><th></th></tr></thead><tbody>${crArr().filter(c => (c.symbol + c.name).toLowerCase().includes(q)).map(c => {
+        const usd = n(c.usd), chg = n(c.change_24h), buy = n(c.buy) || usd, sell = n(c.sell) || usd, d = usd < 10 ? 4 : 2;
+        return `<tr><td><div class="flex items-center gap-2.5">${B.coin(c.symbol, 32)}<div class="min-w-0"><b>${e(c.symbol)}</b><p class="text-xs text-slate-500 truncate">${e(c.name)}</p></div></div></td><td class="text-right font-semibold">$${B.num(usd, d)}</td><td class="text-right font-semibold whitespace-nowrap ${chg >= 0 ? 'text-emerald-600' : 'text-rose-500'}">${chg >= 0 ? '▲' : '▼'} ${Math.abs(chg).toFixed(2)}%</td><td class="text-right">$${B.num(buy, d)}</td><td class="text-right">$${B.num(sell, d)}</td><td class="text-right">${B.fmt(n(c.home), hc)}</td><td class="text-right"><a href="/bank/crypto" class="bk-btn bk-p !py-1 !px-3 text-xs">Trade</a></td></tr>`;
+       }).join('')}</tbody></table></div><p class="text-xs text-slate-500 mt-3">Buy and sell prices include a ${crSpread}% spread.</p>`
+    : tab === 'fx'
+      ? `<div class="bk-card overflow-x-auto"><table class="bk-table min-w-[420px] tabular-nums"><thead><tr><th>Currency</th><th class="text-right">Per 1 USD</th><th class="text-right">Per 1 ${e(hc)}</th></tr></thead><tbody>${fxArr().filter(f => (f.currency + f.name).toLowerCase().includes(q)).map(f => `<tr><td><div class="flex items-center gap-2.5"><span class="text-2xl">${B.FLAG[f.currency] || ''}</span><div class="min-w-0"><b>${e(f.currency)}</b><p class="text-xs text-slate-500 truncate">${e(f.name)}</p></div></div></td><td class="text-right font-semibold">${f.per_usd == null ? '—' : B.num(f.per_usd, 4)}</td><td class="text-right">${f.per_home == null ? '—' : B.num(f.per_home, 4)}</td></tr>`).join('')}</tbody></table></div><p class="text-xs text-slate-500 mt-3">Converting between your accounts uses these rates with a ${fxSpread}% spread.</p>`
+      : `<div class="bk-card p-5 sm:p-6 max-w-xl min-w-0"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="sm:col-span-2"><label class="bk-lbl">Amount</label><input id="c_amt" class="bk-in text-xl sm:text-2xl font-extrabold tabular-nums" inputmode="decimal" value="100"></div><div><label class="bk-lbl">From</label><select id="c_from" class="bk-in">${all.map(c => `<option ${c === hc ? 'selected' : ''}>${e(c)}</option>`).join('')}</select></div><div><label class="bk-lbl">To</label><select id="c_to" class="bk-in">${all.map(c => `<option ${c === 'USD' ? 'selected' : ''}>${e(c)}</option>`).join('')}</select></div></div><div id="c_out" class="mt-5 rounded-2xl p-4 sm:p-5 text-white tabular-nums overflow-hidden" style="background:linear-gradient(135deg,#047857,#0e7490)"></div></div>`;
+
+  app.innerHTML = `
+   <div class="bk-fade min-w-0">
+    ${B.head('Markets', 'Live crypto prices and exchange rates · updated ' + e((mk && mk.updated) || 'just now') + (mk && mk.stale ? ' (cached)' : ''), '<button type="button" id="rf" class="bk-btn cursor-pointer">Refresh</button>')}
+    <div class="flex flex-wrap items-center gap-3 mb-5">${B.tabs([['crypto', '₿ Crypto'], ['fx', '💱 Currencies'], ['conv', '🧮 Converter']], tab)}${tab !== 'conv' ? `<input id="q" class="bk-in w-full sm:!w-56" placeholder="Search…" value="${e(q)}">` : ''}</div>
+    ${body}
+   </div>`;
+
+  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
+  app.querySelector('#rf').onclick = load;
+  const qi = app.querySelector('#q');
+  if (qi) qi.oninput = () => { q = qi.value.toLowerCase(); const pos = qi.selectionStart; draw(); const nq = app.querySelector('#q'); if (nq) { nq.focus(); nq.setSelectionRange(pos, pos); } };
+
+  if (tab === 'conv') {
+   const calc = () => {
+    const a = n(app.querySelector('#c_amt').value);
+    const f = app.querySelector('#c_from').value;
+    const t = app.querySelector('#c_to').value;
+    const pf = perUsd(f), pt = perUsd(t);
+    const mid = (pf && pt) ? (a / pf) * pt : 0;
+    const isCr = crArr().some(x => x.symbol === f || x.symbol === t);
+    const sp = isCr ? crSpread : fxSpread;
+    const cust = mid * (1 - sp / 100);
+    app.querySelector('#c_out').innerHTML = `<p class="text-xs text-white/75">${B.num(a)} ${e(f)} =</p><p class="text-2xl sm:text-3xl font-extrabold tracking-tight break-all sm:break-normal mt-0.5">${B.fmt(mid, t)}</p><p class="text-xs text-white/75 mt-2">Market rate · with SavannaBank's ${sp}% spread you would get about <b class="text-white">${B.fmt(cust, t)}</b></p>`;
+   };
+   ['c_amt', 'c_from', 'c_to'].forEach(i => app.querySelector('#' + i).oninput = calc);
+   calc();
+  }
+ };
+
+ const load = async () => {
+  try { mk = await B.get('/markets'); draw(); }
+  catch (x) { app.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${e(x.message)}</div>`; }
+ };
+ app.innerHTML = B.skel(6);
+ await load();
+ setInterval(() => { if (tab !== 'conv' && !q) load(); }, 30000);
 });
 	</script>
 </BankLayout>

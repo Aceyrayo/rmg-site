@@ -1,5 +1,5 @@
 ---
-// RMG SavannaBank app shell: sidebar, top bar, onboarding gate and the shared UI kit (window.BANK).
+// RMG SavannaBank app shell: sidebar, top bar, mobile quick-bar, security lock & shared UI kit (window.BANK).
 import '../styles/global.css';
 const { title } = Astro.props;
 const icons = {
@@ -29,60 +29,66 @@ const nav: [string, NavItem[]][] = [
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="referrer" content="strict-origin-when-cross-origin" />
 		<title>{title} | SavannaBank by RMG</title>
 		<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2310b981'/%3E%3Cstop offset='1' stop-color='%230e7490'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M8 20a8 8 0 0116 0' stroke='%23fde68a' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M10 24h12' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
-		
-		<!-- VAULT PROTECTION -->
+
+		<!-- VAULT & SESSION PROTECTION -->
 		<script is:inline>
-			if (!localStorage.getItem('rmg_token')) {
-				window.location.href = '/login';
-			}
-			const vaultToken = localStorage.getItem('bank_vault_token');
-			if (!vaultToken || Date.now() > parseInt(vaultToken)) {
-				localStorage.removeItem('bank_vault_token');
-				window.location.href = '/bank/unlock';
-			}
+			(function () {
+				const token = localStorage.getItem('rmg_token');
+				if (!token) {
+					window.location.replace('/login');
+					return;
+				}
+				const vaultToken = Number(localStorage.getItem('bank_vault_token') || 0);
+				if (!vaultToken || Date.now() > vaultToken) {
+					localStorage.removeItem('bank_vault_token');
+					window.location.replace('/bank/unlock');
+				}
+			})();
 		</script>
 
 		<script is:inline>
 			if (localStorage.getItem('rmg_theme') === 'dark' || (!('rmg_theme' in localStorage) && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
 		</script>
-		
+
 		<style is:global>
 			:root { --bk-a: #059669; --bk-b: #0e7490; }
 			body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-			.bk-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.08); }
+			.tabular-nums { font-variant-numeric: tabular-nums; }
+			.bk-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.08); min-width: 0; }
 			.dark .bk-card { background: #0f172a; border-color: #1e293b; box-shadow: none; }
-			.bk-in { width: 100%; background: #fff; border: 1px solid #cbd5e1; border-radius: .7rem; padding: .65rem .85rem; font-size: .9rem; color: inherit; outline: none; transition: border-color .15s, box-shadow .15s; }
+			.bk-in { width: 100%; max-width: 100%; background: #fff; border: 1px solid #cbd5e1; border-radius: .7rem; padding: .65rem .85rem; font-size: .9rem; color: inherit; outline: none; transition: border-color .15s, box-shadow .15s; }
 			.bk-in:focus { border-color: var(--bk-a); box-shadow: 0 0 0 3px rgba(5,150,105,.18); }
 			.dark .bk-in { background: #020617; border-color: #334155; }
 			.bk-lbl { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .02em; color: #64748b; margin-bottom: .3rem; }
 			.bk-hint { font-size: .72rem; color: #94a3b8; margin-top: .25rem; }
-			.bk-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: 1px solid #cbd5e1; border-radius: .7rem; padding: .55rem 1rem; font-size: .85rem; font-weight: 600; cursor: pointer; background: transparent; color: inherit; transition: all .15s; white-space: nowrap; }
+			.bk-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: 1px solid #cbd5e1; border-radius: .7rem; padding: .55rem .9rem; font-size: .82rem; font-weight: 600; cursor: pointer; background: transparent; color: inherit; transition: all .15s; white-space: nowrap; max-width: 100%; }
 			.bk-btn:hover { background: #f1f5f9; } .dark .bk-btn { border-color: #334155; } .dark .bk-btn:hover { background: #1e293b; }
 			.bk-btn:disabled { opacity: .5; cursor: not-allowed; }
 			.bk-p { background: linear-gradient(135deg, var(--bk-a), var(--bk-b)); border-color: transparent; color: #fff; box-shadow: 0 6px 16px -6px rgba(5,150,105,.6); }
 			.bk-p:hover { filter: brightness(1.08); background: linear-gradient(135deg, var(--bk-a), var(--bk-b)); }
 			.bk-d { color: #dc2626; border-color: #fecaca; } .bk-d:hover { background: #fef2f2; } .dark .bk-d { border-color: #7f1d1d; } .dark .bk-d:hover { background: #450a0a; }
-			.bk-chip { display: inline-flex; align-items: center; gap: .3rem; font-size: .68rem; font-weight: 700; padding: .15rem .55rem; border-radius: 999px; }
+			.bk-chip { display: inline-flex; align-items: center; gap: .3rem; font-size: .68rem; font-weight: 700; padding: .15rem .55rem; border-radius: 999px; white-space: nowrap; }
 			.bk-ov { position: fixed; inset: 0; z-index: 90; background: rgba(2,6,23,.55); backdrop-filter: blur(3px); display: flex; align-items: flex-end; justify-content: center; opacity: 0; transition: opacity .18s; }
 			@media (min-width: 640px) { .bk-ov { align-items: center; } }
 			.bk-ov.on { opacity: 1; }
-			.bk-modal { background: #fff; color: #0f172a; width: 100%; max-width: 30rem; max-height: 92vh; overflow-y: auto; border-radius: 1.25rem 1.25rem 0 0; padding: 1.5rem; transform: translateY(16px); transition: transform .18s; }
-			@media (min-width: 640px) { .bk-modal { border-radius: 1.25rem; } }
+			.bk-modal { background: #fff; color: #0f172a; width: 100%; max-width: 30rem; max-height: 92vh; overflow-y: auto; overflow-x: hidden; border-radius: 1.25rem 1.25rem 0 0; padding: 1.25rem; transform: translateY(16px); transition: transform .18s; }
+			@media (min-width: 640px) { .bk-modal { border-radius: 1.25rem; padding: 1.5rem; } }
 			.bk-ov.on .bk-modal { transform: none; } .bk-wide { max-width: 44rem; } .dark .bk-modal { background: #0f172a; color: #e2e8f0; border: 1px solid #1e293b; }
-			.bk-pin { text-align: center; font-size: 1.6rem; letter-spacing: .6em; font-weight: 700; }
-			.bk-row { display: flex; align-items: center; gap: .85rem; padding: .8rem 1rem; }
+			.bk-pin { text-align: center; font-size: 1.5rem; letter-spacing: .5em; font-weight: 700; }
+			.bk-row { display: flex; align-items: center; gap: .75rem; padding: .8rem 1rem; min-width: 0; }
 			.bk-row + .bk-row { border-top: 1px solid #f1f5f9; } .dark .bk-row + .bk-row { border-top-color: #1e293b; }
-			.bk-ic { width: 2.5rem; height: 2.5rem; border-radius: .8rem; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex: none; background: #f1f5f9; } .dark .bk-ic { background: #1e293b; }
-			.bk-wallet { border-radius: 1.1rem; color: #fff; padding: 1.1rem 1.2rem; position: relative; overflow: hidden; min-width: 16rem; box-shadow: 0 14px 30px -14px rgba(15,23,42,.5); transition: transform .2s; }
-			.bk-wallet:hover { transform: translateY(-3px); } .bk-wallet::after { content: ""; position: absolute; right: -2.5rem; top: -2.5rem; width: 9rem; height: 9rem; border-radius: 50%; background: rgba(255,255,255,.12); }
-			.bk-table { width: 100%; font-size: .85rem; border-collapse: collapse; } .bk-table th { text-align: left; font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: #64748b; padding: .65rem 1rem; background: #f8fafc; font-weight: 700; }
-			.dark .bk-table th { background: #0b1220; } .bk-table td { padding: .75rem 1rem; border-top: 1px solid #f1f5f9; } .dark .bk-table td { border-top-color: #1e293b; }
+			.bk-ic { width: 2.35rem; height: 2.35rem; border-radius: .8rem; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex: none; background: #f1f5f9; } .dark .bk-ic { background: #1e293b; }
+			.bk-wallet { border-radius: 1.1rem; color: #fff; padding: 1.05rem 1.15rem; position: relative; overflow: hidden; width: 100%; max-width: 100%; min-width: 0; box-shadow: 0 14px 30px -14px rgba(15,23,42,.5); transition: transform .2s; }
+			.bk-wallet:hover { transform: translateY(-3px); } .bk-wallet::after { content: ""; position: absolute; right: -2.5rem; top: -2.5rem; width: 9rem; height: 9rem; border-radius: 50%; background: rgba(255,255,255,.12); pointer-events: none; }
+			.bk-table { width: 100%; font-size: .85rem; border-collapse: collapse; } .bk-table th { text-align: left; font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: #64748b; padding: .65rem .85rem; background: #f8fafc; font-weight: 700; white-space: nowrap; }
+			.dark .bk-table th { background: #0b1220; } .bk-table td { padding: .72rem .85rem; border-top: 1px solid #f1f5f9; } .dark .bk-table td { border-top-color: #1e293b; }
 			.bk-skel { background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%; animation: bkskel 1.2s infinite; border-radius: .6rem; } .dark .bk-skel { background: linear-gradient(90deg, #1e293b 25%, #273449 50%, #1e293b 75%); background-size: 200% 100%; }
 			@keyframes bkskel { to { background-position: -200% 0; } }
 			.bk-fade { animation: bkfade .35s ease both; } @keyframes bkfade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-			.bk-scroll { scrollbar-width: thin; } .bk-tab { padding: .5rem 1rem; border-radius: .6rem; font-size: .85rem; font-weight: 600; color: #64748b; cursor: pointer; border: 0; background: transparent; } .bk-tab.on { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(0,0,0,.1); } .dark .bk-tab.on { background: #1e293b; color: #fff; }
+			.bk-scroll { scrollbar-width: thin; } .bk-tab { padding: .48rem .85rem; border-radius: .6rem; font-size: .82rem; font-weight: 600; color: #64748b; cursor: pointer; border: 0; background: transparent; white-space: nowrap; } .bk-tab.on { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(0,0,0,.1); } .dark .bk-tab.on { background: #1e293b; color: #fff; }
 		</style>
 	</head>
 	<body class="bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-200 antialiased flex h-[100dvh] overflow-hidden">
@@ -97,57 +103,93 @@ const nav: [string, NavItem[]][] = [
 					<div><p class="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-200/40 mb-1.5">{grp}</p>
 						{items.map(([t, h, i]) => (
 							<a data-nav href={h} class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-colors">
-								<svg class="w-[18px] h-[18px] opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d={icons[i as IconKeys]}></path></svg>{t}
+								<svg class="w-[18px] h-[18px] opacity-80 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d={icons[i as IconKeys]}></path></svg><span class="truncate">{t}</span>
 							</a>
 						))}
 					</div>
 				))}
 			</nav>
 			<div class="p-3 border-t border-white/10 space-y-1 text-sm">
+				<button id="lockVaultBtn" type="button" class="w-full text-left px-3 py-2 rounded-xl text-emerald-300 hover:bg-white/10 cursor-pointer">🔒 Lock vault now</button>
 				<a id="backLink" href="/portal" class="block px-3 py-2 rounded-xl text-slate-400 hover:bg-white/10 hover:text-white">← RMG Portal</a>
 				<a id="clientsLink" href="/admin/bank" class="hidden px-3 py-2 rounded-xl text-slate-400 hover:bg-white/10 hover:text-white">Bank back office</a>
-				<button id="logout" class="w-full text-left px-3 py-2 rounded-xl text-rose-300 hover:bg-rose-500/10">Sign out</button>
+				<button id="logout" type="button" class="w-full text-left px-3 py-2 rounded-xl text-rose-300 hover:bg-rose-500/10 cursor-pointer">Sign out</button>
 			</div>
 		</aside>
 
 		<div class="flex-1 flex flex-col h-[100dvh] overflow-hidden min-w-0">
-			<header class="h-16 bg-white/80 dark:bg-[#070b14]/80 backdrop-blur border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 md:px-8 shrink-0">
-				<div class="flex items-center gap-3 min-w-0">
-					<button id="menu" class="md:hidden text-slate-500" aria-label="Menu"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
-					<h1 class="font-extrabold tracking-tight text-slate-900 dark:text-white truncate">{title}</h1>
+			<header class="h-16 bg-white/80 dark:bg-[#070b14]/80 backdrop-blur border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 px-3 sm:px-4 md:px-8 shrink-0 min-w-0">
+				<div class="flex items-center gap-2.5 min-w-0">
+					<button id="menu" type="button" class="md:hidden text-slate-500 p-1 shrink-0 cursor-pointer" aria-label="Menu"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
+					<h1 class="font-extrabold tracking-tight text-base sm:text-lg text-slate-900 dark:text-white truncate">{title}</h1>
 				</div>
-				<div class="flex items-center gap-2 sm:gap-3">
+				<div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
 					<span id="sandboxPill" class="hidden bk-chip bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300" title="Balances are demo funds. No real money moves.">SANDBOX</span>
-					<span id="phrase" class="hidden sm:inline-flex bk-chip bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300" title="Your anti-phishing phrase. If it is missing or different, you are NOT on the real SavannaBank."></span>
-					<a href="/bank/transfers" class="bk-btn bk-p !py-2 hidden sm:inline-flex">Send money</a>
-					<div id="avatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-500 text-white font-bold flex items-center justify-center text-sm">·</div>
+					<span id="phrase" class="hidden md:inline-flex bk-chip bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300" title="Your anti-phishing phrase. If it is missing or different, you are NOT on the real SavannaBank."></span>
+					<a href="/bank/transfers" class="bk-btn bk-p !py-1.5 sm:!py-2 !px-2.5 sm:!px-4 text-xs sm:text-sm">Send</a>
+					<div id="avatar" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-500 text-white font-bold flex items-center justify-center text-xs sm:text-sm shrink-0">·</div>
 				</div>
 			</header>
 			<div id="banner"></div>
-			<main class="flex-1 overflow-y-auto p-4 md:p-8 pb-24 md:pb-8">
-				<div id="gate" class="max-w-lg mx-auto"></div>
-				<div id="content" class="hidden bk-fade">
+			<main class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-4 md:p-8 pb-24 md:pb-8 min-w-0">
+				<div id="gate" class="max-w-lg mx-auto min-w-0"></div>
+				<div id="content" class="hidden bk-fade min-w-0">
 					<script is:inline>
 					// ======================= BANK: shared UI kit for every SavannaBank page =======================
 					window.BANK = (() => {
 						const B = { API: 'https://rmg-api-e46k.onrender.com', P: null, ready: null, _ok: null };
 						B.ready = new Promise(r => { B._ok = r; });
+
+						const newIdempKey = () => {
+							if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+							return 'idemp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 12);
+						};
+
+						B.lockVault = (reason = 'Vault locked') => {
+							localStorage.removeItem('bank_vault_token');
+							try { sessionStorage.setItem('bank_lock_reason', reason); } catch (_) {}
+							location.replace('/bank/unlock');
+						};
+
 						B.api = async (path, o = {}) => {
-							const r = await fetch(B.API + '/api/bank' + path, { ...o, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('rmg_token'), ...(o.headers || {}) } });
-							if (r.status === 401) { location.href = '/login'; throw new Error('Session expired'); }
+							const token = localStorage.getItem('rmg_token');
+							if (!token) { location.replace('/login'); throw new Error('Session expired'); }
+							const vExp = Number(localStorage.getItem('bank_vault_token') || 0);
+							if (!vExp || Date.now() > vExp) {
+								B.lockVault('Vault session expired');
+								throw new Error('Vault session expired');
+							}
+							const method = (o.method || 'GET').toUpperCase();
+							const isMut = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method);
+							const headers = {
+								'Content-Type': 'application/json',
+								'Authorization': 'Bearer ' + token,
+								...(isMut ? { 'Idempotency-Key': newIdempKey() } : {}),
+								...(o.headers || {})
+							};
+							const r = await fetch(B.API + '/api/bank' + path, { ...o, method, headers });
+							if (r.status === 401) { localStorage.clear(); location.replace('/login'); throw new Error('Session expired'); }
 							let d = {}; try { d = await r.json(); } catch (e) {}
 							if (!r.ok) { let m = d.detail; if (Array.isArray(m)) m = m.map(x => (x.msg || '').replace(/^Value error, /, '')).join('. '); throw new Error(m || 'Something went wrong (' + r.status + ')'); }
 							return d;
 						};
-						B.get = p => B.api(p); B.post = (p, b) => B.api(p, { method: 'POST', body: JSON.stringify(b || {}) }); B.put = (p, b) => B.api(p, { method: 'PUT', body: JSON.stringify(b || {}) });
-						B.patch = (p, b) => B.api(p, { method: 'PATCH', body: JSON.stringify(b || {}) }); B.del = p => B.api(p, { method: 'DELETE' });
+						B.get = p => B.api(p);
+						B.post = (p, b) => B.api(p, { method: 'POST', body: JSON.stringify(b || {}) });
+						B.put = (p, b) => B.api(p, { method: 'PUT', body: JSON.stringify(b || {}) });
+						B.patch = (p, b) => B.api(p, { method: 'PATCH', body: JSON.stringify(b || {}) });
+						B.del = p => B.api(p, { method: 'DELETE' });
 						B.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 						const e = B.esc;
-						B.toast = (msg, bad) => { const t = document.createElement('div'); t.textContent = msg; t.style.cssText = 'position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);z-index:200;max-width:90vw;padding:.8rem 1.2rem;border-radius:.9rem;font-size:.85rem;font-weight:600;color:#fff;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);background:' + (bad ? '#dc2626' : '#059669'); document.body.appendChild(t); setTimeout(() => t.remove(), 3800); };
+						B.toast = (msg, bad) => { const t = document.createElement('div'); t.textContent = msg; t.style.cssText = 'position:fixed;left:50%;bottom:4.5rem;transform:translateX(-50%);z-index:200;max-width:92vw;padding:.75rem 1.15rem;border-radius:.9rem;font-size:.84rem;font-weight:600;color:#fff;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);background:' + (bad ? '#dc2626' : '#059669'); document.body.appendChild(t); setTimeout(() => t.remove(), 3800); };
+
 						// ---- money & formatting
 						B.isCrypto = c => !!(B.P && B.P.crypto && B.P.crypto[c]);
-						B.num = (v, d = 2) => Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-						B.fmt = (v, c) => { const n = Number(v); if (B.isCrypto(c)) return n.toLocaleString('en-US', { maximumFractionDigits: n >= 1 ? 4 : 8 }) + ' ' + c; try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: c, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n); } catch (x) { return c + ' ' + B.num(n); } };
+						B.num = (v, d = 2) => { const n = Number(v); const x = Number.isFinite(n) ? n : 0; return x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+						B.fmt = (v, c) => {
+							const n = Number(v), x = Number.isFinite(n) ? n : 0;
+							if (B.isCrypto(c)) return x.toLocaleString('en-US', { maximumFractionDigits: Math.abs(x) >= 1 ? 4 : 8 }) + ' ' + c;
+							try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: c, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(x); } catch (err) { return c + ' ' + B.num(x); }
+						};
 						B.hide = () => localStorage.getItem('bank_hide') === '1';
 						B.mask = s => B.hide() ? '••••••' : s;
 						B.FLAG = { KES: '🇰🇪', USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', NGN: '🇳🇬', ZAR: '🇿🇦', UGX: '🇺🇬', TZS: '🇹🇿' };
@@ -160,13 +202,14 @@ const nav: [string, NavItem[]][] = [
 						const CAT = { 'Bills & Utilities': '💡', 'Shopping': '🛍️', 'Food & Dining': '🍽️', 'Transport': '🚌', 'Family & Friends': '👨‍👩‍👧', 'Business': '💼', 'Health': '🩺', 'Education': '🎓', 'Entertainment': '🎬', 'Savings': '🐷', 'Other': '📦', 'Income': '💰', 'Own transfer': '🔁', 'Loan': '🏦', 'Loan repayments': '🧾', 'Investments': '📈', 'Refund': '↩️', 'Fees': '🏷️' };
 						B.cat = c => CAT[c] || '📦';
 						B.txIcon = t => ({ 'Deposit': '💰', 'Transfer received': '⬇️', 'Transfer sent': '⬆️', 'Payout': '📤', 'Crypto buy': '🟢', 'Crypto sell': '🔴', 'Crypto swap': '🔄', 'Crypto sent': '⬆️', 'Crypto received': '⬇️', 'Crypto withdrawal': '📤', 'Loan disbursement': '🏦', 'Loan repayment': '🧾', 'FX conversion': '💱', 'Own transfer': '🔁', 'Fee': '🏷️', 'Payout reversal': '↩️', 'Fee reversal': '↩️' }[t.tx_type] || B.cat(t.category));
-						B.when = s => { const d = new Date(s.replace(' ', 'T') + 'Z'), n = new Date(), same = d.toDateString() === n.toDateString(); return same ? 'Today ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString([], { day: 'numeric', month: 'short', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' }); };
+						B.when = s => { const d = new Date(String(s || '').replace(' ', 'T') + 'Z'), n = new Date(); if (Number.isNaN(d.getTime())) return e(s || ''); const same = d.toDateString() === n.toDateString(); return same ? 'Today ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString([], { day: 'numeric', month: 'short', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' }); };
 						B.txRow = (t, o = {}) => { const n = Number(t.amount), pos = n > 0; return `<div class="bk-row"><div class="bk-ic">${B.txIcon(t)}</div><div class="min-w-0 flex-1"><p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${e(t.counterparty || t.tx_type)}</p><p class="text-xs text-slate-500 truncate">${e(t.tx_type)}${t.channel ? ' · ' + e(t.channel) : ''} · ${B.when(t.created_at)}${t.description ? ' · ' + e(t.description) : ''}</p></div>
-							<div class="text-right flex-none"><p class="text-sm font-bold ${pos ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}">${B.mask((pos ? '+' : '−') + B.fmt(Math.abs(n), t.currency))}</p>${t.status !== 'Completed' ? B.status(t.status) : ''}</div></div>`; };
+							<div class="text-right flex-none min-w-0"><p class="text-xs sm:text-sm font-bold tabular-nums ${pos ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}">${B.mask((pos ? '+' : '−') + B.fmt(Math.abs(n), t.currency))}</p>${t.status !== 'Completed' ? B.status(t.status) : ''}</div></div>`; };
 						B.empty = (icon, title, text, cta) => `<div class="py-12 px-6 text-center"><div class="text-4xl mb-3">${icon}</div><p class="font-bold text-slate-900 dark:text-white">${title}</p><p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">${text}</p>${cta || ''}</div>`;
 						B.skel = (n = 3) => Array.from({ length: n }, () => '<div class="bk-skel h-14 mb-2"></div>').join('');
 						B.copy = async t => { try { await navigator.clipboard.writeText(t); B.toast('Copied'); } catch (x) { B.toast('Copy failed', true); } };
 						B.csv = (name, rows) => { if (!rows.length) return B.toast('Nothing to export', true); const k = Object.keys(rows[0]), q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"'; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [k.join(','), ...rows.map(r => k.map(x => q(r[x])).join(','))].join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = name; a.click(); };
+
 						// ---- modals
 						B.modal = (html, o = {}) => { const ov = document.createElement('div'); ov.className = 'bk-ov'; ov.innerHTML = `<div class="bk-modal ${o.wide ? 'bk-wide' : ''}" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('on'));
 							const close = () => { ov.classList.remove('on'); setTimeout(() => ov.remove(), 180); }; ov.addEventListener('mousedown', ev => { if (ev.target === ov && !o.sticky) { close(); o.onClose && o.onClose(); } }); return { el: ov.firstElementChild, close }; };
@@ -176,17 +219,18 @@ const nav: [string, NavItem[]][] = [
 							else if (f.t === 'textarea') inp = `<textarea ${base} rows="3">${e(f.v ?? '')}</textarea>`;
 							else if (f.t === 'pin') inp = `<input ${base} type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••">`;
 							else inp = `<input ${base} type="${f.t === 'number' ? 'text' : (f.t || 'text')}" ${f.t === 'number' ? 'inputmode="decimal"' : ''} value="${e(f.v ?? '')}" placeholder="${e(f.p || '')}" autocomplete="off">`;
-							return `<div><label class="bk-lbl" for="${id}">${e(f.l)}</label>${inp}${f.hint ? `<p class="bk-hint">${f.hint}</p>` : ''}</div>`; };
+							return `<div class="min-w-0"><label class="bk-lbl" for="${id}">${e(f.l)}</label>${inp}${f.hint ? `<p class="bk-hint">${f.hint}</p>` : ''}</div>`; };
 						B.form = (title, fields, o = {}) => new Promise(res => { const m = B.modal(`<form><h2 class="text-lg font-extrabold mb-1">${title}</h2>${o.sub ? `<p class="text-sm text-slate-500 mb-4">${o.sub}</p>` : '<div class="mb-3"></div>'}<div class="space-y-3.5">${fields.map(B.field).join('')}</div>
 							<div class="flex justify-end gap-2 mt-6"><button type="button" class="bk-btn" data-x>Cancel</button><button class="bk-btn bk-p" ${o.danger ? 'style="background:#dc2626"' : ''}>${o.submit || 'Continue'}</button></div></form>`, { onClose: () => res(null), sticky: false });
 							const form = m.el.querySelector('form'); m.el.querySelector('[data-x]').onclick = () => { m.close(); res(null); }; setTimeout(() => form.querySelector('input,select,textarea')?.focus(), 60);
 							form.onsubmit = ev => { ev.preventDefault(); const v = {}; fields.forEach(f => { if (f.t !== 'info') v[f.k] = form.querySelector('[name="' + f.k + '"]').value; }); m.close(); res(v); }; });
 						B.review = (title, rows, o = {}) => new Promise(res => { const pin = o.pin !== false;
-							const m = B.modal(`<h2 class="text-lg font-extrabold">${title}</h2><p class="text-sm text-slate-500 mb-4">${o.sub || 'Please check the details carefully.'}</p><div class="rounded-2xl border border-slate-200 dark:border-slate-700 divide-y divide-slate-100 dark:divide-slate-800">${rows.map(([l, v]) => `<div class="flex justify-between gap-4 px-4 py-2.5 text-sm"><span class="text-slate-500">${l}</span><b class="text-right break-all">${v}</b></div>`).join('')}</div>
+							const m = B.modal(`<h2 class="text-lg font-extrabold">${title}</h2><p class="text-sm text-slate-500 mb-4">${o.sub || 'Please check the details carefully.'}</p><div class="rounded-2xl border border-slate-200 dark:border-slate-700 divide-y divide-slate-100 dark:divide-slate-800">${rows.map(([l, v]) => `<div class="flex justify-between gap-4 px-4 py-2.5 text-sm"><span class="text-slate-500 shrink-0">${l}</span><b class="text-right break-all tabular-nums">${v}</b></div>`).join('')}</div>
 								${pin ? `<div class="mt-5"><label class="bk-lbl text-center">Enter your transaction PIN to confirm</label><input id="rv_pin" class="bk-in bk-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••"></div>` : ''}
-								<div class="flex gap-2 mt-6"><button class="bk-btn flex-1" data-x>Cancel</button><button class="bk-btn bk-p flex-1" id="rv_ok" ${pin ? 'disabled' : ''}>${o.confirm || 'Confirm'}</button></div>`, { onClose: () => res(null) });
+								<div class="flex gap-2 mt-6"><button type="button" class="bk-btn flex-1" data-x>Cancel</button><button type="button" class="bk-btn bk-p flex-1" id="rv_ok" ${pin ? 'disabled' : ''}>${o.confirm || 'Confirm'}</button></div>`, { onClose: () => res(null) });
 							const inp = m.el.querySelector('#rv_pin'), ok = m.el.querySelector('#rv_ok'); if (inp) { inp.oninput = () => { inp.value = inp.value.replace(/\D/g, ''); ok.disabled = inp.value.length < 4; }; setTimeout(() => inp.focus(), 60); inp.onkeydown = ev => { if (ev.key === 'Enter' && !ok.disabled) ok.click(); }; }
 							m.el.querySelector('[data-x]').onclick = () => { m.close(); res(null); }; ok.onclick = () => { const p = inp ? inp.value : true; m.close(); res(p); }; });
+
 						// ---- charts (pure SVG)
 						B.spark = (vals, w = 120, h = 36, color = '#34d399') => { if (!vals.length) return ''; const mn = Math.min(...vals), mx = Math.max(...vals), rg = mx - mn || 1, pts = vals.map((v, i) => [i / Math.max(vals.length - 1, 1) * w, h - 3 - (v - mn) / rg * (h - 6)]); return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts.map(p => p.join(',')).join(' ')}"/></svg>`; };
 						B.area = (series, o = {}) => { const W = 640, H = o.h || 170, pad = 8, v = series.map(s => s[1]); if (v.length < 2) return ''; const mn = Math.min(...v), mx = Math.max(...v), rg = mx - mn || 1;
@@ -198,58 +242,95 @@ const nav: [string, NavItem[]][] = [
 						const PAL = ['#10b981', '#06b6d4', '#6366f1', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#f97316', '#64748b', '#84cc16', '#ef4444'];
 						B.pal = i => PAL[i % PAL.length];
 						B.donut = (parts, center) => { const tot = parts.reduce((s, p) => s + p.value, 0) || 1, R = 52, C = 2 * Math.PI * R; let off = 0; const arcs = parts.map((p, i) => { const len = p.value / tot * C, s = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${p.color || PAL[i % PAL.length]}" stroke-width="20" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`; off += len; return s; }).join('');
-							return `<svg viewBox="0 0 140 140" class="w-40 h-40 flex-none"><circle r="${R}" cx="70" cy="70" fill="none" stroke="#e2e8f0" stroke-opacity=".5" stroke-width="20"/>${arcs}<text x="70" y="66" text-anchor="middle" font-size="9" fill="#94a3b8">${e(center?.[0] || '')}</text><text x="70" y="82" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">${e(center?.[1] || '')}</text></svg>`; };
+							return `<svg viewBox="0 0 140 140" class="w-36 h-36 sm:w-40 sm:h-40 flex-none"><circle r="${R}" cx="70" cy="70" fill="none" stroke="#e2e8f0" stroke-opacity=".5" stroke-width="20"/>${arcs}<text x="70" y="66" text-anchor="middle" font-size="9" fill="#94a3b8">${e(center?.[0] || '')}</text><text x="70" y="82" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">${e(center?.[1] || '')}</text></svg>`; };
 						B.ring = (pct, size = 64, color = '#10b981') => { const R = 26, C = 2 * Math.PI * R, p = Math.max(0, Math.min(pct, 100)); return `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${R}" fill="none" stroke="#e2e8f0" stroke-opacity=".6" stroke-width="7"/><circle cx="32" cy="32" r="${R}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${p / 100 * C} ${C}" transform="rotate(-90 32 32)"/><text x="32" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">${Math.round(p)}%</text></svg>`; };
 						B.progress = (pct, color = 'bg-emerald-500') => `<div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-2 rounded-full ${color}" style="width:${Math.max(0, Math.min(pct, 100))}%"></div></div>`;
-						B.stat = (l, v, sub = '', cls = '') => `<div class="bk-card p-5"><p class="text-xs font-semibold text-slate-500">${l}</p><p class="text-2xl font-extrabold mt-1 tracking-tight ${cls}">${v}</p>${sub ? `<p class="text-xs text-slate-500 mt-1">${sub}</p>` : ''}</div>`;
-						B.head = (t, s, actions = '') => `<div class="flex flex-wrap items-end justify-between gap-3 mb-6"><div><h2 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">${t}</h2>${s ? `<p class="text-sm text-slate-500 mt-1">${s}</p>` : ''}</div><div class="flex flex-wrap gap-2">${actions}</div></div>`;
-						B.tabs = (items, cur) => `<div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800/70 gap-1 flex-wrap">${items.map(([k, l]) => `<button class="bk-tab ${k === cur ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>`;
+						B.stat = (l, v, sub = '', cls = '') => `<div class="bk-card p-4 sm:p-5 min-w-0"><p class="text-xs font-semibold text-slate-500 truncate">${l}</p><p class="text-lg sm:text-2xl font-extrabold tabular-nums mt-1 tracking-tight break-words ${cls}">${v}</p>${sub ? `<p class="text-xs text-slate-500 mt-1 break-words">${sub}</p>` : ''}</div>`;
+						B.head = (t, s, actions = '') => `<div class="flex flex-wrap items-end justify-between gap-3 mb-6 min-w-0"><div class="min-w-0"><h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white truncate">${t}</h2>${s ? `<p class="text-xs sm:text-sm text-slate-500 mt-1 tabular-nums break-words">${s}</p>` : ''}</div><div class="flex flex-wrap gap-2">${actions}</div></div>`;
+						B.tabs = (items, cur) => `<div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800/70 gap-1 flex-wrap max-w-full">${items.map(([k, l]) => `<button type="button" class="bk-tab ${k === cur ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>`;
 						B.acctSelect = (accts, id, kind, sel) => `<select id="${id}" class="bk-in">${accts.filter(a => !kind || a.kind === kind).map(a => `<option value="${a.id}" ${String(a.id) === String(sel) ? 'selected' : ''}>${B.FLAG[a.currency] || ''} ${e(a.label)} — ${B.fmt(a.balance, a.currency)}</option>`).join('')}</select>`;
+
 						// ---- shared flows
-						B.addMoney = async (accts, done) => { const fiat = accts.filter(a => a.kind === 'fiat' && a.status === 'Active'); if (!fiat.length) return B.toast('Open a fiat account first', true);
-							const v = await B.form('Add money', [{ k: 'account_id', l: 'Into account', t: 'select', o: fiat.map(a => [a.id, `${a.label} (${a.currency})`]) }, { k: 'amount', l: 'Amount', t: 'number', req: 1, p: '0.00' },
-								{ k: 'channel', l: 'Funding method', t: 'select', o: ['M-Pesa', 'Airtel Money', 'Bank Transfer', 'Card', 'PayPal'] }, { k: 'reference', l: 'Reference (optional)', p: 'e.g. Salary' },
-								{ t: 'info', v: B.P.sandbox ? '🧪 <b>Sandbox mode:</b> funds are added instantly as demo money. No real money moves.' : 'Your request is confirmed by our team once we receive your payment.' }], { submit: 'Add money' });
-							if (!v) return; try { const r = await B.post('/deposit', { ...v, account_id: +v.account_id }); B.toast(r.message); done && done(); } catch (x) { B.toast(x.message, true); } };
+						B.addMoney = async (accts, done) => {
+							const fiat = accts.filter(a => a.kind === 'fiat' && a.status === 'Active');
+							if (!fiat.length) return B.toast('Open a fiat account first', true);
+							const v = await B.form('Add money', [
+								{ k: 'account_id', l: 'Into account', t: 'select', o: fiat.map(a => [a.id, `${a.label} (${a.currency})`]) },
+								{ k: 'amount', l: 'Amount', t: 'number', req: 1, p: '0.00' },
+								{ k: 'channel', l: 'Funding method', t: 'select', o: ['M-Pesa', 'Airtel Money', 'Bank Transfer', 'Card', 'PayPal'] },
+								{ k: 'reference', l: 'Reference (optional)', p: 'e.g. Salary' },
+								{ t: 'info', v: B.P && B.P.sandbox ? '🧪 <b>Sandbox mode:</b> funds are added instantly as demo money. No real money moves.' : 'Your request is confirmed by our team once we receive your payment.' }
+							], { submit: 'Add money' });
+							if (!v) return;
+							if (!Number.isFinite(Number(v.amount)) || Number(v.amount) <= 0) return B.toast('Enter a valid positive amount', true);
+							try { const r = await B.post('/deposit', { ...v, account_id: +v.account_id }); B.toast(r.message); done && done(); } catch (x) { B.toast(x.message, true); }
+						};
 						return B;
 					})();
 					</script>
 					<slot />
 				</div>
 			</main>
+
+			<!-- MOBILE QUICK BOTTOM BAR -->
+			<nav class="md:hidden fixed bottom-0 inset-x-0 z-30 h-14 bg-white/95 dark:bg-[#070b14]/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-4 items-center text-[11px] font-bold">
+				<a href="/bank" class="flex flex-col items-center justify-center py-1 text-slate-600 dark:text-slate-300"><span>🏠</span><span>Home</span></a>
+				<a href="/bank/accounts" class="flex flex-col items-center justify-center py-1 text-slate-600 dark:text-slate-300"><span>💳</span><span>Wallets</span></a>
+				<a href="/bank/transfers" class="flex flex-col items-center justify-center py-1 text-emerald-600 dark:text-emerald-400"><span>📤</span><span>Send</span></a>
+				<a href="/bank/crypto" class="flex flex-col items-center justify-center py-1 text-slate-600 dark:text-slate-300"><span>₿</span><span>Crypto</span></a>
+			</nav>
 		</div>
 
 		<script is:inline>
 			(async () => {
 				const g = id => document.getElementById(id), B = window.BANK;
-				if (!localStorage.getItem('rmg_token')) { location.href = '/login'; return; }
-				const side = g('side'), ov = g('ov'), tog = () => { side.classList.toggle('-translate-x-full'); ov.classList.toggle('hidden'); }; g('menu').onclick = tog; ov.onclick = tog;
-				g('logout').onclick = () => { localStorage.clear(); location.replace('/login'); };
+				if (!localStorage.getItem('rmg_token')) { location.replace('/login'); return; }
+
+				const side = g('side'), ov = g('ov');
+				const tog = () => { side.classList.toggle('-translate-x-full'); ov.classList.toggle('hidden'); };
+				g('menu').onclick = tog; ov.onclick = tog;
+				g('lockVaultBtn').onclick = () => B.lockVault('Locked manually');
+				g('logout').onclick = () => { localStorage.clear(); sessionStorage.clear(); location.replace('/login'); };
+
+				// Auto-lock vault after 15 minutes of inactivity
+				let idleTimer;
+				const resetIdle = () => {
+					clearTimeout(idleTimer);
+					idleTimer = setTimeout(() => B.lockVault('Locked due to inactivity'), 15 * 60 * 1000);
+				};
+				['pointerdown', 'keydown', 'scroll'].forEach(ev => window.addEventListener(ev, resetIdle, { passive: true }));
+				resetIdle();
+
 				const isAdmin = localStorage.getItem('rmg_role') === 'admin';
 				if (isAdmin) { const b = g('backLink'); b.href = '/dashboard'; b.textContent = '← Admin Dashboard'; const c = g('clientsLink'); c.classList.remove('hidden'); c.classList.add('block'); }
 				document.querySelectorAll('[data-nav]').forEach(a => { if (a.getAttribute('href') === location.pathname.replace(/\/$/, '')) { a.classList.add('bg-white/10', 'text-white'); a.classList.remove('text-slate-300'); } });
 				g('avatar').textContent = (localStorage.getItem('rmg_name') || '?').charAt(0).toUpperCase();
+
 				const gate = g('gate'), content = g('content');
 				try {
 					const p = await B.get('/profile'); B.P = p;
 					if (p.sandbox) g('sandboxPill').classList.remove('hidden');
 					if (!p.onboarded) {
 						const CUR = Object.entries(p.fiat);
-						gate.innerHTML = `<div class="bk-card p-8 bk-fade"><div class="text-center mb-6"><div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl mb-4" style="background:linear-gradient(135deg,#10b981,#0e7490)">🌅</div><h2 class="text-2xl font-extrabold tracking-tight">Welcome to SavannaBank</h2><p class="text-slate-500 text-sm mt-2">Open your account in under a minute — wallets in 8 currencies, crypto, loans and smart insights.</p></div>
+						gate.innerHTML = `<div class="bk-card p-6 sm:p-8 bk-fade"><div class="text-center mb-6"><div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl mb-4" style="background:linear-gradient(135deg,#10b981,#0e7490)">🌅</div><h2 class="text-2xl font-extrabold tracking-tight">Welcome to SavannaBank</h2><p class="text-slate-500 text-sm mt-2">Open your account in under a minute — wallets in 8 currencies, crypto, loans and smart insights.</p></div>
 							<form id="ob" class="space-y-4"><div><label class="bk-lbl">Home currency</label><select id="ob_cur" class="bk-in">${CUR.map(([c, n]) => `<option value="${c}" ${c === 'KES' ? 'selected' : ''}>${B.FLAG[c] || ''} ${c} — ${n}</option>`).join('')}</select></div>
 							<div><label class="bk-lbl">Anti-phishing phrase</label><input id="ob_ph" maxlength="24" class="bk-in" placeholder="e.g. BAOBAB-SUNRISE (we pick one if blank)"><p class="bk-hint">We show this phrase on every screen so you know you are on the real SavannaBank.</p></div>
-							<div class="grid grid-cols-2 gap-3"><div><label class="bk-lbl">Create PIN (4–6 digits)</label><input id="ob_pin" class="bk-in bk-pin" type="password" inputmode="numeric" maxlength="6" required></div><div><label class="bk-lbl">Confirm PIN</label><input id="ob_pin2" class="bk-in bk-pin" type="password" inputmode="numeric" maxlength="6" required></div></div>
-							<p class="bk-hint">Your PIN approves every payment. Never share it.</p><button class="bk-btn bk-p w-full !py-3 text-base">Open my account</button></form>
+							<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="bk-lbl">Create PIN (4–6 digits)</label><input id="ob_pin" class="bk-in bk-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" required></div><div><label class="bk-lbl">Confirm PIN</label><input id="ob_pin2" class="bk-in bk-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" required></div></div>
+							<p class="bk-hint">Your PIN approves every payment. Never share it.</p><button class="bk-btn bk-p w-full !py-3 text-base mt-2">Open my account</button></form>
 							${p.sandbox ? '<p class="text-xs text-center text-amber-600 mt-4">🧪 Sandbox mode — you will get demo money to try everything.</p>' : ''}</div>`;
-						['ob_pin', 'ob_pin2'].forEach(i => g(i).oninput = e => { e.target.value = e.target.value.replace(/\D/g, ''); });
-						g('ob').onsubmit = async ev => { ev.preventDefault(); if (g('ob_pin').value !== g('ob_pin2').value) return B.toast('PINs do not match', true);
-							try { await B.post('/onboard', { currency: g('ob_cur').value, phrase: g('ob_ph').value, pin: g('ob_pin').value }); location.reload(); } catch (x) { B.toast(x.message, true); } };
+						['ob_pin', 'ob_pin2'].forEach(i => g(i).oninput = ev => { ev.target.value = ev.target.value.replace(/\D/g, ''); });
+						g('ob').onsubmit = async ev => {
+							ev.preventDefault();
+							if (g('ob_pin').value.length < 4) return B.toast('PIN must be 4–6 digits', true);
+							if (g('ob_pin').value !== g('ob_pin2').value) return B.toast('PINs do not match', true);
+							try { await B.post('/onboard', { currency: g('ob_cur').value, phrase: g('ob_ph').value, pin: g('ob_pin').value }); location.reload(); } catch (x) { B.toast(x.message, true); }
+						};
 						return;
 					}
-					g('phrase').textContent = '🔒 ' + p.anti_phish; g('phrase').classList.remove('hidden'); g('phrase').classList.add('sm:inline-flex');
-					if (p.status === 'Frozen') g('banner').innerHTML = '<div class="bg-sky-50 dark:bg-sky-900/20 border-b border-sky-200 dark:border-sky-900/50 text-sky-800 dark:text-sky-300 text-sm px-6 py-3">❄️ Your banking is <b>frozen</b>. You can see your accounts but cannot send money. <a class="underline font-semibold" href="/bank/security">Unfreeze in Security</a>.</div>';
+					g('phrase').textContent = '🔒 ' + p.anti_phish; g('phrase').classList.remove('hidden'); g('phrase').classList.add('md:inline-flex');
+					if (p.status === 'Frozen') g('banner').innerHTML = '<div class="bg-sky-50 dark:bg-sky-900/20 border-b border-sky-200 dark:border-sky-900/50 text-sky-800 dark:text-sky-300 text-xs sm:text-sm px-4 sm:px-6 py-3">❄️ Your banking is <b>frozen</b>. You can see your accounts but cannot send money. <a class="underline font-semibold" href="/bank/security">Unfreeze in Security</a>.</div>';
 					gate.innerHTML = ''; content.classList.remove('hidden'); B._ok();
-				} catch (e) { gate.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${B.esc(e.message)}</div>`; }
+				} catch (err) { gate.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${B.esc(err.message)}</div>`; }
 			})();
 		</script>
 	</body>

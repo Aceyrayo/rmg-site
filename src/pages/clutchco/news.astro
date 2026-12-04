@@ -1,0 +1,107 @@
+---
+import StudioLayout from '../../layouts/StudioLayout.astro';
+
+const dispatches = [
+	{
+		id: 'PN-402',
+		tag: 'Patch',
+		date: 'Dec 2026',
+		title: 'Season 04 Hit-Reg & Overtime Tuning',
+		summary: 'Tightened sub-tick interpolation on 128Hz scrim servers and added sudden-death round economy rules.',
+		notes: [
+			'Reduced peak frame-time variance during heavy utility executes',
+			'Added 5-round reflex gauntlet rank badges in /clutchco/play',
+			'Improved custom map marker export formatting in Clutch Engine'
+		]
+	},
+	{
+		id: 'ESP-118',
+		tag: 'Esports',
+		date: 'Nov 2026',
+		title: 'Clutch Open #14 Qualifier Brackets Announced',
+		summary: 'Check-in windows, regional server assignments, and seeding rules for upcoming 5v5 and 1v1 brackets.',
+		notes: [
+			'Double-elimination upper/lower bracket format for registered squads',
+			'Low-ping routing across EU, Africa, and NA relay nodes',
+			'Live standings sync directly with the Competitive Ladder'
+		]
+	},
+	{
+		id: 'PN-401',
+		tag: 'Patch',
+		date: 'Oct 2026',
+		title: 'Tactical Map Grid & Spawn Validation',
+		summary: 'Updated Clutch Engine sector placement tools so builders can verify spawn balance before exporting JSON presets.',
+		notes: [
+			'Added instant toggle-to-clear on any placed Spawn, Site, or Cover cell',
+			'Added configurable 60s, 90s, and 120s round timers'
+		]
+	}
+];
+---
+<StudioLayout title="Patch Notes & News | ClutchCo" icon="/brands/clutchco-icon.svg">
+	<div class="min-h-screen bg-[#08090d] text-white py-12 px-4 sm:px-6">
+		<div class="max-w-5xl mx-auto space-y-8">
+			<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+				<div>
+					<span class="text-xs font-mono uppercase tracking-widest text-orange-400">Field Dispatches</span>
+					<h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight mt-1">Patch Notes &amp; News</h1>
+					<p class="text-zinc-400 text-sm mt-1">Balance updates, server notes, and competitive circuit announcements.</p>
+				</div>
+
+				<div class="flex gap-2" id="newsFilters">
+					<button type="button" data-nfilter="All" class="nf-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-orange-500 text-zinc-950 cursor-pointer">All</button>
+					<button type="button" data-nfilter="Patch" class="nf-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-900 text-zinc-300 border border-zinc-800 cursor-pointer">Patches</button>
+					<button type="button" data-nfilter="Esports" class="nf-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-900 text-zinc-300 border border-zinc-800 cursor-pointer">Esports</button>
+				</div>
+			</div>
+
+			<div id="newsList" class="space-y-5">
+				{dispatches.map((item) => (
+					<article data-news-card data-tag={item.tag} class="rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-orange-500/40 p-6 space-y-4 transition-all">
+						<div class="flex flex-wrap items-center justify-between gap-2">
+							<div class="flex items-center gap-2.5">
+								<span class="font-mono text-xs font-bold text-orange-400">{item.id}</span>
+								<span class={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${item.tag === 'Esports' ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-orange-500/15 text-orange-300 border border-orange-500/30'}`}>
+									{item.tag}
+								</span>
+							</div>
+							<span class="text-xs font-mono text-zinc-400">{item.date}</span>
+						</div>
+
+						<div>
+							<h2 class="text-xl font-black text-white">{item.title}</h2>
+							<p class="text-xs sm:text-sm text-zinc-400 mt-1 leading-relaxed">{item.summary}</p>
+						</div>
+
+						<ul class="space-y-1.5 pt-2 border-t border-zinc-800 text-xs text-zinc-300">
+							{item.notes.map((n) => (
+								<li class="flex items-start gap-2">
+									<span class="text-orange-400 font-mono">▸</span>
+									<span>{n}</span>
+								</li>
+							))}
+						</ul>
+					</article>
+				))}
+			</div>
+		</div>
+	</div>
+
+	<script is:inline>
+		document.querySelectorAll('.nf-btn').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const f = btn.dataset.nfilter || 'All';
+				document.querySelectorAll('.nf-btn').forEach((b) => {
+					const active = b.dataset.nfilter === f;
+					b.className = active
+						? 'nf-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-orange-500 text-zinc-950 cursor-pointer'
+						: 'nf-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-900 text-zinc-300 border border-zinc-800 cursor-pointer';
+				});
+				document.querySelectorAll('#newsList [data-news-card]').forEach((card) => {
+					card.classList.toggle('hidden', f !== 'All' && card.dataset.tag !== f);
+				});
+			});
+		});
+	</script>
+</StudioLayout>

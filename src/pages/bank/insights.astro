@@ -2,23 +2,100 @@
 import BankLayout from '../../layouts/BankLayout.astro';
 ---
 <BankLayout title="Financial Insights">
-	<div id="app" class="max-w-6xl mx-auto"></div>
+	<div id="app" class="max-w-6xl mx-auto px-2 sm:px-0 overflow-x-hidden"></div>
 	<script is:inline>
 BANK.ready.then(async () => {
- const B = BANK, e = B.esc, app = document.getElementById('app'); let days = 30, d;
- const draw = () => { const hc = d.home_currency, f = v => B.mask(B.fmt(v, hc)), net = d.income - d.spend, tot = d.categories.reduce((s, c) => s + c.amount, 0);
-  app.innerHTML = `<div class="bk-fade">${B.head('Financial insights', 'Understand where your money goes — in ' + e(hc), B.tabs([[7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '1 year']], days))}
-   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">${B.stat('Money in', f(d.income), '', 'text-emerald-600')}${B.stat('Money out', f(d.spend))}${B.stat('Saved', f(net), '', net >= 0 ? 'text-emerald-600' : 'text-rose-500')}${B.stat('Savings rate', d.savings_rate === null ? '—' : d.savings_rate + '%', d.savings_rate === null ? 'No income recorded yet' : d.savings_rate >= 20 ? 'Excellent 🎉' : d.savings_rate >= 10 ? 'Good' : 'Room to improve')}</div>
-   <div class="grid lg:grid-cols-5 gap-4 mt-4"><div class="bk-card p-6 lg:col-span-3"><div class="flex justify-between items-start mb-2"><div><p class="font-extrabold">Net worth</p><p class="text-xs text-slate-500">Last 30 days (today's exchange rates)</p></div><p class="text-xl font-extrabold">${f(d.assets - d.debt)}</p></div>${B.area(d.networth)}</div>
-    <div class="bk-card p-6 lg:col-span-2"><p class="font-extrabold mb-4">Cash flow · 6 months</p>${B.bars(d.cashflow, v => B.fmt(v, hc))}</div></div>
-   <div class="grid lg:grid-cols-2 gap-4 mt-4"><div class="bk-card p-6"><p class="font-extrabold mb-4">Where your money went</p>${d.categories.length ? `<div class="flex items-center gap-6 flex-wrap"><div class="text-slate-900 dark:text-white">${B.donut(d.categories.map(c => ({ value: c.amount })), ['Spent', B.hide() ? '••••' : B.num(tot, 0)])}</div><div class="flex-1 min-w-[10rem] space-y-2.5">${d.categories.slice(0, 7).map((c, i) => `<div class="flex items-center justify-between text-sm gap-3"><span class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full flex-none" style="background:${B.pal(i)}"></span><span class="truncate">${B.cat(c.category)} ${e(c.category)}</span></span><span class="text-slate-500 flex-none">${c.pct}%</span></div>`).join('')}</div></div>` : B.empty('🧾', 'No spending yet', 'Make some payments and your breakdown appears here.')}</div>
-    <div class="bk-card p-6"><div class="flex justify-between items-center mb-4"><p class="font-extrabold">Monthly budgets</p><button id="bud" class="bk-btn !py-1 !px-3 text-xs">Edit budgets</button></div>${d.budgets.length ? d.budgets.map(b => `<div class="mb-4"><div class="flex justify-between text-sm mb-1"><span>${B.cat(b.category)} ${e(b.category)}</span><span class="${b.pct >= 100 ? 'text-rose-500 font-bold' : 'text-slate-500'}">${f(b.spent)} / ${f(b.limit)}</span></div>${B.progress(b.pct, b.pct >= 100 ? 'bg-rose-500' : b.pct >= 80 ? 'bg-amber-400' : 'bg-emerald-500')}</div>`).join('') : B.empty('🎯', 'Set a budget', 'Choose monthly limits per category and we will warn you before you overspend.', '<button id="bud2" class="bk-btn bk-p mt-4">Create budgets</button>')}</div></div>
-   <div class="bk-card p-6 mt-4"><p class="font-extrabold mb-4">💡 Smart tips for you</p><div class="grid md:grid-cols-2 gap-3">${d.tips.length ? d.tips.map(t => `<div class="rounded-xl p-4 text-sm flex gap-3 ${t.level === 'warn' ? 'bg-amber-50 dark:bg-amber-900/15' : t.level === 'good' ? 'bg-emerald-50 dark:bg-emerald-900/15' : 'bg-slate-50 dark:bg-slate-800/60'}"><span>${t.level === 'warn' ? '⚠️' : t.level === 'good' ? '✅' : '💡'}</span><p class="text-slate-700 dark:text-slate-200">${e(t.text)}</p></div>`).join('') : '<p class="text-sm text-slate-500">Nothing to flag — you are on track.</p>'}</div></div></div>`;
-  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { days = +b.dataset.tab; load(); }); ['bud', 'bud2'].forEach(i => { const x = app.querySelector('#' + i); if (x) x.onclick = budgets; }); };
- const budgets = async () => { const cur = {}; d.budgets.forEach(b => cur[b.category] = b.limit); const v = await B.form('Monthly budgets', B.P.categories.map(c => ({ k: c, l: `${B.cat(c)} ${c}`, t: 'number', v: cur[c] || '', p: '0 = no budget' })), { sub: `Set a monthly limit in ${e(d.home_currency)} for the categories you want to track.`, submit: 'Save budgets' }); if (!v) return;
-  try { const o = {}; Object.entries(v).forEach(([k, x]) => { if (x && !isNaN(x) && +x > 0) o[k] = x; }); await B.put('/budgets', { budgets: o }); B.toast('Budgets saved'); load(); } catch (x) { B.toast(x.message, true); } };
- const load = async () => { try { d = await B.get('/insights?days=' + days); draw(); } catch (x) { app.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${e(x.message)}</div>`; } };
- app.innerHTML = B.skel(6); load();
+ const B = BANK, e = B.esc, app = document.getElementById('app');
+ let days = 30, d, busy = false;
+ const n = v => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
+
+ const draw = () => {
+  const hc = d.home_currency || (B.P && B.P.home_currency) || 'USD';
+  const f = v => B.mask(B.fmt(n(v), hc));
+  const net = n(d.income) - n(d.spend);
+  const cats = Array.isArray(d.categories) ? d.categories : [];
+  const buds = Array.isArray(d.budgets) ? d.budgets : [];
+  const tips = Array.isArray(d.tips) ? d.tips : [];
+  const tot = cats.reduce((s, c) => s + n(c.amount), 0);
+
+  app.innerHTML = `
+   <div class="bk-fade min-w-0">
+    ${B.head('Financial insights', 'Understand where your money goes — in ' + e(hc), B.tabs([[7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '1 year']], days))}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 min-w-0">
+     ${B.stat('Money in', f(d.income), '', 'text-emerald-600')}
+     ${B.stat('Money out', f(d.spend))}
+     ${B.stat('Saved', f(net), '', net >= 0 ? 'text-emerald-600' : 'text-rose-500')}
+     ${B.stat('Savings rate', d.savings_rate === null || d.savings_rate === undefined ? '—' : n(d.savings_rate) + '%', d.savings_rate === null ? 'No income recorded yet' : n(d.savings_rate) >= 20 ? 'Excellent 🎉' : n(d.savings_rate) >= 10 ? 'Good' : 'Room to improve')}
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mt-4 min-w-0">
+     <div class="bk-card p-4 sm:p-6 lg:col-span-3 min-w-0">
+      <div class="flex flex-wrap justify-between items-start gap-2 mb-2">
+       <div class="min-w-0"><p class="font-extrabold">Net worth</p><p class="text-xs text-slate-500">Last 30 days (today's exchange rates)</p></div>
+       <p class="text-lg sm:text-xl font-extrabold tabular-nums break-all sm:break-normal">${f(n(d.assets) - n(d.debt))}</p>
+      </div>
+      ${B.area(Array.isArray(d.networth) ? d.networth : [])}
+     </div>
+     <div class="bk-card p-4 sm:p-6 lg:col-span-2 min-w-0">
+      <p class="font-extrabold mb-4">Cash flow · 6 months</p>
+      ${B.bars(Array.isArray(d.cashflow) ? d.cashflow : [], v => B.fmt(n(v), hc))}
+     </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4 min-w-0">
+     <div class="bk-card p-4 sm:p-6 min-w-0">
+      <p class="font-extrabold mb-4">Where your money went</p>
+      ${cats.length
+        ? `<div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 min-w-0">
+            <div class="text-slate-900 dark:text-white shrink-0">${B.donut(cats.map(c => ({ value: Math.max(0, n(c.amount)) })), ['Spent', B.hide() ? '••••' : B.num(tot, 0)])}</div>
+            <div class="flex-1 w-full min-w-0 space-y-2.5">${cats.slice(0, 7).map((c, i) => `<div class="flex items-center justify-between text-xs sm:text-sm gap-3"><span class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full flex-none" style="background:${B.pal(i)}"></span><span class="truncate">${B.cat(c.category)} ${e(c.category)}</span></span><span class="text-slate-500 tabular-nums flex-none">${n(c.pct)}%</span></div>`).join('')}</div>
+           </div>`
+        : B.empty('🧾', 'No spending yet', 'Make some payments and your breakdown appears here.')}
+     </div>
+     <div class="bk-card p-4 sm:p-6 min-w-0">
+      <div class="flex justify-between items-center gap-2 mb-4">
+       <p class="font-extrabold">Monthly budgets</p>
+       <button type="button" id="bud" class="bk-btn !py-1 !px-3 text-xs cursor-pointer">Edit budgets</button>
+      </div>
+      ${buds.length
+        ? buds.map(b => {
+            const pct = n(b.pct);
+            return `<div class="mb-4 min-w-0"><div class="flex justify-between gap-2 text-xs sm:text-sm mb-1"><span class="truncate">${B.cat(b.category)} ${e(b.category)}</span><span class="tabular-nums shrink-0 ${pct >= 100 ? 'text-rose-500 font-bold' : 'text-slate-500'}">${f(b.spent)} / ${f(b.limit)}</span></div>${B.progress(pct, pct >= 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-400' : 'bg-emerald-500')}</div>`;
+          }).join('')
+        : B.empty('🎯', 'Set a budget', 'Choose monthly limits per category and we will warn you before you overspend.', '<button type="button" id="bud2" class="bk-btn bk-p mt-4 cursor-pointer">Create budgets</button>')}
+     </div>
+    </div>
+    <div class="bk-card p-4 sm:p-6 mt-4 min-w-0">
+     <p class="font-extrabold mb-4">💡 Smart tips for you</p>
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${tips.length ? tips.map(t => `<div class="rounded-xl p-4 text-xs sm:text-sm flex gap-3 ${t.level === 'warn' ? 'bg-amber-50 dark:bg-amber-900/15' : t.level === 'good' ? 'bg-emerald-50 dark:bg-emerald-900/15' : 'bg-slate-50 dark:bg-slate-800/60'}"><span class="shrink-0">${t.level === 'warn' ? '⚠️' : t.level === 'good' ? '✅' : '💡'}</span><p class="text-slate-700 dark:text-slate-200 break-words">${e(t.text)}</p></div>`).join('') : '<p class="text-sm text-slate-500">Nothing to flag — you are on track.</p>'}</div>
+    </div>
+   </div>`;
+
+  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { days = +b.dataset.tab; load(); });
+  ['bud', 'bud2'].forEach(i => { const x = app.querySelector('#' + i); if (x) x.onclick = budgets; });
+ };
+
+ const budgets = async () => {
+  if (busy) return;
+  const hc = d.home_currency || (B.P && B.P.home_currency) || 'USD';
+  const cur = {};
+  (d.budgets || []).forEach(b => cur[b.category] = b.limit);
+  const v = await B.form('Monthly budgets', (B.P.categories || []).map(c => ({ k: c, l: `${B.cat(c)} ${c}`, t: 'number', v: cur[c] || '', p: '0 = no budget' })), { sub: `Set a monthly limit in ${e(hc)} for the categories you want to track.`, submit: 'Save budgets' });
+  if (!v) return;
+  busy = true;
+  try {
+   const o = {};
+   Object.entries(v).forEach(([k, x]) => { const val = Number(x); if (Number.isFinite(val) && val > 0) o[k] = val; });
+   await B.put('/budgets', { budgets: o });
+   B.toast('Budgets saved');
+   await load();
+  } catch (x) { B.toast(x.message, true); } finally { busy = false; }
+ };
+
+ const load = async () => {
+  try { d = await B.get('/insights?days=' + days); draw(); }
+  catch (x) { app.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${e(x.message)}</div>`; }
+ };
+ app.innerHTML = B.skel(6);
+ await load();
 });
 	</script>
 </BankLayout>

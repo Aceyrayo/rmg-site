@@ -1,0 +1,17 @@
+---
+// src/pages/clutchco/community.astro
+import StudioLayout from '../../layouts/StudioLayout.astro';
+---
+<StudioLayout title="Community | ClutchCo" icon="/brands/clutchco-icon.svg">
+	<div class="min-h-screen bg-[#08090d] text-white py-12 px-4 sm:px-6">
+		<div class="max-w-4xl mx-auto rounded-3xl bg-zinc-900 border border-zinc-800 p-8 text-center space-y-4">
+			<span class="text-xs font-mono uppercase tracking-widest text-orange-400">Squads, Scrims &amp; Feedback</span>
+			<h1 class="text-3xl font-black uppercase">ClutchCo Community</h1>
+			<p class="text-sm text-zinc-400 max-w-xl mx-auto">Find teammates, share utility clips, and post match feedback directly into the live feed.</p>
+			<div class="pt-2 flex justify-center gap-3">
+				<a href="/feedback?studio=clutch" class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-xs font-extrabold uppercase">Open Live Feedback →</a>
+				<a href="/clutchco/tournaments" class="px-5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold">Browse Cups</a>
+			</div>
+		</div>
+	</div>
+</StudioLayout>

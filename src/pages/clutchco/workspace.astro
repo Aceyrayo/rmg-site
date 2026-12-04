@@ -1,0 +1,17 @@
+---
+// src/pages/clutchco/workspace.astro
+import StudioLayout from '../../layouts/StudioLayout.astro';
+---
+<StudioLayout title="Team Hub | ClutchCo" icon="/brands/clutchco-icon.svg">
+	<div class="min-h-screen bg-[#08090d] text-white py-12 px-4 sm:px-6">
+		<div class="max-w-4xl mx-auto rounded-3xl bg-zinc-900 border border-zinc-800 p-8 space-y-4">
+			<span class="text-xs font-mono uppercase tracking-widest text-orange-400">Roster &amp; Scrim Prep</span>
+			<h1 class="text-3xl font-black uppercase">ClutchCo Team Hub</h1>
+			<p class="text-sm text-zinc-400">Configure your active scrim roster, check latency, or return to the RMG command portal.</p>
+			<div class="flex flex-wrap gap-3 pt-2">
+				<a href="/clutchco/engine" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-xs font-extrabold">Map Builder</a>
+				<a href="/portal" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold">← RMG Portal</a>
+			</div>
+		</div>
+	</div>
+</StudioLayout>

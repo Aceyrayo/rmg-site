@@ -1,64 +1,120 @@
 ---
 import StudioLayout from '../../layouts/StudioLayout.astro';
 ---
-<StudioLayout title="Play | Reaction Test" icon="/brands/clutchco-icon.svg">
-	<div class="min-h-screen bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#1a0b00] via-[#07091a] to-black flex flex-col items-center justify-center py-12 px-4 relative overflow-hidden">
-		
-		<div class="w-full max-w-2xl flex items-center justify-between mb-6 relative z-10">
-			<a href="/clutchco/games" class="text-white/60 hover:text-white flex items-center gap-2 text-sm font-bold bg-white/5 hover:bg-white/10 px-4 py-2 rounded-full transition-all">
-				← Back
-			</a>
-			<div class="text-white font-bold bg-black/50 px-6 py-2 rounded-full border border-white/10">
-				Best: <span id="best-time" class="text-orange-400">-- ms</span>
+<StudioLayout title="Reflex Gauntlet | ClutchCo" icon="/brands/clutchco-icon.svg">
+	<div class="min-h-screen bg-[#08090d] text-white py-12 px-4 sm:px-6 flex flex-col items-center">
+		<div class="w-full max-w-3xl space-y-6">
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<a href="/clutchco/games" class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-300">
+					← Arena Library
+				</a>
+				<div class="flex items-center gap-3 text-xs font-mono">
+					<span class="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800">Round: <b id="gauntletRound" class="text-orange-400">0/5</b></span>
+					<span class="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800">Best: <b id="gauntletBest" class="text-emerald-400">-- ms</b></span>
+				</div>
 			</div>
-		</div>
 
-		<div class="bg-[#14111a]/80 backdrop-blur-xl border border-white/10 rounded-[2rem] p-6 sm:p-10 w-full max-w-2xl shadow-[0_0_50px_rgba(249,115,22,0.1)] relative z-10 flex flex-col items-center">
-			<h2 class="text-3xl font-black text-white mb-2 uppercase tracking-tight">Reaction Test</h2>
-			<p class="text-white/60 text-sm mb-8 text-center">Click the box as soon as it turns green.</p>
-			<div id="reaction-box" class="w-full h-64 bg-red-500/20 border border-red-500/50 rounded-2xl flex items-center justify-center cursor-pointer transition-colors duration-200 select-none">
-				<span id="reaction-text" class="text-white font-black text-2xl sm:text-3xl">Click to start</span>
+			<div class="rounded-3xl bg-zinc-900/90 border border-zinc-800 p-6 sm:p-8 shadow-2xl space-y-6">
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<div>
+						<h1 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">5-Round Reflex Gauntlet</h1>
+						<p class="text-xs text-zinc-400 mt-1">Click as soon as the arena pad lights up emerald. Do not jump the gun.</p>
+					</div>
+					<span id="rankBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-orange-500/15 text-orange-300 border border-orange-500/30">
+						Unranked
+					</span>
+				</div>
+
+				<div id="pad" class="w-full h-60 rounded-2xl bg-zinc-950 border border-zinc-800 hover:border-orange-500/50 flex flex-col items-center justify-center cursor-pointer select-none transition-colors">
+					<span id="padTitle" class="text-2xl sm:text-3xl font-black uppercase tracking-tight">Click to Start Gauntlet</span>
+					<span id="padSub" class="text-xs text-zinc-400 mt-2">5 fast rounds · Avg speed calculates your tier</span>
+				</div>
+
+				<div id="roundHistory" class="flex flex-wrap gap-2 text-xs font-mono text-zinc-400"></div>
 			</div>
 		</div>
 	</div>
 
 	<script is:inline>
-		const box = document.getElementById('reaction-box');
-		const text = document.getElementById('reaction-text');
-		const bestEl = document.getElementById('best-time');
-		let state = 'idle', startTime, timeout;
-		let best = localStorage.getItem('clutch_best') || '--';
+		(function () {
+			const pad = document.getElementById('pad');
+			const title = document.getElementById('padTitle');
+			const sub = document.getElementById('padSub');
+			const roundEl = document.getElementById('gauntletRound');
+			const bestEl = document.getElementById('gauntletBest');
+			const rankEl = document.getElementById('rankBadge');
+			const histEl = document.getElementById('roundHistory');
 
-		bestEl.innerText = best + (best !== '--' ? ' ms' : '');
+			let state = 'idle'; // idle | waiting | ready
+			let timer = null;
+			let start = 0;
+			let scores = [];
+			let best = localStorage.getItem('clutch_gauntlet_best') || null;
+			if (best) bestEl.textContent = best + ' ms';
 
-		box.onclick = () => {
-			if (state === 'idle') {
+			const rankForAvg = (avg) => {
+				if (avg < 190) return 'APEX CLUTCH';
+				if (avg < 240) return 'DIAMOND';
+				if (avg < 300) return 'GOLD';
+				return 'CONTENDER';
+			};
+
+			const armRound = () => {
 				state = 'waiting';
-				box.className = 'w-full h-64 bg-red-500/20 border border-red-500/50 rounded-2xl flex items-center justify-center cursor-pointer transition-colors duration-200 select-none';
-				text.innerText = 'Wait for green...';
-				timeout = setTimeout(() => {
+				pad.className = 'w-full h-60 rounded-2xl bg-rose-950/50 border border-rose-500/40 flex flex-col items-center justify-center cursor-pointer select-none transition-colors';
+				title.textContent = 'Hold Position...';
+				sub.textContent = 'Wait for green signal';
+				timer = setTimeout(() => {
 					state = 'ready';
-					box.className = 'w-full h-64 bg-emerald-500 border border-emerald-400 rounded-2xl flex items-center justify-center cursor-pointer transition-colors duration-0 select-none shadow-[0_0_40px_rgba(16,185,129,0.4)]';
-					text.innerText = 'CLICK NOW!';
-					startTime = Date.now();
-				}, Math.random() * 2000 + 1500);
-			} else if (state === 'waiting') {
-				clearTimeout(timeout);
-				state = 'idle';
-				box.className = 'w-full h-64 bg-red-500/20 border border-red-500/50 rounded-2xl flex items-center justify-center cursor-pointer transition-colors duration-200 select-none';
-				text.innerText = 'Too early! Click to retry.';
-			} else if (state === 'ready') {
-				const time = Date.now() - startTime;
-				state = 'idle';
-				box.className = 'w-full h-64 bg-white/10 border border-white/20 rounded-2xl flex items-center justify-center cursor-pointer transition-colors duration-200 select-none';
-				text.innerText = time + ' ms. Click to play again.';
-				
-				if (best === '--' || time < parseInt(best)) {
-					best = time;
-					localStorage.setItem('clutch_best', best);
-					bestEl.innerText = best + ' ms';
+					start = performance.now();
+					pad.className = 'w-full h-60 rounded-2xl bg-emerald-500 border border-emerald-300 text-zinc-950 flex flex-col items-center justify-center cursor-pointer select-none shadow-[0_0_40px_rgba(16,185,129,0.45)]';
+					title.textContent = 'SNAP NOW!';
+					sub.textContent = 'Click immediately';
+				}, 1100 + Math.random() * 1900);
+			};
+
+			pad.addEventListener('click', () => {
+				if (state === 'idle') {
+					scores = [];
+					histEl.innerHTML = '';
+					roundEl.textContent = '1/5';
+					armRound();
+					return;
 				}
-			}
-		};
+				if (state === 'waiting') {
+					clearTimeout(timer);
+					state = 'idle';
+					pad.className = 'w-full h-60 rounded-2xl bg-amber-950/50 border border-amber-500/50 flex flex-col items-center justify-center cursor-pointer select-none';
+					title.textContent = 'False Start!';
+					sub.textContent = 'Click to restart the 5-round set';
+					return;
+				}
+				if (state === 'ready') {
+					const ms = Math.round(performance.now() - start);
+					scores.push(ms);
+					const chip = document.createElement('span');
+					chip.className = 'px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-200';
+					chip.textContent = `R${scores.length}: ${ms}ms`;
+					histEl.appendChild(chip);
+
+					if (scores.length < 5) {
+						roundEl.textContent = `${scores.length + 1}/5`;
+						armRound();
+					} else {
+						state = 'idle';
+						const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+						rankEl.textContent = rankForAvg(avg);
+						if (!best || avg < Number(best)) {
+							best = avg;
+							localStorage.setItem('clutch_gauntlet_best', String(best));
+							bestEl.textContent = best + ' ms';
+						}
+						pad.className = 'w-full h-60 rounded-2xl bg-zinc-950 border border-orange-500/50 flex flex-col items-center justify-center cursor-pointer select-none';
+						title.textContent = `Avg: ${avg} ms`;
+						sub.textContent = 'Click to play another 5-round set';
+					}
+				}
+			});
+		})();
 	</script>
 </StudioLayout>

@@ -2,51 +2,177 @@
 import BankLayout from '../../layouts/BankLayout.astro';
 ---
 <BankLayout title="Loans">
-	<div id="app" class="max-w-6xl mx-auto"></div>
+	<div id="app" class="max-w-6xl mx-auto px-2 sm:px-0 overflow-x-hidden"></div>
 	<script is:inline>
 BANK.ready.then(async () => {
- const B = BANK, e = B.esc, app = document.getElementById('app'); let el, loans = [], accts = [];
- const gauge = s => { const p = Math.max(0, Math.min((s - 300) / 550, 1)), a = Math.PI * p, x = 100 - 80 * Math.cos(a), y = 100 - 80 * Math.sin(a), col = s >= 750 ? '#10b981' : s >= 650 ? '#22c55e' : s >= 550 ? '#eab308' : s >= 450 ? '#f97316' : '#ef4444';
-  return `<svg viewBox="0 0 200 120" class="w-full max-w-[260px] mx-auto"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#e2e8f0" stroke-opacity=".7" stroke-width="14" stroke-linecap="round"/><path d="M20 100 A80 80 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round"/><text x="100" y="92" text-anchor="middle" font-size="38" font-weight="800" fill="currentColor">${s}</text><text x="20" y="116" font-size="10" fill="#94a3b8" text-anchor="middle">300</text><text x="180" y="116" font-size="10" fill="#94a3b8" text-anchor="middle">850</text></svg>`; };
+ const B = BANK, e = B.esc, app = document.getElementById('app');
+ let el, loans = [], accts = [], busy = false;
+ const n = v => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
+
+ const gauge = s => {
+  const sc = Math.max(300, Math.min(850, n(s) || 300));
+  const p = (sc - 300) / 550, a = Math.PI * p, x = 100 - 80 * Math.cos(a), y = 100 - 80 * Math.sin(a);
+  const col = sc >= 750 ? '#10b981' : sc >= 650 ? '#22c55e' : sc >= 550 ? '#eab308' : sc >= 450 ? '#f97316' : '#ef4444';
+  return `<svg viewBox="0 0 200 120" class="w-full max-w-[240px] mx-auto"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#e2e8f0" stroke-opacity=".7" stroke-width="14" stroke-linecap="round"/><path d="M20 100 A80 80 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round"/><text x="100" y="92" text-anchor="middle" font-size="38" font-weight="800" fill="currentColor">${sc}</text><text x="20" y="116" font-size="10" fill="#94a3b8" text-anchor="middle">300</text><text x="180" y="116" font-size="10" fill="#94a3b8" text-anchor="middle">850</text></svg>`;
+ };
+
  const draw = () => {
-  const open = loans.filter(l => ['Active', 'Overdue', 'Pending'].includes(l.status)), past = loans.filter(l => ['Repaid', 'Rejected'].includes(l.status));
-  const loanCard = l => `<div class="bk-card p-5"><div class="flex items-start justify-between gap-3"><div><p class="font-extrabold">${e(l.product_name)}</p><p class="text-xs text-slate-500">#${l.id} · ${l.term} months · ${l.rate}% p.a.${l.purpose ? ' · ' + e(l.purpose) : ''}</p></div>${B.status(l.status)}</div>
-   <div class="grid grid-cols-3 gap-3 mt-4 text-sm"><div><p class="text-xs text-slate-500">Borrowed</p><b>${B.fmt(l.principal, l.currency)}</b></div><div><p class="text-xs text-slate-500">Still owed</p><b>${l.status === 'Pending' || l.status === 'Rejected' ? '—' : B.fmt(l.remaining_total, l.currency)}</b></div><div><p class="text-xs text-slate-500">Monthly</p><b>${l.status === 'Pending' || l.status === 'Rejected' ? '—' : B.fmt(l.installment, l.currency)}</b></div></div>
-   ${['Active', 'Overdue'].includes(l.status) ? `<div class="mt-4">${B.progress(l.paid_pct, l.status === 'Overdue' ? 'bg-rose-500' : 'bg-emerald-500')}<div class="flex justify-between text-xs text-slate-500 mt-1.5"><span>${l.paid_pct}% repaid</span><span>${l.next_due ? 'Next: ' + B.fmt(l.next_amount, l.currency) + ' · ' + e(l.next_due) : ''}</span></div></div>
-   <div class="flex gap-2 mt-4"><button data-repay="${l.id}" class="bk-btn bk-p !py-1.5 text-sm">Make a payment</button><button data-sched="${l.id}" class="bk-btn !py-1.5 text-sm">Schedule</button></div>` : l.status === 'Pending' ? '<p class="text-sm text-amber-600 mt-4">⏳ Awaiting review by our credit team.</p>' : l.status === 'Rejected' ? `<p class="text-sm text-rose-500 mt-4">${e(l.note || 'Not approved')}</p>` : `<div class="flex gap-2 mt-4"><button data-sched="${l.id}" class="bk-btn !py-1.5 text-sm">View schedule</button></div>`}</div>`;
-  app.innerHTML = `<div class="bk-fade">${B.head('Loans', 'Fair, transparent credit that grows with you')}
-   <div class="grid lg:grid-cols-3 gap-4"><div class="bk-card p-6 text-center"><p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Your credit score</p>${gauge(el.score)}<p class="font-extrabold text-lg mt-1">${e(el.band)}</p><p class="text-xs text-slate-500 mt-1">Built from your SavannaBank activity</p></div>
-    <div class="bk-card p-6 lg:col-span-2"><p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">What shapes your score</p><div class="space-y-3">${el.factors.map(f => `<div><div class="flex justify-between text-sm mb-1"><span>${e(f.label)}</span><b class="${f.points < 0 ? 'text-rose-500' : ''}">${f.points > 0 ? '+' : ''}${f.points}${f.max ? ' <span class="text-slate-400 font-normal">/ ' + f.max + '</span>' : ''}</b></div>${f.max ? B.progress(f.points / f.max * 100, 'bg-emerald-500') : ''}</div>`).join('')}</div>
-     <p class="text-xs text-slate-500 mt-4">💡 To raise your score: receive regular deposits, keep a healthy balance, repay on time and verify your account.</p></div></div>
-   <h3 class="font-extrabold mt-8 mb-3">Choose a loan</h3><div class="grid md:grid-cols-3 gap-4">${el.products.map(p => `<div class="bk-card p-5 flex flex-col"><p class="font-extrabold">${e(p.name)}</p><p class="text-xs text-slate-500 mb-3">${e(p.tagline)}</p><p class="text-3xl font-extrabold text-emerald-600">${p.rate}%<span class="text-xs text-slate-500 font-medium"> p.a.</span></p>
-    <div class="text-sm space-y-1 my-4 text-slate-600 dark:text-slate-300"><div class="flex justify-between"><span>Amount</span><b>$${B.num(p.min_usd, 0)} – $${B.num(p.max_usd, 0)}</b></div><div class="flex justify-between"><span>Term</span><b>${p.min_term}–${p.max_term} months</b></div><div class="flex justify-between"><span>Arrangement fee</span><b>${p.fee_pct}%</b></div><div class="flex justify-between"><span>Available to you</span><b class="${p.eligible ? 'text-emerald-600' : 'text-slate-400'}">$${B.num(p.available_usd, 0)}</b></div></div>
-    <div class="mt-auto"><button data-apply="${p.key}" class="bk-btn bk-p w-full" ${p.eligible && p.available_usd >= p.min_usd ? '' : 'disabled'}>Apply now</button>${p.eligible ? (p.available_usd < p.min_usd ? '<p class="bk-hint text-center">You have used your available credit.</p>' : '') : `<p class="bk-hint text-center">${e(p.reason)}</p>`}</div></div>`).join('')}</div>
-   <h3 class="font-extrabold mt-8 mb-3">My loans</h3>${open.length ? `<div class="grid md:grid-cols-2 gap-4">${open.map(loanCard).join('')}</div>` : `<div class="bk-card">${B.empty('🏦', 'No active loans', 'When you borrow, your loans and repayments are managed here.')}</div>`}
-   ${past.length ? `<h3 class="font-extrabold mt-8 mb-3">Past loans</h3><div class="grid md:grid-cols-2 gap-4">${past.map(loanCard).join('')}</div>` : ''}</div>`; };
- const sched = async id => { try { const l = await B.get('/loans/' + id), m = B.modal(`<h2 class="text-lg font-extrabold mb-1">Repayment schedule</h2><p class="text-sm text-slate-500 mb-4">${e(l.product_name)} #${l.id}</p><div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800"><table class="bk-table"><thead><tr><th>#</th><th>Due</th><th class="text-right">Principal</th><th class="text-right">Interest</th><th class="text-right">Penalty</th><th>Status</th></tr></thead><tbody>${l.installments.map(i => `<tr><td>${i.no}</td><td>${e(i.due)}</td><td class="text-right">${B.num(i.principal)}</td><td class="text-right">${B.num(i.interest)}</td><td class="text-right ${Number(i.penalty) ? 'text-rose-500 font-semibold' : ''}">${B.num(i.penalty)}</td><td>${B.status(i.status)}</td></tr>`).join('')}</tbody></table></div><div class="flex justify-end mt-5"><button class="bk-btn" data-x>Close</button></div>`, { wide: true }); m.el.querySelector('[data-x]').onclick = m.close; } catch (x) { B.toast(x.message, true); } };
- const repay = id => { const l = loans.find(x => x.id == id), pay = accts.filter(a => a.kind === 'fiat' && a.status === 'Active' && a.currency === l.currency); if (!pay.length) return B.toast(`You need an active ${l.currency} account to repay this loan.`, true);
-  const m = B.modal(`<h2 class="text-lg font-extrabold mb-1">Make a payment</h2><p class="text-sm text-slate-500 mb-4">${e(l.product_name)} #${l.id}</p><div class="space-y-3.5"><div><label class="bk-lbl">Pay from</label>${B.acctSelect(pay, 'r_acc')}</div><div><label class="bk-lbl">Amount (${l.currency})</label><input id="r_amt" class="bk-in text-lg font-bold" inputmode="decimal" value="${l.next_amount}"><div class="flex gap-2 mt-2"><button type="button" data-q="${l.next_amount}" class="bk-btn !py-1 !px-3 text-xs">Next instalment ${B.fmt(l.next_amount, l.currency)}</button><button type="button" data-q="${l.remaining_total}" class="bk-btn !py-1 !px-3 text-xs">Pay off ${B.fmt(l.remaining_total, l.currency)}</button></div></div><p class="bk-hint">Payments clear penalties first, then interest, then principal. Early payments are allowed with no extra fee.</p></div><div class="flex gap-2 mt-6"><button class="bk-btn flex-1" data-x>Cancel</button><button class="bk-btn bk-p flex-1" id="r_go">Review</button></div>`);
-  m.el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { m.el.querySelector('#r_amt').value = b.dataset.q; }); m.el.querySelector('[data-x]').onclick = m.close;
-  m.el.querySelector('#r_go').onclick = async () => { const v = m.el.querySelector('#r_amt').value.trim(), a = pay.find(x => x.id == m.el.querySelector('#r_acc').value); if (!v || isNaN(v) || +v <= 0) return B.toast('Enter an amount', true); m.close();
-   const pin = await B.review('Confirm loan payment', [['Loan', '#' + l.id + ' ' + e(l.product_name)], ['Amount', B.fmt(v, l.currency)], ['From', e(a.label)]], { confirm: 'Pay now' }); if (!pin) return;
-   try { const r = await B.post(`/loans/${id}/repay`, { account_id: a.id, amount: v, pin }); B.toast(r.message); load(); } catch (x) { B.toast(x.message, true); } }; };
- const apply = key => { const p = el.products.find(x => x.key === key), fiat = accts.filter(a => a.kind === 'fiat' && a.status === 'Active'); if (!fiat.length) return B.toast('You need an active money account to receive the loan', true);
-  const m = B.modal(`<h2 class="text-lg font-extrabold">${e(p.name)}</h2><p class="text-sm text-slate-500 mb-4">${p.rate}% p.a. · reducing balance · you can repay early with no penalty</p><div class="grid md:grid-cols-2 gap-5"><div class="space-y-3.5">
-    <div><label class="bk-lbl">Receive money in</label>${B.acctSelect(fiat, 'a_acc')}</div><div><label class="bk-lbl">How much do you need?</label><input id="a_amt" class="bk-in text-xl font-extrabold" inputmode="decimal" placeholder="0.00"><p class="bk-hint" id="a_rng"></p></div>
-    <div><label class="bk-lbl">Repay over <b id="a_tl"></b> months</label><input id="a_term" type="range" min="${p.min_term}" max="${p.max_term}" value="${Math.min(p.max_term, Math.max(p.min_term, 3))}" class="w-full accent-emerald-600"></div><div><label class="bk-lbl">What is it for?</label><select id="a_pur" class="bk-in">${['Business stock', 'Working capital', 'Equipment', 'School fees', 'Medical', 'Home improvement', 'Emergency', 'Other'].map(x => `<option>${x}</option>`).join('')}</select></div></div>
-    <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-4 text-sm" id="a_q"><p class="text-slate-500">Enter an amount to see your repayment plan.</p></div></div>
-    <div class="flex gap-2 mt-6"><button class="bk-btn flex-1" data-x>Cancel</button><button class="bk-btn bk-p flex-1" id="a_go">Review & apply</button></div>`, { wide: true }), q = s => m.el.querySelector(s); let t, last = null;
-  const rng = () => { const a = fiat.find(x => x.id == q('#a_acc').value), pu = el.usd_per[a.currency]; q('#a_rng').textContent = `Between ${B.fmt(p.min_usd / pu, a.currency)} and ${B.fmt(p.max_usd / pu, a.currency)} · you can borrow up to ${B.fmt(p.available_usd / pu, a.currency)} now`; };
-  const quote = async () => { q('#a_tl').textContent = q('#a_term').value; const a = fiat.find(x => x.id == q('#a_acc').value), v = q('#a_amt').value.trim(); if (!v || isNaN(v) || +v <= 0) { q('#a_q').innerHTML = '<p class="text-slate-500">Enter an amount to see your repayment plan.</p>'; last = null; return; }
-   try { const r = await B.get(`/loans/quote?product=${key}&amount=${encodeURIComponent(v)}&term=${q('#a_term').value}&currency=${a.currency}`); last = r; const c = a.currency, row = (l, x, b) => `<div class="flex justify-between py-1.5 ${b ? 'font-extrabold text-base border-t border-slate-200 dark:border-slate-700 mt-1 pt-2' : ''}"><span class="${b ? '' : 'text-slate-500'}">${l}</span><span>${x}</span></div>`;
-    q('#a_q').innerHTML = `<p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Your plan</p><p class="text-3xl font-extrabold text-emerald-600">${B.fmt(r.installment, c)}<span class="text-sm text-slate-500 font-medium"> / month</span></p><div class="mt-3">${row('Arrangement fee', B.fmt(r.fee, c))}${row('You receive', B.fmt(r.net, c))}${row('Total interest', B.fmt(r.total_interest, c))}${row('Total to repay', B.fmt(r.total_repay, c), 1)}</div><details class="mt-3"><summary class="text-xs font-semibold text-emerald-600 cursor-pointer">View repayment schedule</summary><div class="mt-2 max-h-40 overflow-y-auto text-xs">${r.schedule.map(s => `<div class="flex justify-between py-1 border-t border-slate-100 dark:border-slate-700"><span>${s.no}. ${e(s.due)}</span><b>${B.num(s.total)}</b></div>`).join('')}</div></details>`; } catch (x) { last = null; q('#a_q').innerHTML = `<p class="text-rose-500">${e(x.message)}</p>`; } };
-  const sched = () => { clearTimeout(t); t = setTimeout(quote, 300); }; q('#a_amt').oninput = sched; q('#a_term').oninput = () => { q('#a_tl').textContent = q('#a_term').value; sched(); }; q('#a_acc').onchange = () => { rng(); sched(); }; rng(); q('#a_tl').textContent = q('#a_term').value; q('[data-x]').onclick = m.close;
-  q('#a_go').onclick = async () => { if (!last) return B.toast('Enter a valid amount first', true); const a = fiat.find(x => x.id == q('#a_acc').value), v = q('#a_amt').value.trim(), term = +q('#a_term').value, pur = q('#a_pur').value, c = a.currency; m.close();
-   const pin = await B.review('Confirm loan application', [['Loan', e(p.name)], ['Amount', B.fmt(v, c)], ['Term', term + ' months at ' + p.rate + '% p.a.'], ['Monthly payment', B.fmt(last.installment, c)], ['Arrangement fee', B.fmt(last.fee, c)], ['You receive', B.fmt(last.net, c)]], { confirm: 'Apply for loan', sub: 'By confirming you agree to repay this loan on the schedule shown.' }); if (!pin) return;
-   try { const r = await B.post('/loans', { product: key, amount: v, term_months: term, account_id: a.id, purpose: pur, pin }); B.toast(r.message, r.loan.status === 'Rejected'); load(); } catch (x) { B.toast(x.message, true); } }; };
- app.addEventListener('click', ev => { const a = ev.target.closest('[data-apply]'), r = ev.target.closest('[data-repay]'), s = ev.target.closest('[data-sched]'); if (a) apply(a.dataset.apply); else if (r) repay(r.dataset.repay); else if (s) sched(s.dataset.sched); });
- const load = async () => { try { [el, loans, accts] = await Promise.all([B.get('/loans/eligibility'), B.get('/loans'), B.get('/accounts')]); draw(); } catch (x) { app.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${e(x.message)}</div>`; } };
- app.innerHTML = B.skel(6); load();
+  const open = loans.filter(l => ['Active', 'Overdue', 'Pending'].includes(l.status));
+  const past = loans.filter(l => ['Repaid', 'Rejected'].includes(l.status));
+  const loanCard = l => `
+   <div class="bk-card p-4 sm:p-5 min-w-0">
+    <div class="flex items-start justify-between gap-2">
+     <div class="min-w-0"><p class="font-extrabold truncate">${e(l.product_name)}</p><p class="text-xs text-slate-500 break-words">#${e(l.id)} · ${e(l.term)} months · ${e(l.rate)}% p.a.${l.purpose ? ' · ' + e(l.purpose) : ''}</p></div>
+     <div class="shrink-0">${B.status(l.status)}</div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mt-4 text-xs sm:text-sm tabular-nums">
+     <div class="min-w-0"><p class="text-xs text-slate-500">Borrowed</p><b class="break-words">${B.fmt(l.principal, l.currency)}</b></div>
+     <div class="min-w-0"><p class="text-xs text-slate-500">Still owed</p><b class="break-words">${['Pending', 'Rejected'].includes(l.status) ? '—' : B.fmt(l.remaining_total, l.currency)}</b></div>
+     <div class="min-w-0"><p class="text-xs text-slate-500">Monthly</p><b class="break-words">${['Pending', 'Rejected'].includes(l.status) ? '—' : B.fmt(l.installment, l.currency)}</b></div>
+    </div>
+    ${['Active', 'Overdue'].includes(l.status)
+      ? `<div class="mt-4">${B.progress(n(l.paid_pct), l.status === 'Overdue' ? 'bg-rose-500' : 'bg-emerald-500')}<div class="flex flex-wrap justify-between gap-1 text-xs text-slate-500 tabular-nums mt-1.5"><span>${n(l.paid_pct)}% repaid</span><span>${l.next_due ? 'Next: ' + B.fmt(l.next_amount, l.currency) + ' · ' + e(l.next_due) : ''}</span></div></div>
+         <div class="flex flex-wrap gap-2 mt-4"><button type="button" data-repay="${l.id}" class="bk-btn bk-p !py-1.5 text-xs sm:text-sm cursor-pointer">Make a payment</button><button type="button" data-sched="${l.id}" class="bk-btn !py-1.5 text-xs sm:text-sm cursor-pointer">Schedule</button></div>`
+      : l.status === 'Pending'
+        ? '<p class="text-xs sm:text-sm text-amber-600 mt-4">⏳ Awaiting review by our credit team.</p>'
+        : l.status === 'Rejected'
+          ? `<p class="text-xs sm:text-sm text-rose-500 mt-4">${e(l.note || 'Not approved')}</p>`
+          : `<div class="flex flex-wrap gap-2 mt-4"><button type="button" data-sched="${l.id}" class="bk-btn !py-1.5 text-xs sm:text-sm cursor-pointer">View schedule</button></div>`}
+   </div>`;
+
+  app.innerHTML = `
+   <div class="bk-fade min-w-0">
+    ${B.head('Loans', 'Fair, transparent credit that grows with you')}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 min-w-0">
+     <div class="bk-card p-5 sm:p-6 text-center min-w-0"><p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Your credit score</p>${gauge(el.score)}<p class="font-extrabold text-lg mt-1">${e(el.band)}</p><p class="text-xs text-slate-500 mt-1">Built from your SavannaBank activity</p></div>
+     <div class="bk-card p-5 sm:p-6 lg:col-span-2 min-w-0"><p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">What shapes your score</p><div class="space-y-3">${(el.factors || []).map(f => `<div class="min-w-0"><div class="flex justify-between gap-2 text-xs sm:text-sm mb-1"><span class="truncate">${e(f.label)}</span><b class="tabular-nums shrink-0 ${n(f.points) < 0 ? 'text-rose-500' : ''}">${n(f.points) > 0 ? '+' : ''}${n(f.points)}${n(f.max) ? ' <span class="text-slate-400 font-normal">/ ' + n(f.max) + '</span>' : ''}</b></div>${n(f.max) ? B.progress((n(f.points) / n(f.max)) * 100, 'bg-emerald-500') : ''}</div>`).join('')}</div><p class="text-xs text-slate-500 mt-4">💡 To raise your score: receive regular deposits, keep a healthy balance, repay on time and verify your account.</p></div>
+    </div>
+    <h3 class="font-extrabold mt-8 mb-3">Choose a loan</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 min-w-0">${(el.products || []).map(p => {
+     const canApply = !!(p.eligible && n(p.available_usd) >= n(p.min_usd));
+     return `<div class="bk-card p-5 flex flex-col min-w-0"><p class="font-extrabold">${e(p.name)}</p><p class="text-xs text-slate-500 mb-3">${e(p.tagline)}</p><p class="text-2xl sm:text-3xl font-extrabold text-emerald-600 tabular-nums">${n(p.rate)}%<span class="text-xs text-slate-500 font-medium"> p.a.</span></p>
+      <div class="text-xs sm:text-sm space-y-1.5 my-4 text-slate-600 dark:text-slate-300 tabular-nums"><div class="flex justify-between gap-2"><span>Amount</span><b>$${B.num(p.min_usd, 0)} – $${B.num(p.max_usd, 0)}</b></div><div class="flex justify-between gap-2"><span>Term</span><b>${e(p.min_term)}–${e(p.max_term)} months</b></div><div class="flex justify-between gap-2"><span>Arrangement fee</span><b>${n(p.fee_pct)}%</b></div><div class="flex justify-between gap-2"><span>Available to you</span><b class="${p.eligible ? 'text-emerald-600' : 'text-slate-400'}">$${B.num(p.available_usd, 0)}</b></div></div>
+      <div class="mt-auto"><button type="button" data-apply="${e(p.key)}" class="bk-btn bk-p w-full cursor-pointer" ${canApply ? '' : 'disabled'}>Apply now</button>${p.eligible ? (n(p.available_usd) < n(p.min_usd) ? '<p class="bk-hint text-center">You have used your available credit.</p>' : '') : `<p class="bk-hint text-center">${e(p.reason || '')}</p>`}</div></div>`;
+    }).join('')}</div>
+    <h3 class="font-extrabold mt-8 mb-3">My loans</h3>
+    ${open.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0">${open.map(loanCard).join('')}</div>` : `<div class="bk-card">${B.empty('🏦', 'No active loans', 'When you borrow, your loans and repayments are managed here.')}</div>`}
+    ${past.length ? `<h3 class="font-extrabold mt-8 mb-3">Past loans</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0">${past.map(loanCard).join('')}</div>` : ''}
+   </div>`;
+ };
+
+ const sched = async id => {
+  try {
+   const l = await B.get('/loans/' + id);
+   const m = B.modal(`<h2 class="text-lg font-extrabold mb-1">Repayment schedule</h2><p class="text-sm text-slate-500 mb-4">${e(l.product_name)} #${e(l.id)}</p><div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800"><table class="bk-table min-w-[480px] tabular-nums"><thead><tr><th>#</th><th>Due</th><th class="text-right">Principal</th><th class="text-right">Interest</th><th class="text-right">Penalty</th><th>Status</th></tr></thead><tbody>${(l.installments || []).map(i => `<tr><td>${e(i.no)}</td><td>${e(i.due)}</td><td class="text-right">${B.num(i.principal)}</td><td class="text-right">${B.num(i.interest)}</td><td class="text-right ${n(i.penalty) ? 'text-rose-500 font-semibold' : ''}">${B.num(i.penalty)}</td><td>${B.status(i.status)}</td></tr>`).join('')}</tbody></table></div><div class="flex justify-end mt-5"><button type="button" class="bk-btn cursor-pointer" data-x>Close</button></div>`, { wide: true });
+   m.el.querySelector('[data-x]').onclick = m.close;
+  } catch (x) { B.toast(x.message, true); }
+ };
+
+ const repay = id => {
+  if (busy) return;
+  const l = loans.find(x => x.id == id);
+  if (!l) return;
+  const pay = accts.filter(a => a.kind === 'fiat' && a.status === 'Active' && a.currency === l.currency);
+  if (!pay.length) return B.toast(`You need an active ${l.currency} account to repay this loan.`, true);
+  const m = B.modal(`
+   <h2 class="text-lg font-extrabold mb-1">Make a payment</h2>
+   <p class="text-sm text-slate-500 mb-4">${e(l.product_name)} #${e(l.id)}</p>
+   <div class="space-y-3.5">
+    <div><label class="bk-lbl">Pay from</label>${B.acctSelect(pay, 'r_acc')}</div>
+    <div><label class="bk-lbl">Amount (${e(l.currency)})</label><input id="r_amt" class="bk-in text-lg font-bold tabular-nums" inputmode="decimal" value="${e(l.next_amount)}">
+     <div class="flex flex-wrap gap-2 mt-2"><button type="button" data-q="${e(l.next_amount)}" class="bk-btn !py-1 !px-3 text-xs cursor-pointer">Next instalment ${B.fmt(l.next_amount, l.currency)}</button><button type="button" data-q="${e(l.remaining_total)}" class="bk-btn !py-1 !px-3 text-xs cursor-pointer">Pay off ${B.fmt(l.remaining_total, l.currency)}</button></div>
+    </div>
+    <p class="bk-hint">Payments clear penalties first, then interest, then principal. Early payments are allowed with no extra fee.</p>
+   </div>
+   <div class="flex flex-wrap gap-2 mt-6"><button type="button" class="bk-btn flex-1 cursor-pointer" data-x>Cancel</button><button type="button" class="bk-btn bk-p flex-1 cursor-pointer" id="r_go">Review</button></div>`);
+  m.el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { m.el.querySelector('#r_amt').value = b.dataset.q; });
+  m.el.querySelector('[data-x]').onclick = m.close;
+  m.el.querySelector('#r_go').onclick = async () => {
+   if (busy) return;
+   const v = m.el.querySelector('#r_amt').value.trim(), a = pay.find(x => x.id == m.el.querySelector('#r_acc').value);
+   if (!a || !v || isNaN(v) || n(v) <= 0) return B.toast('Enter a valid amount', true);
+   m.close();
+   const pin = await B.review('Confirm loan payment', [['Loan', '#' + e(l.id) + ' ' + e(l.product_name)], ['Amount', B.fmt(v, l.currency)], ['From', e(a.label)]], { confirm: 'Pay now' });
+   if (!pin) return;
+   busy = true;
+   try { const r = await B.post(`/loans/${id}/repay`, { account_id: a.id, amount: v, pin }); B.toast(r.message); await load(); }
+   catch (x) { B.toast(x.message, true); } finally { busy = false; }
+  };
+ };
+
+ const apply = key => {
+  if (busy) return;
+  const p = (el.products || []).find(x => x.key === key);
+  const fiat = accts.filter(a => a.kind === 'fiat' && a.status === 'Active');
+  if (!p) return;
+  if (!fiat.length) return B.toast('You need an active money account to receive the loan', true);
+  const m = B.modal(`
+   <h2 class="text-lg font-extrabold">${e(p.name)}</h2>
+   <p class="text-sm text-slate-500 mb-4">${n(p.rate)}% p.a. · reducing balance · you can repay early with no penalty</p>
+   <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div class="space-y-3.5 min-w-0">
+     <div><label class="bk-lbl">Receive money in</label>${B.acctSelect(fiat, 'a_acc')}</div>
+     <div><label class="bk-lbl">How much do you need?</label><input id="a_amt" class="bk-in text-xl font-extrabold tabular-nums" inputmode="decimal" placeholder="0.00"><p class="bk-hint tabular-nums" id="a_rng"></p></div>
+     <div><label class="bk-lbl">Repay over <b id="a_tl"></b> months</label><input id="a_term" type="range" min="${e(p.min_term)}" max="${e(p.max_term)}" value="${Math.min(n(p.max_term), Math.max(n(p.min_term), 3))}" class="w-full accent-emerald-600"></div>
+     <div><label class="bk-lbl">What is it for?</label><select id="a_pur" class="bk-in">${['Business stock', 'Working capital', 'Equipment', 'School fees', 'Medical', 'Home improvement', 'Emergency', 'Other'].map(x => `<option>${e(x)}</option>`).join('')}</select></div>
+    </div>
+    <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-4 text-sm min-w-0 tabular-nums" id="a_q"><p class="text-slate-500">Enter an amount to see your repayment plan.</p></div>
+   </div>
+   <div class="flex flex-wrap gap-2 mt-6"><button type="button" class="bk-btn flex-1 cursor-pointer" data-x>Cancel</button><button type="button" class="bk-btn bk-p flex-1 cursor-pointer" id="a_go">Review & apply</button></div>`, { wide: true });
+
+  const q = s => m.el.querySelector(s);
+  let t, last = null;
+  const rng = () => {
+   const a = fiat.find(x => x.id == q('#a_acc').value);
+   const pu = n((el.usd_per && el.usd_per[a.currency]) || 1) || 1;
+   q('#a_rng').textContent = `Between ${B.fmt(n(p.min_usd) / pu, a.currency)} and ${B.fmt(n(p.max_usd) / pu, a.currency)} · you can borrow up to ${B.fmt(n(p.available_usd) / pu, a.currency)} now`;
+  };
+  const quote = async () => {
+   q('#a_tl').textContent = q('#a_term').value;
+   const a = fiat.find(x => x.id == q('#a_acc').value), v = q('#a_amt').value.trim();
+   if (!v || isNaN(v) || n(v) <= 0) { q('#a_q').innerHTML = '<p class="text-slate-500">Enter an amount to see your repayment plan.</p>'; last = null; return; }
+   try {
+    const r = await B.get(`/loans/quote?product=${encodeURIComponent(key)}&amount=${encodeURIComponent(v)}&term=${encodeURIComponent(q('#a_term').value)}&currency=${encodeURIComponent(a.currency)}`);
+    last = r;
+    const c = a.currency, row = (l, x, b) => `<div class="flex justify-between gap-2 py-1.5 ${b ? 'font-extrabold text-sm sm:text-base border-t border-slate-200 dark:border-slate-700 mt-1 pt-2' : ''}"><span class="${b ? '' : 'text-slate-500'}">${l}</span><span class="text-right break-all sm:break-normal">${x}</span></div>`;
+    q('#a_q').innerHTML = `<p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Your plan</p><p class="text-2xl sm:text-3xl font-extrabold text-emerald-600 break-all sm:break-normal">${B.fmt(r.installment, c)}<span class="text-xs sm:text-sm text-slate-500 font-medium"> / month</span></p><div class="mt-3">${row('Arrangement fee', B.fmt(r.fee, c))}${row('You receive', B.fmt(r.net, c))}${row('Total interest', B.fmt(r.total_interest, c))}${row('Total to repay', B.fmt(r.total_repay, c), 1)}</div><details class="mt-3"><summary class="text-xs font-semibold text-emerald-600 cursor-pointer">View repayment schedule</summary><div class="mt-2 max-h-40 overflow-y-auto text-xs">${(r.schedule || []).map(s => `<div class="flex justify-between py-1 border-t border-slate-100 dark:border-slate-700"><span>${e(s.no)}. ${e(s.due)}</span><b>${B.num(s.total)}</b></div>`).join('')}</div></details>`;
+   } catch (x) { last = null; q('#a_q').innerHTML = `<p class="text-rose-500">${e(x.message)}</p>`; }
+  };
+  const schedQ = () => { clearTimeout(t); t = setTimeout(quote, 300); };
+  q('#a_amt').oninput = schedQ;
+  q('#a_term').oninput = () => { q('#a_tl').textContent = q('#a_term').value; schedQ(); };
+  q('#a_acc').onchange = () => { rng(); schedQ(); };
+  rng(); q('#a_tl').textContent = q('#a_term').value;
+  q('[data-x]').onclick = m.close;
+  q('#a_go').onclick = async () => {
+   if (busy) return;
+   if (!last) return B.toast('Enter a valid amount first', true);
+   const a = fiat.find(x => x.id == q('#a_acc').value), v = q('#a_amt').value.trim(), term = +q('#a_term').value, pur = q('#a_pur').value, c = a.currency;
+   m.close();
+   const pin = await B.review('Confirm loan application', [['Loan', e(p.name)], ['Amount', B.fmt(v, c)], ['Term', term + ' months at ' + n(p.rate) + '% p.a.'], ['Monthly payment', B.fmt(last.installment, c)], ['Arrangement fee', B.fmt(last.fee, c)], ['You receive', B.fmt(last.net, c)]], { confirm: 'Apply for loan', sub: 'By confirming you agree to repay this loan on the schedule shown.' });
+   if (!pin) return;
+   busy = true;
+   try { const r = await B.post('/loans', { product: key, amount: v, term_months: term, account_id: a.id, purpose: pur, pin }); B.toast(r.message, r.loan && r.loan.status === 'Rejected'); await load(); }
+   catch (x) { B.toast(x.message, true); } finally { busy = false; }
+  };
+ };
+
+ app.addEventListener('click', ev => {
+  const a = ev.target.closest('[data-apply]'), r = ev.target.closest('[data-repay]'), s = ev.target.closest('[data-sched]');
+  if (a) apply(a.dataset.apply); else if (r) repay(r.dataset.repay); else if (s) sched(s.dataset.sched);
+ });
+
+ const load = async () => {
+  try {
+   const [elRes, lRes, aRes] = await Promise.all([B.get('/loans/eligibility'), B.get('/loans'), B.get('/accounts')]);
+   el = elRes;
+   loans = Array.isArray(lRes) ? lRes : (lRes.loans || []);
+   accts = Array.isArray(aRes) ? aRes : (aRes.accounts || []);
+   draw();
+  } catch (x) { app.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${e(x.message)}</div>`; }
+ };
+ app.innerHTML = B.skel(6);
+ await load();
 });
 	</script>
 </BankLayout>

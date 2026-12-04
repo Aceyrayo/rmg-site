@@ -1,0 +1,47 @@
+---
+// src/pages/clutchco/leaderboards.astro
+import StudioLayout from '../../layouts/StudioLayout.astro';
+
+const ladder = [
+	{ rank: 1, tag: 'KAI_ZERO', region: 'Nairobi / EU', rr: 2480, winRate: '64%', clutch: '41%' },
+	{ rank: 2, tag: 'VEX_LINEUP', region: 'EU Central', rr: 2415, winRate: '61%', clutch: '38%' },
+	{ rank: 3, tag: 'NANO_AIM', region: 'NA East', rr: 2370, winRate: '59%', clutch: '36%' },
+	{ rank: 4, tag: 'SOLAR_FRAG', region: 'ME / AF', rr: 2310, winRate: '57%', clutch: '33%' }
+];
+---
+<StudioLayout title="Ranked Ladder | ClutchCo" icon="/brands/clutchco-icon.svg">
+	<div class="min-h-screen bg-[#08090d] text-white py-12 px-4 sm:px-6">
+		<div class="max-w-5xl mx-auto space-y-6">
+			<div>
+				<span class="text-xs font-mono uppercase tracking-widest text-orange-400">Season 04 Standings</span>
+				<h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight mt-1">Competitive Ladder</h1>
+			</div>
+			<div class="rounded-2xl bg-zinc-900 border border-zinc-800 overflow-x-auto">
+				<table class="w-full text-left text-xs sm:text-sm">
+					<thead class="bg-zinc-950 text-zinc-400 uppercase font-mono text-[11px]">
+						<tr>
+							<th class="p-4">#</th>
+							<th class="p-4">Player</th>
+							<th class="p-4">Region</th>
+							<th class="p-4">Win %</th>
+							<th class="p-4">Clutch %</th>
+							<th class="p-4 text-right">Rating</th>
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-zinc-800">
+						{ladder.map((p) => (
+							<tr class="hover:bg-zinc-800/40">
+								<td class="p-4 font-mono font-black text-orange-400">#{p.rank}</td>
+								<td class="p-4 font-extrabold text-white">{p.tag}</td>
+								<td class="p-4 text-zinc-400">{p.region}</td>
+								<td class="p-4 font-mono text-emerald-400">{p.winRate}</td>
+								<td class="p-4 font-mono text-amber-300">{p.clutch}</td>
+								<td class="p-4 text-right font-mono font-black">{p.rr} RR</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</StudioLayout>

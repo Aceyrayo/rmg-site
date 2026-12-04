@@ -1,0 +1,35 @@
+---
+// src/pages/clutchco/tournaments.astro
+import StudioLayout from '../../layouts/StudioLayout.astro';
+
+const cups = [
+	{ name: 'Clutch Open #14', format: '5v5 Double Elim', prize: '$2,500 Pool', status: 'Registration Open' },
+	{ name: 'Midnight Reflex Cup', format: '1v1 Solo Bracket', prize: 'Season Pass + Badge', status: 'Qualifiers Soon' },
+	{ name: 'Rift Commanders Invitational', format: 'Squad Scrims', prize: 'Custom Team Flair', status: 'Invite / Open' }
+];
+---
+<StudioLayout title="Esports Brackets | ClutchCo" icon="/brands/clutchco-icon.svg">
+	<div class="min-h-screen bg-[#08090d] text-white py-12 px-4 sm:px-6">
+		<div class="max-w-5xl mx-auto space-y-6">
+			<div>
+				<span class="text-xs font-mono uppercase tracking-widest text-orange-400">Organized Play</span>
+				<h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight mt-1">Tournaments &amp; Cups</h1>
+			</div>
+			<div class="grid md:grid-cols-3 gap-5">
+				{cups.map((c) => (
+					<div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-6 flex flex-col justify-between gap-4">
+						<div class="space-y-2">
+							<span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase bg-orange-500/15 text-orange-300 border border-orange-500/30">{c.status}</span>
+							<h2 class="text-lg font-black text-white">{c.name}</h2>
+							<p class="text-xs text-zinc-400">{c.format}</p>
+						</div>
+						<div class="pt-3 border-t border-zinc-800 flex items-center justify-between text-xs">
+							<span class="font-bold text-amber-300">{c.prize}</span>
+							<a href="/feedback?studio=clutch" class="font-bold text-orange-400 hover:underline">Join Lobby →</a>
+						</div>
+					</div>
+				))}
+			</div>
+		</div>
+	</div>
+</StudioLayout>

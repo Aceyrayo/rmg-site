@@ -1,57 +1,86 @@
 ---
 import StudioLayout from '../../layouts/StudioLayout.astro';
 
-const categories = [
-	{ name: 'Available Now', games: [
-		{ title: 'Reaction Test', genre: 'Esports', status: 'Playable', link: '/clutchco/play', img: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=600&auto=format&fit=crop', color: 'from-orange-500 to-red-600' }
-	]},
-	{ name: 'Coming Soon', games: [
-		{ title: 'Arena Clash', genre: 'MOBA', status: 'Q3 2026', link: '#', img: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=600&auto=format&fit=crop', color: 'from-amber-500 to-orange-600' },
-		{ title: 'Tactical Strike', genre: 'FPS', status: 'Q4 2026', link: '#', img: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?q=80&w=600&auto=format&fit=crop', color: 'from-red-500 to-rose-600' }
-	]}
+const titles = [
+	{
+		title: 'Reflex Drill',
+		mode: 'Aim & Timing',
+		status: 'Playable',
+		href: '/clutchco/play',
+		img: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=600&auto=format&fit=crop',
+		desc: 'Measure raw snap speed, avoid false triggers, and beat your personal best.'
+	},
+	{
+		title: 'Flashpoint 5v5',
+		mode: 'Tactical Shooter',
+		status: 'In Dev',
+		href: '/clutchco/tournaments',
+		img: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?q=80&w=600&auto=format&fit=crop',
+		desc: 'Round-based utility play, site executes, and high-stakes overtime.'
+	},
+	{
+		title: 'Orbital Duel',
+		mode: 'Arena Combat',
+		status: 'In Dev',
+		href: '/clutchco/leaderboards',
+		img: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=600&auto=format&fit=crop',
+		desc: 'High-speed movement arena with zero RNG—pure mechanics and positioning.'
+	}
 ];
 ---
-<StudioLayout title="Game Library | ClutchCo" icon="/brands/clutchco-icon.svg">
-	<div class="min-h-screen bg-gradient-to-br from-[#1a0b00] via-[#07091a] to-[#1a0b00]">
-		<div class="max-w-6xl mx-auto px-5 py-12">
-			
-			<div class="text-center mb-12">
-				<h1 class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-amber-400 mb-4 uppercase tracking-tighter">The Arena</h1>
-				<p class="text-orange-200/60 text-lg">Test your skills. Every round counts.</p>
+<StudioLayout title="Arena Library | ClutchCo" icon="/brands/clutchco-icon.svg">
+	<div class="min-h-screen bg-[#08090d] text-white py-12 px-4 sm:px-6">
+		<div class="max-w-6xl mx-auto space-y-8">
+			<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+				<div>
+					<span class="text-xs font-mono uppercase tracking-widest text-orange-400">ClutchCo Roster</span>
+					<h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight mt-1">The Arena</h1>
+					<p class="text-zinc-400 text-sm mt-1">Test your mechanics now or preview upcoming competitive modes.</p>
+				</div>
+				<div class="flex gap-2" id="rosterFilters">
+					<button type="button" data-f="All" class="rf-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-orange-500 text-zinc-950 cursor-pointer">All</button>
+					<button type="button" data-f="Playable" class="rf-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-900 text-zinc-300 border border-zinc-800 cursor-pointer">Playable</button>
+					<button type="button" data-f="In Dev" class="rf-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-900 text-zinc-300 border border-zinc-800 cursor-pointer">In Dev</button>
+				</div>
 			</div>
 
-			<div class="space-y-12">
-				{categories.map(cat => (
-					<div>
-						<div class="flex items-center gap-4 mb-6">
-							<h2 class="text-xl font-bold text-white uppercase tracking-wider">{cat.name}</h2>
-							<div class="h-px bg-white/10 flex-1"></div>
+			<div id="rosterGrid" class="grid md:grid-cols-3 gap-6">
+				{titles.map((g) => (
+					<a data-card data-status={g.status} href={g.href} class="group rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-orange-500/60 overflow-hidden flex flex-col transition-all hover:-translate-y-1">
+						<div class="h-44 relative overflow-hidden">
+							<img src={g.img} alt={g.title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+							<span class={`absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase ${g.status === 'Playable' ? 'bg-emerald-500 text-zinc-950' : 'bg-orange-600 text-white'}`}>
+								{g.status}
+							</span>
 						</div>
-						
-						<div class="grid md:grid-cols-2 gap-6">
-							{cat.games.map(g => (
-								<a href={g.link} class="group relative rounded-2xl overflow-hidden bg-[#14111a] border border-white/10 hover:border-orange-500/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_10px_40px_-10px_rgba(249,115,22,0.3)] flex flex-row h-48">
-									<div class="w-1/2 relative overflow-hidden">
-										<img src={g.img} alt={g.title} class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" />
-										<div class="absolute inset-0 bg-gradient-to-r from-transparent to-[#14111a]"></div>
-									</div>
-									
-									<div class="w-1/2 p-6 flex flex-col justify-center">
-										<div class="mb-2 flex items-center gap-2">
-											<span class="bg-black/50 text-white text-[10px] font-bold px-2 py-1 rounded border border-white/10 uppercase">{g.genre}</span>
-											<span class="bg-orange-600 text-white text-[10px] font-bold px-2 py-1 rounded shadow-sm">{g.status}</span>
-										</div>
-										<h3 class="text-2xl font-black text-white mb-4 group-hover:text-orange-400 transition-colors">{g.title}</h3>
-										<div class={`inline-flex items-center justify-center bg-gradient-to-r ${g.color} text-white font-bold py-2 px-6 rounded-lg mt-auto w-fit shadow-lg group-hover:brightness-110`}>
-											{g.link === '#' ? 'Details' : 'Play Now'} →
-										</div>
-									</div>
-								</a>
-							))}
+						<div class="p-5 flex-1 flex flex-col justify-between gap-4">
+							<div>
+								<p class="text-[11px] font-mono text-orange-400 uppercase">{g.mode}</p>
+								<h2 class="text-xl font-black text-white mt-1 group-hover:text-orange-400 transition-colors">{g.title}</h2>
+								<p class="text-xs text-zinc-400 mt-2 leading-relaxed">{g.desc}</p>
+							</div>
+							<span class="text-xs font-extrabold text-orange-400">Launch / Inspect →</span>
 						</div>
-					</div>
+					</a>
 				))}
 			</div>
 		</div>
 	</div>
+
+	<script is:inline>
+		document.querySelectorAll('.rf-btn').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const f = btn.dataset.f;
+				document.querySelectorAll('.rf-btn').forEach((b) => {
+					const active = b.dataset.f === f;
+					b.className = active
+						? 'rf-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-orange-500 text-zinc-950 cursor-pointer'
+						: 'rf-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-900 text-zinc-300 border border-zinc-800 cursor-pointer';
+				});
+				document.querySelectorAll('#rosterGrid [data-card]').forEach((card) => {
+					card.classList.toggle('hidden', f !== 'All' && card.dataset.status !== f);
+				});
+			});
+		});
+	</script>
 </StudioLayout>

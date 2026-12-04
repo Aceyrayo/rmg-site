@@ -1,0 +1,64 @@
+---
+import StudioLayout from '../../layouts/StudioLayout.astro';
+
+const roles = [
+	{ title: 'Gameplay & Netcode Engineer', dept: 'Engineering', mode: 'Remote / Hybrid', focus: 'Sub-tick movement, hit-reg validation, and low-latency match loops.' },
+	{ title: 'Tournament & Bracket Producer', dept: 'Esports Ops', mode: 'Remote', focus: 'Running weekly cups, scrim lobbies, and fair-play rulebooks.' },
+	{ title: 'Tactical UI & HUD Designer', dept: 'Design', mode: 'Remote / Hybrid', focus: 'High-contrast scoreboards, radar callouts, and match telemetry.' }
+];
+---
+<StudioLayout title="Careers | ClutchCo" icon="/brands/clutchco-icon.svg">
+	<div class="min-h-screen bg-[#08090d] text-white py-12 px-4 sm:px-6">
+		<div class="max-w-5xl mx-auto space-y-8">
+			<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+				<div>
+					<span class="text-xs font-mono uppercase tracking-widest text-orange-400">Build With Us</span>
+					<h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight mt-1">ClutchCo Careers</h1>
+					<p class="text-zinc-400 text-sm mt-1">Help craft fast, competitive games where mechanics and teamwork shine.</p>
+				</div>
+
+				<div class="flex flex-wrap gap-2" id="careerFilters">
+					<button type="button" data-cfilter="All" class="cf-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-orange-500 text-zinc-950 cursor-pointer">All</button>
+					<button type="button" data-cfilter="Engineering" class="cf-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-900 text-zinc-300 border border-zinc-800 cursor-pointer">Engineering</button>
+					<button type="button" data-cfilter="Esports Ops" class="cf-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-900 text-zinc-300 border border-zinc-800 cursor-pointer">Esports Ops</button>
+					<button type="button" data-cfilter="Design" class="cf-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-900 text-zinc-300 border border-zinc-800 cursor-pointer">Design</button>
+				</div>
+			</div>
+
+			<div id="rolesList" class="space-y-4">
+				{roles.map((r) => (
+					<div data-role-card data-dept={r.dept} class="rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-orange-500/40 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all">
+						<div class="space-y-1.5">
+							<div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+								<span class="px-2.5 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/30 font-bold">{r.dept}</span>
+								<span class="text-zinc-400">{r.mode}</span>
+							</div>
+							<h2 class="text-lg font-black text-white">{r.title}</h2>
+							<p class="text-xs text-zinc-400">{r.focus}</p>
+						</div>
+						<a href="/feedback?studio=clutch" class="shrink-0 px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-orange-600 text-white text-xs font-extrabold uppercase tracking-wider transition-colors text-center">
+							Pitch / Inquire →
+						</a>
+					</div>
+				))}
+			</div>
+		</div>
+	</div>
+
+	<script is:inline>
+		document.querySelectorAll('.cf-btn').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const f = btn.dataset.cfilter || 'All';
+				document.querySelectorAll('.cf-btn').forEach((b) => {
+					const active = b.dataset.cfilter === f;
+					b.className = active
+						? 'cf-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-orange-500 text-zinc-950 cursor-pointer'
+						: 'cf-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-900 text-zinc-300 border border-zinc-800 cursor-pointer';
+				});
+				document.querySelectorAll('#rolesList [data-role-card]').forEach((card) => {
+					card.classList.toggle('hidden', f !== 'All' && card.dataset.dept !== f);
+				});
+			});
+		});
+	</script>
+</StudioLayout>

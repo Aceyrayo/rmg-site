@@ -2,38 +2,98 @@
 import BankLayout from '../../layouts/BankLayout.astro';
 ---
 <BankLayout title="Statements">
-	<div id="app" class="max-w-6xl mx-auto"></div>
+	<div id="app" class="max-w-6xl mx-auto px-2 sm:px-0 overflow-x-hidden"></div>
 	<script is:inline>
 BANK.ready.then(async () => {
- const B = BANK, e = B.esc, app = document.getElementById('app'), g = id => document.getElementById(id), qs = new URLSearchParams(location.search); let accts = [], st = null, reqs = [];
+ const B = BANK, e = B.esc, app = document.getElementById('app'), g = id => document.getElementById(id), qs = new URLSearchParams(location.search);
+ let accts = [], st = null, reqs = [];
  const pad = n => String(n).padStart(2, '0'), iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), now = new Date();
- const PRE = { month: () => [iso(new Date(now.getFullYear(), now.getMonth(), 1)), iso(now)], last: () => [iso(new Date(now.getFullYear(), now.getMonth() - 1, 1)), iso(new Date(now.getFullYear(), now.getMonth(), 0))], q3: () => [iso(new Date(now.getFullYear(), now.getMonth() - 2, 1)), iso(now)], year: () => [now.getFullYear() + '-01-01', iso(now)], d30: () => [iso(new Date(now - 29 * 864e5)), iso(now)] };
- const draw = () => { app.innerHTML = `<div class="bk-fade">${B.head('Statements', 'Official statements for any account — view, print or download')}
-   <div class="bk-card p-5 flex flex-wrap items-end gap-3"><div class="min-w-[14rem] flex-1"><label class="bk-lbl">Account</label>${B.acctSelect(accts, 's_acc', null, qs.get('account'))}</div><div><label class="bk-lbl">Period</label><select id="s_pre" class="bk-in"><option value="month">This month</option><option value="last">Last month</option><option value="d30">Last 30 days</option><option value="q3">Last 3 months</option><option value="year">This year</option><option value="custom">Custom…</option></select></div>
-    <div><label class="bk-lbl">From</label><input id="s_f" type="date" class="bk-in"></div><div><label class="bk-lbl">To</label><input id="s_t" type="date" class="bk-in"></div><button id="s_go" class="bk-btn bk-p !py-2.5">Generate</button></div><div id="s_out" class="mt-6"></div>
-   <h3 class="font-extrabold mt-10 mb-3">Requests & processing queue</h3><div class="bk-card overflow-x-auto">${reqs.length ? `<table class="bk-table"><thead><tr><th>Date</th><th>Type</th><th>Details</th><th class="text-right">Amount</th><th>Status</th></tr></thead><tbody>${reqs.map(r => `<tr><td>${e(r.created_at.slice(0, 16))}</td><td class="capitalize">${e(r.kind.replace('_', ' '))}</td><td class="text-slate-500">${e([r.channel, r.destination, r.admin_note].filter(Boolean).join(' · '))}</td><td class="text-right font-semibold">${r.amount ? B.fmt(r.amount, r.currency) : '—'}</td><td>${B.status(r.status)}</td></tr>`).join('')}</tbody></table>` : B.empty('📭', 'Nothing in the queue', 'Deposits, withdrawals and verification requests appear here while they are processed.')}</div></div>`;
-  const pre = () => { const k = g('s_pre').value; if (k !== 'custom') { const [a, b] = PRE[k](); g('s_f').value = a; g('s_t').value = b; } }; g('s_pre').onchange = () => { pre(); run(); }; ['s_f', 's_t'].forEach(i => g(i).onchange = () => { g('s_pre').value = 'custom'; }); g('s_go').onclick = run; pre(); run(); };
- const run = async () => { g('s_out').innerHTML = B.skel(4); try { st = await B.get(`/accounts/${g('s_acc').value}/statement?date_from=${g('s_f').value}&date_to=${g('s_t').value}`); show(); } catch (x) { g('s_out').innerHTML = ''; B.toast(x.message, true); } };
- const show = () => { const c = st.account.currency, f = v => B.fmt(v, c);
-  g('s_out').innerHTML = `<div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><p class="font-extrabold text-lg">${e(st.account.label)}</p><p class="text-sm text-slate-500 font-mono">${e(st.account.account_number)} · ${e(st.from)} → ${e(st.to)}</p></div><div class="flex gap-2 flex-wrap"><button class="bk-btn bk-p" data-o="view">View PDF</button><button class="bk-btn" data-o="save">Download PDF</button><button class="bk-btn" data-o="print">Print</button><button class="bk-btn" data-o="csv">CSV</button></div></div>
-   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">${B.stat('Opening balance', f(st.opening))}${B.stat('Money in', f(st.credits), '', 'text-emerald-600')}${B.stat('Money out', f(st.debits))}${B.stat('Closing balance', f(st.closing))}</div>
-   <div class="bk-card overflow-x-auto max-h-[60vh]">${st.rows.length ? `<table class="bk-table"><thead><tr><th>Date</th><th>Description</th><th>Type</th><th class="text-right">Money out</th><th class="text-right">Money in</th><th class="text-right">Balance</th></tr></thead><tbody>${st.rows.map(t => { const n = Number(t.amount); return `<tr class="${t.status === 'Failed' ? 'opacity-50 line-through' : ''}"><td class="whitespace-nowrap">${e(t.created_at.slice(0, 16))}</td><td><b>${e(t.counterparty || t.tx_type)}</b><p class="text-xs text-slate-500">${e(t.description || t.channel)}</p></td><td>${e(t.tx_type)}${t.status !== 'Completed' ? ' ' + B.status(t.status) : ''}</td><td class="text-right">${n < 0 ? f(-n) : ''}</td><td class="text-right text-emerald-600">${n > 0 ? f(n) : ''}</td><td class="text-right font-semibold">${f(t.balance_after)}</td></tr>`; }).join('')}</tbody></table>` : B.empty('📄', 'No transactions in this period', 'Try a wider date range.')}</div>`; };
+ const PRE = {
+  month: () => [iso(new Date(now.getFullYear(), now.getMonth(), 1)), iso(now)],
+  last: () => [iso(new Date(now.getFullYear(), now.getMonth() - 1, 1)), iso(new Date(now.getFullYear(), now.getMonth(), 0))],
+  q3: () => [iso(new Date(now.getFullYear(), now.getMonth() - 2, 1)), iso(now)],
+  year: () => [now.getFullYear() + '-01-01', iso(now)],
+  d30: () => [iso(new Date(now - 29 * 864e5)), iso(now)]
+ };
+
+ const draw = () => {
+  app.innerHTML = `
+   <div class="bk-fade min-w-0">
+    ${B.head('Statements', 'Official statements for any account — view, print or download')}
+    <div class="bk-card p-4 sm:p-5 flex flex-wrap items-end gap-3 min-w-0">
+     <div class="w-full sm:min-w-[14rem] sm:flex-1"><label class="bk-lbl">Account</label>${B.acctSelect(accts, 's_acc', null, qs.get('account'))}</div>
+     <div class="w-full sm:w-auto"><label class="bk-lbl">Period</label><select id="s_pre" class="bk-in"><option value="month">This month</option><option value="last">Last month</option><option value="d30">Last 30 days</option><option value="q3">Last 3 months</option><option value="year">This year</option><option value="custom">Custom…</option></select></div>
+     <div class="w-[calc(50%-0.375rem)] sm:w-auto"><label class="bk-lbl">From</label><input id="s_f" type="date" class="bk-in"></div>
+     <div class="w-[calc(50%-0.375rem)] sm:w-auto"><label class="bk-lbl">To</label><input id="s_t" type="date" class="bk-in"></div>
+     <button type="button" id="s_go" class="bk-btn bk-p !py-2.5 w-full sm:w-auto cursor-pointer">Generate</button>
+    </div>
+    <div id="s_out" class="mt-6 min-w-0"></div>
+    <h3 class="font-extrabold mt-10 mb-3">Requests & processing queue</h3>
+    <div class="bk-card overflow-x-auto">${reqs.length ? `<table class="bk-table min-w-[500px] tabular-nums"><thead><tr><th>Date</th><th>Type</th><th>Details</th><th class="text-right">Amount</th><th>Status</th></tr></thead><tbody>${reqs.map(r => `<tr><td class="whitespace-nowrap">${e(String(r.created_at || '').slice(0, 16))}</td><td class="capitalize">${e(String(r.kind || '').replace('_', ' '))}</td><td class="text-slate-500">${e([r.channel, r.destination, r.admin_note].filter(Boolean).join(' · '))}</td><td class="text-right font-semibold">${r.amount ? B.fmt(r.amount, r.currency) : '—'}</td><td>${B.status(r.status)}</td></tr>`).join('')}</tbody></table>` : B.empty('📭', 'Nothing in the queue', 'Deposits, withdrawals and verification requests appear here while they are processed.')}</div>
+   </div>`;
+
+  const pre = () => { const k = g('s_pre').value; if (k !== 'custom') { const [a, b] = PRE[k](); g('s_f').value = a; g('s_t').value = b; } };
+  g('s_pre').onchange = () => { pre(); run(); };
+  ['s_f', 's_t'].forEach(i => g(i).onchange = () => { g('s_pre').value = 'custom'; });
+  g('s_go').onclick = run;
+  pre();
+  if (accts.length) run();
+ };
+
+ const run = async () => {
+  if (!g('s_acc')) return;
+  g('s_out').innerHTML = B.skel(4);
+  try { st = await B.get(`/accounts/${g('s_acc').value}/statement?date_from=${g('s_f').value}&date_to=${g('s_t').value}`); show(); }
+  catch (x) { g('s_out').innerHTML = ''; B.toast(x.message, true); }
+ };
+
+ const show = () => {
+  const c = st.account.currency, f = v => B.fmt(v, c);
+  g('s_out').innerHTML = `
+   <div class="flex flex-wrap items-center justify-between gap-3 mb-4 min-w-0">
+    <div class="min-w-0"><p class="font-extrabold text-base sm:text-lg truncate">${e(st.account.label)}</p><p class="text-xs sm:text-sm text-slate-500 font-mono break-all">${e(st.account.account_number)} · ${e(st.from)} → ${e(st.to)}</p></div>
+    <div class="flex gap-2 flex-wrap"><button type="button" class="bk-btn bk-p cursor-pointer" data-o="view">View PDF</button><button type="button" class="bk-btn cursor-pointer" data-o="save">Download PDF</button><button type="button" class="bk-btn cursor-pointer" data-o="print">Print</button><button type="button" class="bk-btn cursor-pointer" data-o="csv">CSV</button></div>
+   </div>
+   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 min-w-0">${B.stat('Opening balance', f(st.opening))}${B.stat('Money in', f(st.credits), '', 'text-emerald-600')}${B.stat('Money out', f(st.debits))}${B.stat('Closing balance', f(st.closing))}</div>
+   <div class="bk-card overflow-x-auto max-h-[60vh]">${(st.rows && st.rows.length) ? `<table class="bk-table min-w-[600px] tabular-nums"><thead><tr><th>Date</th><th>Description</th><th>Type</th><th class="text-right">Money out</th><th class="text-right">Money in</th><th class="text-right">Balance</th></tr></thead><tbody>${st.rows.map(t => { const numAmt = Number(t.amount); return `<tr class="${t.status === 'Failed' ? 'opacity-50 line-through' : ''}"><td class="whitespace-nowrap">${e(String(t.created_at || '').slice(0, 16))}</td><td><b>${e(t.counterparty || t.tx_type)}</b><p class="text-xs text-slate-500">${e(t.description || t.channel || '')}</p></td><td>${e(t.tx_type)}${t.status !== 'Completed' ? ' ' + B.status(t.status) : ''}</td><td class="text-right">${numAmt < 0 ? f(-numAmt) : ''}</td><td class="text-right text-emerald-600">${numAmt > 0 ? f(numAmt) : ''}</td><td class="text-right font-semibold">${f(t.balance_after)}</td></tr>`; }).join('')}</tbody></table>` : B.empty('📄', 'No transactions in this period', 'Try a wider date range.')}</div>`;
+ };
+
  const loadJs = src => new Promise((ok, no) => { if ([...document.scripts].some(s => s.src === src)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Could not load the PDF library — check your internet connection.')); document.head.appendChild(s); });
  const pdfLib = async () => { if (!window.jspdf) await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); window.jsPDF = window.jspdf.jsPDF; if (!window.jspdf.jsPDF.API.autoTable) await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'); };
- const buildPdf = async () => { await pdfLib(); const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'pt', format: 'a4' }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), c = st.account.currency, num = v => (+v).toLocaleString('en-US', { minimumFractionDigits: DEC(c), maximumFractionDigits: DEC(c) });
+ const DEC = c => B.isCrypto(c) ? 8 : 2, nm = () => `statement_${st.account.account_number}_${st.from}_to_${st.to}`;
+
+ const buildPdf = async () => {
+  await pdfLib();
+  const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'pt', format: 'a4' }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), c = st.account.currency;
+  const numFmt = v => (+v).toLocaleString('en-US', { minimumFractionDigits: DEC(c), maximumFractionDigits: DEC(c) });
   doc.setFillColor(5, 150, 105); doc.rect(0, 0, W, 70, 'F'); doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.text('SavannaBank', 36, 34); doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.text('by RMG Technologies', 36, 50); doc.setFontSize(14); doc.setFont('helvetica', 'bold'); doc.text('Account statement', W - 36, 38, { align: 'right' });
   doc.setTextColor(30); doc.setFontSize(10); doc.setFont('helvetica', 'bold'); doc.text(st.holder, 36, 100); doc.setFont('helvetica', 'normal'); doc.setTextColor(90); doc.text([`${st.account.label} (${c})`, `Account: ${st.account.account_number}`, `Period: ${st.from} to ${st.to}`, `Generated: ${st.generated}`], 36, 115);
-  doc.autoTable({ startY: 100, margin: { left: W - 270, right: 36 }, tableWidth: 234, theme: 'grid', body: [['Opening balance', num(st.opening)], ['Money in', num(st.credits)], ['Money out', num(st.debits)], ['Closing balance', num(st.closing)]], styles: { fontSize: 9, cellPadding: 4 }, columnStyles: { 1: { halign: 'right', fontStyle: 'bold' } } });
+  doc.autoTable({ startY: 100, margin: { left: W - 270, right: 36 }, tableWidth: 234, theme: 'grid', body: [['Opening balance', numFmt(st.opening)], ['Money in', numFmt(st.credits)], ['Money out', numFmt(st.debits)], ['Closing balance', numFmt(st.closing)]], styles: { fontSize: 9, cellPadding: 4 }, columnStyles: { 1: { halign: 'right', fontStyle: 'bold' } } });
   doc.autoTable({ startY: Math.max(doc.lastAutoTable.finalY, 175) + 20, margin: { left: 36, right: 36, bottom: 40 }, head: [['Date', 'Description', 'Type', 'Money out', 'Money in', 'Balance']], theme: 'striped', headStyles: { fillColor: [15, 23, 42], fontSize: 8 }, styles: { fontSize: 8, cellPadding: 3 }, columnStyles: { 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } },
-   body: st.rows.map(t => { const n = Number(t.amount); return [t.created_at.slice(0, 16), (t.counterparty || t.tx_type) + (t.description ? ' — ' + t.description : ''), t.tx_type + (t.status !== 'Completed' ? ' (' + t.status + ')' : ''), n < 0 ? num(-n) : '', n > 0 ? num(n) : '', num(t.balance_after)]; }) });
-  const n = doc.internal.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(130); doc.text('This statement was generated electronically by SavannaBank and is valid without a signature.', 36, H - 18); doc.text(`Page ${i} of ${n}`, W - 36, H - 18, { align: 'right' }); }
-  return doc; };
- const DEC = c => B.isCrypto(c) ? 8 : 2, nm = () => `statement_${st.account.account_number}_${st.from}_to_${st.to}`;
- app.addEventListener('click', async ev => { const b = ev.target.closest('[data-o]'); if (!b || !st) return; const m = b.dataset.o, c = st.account.currency;
+   body: st.rows.map(t => { const nAmt = Number(t.amount); return [String(t.created_at || '').slice(0, 16), (t.counterparty || t.tx_type) + (t.description ? ' — ' + t.description : ''), t.tx_type + (t.status !== 'Completed' ? ' (' + t.status + ')' : ''), nAmt < 0 ? numFmt(-nAmt) : '', nAmt > 0 ? numFmt(nAmt) : '', numFmt(t.balance_after)]; }) });
+  const nPages = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= nPages; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(130); doc.text('This statement was generated electronically by SavannaBank and is valid without a signature.', 36, H - 18); doc.text(`Page ${i} of ${nPages}`, W - 36, H - 18, { align: 'right' }); }
+  return doc;
+ };
+
+ app.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-o]');
+  if (!b || !st) return;
+  const m = b.dataset.o, c = st.account.currency;
   if (m === 'csv') return B.csv(nm() + '.csv', st.rows.map(t => ({ date: t.created_at, description: t.counterparty || t.tx_type, details: t.description, type: t.tx_type, status: t.status, amount: t.amount, balance: t.balance_after, currency: c })));
-  if (m === 'print') { const w = window.open('', '_blank'); if (!w) return B.toast('Allow pop-ups to print', true); w.document.write(`<html><head><title>Statement</title><style>body{font-family:system-ui,sans-serif;color:#0f172a;padding:24px;font-size:11px}h1{margin:0;color:#059669}table{width:100%;border-collapse:collapse;margin-top:14px}th{background:#0f172a;color:#fff;text-align:left;padding:5px}td{padding:4px 5px;border-bottom:1px solid #e2e8f0}.r{text-align:right}.s{display:flex;gap:24px;margin:12px 0}.s div{border:1px solid #e2e8f0;padding:8px 12px;border-radius:6px}</style></head><body><h1>SavannaBank</h1><p>${e(st.holder)} · ${e(st.account.label)} (${c}) · ${e(st.account.account_number)}<br>${e(st.from)} to ${e(st.to)}</p><div class="s"><div>Opening<br><b>${st.opening}</b></div><div>In<br><b>${st.credits}</b></div><div>Out<br><b>${st.debits}</b></div><div>Closing<br><b>${st.closing}</b></div></div><table><thead><tr><th>Date</th><th>Description</th><th>Type</th><th class="r">Amount</th><th class="r">Balance</th></tr></thead><tbody>${st.rows.map(t => `<tr><td>${e(t.created_at.slice(0, 16))}</td><td>${e(t.counterparty || t.tx_type)} ${e(t.description)}</td><td>${e(t.tx_type)}</td><td class="r">${e(t.amount)}</td><td class="r">${e(t.balance_after)}</td></tr>`).join('')}</tbody></table></body></html>`); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); return; }
-  const w = m === 'view' ? window.open('', '_blank') : null; if (w) w.document.write('<p style="font-family:sans-serif;padding:24px">Preparing your statement…</p>'); try { B.toast('Preparing PDF…'); const doc = await buildPdf(); if (m === 'view' && w) w.location.href = doc.output('bloburl'); else doc.save(nm() + '.pdf'); } catch (x) { if (w) w.close(); B.toast(x.message + ' You can still use Print → Save as PDF.', true); } });
- try { [accts, reqs] = await Promise.all([B.get('/accounts'), B.get('/requests')]); draw(); } catch (x) { app.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${e(x.message)}</div>`; }
+  if (m === 'print') { const w = window.open('', '_blank'); if (!w) return B.toast('Allow pop-ups to print', true); w.document.write(`<html><head><title>Statement</title><style>body{font-family:system-ui,sans-serif;color:#0f172a;padding:24px;font-size:11px}h1{margin:0;color:#059669}table{width:100%;border-collapse:collapse;margin-top:14px}th{background:#0f172a;color:#fff;text-align:left;padding:5px}td{padding:4px 5px;border-bottom:1px solid #e2e8f0}.r{text-align:right}.s{display:flex;gap:24px;margin:12px 0}.s div{border:1px solid #e2e8f0;padding:8px 12px;border-radius:6px}</style></head><body><h1>SavannaBank</h1><p>${e(st.holder)} · ${e(st.account.label)} (${c}) · ${e(st.account.account_number)}<br>${e(st.from)} to ${e(st.to)}</p><div class="s"><div>Opening<br><b>${e(st.opening)}</b></div><div>In<br><b>${e(st.credits)}</b></div><div>Out<br><b>${e(st.debits)}</b></div><div>Closing<br><b>${e(st.closing)}</b></div></div><table><thead><tr><th>Date</th><th>Description</th><th>Type</th><th class="r">Amount</th><th class="r">Balance</th></tr></thead><tbody>${st.rows.map(t => `<tr><td>${e(String(t.created_at || '').slice(0, 16))}</td><td>${e(t.counterparty || t.tx_type)} ${e(t.description || '')}</td><td>${e(t.tx_type)}</td><td class="r">${e(t.amount)}</td><td class="r">${e(t.balance_after)}</td></tr>`).join('')}</tbody></table></body></html>`); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); return; }
+  const w = m === 'view' ? window.open('', '_blank') : null;
+  if (w) w.document.write('<p style="font-family:sans-serif;padding:24px">Preparing your statement…</p>');
+  try { B.toast('Preparing PDF…'); const doc = await buildPdf(); if (m === 'view' && w) w.location.href = doc.output('bloburl'); else doc.save(nm() + '.pdf'); }
+  catch (x) { if (w) w.close(); B.toast(x.message + ' You can still use Print → Save as PDF.', true); }
+ });
+
+ try {
+  const [aRes, rRes] = await Promise.all([B.get('/accounts'), B.get('/requests')]);
+  accts = Array.isArray(aRes) ? aRes : (aRes.accounts || []);
+  reqs = Array.isArray(rRes) ? rRes : (rRes.requests || []);
+  draw();
+ } catch (x) { app.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${e(x.message)}</div>`; }
 });
 	</script>
 </BankLayout>

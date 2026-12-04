@@ -1,0 +1,89 @@
+---
+import StudioLayout from '../../layouts/StudioLayout.astro';
+
+const gear = [
+	{ id: 'pass-s04', sku: 'ARM-01', category: 'Season Pass', name: 'Season 04 Battle & Ladder Pass', price: 14, desc: 'Unlocks seasonal frame borders, reflex tracker tags, and cup entry perks.' },
+	{ id: 'jersey-pro', sku: 'ARM-02', category: 'Apparel', name: 'Carbon Ember Pro Jersey', price: 48, desc: 'Breathable tournament jersey with matte orange tactical striping.' },
+	{ id: 'scrim-pack', sku: 'ARM-03', category: 'Team Pack', name: '5-Stack Scrim & Bracket Bundle', price: 29, desc: 'Custom team tag slots, private scrim presets, and match replay tags.' },
+	{ id: 'keycap-set', sku: 'ARM-04', category: 'Hardware', name: 'WASD + Clutch Keycap Kit', price: 24, desc: 'High-contrast keycaps sculpted for fast movement and snap-aim drills.' }
+];
+---
+<StudioLayout title="Armory Store | ClutchCo" icon="/brands/clutchco-icon.svg">
+	<div class="min-h-screen bg-[#08090d] text-white py-12 px-4 sm:px-6">
+		<div class="max-w-6xl mx-auto space-y-8">
+			<div class="flex flex-wrap items-end justify-between gap-4">
+				<div>
+					<span class="text-xs font-mono uppercase tracking-widest text-orange-400">Official Drops</span>
+					<h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight mt-1">ClutchCo Armory</h1>
+					<p class="text-zinc-400 text-sm mt-1">Competitive gear, season passes, and 5-stack scrim bundles.</p>
+				</div>
+
+				<div class="rounded-2xl bg-zinc-900 border border-orange-500/30 px-4 py-3 flex items-center gap-4 text-xs">
+					<div>
+						<p class="font-mono text-zinc-400 uppercase">Armory Bag</p>
+						<p class="font-black text-sm text-white"><span id="bagCount">0</span> items · <span id="bagTotal" class="text-orange-400">$0</span></p>
+					</div>
+					<button id="clearBagBtn" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-zinc-200 cursor-pointer">
+						Clear
+					</button>
+				</div>
+			</div>
+
+			<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+				{gear.map((item) => (
+					<div class="rounded-2xl bg-zinc-900/90 border border-zinc-800 hover:border-orange-500/50 p-5 flex flex-col justify-between gap-4 transition-all">
+						<div class="space-y-2.5">
+							<div class="flex items-center justify-between text-[10px] font-mono">
+								<span class="px-2 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/30 uppercase font-bold">{item.category}</span>
+								<span class="text-zinc-500">{item.sku}</span>
+							</div>
+							<h2 class="text-base font-black text-white leading-snug">{item.name}</h2>
+							<p class="text-xs text-zinc-400 leading-relaxed">{item.desc}</p>
+						</div>
+
+						<div class="pt-3 border-t border-zinc-800 flex items-center justify-between gap-2">
+							<span class="text-lg font-black text-amber-300 font-mono">${item.price}</span>
+							<button
+								type="button"
+								data-add-item={item.id}
+								data-price={item.price}
+								class="add-bag-btn px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer"
+							>
+								+ Add
+							</button>
+						</div>
+					</div>
+				))}
+			</div>
+		</div>
+	</div>
+
+	<script is:inline>
+		(function () {
+			let count = 0;
+			let total = 0;
+			const countEl = document.getElementById('bagCount');
+			const totalEl = document.getElementById('bagTotal');
+
+			const refreshBag = () => {
+				if (countEl) countEl.textContent = String(count);
+				if (totalEl) totalEl.textContent = '$' + total;
+			};
+
+			document.querySelectorAll('.add-bag-btn').forEach((btn) => {
+				btn.addEventListener('click', () => {
+					const price = Number(btn.dataset.price || 0);
+					count += 1;
+					total += price;
+					refreshBag();
+				});
+			});
+
+			document.getElementById('clearBagBtn')?.addEventListener('click', () => {
+				count = 0;
+				total = 0;
+				refreshBag();
+			});
+		})();
+	</script>
+</StudioLayout>
