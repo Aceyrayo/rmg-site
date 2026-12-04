@@ -33,43 +33,71 @@ const lnk = 'block px-3 py-1.5 -ml-3 rounded-md hover:bg-slate-800 hover:text-wh
   <body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-blue-500 selection:text-white flex flex-col min-h-screen">
 
     {!hideNav && (
-      <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200">
-        <div class="flex items-center justify-between px-4 sm:px-8 py-3 w-full max-w-7xl mx-auto">
-          <a href="/" class="flex items-center gap-3 group">
-            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="group-hover:drop-shadow-[0_0_10px_rgba(59,130,246,0.5)] transition-all duration-300">
-              <path d="M16 2L30 10V22L16 30L2 22V10L16 2Z" stroke="#0f172a" stroke-width="2" fill="transparent"/>
-              <path d="M16 8L23 12V20L16 24L9 20V12L16 8Z" fill="#0f172a"/>
-            </svg>
-            <span class="text-sm font-bold tracking-widest text-slate-900 uppercase">RMG TECHNOLOGIES</span>
-          </a>
+      <header class="sticky top-3 sm:top-4 z-50 px-3 sm:px-6 pointer-events-none">
+        <nav id="floatingNav" class="pointer-events-auto max-w-6xl mx-auto rounded-2xl bg-white/85 backdrop-blur-xl border border-slate-200/80 shadow-lg shadow-slate-900/5 transition-all duration-300">
+          <div id="navInner" class="flex items-center justify-between gap-3 px-4 sm:px-6 py-2.5 transition-all duration-300">
+            <a href="/" class="flex items-center gap-2.5 shrink-0 group">
+              <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="group-hover:drop-shadow-[0_0_10px_rgba(59,130,246,0.5)] transition-all duration-300">
+                <path d="M16 2L30 10V22L16 30L2 22V10L16 2Z" stroke="#0f172a" stroke-width="2" fill="transparent"/>
+                <path d="M16 8L23 12V20L16 24L9 20V12L16 8Z" fill="#0f172a"/>
+              </svg>
+              <span class="text-xs sm:text-sm font-bold tracking-widest text-slate-900 uppercase">RMG TECH</span>
+            </a>
 
-          <div class="hidden md:flex space-x-2 text-sm font-semibold text-slate-600">
-            {nav.map(([t, h]) => <a href={h} data-nav class="px-3 py-2 rounded-md hover:bg-slate-200 hover:text-slate-900 transition-all">{t}</a>)}
-          </div>
-
-          <div class="flex items-center gap-3">
-            <div id="authButtons" class="hidden sm:flex items-center gap-4">
-              <a href="/login" class="text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors">Log In</a>
-              <a href="/signup" class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2 text-sm font-semibold rounded-md shadow-sm transition-all">Sign Up</a>
+            <div class="hidden lg:flex items-center space-x-1 text-sm font-semibold text-slate-600">
+              {nav.map(([t, h]) => <a href={h} data-nav class="px-3 py-1.5 rounded-full hover:bg-slate-100 hover:text-slate-900 transition-all">{t}</a>)}
             </div>
-            <a href="/portal" id="dashboardBtn" class="hidden bg-slate-900 hover:bg-slate-800 text-white px-5 py-2 text-sm font-semibold rounded-md shadow-sm transition-all">Go to Dashboard</a>
-            <button id="menuBtn" aria-label="Open menu" aria-expanded="false" class="md:hidden p-2 rounded-md text-slate-700 hover:bg-slate-100">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-            </button>
-          </div>
-        </div>
 
-        <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 pb-4">
-          <div class="flex flex-col py-2 text-sm font-semibold text-slate-700">
-            {nav.map(([t, h]) => <a href={h} data-nav class="px-3 py-3 rounded-md hover:bg-slate-100">{t}</a>)}
+            <div class="relative hidden sm:block w-44 xl:w-56">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"></path>
+              </svg>
+              <input
+                id="navSearch"
+                type="search"
+                autocomplete="off"
+                placeholder="Search pages..."
+                aria-label="Search pages and features"
+                class="w-full rounded-full bg-slate-100/90 border border-slate-200/80 pl-9 pr-3 py-1.5 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
+              />
+              <div id="navSearchResults" class="hidden absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-slate-200 shadow-xl py-1.5 z-50"></div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <div id="authButtons" class="hidden sm:flex items-center gap-2">
+                <a href="/login" class="text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-full hover:bg-slate-100 transition-colors">Log In</a>
+                <a href="/signup" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-full shadow-sm transition-all">Sign Up</a>
+              </div>
+              <a href="/portal" id="dashboardBtn" class="hidden bg-slate-900 hover:bg-slate-800 text-white px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-full shadow-sm transition-all">Go to Dashboard</a>
+              <button id="menuBtn" aria-label="Open menu" aria-expanded="false" class="lg:hidden p-2 rounded-full text-slate-700 hover:bg-slate-100 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+              </button>
+            </div>
           </div>
-          <div id="mobileAuth" class="grid grid-cols-2 gap-3 pt-2">
-            <a href="/login" class="text-center border border-slate-200 text-slate-900 font-semibold text-sm py-2.5 rounded-md">Log In</a>
-            <a href="/signup" class="text-center bg-slate-900 text-white font-semibold text-sm py-2.5 rounded-md">Sign Up</a>
+
+          <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-200/80 px-4 pb-4 pt-3 space-y-3">
+            <div class="sm:hidden">
+              <input
+                id="mobileSearch"
+                type="search"
+                placeholder="Search pages..."
+                aria-label="Search pages"
+                class="w-full rounded-full bg-slate-100 border border-slate-200 px-4 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500"
+              />
+              <div id="mobileSearchResults" class="hidden mt-2 rounded-xl bg-slate-50 border border-slate-200 py-1"></div>
+            </div>
+
+            <div class="flex flex-col text-sm font-semibold text-slate-700">
+              {nav.map(([t, h]) => <a href={h} data-nav class="px-3 py-2.5 rounded-xl hover:bg-slate-100 transition-colors">{t}</a>)}
+            </div>
+            <div id="mobileAuth" class="grid grid-cols-2 gap-2.5 pt-1">
+              <a href="/login" class="text-center border border-slate-200 text-slate-900 font-semibold text-sm py-2 rounded-full">Log In</a>
+              <a href="/signup" class="text-center bg-slate-900 text-white font-semibold text-sm py-2 rounded-full">Sign Up</a>
+            </div>
+            <a id="mobileDash" href="/portal" class="hidden text-center bg-slate-900 text-white font-semibold text-sm py-2 rounded-full">Go to Dashboard</a>
           </div>
-          <a id="mobileDash" href="/portal" class="hidden text-center bg-slate-900 text-white font-semibold text-sm py-2.5 rounded-md">Go to Dashboard</a>
-        </div>
-      </nav>
+        </nav>
+      </header>
     )}
 
     <div class="flex-grow">
@@ -116,7 +144,7 @@ const lnk = 'block px-3 py-1.5 -ml-3 rounded-md hover:bg-slate-800 hover:text-wh
           <ul class="space-y-2 text-sm text-slate-600">
             <li><a href="/about" class={lnk}>About Us</a></li>
             <li><a href="/contact" class={lnk}>Contact</a></li>
-            <li><a href="/reezgames" class={lnk}>ReezGames</a></li>
+            <li><a href="/reezgames" data-auth-gate="/reezgames" class={lnk}>ReezGames</a></li>
             <li><a href="/clutchco" class={lnk}>ClutchCo</a></li>
             <li><a href="/login" class={lnk}>Client Login</a></li>
           </ul>
@@ -147,12 +175,115 @@ const lnk = 'block px-3 py-1.5 -ml-3 rounded-md hover:bg-slate-800 hover:text-wh
     <script is:inline>
       (function () {
         const g = id => document.getElementById(id);
-        if (localStorage.getItem('rmg_token')) {
+        const token = localStorage.getItem('rmg_token');
+
+        if (token) {
           const dest = localStorage.getItem('rmg_role') === 'admin' ? '/dashboard' : '/portal';
           g('authButtons')?.classList.add('hidden'); g('authButtons')?.classList.remove('sm:flex');
           g('dashboardBtn')?.classList.remove('hidden'); g('dashboardBtn').href = dest;
           g('mobileAuth')?.classList.add('hidden'); g('mobileDash')?.classList.remove('hidden'); g('mobileDash').href = dest;
         }
+
+        // Next-URL forwarder for gated gaming routes
+        document.querySelectorAll('[data-auth-gate]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            if (!localStorage.getItem('rmg_token')) {
+              e.preventDefault();
+              const target = el.getAttribute('data-auth-gate') || el.getAttribute('href') || '/reezgames';
+              localStorage.setItem('rmg_next', target);
+              window.location.href = '/signup?next=' + encodeURIComponent(target);
+            }
+          });
+        });
+
+        // Floating navbar dynamic scroll state
+        const navEl = g('floatingNav');
+        const navInner = g('navInner');
+        if (navEl && navInner) {
+          const onScroll = () => {
+            const scrolled = window.scrollY > 16;
+            navEl.classList.toggle('shadow-xl', scrolled);
+            navEl.classList.toggle('bg-white/95', scrolled);
+            navEl.classList.toggle('max-w-5xl', scrolled);
+            navEl.classList.toggle('max-w-6xl', !scrolled);
+            navInner.classList.toggle('py-2', scrolled);
+            navInner.classList.toggle('py-2.5', !scrolled);
+          };
+          window.addEventListener('scroll', onScroll, { passive: true });
+          onScroll();
+        }
+
+        // Quick search across site routes
+        const searchItems = [
+          { label: 'Products', href: '/products', tag: 'Catalog' },
+          { label: 'Solutions', href: '/#solutions', tag: 'Systems' },
+          { label: 'Pricing', href: '/pricing', tag: 'Plans' },
+          { label: 'Security', href: '/security', tag: 'Defense' },
+          { label: 'About Us', href: '/about', tag: 'Company' },
+          { label: 'Contact', href: '/contact', tag: 'Support' },
+          { label: 'ReezGames', href: '/reezgames', tag: 'Gaming', gated: true },
+          { label: 'ClutchCo', href: '/clutchco', tag: 'Studio' },
+          { label: 'Client Portal', href: '/portal', tag: 'Account' },
+          { label: 'Sign Up', href: '/signup', tag: 'Onboarding' },
+          { label: 'Log In', href: '/login', tag: 'Auth' }
+        ];
+
+        function wireSearch(inputEl, resultsEl) {
+          if (!inputEl || !resultsEl) return;
+          const render = () => {
+            const q = inputEl.value.trim().toLowerCase();
+            if (!q) { resultsEl.classList.add('hidden'); resultsEl.innerHTML = ''; return; }
+            const matches = searchItems.filter(i => i.label.toLowerCase().includes(q) || i.tag.toLowerCase().includes(q));
+            if (!matches.length) {
+              resultsEl.innerHTML = '<div class="px-3 py-2 text-xs text-slate-500">No matching pages</div>';
+              resultsEl.classList.remove('hidden');
+              return;
+            }
+            resultsEl.innerHTML = matches.map(m =>
+              `<a href="${m.href}" ${m.gated ? `data-auth-gate="${m.href}"` : ''} class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-lg mx-1">` +
+              `<span>${m.label}</span><span class="text-[10px] uppercase tracking-wider text-slate-400">${m.tag}</span></a>`
+            ).join('');
+            resultsEl.querySelectorAll('[data-auth-gate]').forEach(a => {
+              a.addEventListener('click', (e) => {
+                if (!localStorage.getItem('rmg_token')) {
+                  e.preventDefault();
+                  const target = a.getAttribute('data-auth-gate') || '/reezgames';
+                  localStorage.setItem('rmg_next', target);
+                  window.location.href = '/signup?next=' + encodeURIComponent(target);
+                }
+              });
+            });
+            resultsEl.classList.remove('hidden');
+          };
+          inputEl.addEventListener('input', render);
+          inputEl.addEventListener('focus', render);
+          inputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              const q = inputEl.value.trim().toLowerCase();
+              const match = searchItems.find(i => i.label.toLowerCase().includes(q) || i.tag.toLowerCase().includes(q));
+              if (match) {
+                e.preventDefault();
+                if (match.gated && !localStorage.getItem('rmg_token')) {
+                  localStorage.setItem('rmg_next', match.href);
+                  window.location.href = '/signup?next=' + encodeURIComponent(match.href);
+                } else {
+                  window.location.href = match.href;
+                }
+              }
+            } else if (e.key === 'Escape') {
+              resultsEl.classList.add('hidden');
+            }
+          });
+          document.addEventListener('click', (e) => {
+            if (!inputEl.contains(e.target) && !resultsEl.contains(e.target)) {
+              resultsEl.classList.add('hidden');
+            }
+          });
+        }
+
+        wireSearch(g('navSearch'), g('navSearchResults'));
+        wireSearch(g('mobileSearch'), g('mobileSearchResults'));
+
         const btn = g('menuBtn'), menu = g('mobileMenu');
         if (btn && menu) {
           btn.addEventListener('click', () => { const open = menu.classList.toggle('hidden') === false; btn.setAttribute('aria-expanded', open); });

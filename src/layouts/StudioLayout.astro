@@ -1,11 +1,18 @@
 ---
 import '../styles/global.css';
-const { title, description, icon, themeColor = '#f8fafc' } = Astro.props;
+const {
+	title,
+	description,
+	icon,
+	themeColor = '#f8fafc',
+	requireAuth = undefined
+} = Astro.props;
 
 const isReez = icon.includes('reez');
 const name = isReez ? 'ReezGames' : 'ClutchCo';
 const homeLink = isReez ? '/reezgames' : '/clutchco';
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const shouldGuard = requireAuth !== undefined ? requireAuth : isReez;
 
 const icons = {
 	games: 'M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
@@ -15,6 +22,7 @@ const icons = {
 	news: 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z',
 	support: 'M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z',
 	engine: 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4',
+	studio: 'M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z',
 	careers: 'M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
 	about: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
 	store: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z',
@@ -26,7 +34,8 @@ const mainLinks = isReez ? [
 	{ label: 'Leaders', href: '/reezgames/leaderboards', icon: icons.leaderboards },
 	{ label: 'Tournaments', href: '/reezgames/tournaments', icon: icons.tournaments },
 	{ label: 'Community', href: '/reezgames/community', icon: icons.community },
-	{ label: 'Engine', href: '/reezgames/engine', icon: icons.engine }
+	{ label: 'Engine', href: '/reezgames/engine', icon: icons.engine },
+	{ label: 'My Studio', href: '/reezgames/workspace', icon: icons.studio }
 ] : [
 	{ label: 'Library', href: '/clutchco/games', icon: icons.games },
 	{ label: 'Ranked', href: '/clutchco/leaderboards', icon: icons.leaderboards },
@@ -63,6 +72,53 @@ const isMoreActive = moreLinks.some(l => currentPath === l.href.split('#')[0].sp
 		<meta name="theme-color" content={themeColor} />
 		<link rel="icon" type="image/svg+xml" href={icon} />
 		<script is:inline src="/rmg-client.js"></script>
+		{shouldGuard && (
+			<script is:inline>
+				(function () {
+					const path = location.pathname.replace(/\/+$/, '') || '/';
+					if (path === '/gaming-setup') return;
+
+					const token = localStorage.getItem('rmg_token');
+					const target = location.pathname + location.search;
+
+					if (!token) {
+						localStorage.setItem('rmg_next', target);
+						location.replace('/signup?next=' + encodeURIComponent(target));
+						return;
+					}
+
+					// Hide content until gaming account check finishes
+					document.documentElement.style.visibility = 'hidden';
+
+					fetch('https://rmg-api-e46k.onrender.com/api/games/account/me', {
+						headers: { Authorization: 'Bearer ' + token }
+					})
+						.then(async (res) => {
+							if (res.status === 401) {
+								localStorage.removeItem('rmg_token');
+								localStorage.setItem('rmg_next', target);
+								location.replace('/login?next=' + encodeURIComponent(target));
+								return;
+							}
+							if (res.ok) {
+								const info = await res.json();
+								if (!info.has_gaming_account) {
+									localStorage.setItem('rmg_gaming_next', target);
+									location.replace('/gaming-setup?next=' + encodeURIComponent(target));
+									return;
+								}
+								if (info.profile?.gamer_tag) {
+									localStorage.setItem('rmg_gamer_tag', info.profile.gamer_tag);
+								}
+							}
+							document.documentElement.style.visibility = '';
+						})
+						.catch(() => {
+							document.documentElement.style.visibility = '';
+						});
+				})();
+			</script>
+		)}
 	</head>
 	<body class="antialiased font-sans bg-slate-50 text-slate-950 selection:bg-blue-600 selection:text-white min-h-screen flex flex-col">
 
@@ -83,7 +139,7 @@ const isMoreActive = moreLinks.some(l => currentPath === l.href.split('#')[0].sp
 						return (
 							<a
 								href={link.href}
-								class={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold tracking-wide transition-all duration-200 ${
+								class={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-extrabold tracking-wide transition-all duration-200 ${
 									active
 										? 'bg-slate-950 text-white shadow-sm'
 										: 'text-slate-600 hover:bg-blue-50 hover:text-blue-600 hover:-translate-y-0.5'
@@ -101,7 +157,7 @@ const isMoreActive = moreLinks.some(l => currentPath === l.href.split('#')[0].sp
 					<div class="relative group">
 						<button
 							type="button"
-							class={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold tracking-wide transition-all duration-200 cursor-pointer ${
+							class={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold tracking-wide transition-all duration-200 cursor-pointer ${
 								isMoreActive
 									? 'bg-slate-950 text-white shadow-sm'
 									: 'text-slate-600 hover:bg-blue-50 hover:text-blue-600'
@@ -140,6 +196,7 @@ const isMoreActive = moreLinks.some(l => currentPath === l.href.split('#')[0].sp
 
 				<!-- Right Actions -->
 				<div class="flex items-center gap-2.5 shrink-0">
+					<span id="studioGamerTag" class="hidden lg:inline-flex items-center gap-1.5 text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl"></span>
 					<a href="/" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-950 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 transition-all">
 						<svg class="w-3.5 h-3.5 text-blue-600" viewBox="0 0 32 32" fill="none">
 							<path d="M16 2L30 10V22L16 30L2 22V10L16 2Z" stroke="currentColor" stroke-width="2.2"/>
@@ -167,5 +224,16 @@ const isMoreActive = moreLinks.some(l => currentPath === l.href.split('#')[0].sp
 		<footer class="border-t border-slate-200 bg-white mt-auto py-8 text-center text-slate-500 text-xs font-medium">
 			<p>© {new Date().getFullYear()} {name}. All rights reserved. Powered by RMG Technologies.</p>
 		</footer>
+
+		<script is:inline>
+			(function () {
+				const tag = localStorage.getItem('rmg_gamer_tag');
+				const pill = document.getElementById('studioGamerTag');
+				if (tag && pill) {
+					pill.textContent = '@' + tag;
+					pill.classList.remove('hidden');
+				}
+			})();
+		</script>
 	</body>
 </html>

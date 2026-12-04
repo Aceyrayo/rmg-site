@@ -1,67 +1,239 @@
 ---
 import PortalLayout from '../layouts/PortalLayout.astro';
 
-// 1. Define the exact types so TypeScript is happy
-type Group = [string, Array<[string, string, string]>];
+type LinkItem = {
+	title: string;
+	href: string;
+	desc: string;
+	badge?: string;
+	accent?: string;
+};
+
+type Group = {
+	name: string;
+	tag: string;
+	items: LinkItem[];
+};
 
 const groups: Group[] = [
-	['Business', [['BizManager', '/biz', 'Sales, stock, invoices, customers and profit for your business']]],
-	['Trading', [['Trading Systems', '/portal/trading', 'Engines and market at a glance'], ['Trading Bots', '/portal/bots', 'Deploy and manage algorithmic engines'], ['Live Market Data', '/portal/market-data', 'Crypto prices and forex rates']]],
-	['Developers', [['API Credentials', '/portal/api-keys', 'Create and revoke API keys'], ['API Documentation', '/portal/api-docs', 'Endpoints with live testing'], ['Webhooks', '/portal/webhooks', 'Signed event delivery + logs'], ['Integrations', '/portal/integrations', 'Slack, Discord, Teams, Zapier']]],
-	['Security', [['Security Center', '/portal/security', 'IP allowlist, sessions, sign-out'], ['Defense & Military', '/portal/defence', 'Encrypted vault and infrastructure'], ['Threat Intelligence', '/portal/threat-intel', 'Hostile activity on your account'], ['System Logs', '/portal/logs', 'Live event stream'], ['Audit Logs', '/portal/audit-logs', 'Every action, searchable']]],
-	['Workspace', [['Team', '/portal/team', 'Invite colleagues'], ['Roles & Permissions', '/portal/roles', 'Admin, Developer, Read-Only'], ['Enterprise Tools', '/portal/enterprise', 'CRM, workflows, reports'], ['Analytics', '/portal/analytics', 'Metrics and exports']]],
-	['Account', [['Billing & Plans', '/portal/billing', 'Plan, invoices, PDFs'], ['Support Center', '/portal/support', 'Open and track tickets'], ['System Status', '/portal/status', 'Live platform health'], ['Account Settings', '/portal/settings', 'Profile, password, theme']]]
+	{
+		name: 'Gaming & Studios',
+		tag: 'Ecosystem',
+		items: [
+			{
+				title: 'ReezGames',
+				href: '/reezgames',
+				desc: 'Arcade library, leaderboards, Reez Engine & creator workspace',
+				badge: 'Studio',
+				accent: 'fuchsia'
+			},
+			{
+				title: 'ClutchCo',
+				href: '/clutchco',
+				desc: 'Competitive esports hub, ranked ladders & team events',
+				badge: 'Esports',
+				accent: 'amber'
+			}
+		]
+	},
+	{
+		name: 'Business & Trading',
+		tag: 'Core',
+		items: [
+			{ title: 'BizManager', href: '/biz', desc: 'Sales, inventory, invoices, customers and profit analytics' },
+			{ title: 'Trading Systems', href: '/portal/trading', desc: 'Execution engines and market overview at a glance' },
+			{ title: 'Trading Bots', href: '/portal/bots', desc: 'Deploy, pause and monitor algorithmic trading engines' },
+			{ title: 'Live Market Data', href: '/portal/market-data', desc: 'Real-time crypto prices and forex feeds' }
+		]
+	},
+	{
+		name: 'Developers & Security',
+		tag: 'Infrastructure',
+		items: [
+			{ title: 'API Credentials', href: '/portal/api-keys', desc: 'Generate, scope and revoke production API keys' },
+			{ title: 'API Documentation', href: '/portal/api-docs', desc: 'REST endpoints with interactive live testing' },
+			{ title: 'Webhooks & Integrations', href: '/portal/webhooks', desc: 'Signed event delivery, Slack, Discord & Zapier' },
+			{ title: 'Security Center', href: '/portal/security', desc: 'IP allowlists, active sessions and encrypted vault' },
+			{ title: 'Threat & Audit Logs', href: '/portal/audit-logs', desc: 'Live threat intelligence and searchable audit trail' },
+			{ title: 'Defense Vault', href: '/portal/defence', desc: 'Client-side AES-GCM encrypted storage & controls' }
+		]
+	},
+	{
+		name: 'Workspace & Account',
+		tag: 'Management',
+		items: [
+			{ title: 'Team & Roles', href: '/portal/team', desc: 'Invite members and manage Admin or Developer permissions' },
+			{ title: 'Enterprise Tools & Analytics', href: '/portal/enterprise', desc: 'CRM pipelines, automated workflows and CSV/PDF reports' },
+			{ title: 'Billing & Plans', href: '/portal/billing', desc: 'Subscription tier, payment methods and downloadable invoices' },
+			{ title: 'Support & Settings', href: '/portal/settings', desc: 'Profile, password, theme preferences and support tickets' }
+		]
+	}
 ];
 ---
 <PortalLayout title="Overview">
-<div class="max-w-6xl mx-auto space-y-10">
-	<div>
-		<h1 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Welcome back<span id="welcomeName"></span></h1>
-		<p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Manage your trading infrastructure, API credentials, security and support from one place.</p>
+<div class="max-w-7xl mx-auto px-2 sm:px-4 py-4 space-y-10">
+
+	<!-- TOP WELCOME HEADER -->
+	<div class="rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+		<div>
+			<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 text-[11px] font-bold uppercase tracking-wider mb-3">
+				<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+				<span>Command Center</span>
+			</div>
+			<h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+				Welcome back<span id="welcomeName"></span>
+			</h1>
+			<p class="text-slate-500 dark:text-slate-400 mt-1.5 text-sm max-w-xl leading-relaxed">
+				Manage your trading engines, API credentials, security controls, and gaming studios from one unified workspace.
+			</p>
+		</div>
+
+		<div class="flex flex-wrap items-center gap-3 shrink-0">
+			<a
+				href="/reezgames"
+				class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-slate-900 dark:bg-blue-600 hover:bg-blue-600 dark:hover:bg-blue-500 text-white text-xs font-bold tracking-wide shadow-sm hover:-translate-y-0.5 transition-all"
+			>
+				<span>Launch ReezGames</span>
+				<span id="portalGamerBadge" class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold">Arcade →</span>
+			</a>
+			<a
+				href="/portal/api-keys"
+				class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold transition-all"
+			>
+				<span>API Keys</span>
+			</a>
+		</div>
 	</div>
 
-	<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-		<div class="card p-5"><p class="text-sm font-semibold text-slate-500">Running bots</p><p id="sBots" class="text-3xl font-bold text-slate-900 dark:text-white mt-1">…</p></div>
-		<div class="card p-5"><p class="text-sm font-semibold text-slate-500">Active API keys</p><p id="sKeys" class="text-3xl font-bold text-slate-900 dark:text-white mt-1">…</p></div>
-		<div class="card p-5"><p class="text-sm font-semibold text-slate-500">Open tickets</p><p id="sTix" class="text-3xl font-bold text-slate-900 dark:text-white mt-1">…</p></div>
-		<div class="card p-5"><p class="text-sm font-semibold text-slate-500">Account status</p><p class="text-3xl font-bold text-emerald-500 mt-1">Verified</p><p id="sLast" class="text-xs text-slate-500 mt-1"></p></div>
+	<!-- KPI METRIC STRIP -->
+	<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+		<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+			<p class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Running Bots</p>
+			<p id="sBots" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">…</p>
+		</div>
+		<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+			<p class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Active API Keys</p>
+			<p id="sKeys" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">…</p>
+		</div>
+		<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+			<p class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Open Tickets</p>
+			<p id="sTix" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">…</p>
+		</div>
+		<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+			<p class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Account Status</p>
+			<p class="text-2xl sm:text-3xl font-extrabold text-emerald-500 mt-2">Verified</p>
+			<p id="sLast" class="text-[11px] text-slate-400 mt-1 truncate"></p>
+		</div>
 	</div>
 
-	<div class="grid lg:grid-cols-3 gap-8">
-		<div class="lg:col-span-2 space-y-8">
-			{groups.map(([title, items]) => (
-				<section>
-					<h2 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">{title}</h2>
-					<div class="grid sm:grid-cols-2 gap-3">
-						{items.map(([t, href, d]) => (
-							<a href={href} class="group card p-4 hover:!border-blue-400 dark:hover:!border-blue-600 transition-colors block">
-								<h3 class="font-semibold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{t}</h3>
-								<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{d}</p>
-							</a>
-						))}
+	<!-- MAIN DIRECTORY + RECENT ACTIVITY -->
+	<div class="grid lg:grid-cols-3 gap-8 items-start">
+		<div class="lg:col-span-2 space-y-10">
+			{groups.map((group) => (
+				<section class="space-y-4">
+					<div class="flex items-center justify-between px-1">
+						<div class="flex items-center gap-2.5">
+							<h2 class="text-base font-extrabold text-slate-900 dark:text-white tracking-tight">{group.name}</h2>
+							<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+								{group.tag}
+							</span>
+						</div>
+					</div>
+
+					<div class="grid sm:grid-cols-2 gap-4">
+						{group.items.map((item) => {
+							const isFuchsia = item.accent === 'fuchsia';
+							const isAmber = item.accent === 'amber';
+							const hoverStyle = isFuchsia
+								? 'hover:border-fuchsia-400 dark:hover:border-fuchsia-500 hover:shadow-[0_12px_30px_rgba(217,70,239,0.12)]'
+								: isAmber
+									? 'hover:border-amber-400 dark:hover:border-amber-500 hover:shadow-[0_12px_30px_rgba(245,158,11,0.12)]'
+									: 'hover:border-blue-400 dark:hover:border-blue-500 hover:shadow-[0_12px_30px_rgba(37,99,235,0.08)]';
+							const badgeStyle = isFuchsia
+								? 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-950/60 dark:text-fuchsia-300'
+								: isAmber
+									? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+									: 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300';
+
+							return (
+								<a
+									href={item.href}
+									class={`group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between gap-3 ${hoverStyle}`}
+								>
+									<div class="flex items-start justify-between gap-3">
+										<h3 class="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+											{item.title}
+										</h3>
+										{item.badge ? (
+											<span class={`shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${badgeStyle}`}>
+												{item.badge}
+											</span>
+										) : (
+											<span class="text-slate-300 dark:text-slate-600 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all text-sm font-bold">
+												→
+											</span>
+										)}
+									</div>
+									<p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+										{item.desc}
+									</p>
+								</a>
+							);
+						})}
 					</div>
 				</section>
 			))}
 		</div>
+
+		<!-- STICKY RECENT ACTIVITY FEED -->
 		<aside>
-			<div class="card sticky top-0">
-				<div class="p-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center"><h2 class="font-bold text-slate-900 dark:text-white">Recent activity</h2><a href="/portal/audit-logs" class="text-xs text-blue-500 hover:underline">View all</a></div>
-				<div id="recent" class="divide-y divide-slate-100 dark:divide-slate-800"><div class="p-6 text-center text-sm text-slate-500 animate-pulse">Loading…</div></div>
+			<div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden sticky top-6">
+				<div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
+					<h2 class="font-extrabold text-sm text-slate-900 dark:text-white">Recent Activity</h2>
+					<a href="/portal/audit-logs" class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline rounded-lg px-2 py-1">
+						View all
+					</a>
+				</div>
+				<div id="recent" class="divide-y divide-slate-100 dark:divide-slate-800/80">
+					<div class="p-8 text-center text-xs font-medium text-slate-400 animate-pulse">Loading activity…</div>
+				</div>
 			</div>
 		</aside>
 	</div>
+
 </div>
+
 <script is:inline>
 	(async () => {
-		const n = localStorage.getItem('rmg_name'); if (n) document.getElementById('welcomeName').textContent = ', ' + n;
+		const n = localStorage.getItem('rmg_name');
+		if (n) document.getElementById('welcomeName').textContent = ', ' + n;
+
+		const gamerTag = localStorage.getItem('rmg_gamer_tag');
+		const gamerBadge = document.getElementById('portalGamerBadge');
+		if (gamerTag && gamerBadge) {
+			gamerBadge.textContent = '@' + gamerTag + ' →';
+		}
+
 		try {
 			const [o, act] = await Promise.all([api('/api/me/overview'), api('/api/me/activity?limit=7')]);
 			document.getElementById('sBots').textContent = o.bots.running;
 			document.getElementById('sKeys').textContent = o.keys.active;
 			document.getElementById('sTix').textContent = o.tickets.open;
 			if (o.last_login) document.getElementById('sLast').textContent = 'Last sign-in ' + o.last_login + ' UTC';
-			document.getElementById('recent').innerHTML = act.length ? act.map(a => `<div class="p-3"><div class="flex justify-between items-center gap-2">${badge(a.action.replace(/_/g, ' '), /FAILED|DELETE|REVOKED/.test(a.action) ? 'red' : /^LOGIN/.test(a.action) ? 'green' : 'blue')}<span class="text-[10px] font-mono text-slate-500">${esc(a.time.slice(5, 16))}</span></div><p class="text-xs text-slate-500 mt-1 truncate">${esc(a.detail)}</p></div>`).join('') : '<div class="p-6 text-center text-sm text-slate-500">No activity yet.</div>';
-		} catch (e) { document.getElementById('recent').innerHTML = '<div class="p-6 text-center text-sm text-red-500">Could not load data.</div>'; }
+			document.getElementById('recent').innerHTML = act.length
+				? act.map(a => `
+					<div class="px-5 py-3.5 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+						<div class="flex justify-between items-center gap-2">
+							${badge(a.action.replace(/_/g, ' '), /FAILED|DELETE|REVOKED/.test(a.action) ? 'red' : /^LOGIN/.test(a.action) ? 'green' : 'blue')}
+							<span class="text-[10px] font-mono text-slate-400">${esc(a.time.slice(5, 16))}</span>
+						</div>
+						<p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 truncate">${esc(a.detail)}</p>
+					</div>
+				`).join('')
+				: '<div class="p-8 text-center text-xs text-slate-400">No activity yet.</div>';
+		} catch (e) {
+			document.getElementById('recent').innerHTML = '<div class="p-8 text-center text-xs text-red-500">Could not load activity.</div>';
+		}
 	})();
 </script>
 </PortalLayout>

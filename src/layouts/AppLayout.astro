@@ -20,26 +20,26 @@ const { title } = Astro.props;
 	<body class="bg-slate-50 dark:bg-[#0b0f19] text-slate-900 dark:text-slate-200 font-sans antialiased flex h-[100dvh] overflow-hidden selection:bg-blue-100 dark:selection:bg-blue-900 selection:text-blue-900 dark:selection:text-white transition-colors duration-200">
 		
 		<!-- MOBILE OVERLAY -->
-		<div id="mobileOverlay" class="fixed inset-0 bg-slate-900/50 z-40 hidden md:hidden transition-opacity" onclick="toggleSidebar()"></div>
+		<div id="mobileOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-40 hidden md:hidden transition-opacity" onclick="toggleSidebar()"></div>
 
 		<!-- SIDEBAR -->
-		<aside id="sidebar" class="w-[260px] bg-white dark:bg-[#080b12] border-r border-slate-200 dark:border-slate-800 flex flex-col h-[100dvh] shrink-0 fixed md:relative inset-y-0 left-0 z-50 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out">
+		<aside id="sidebar" class="w-[264px] bg-white dark:bg-[#080b12] border-r border-slate-200/90 dark:border-slate-800 flex flex-col h-[100dvh] shrink-0 fixed md:relative inset-y-0 left-0 z-50 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out">
 			
 			<!-- Workspace Selector -->
-			<div class="h-16 flex items-center justify-between px-4 border-b border-slate-200 dark:border-slate-800 shrink-0">
+			<div class="h-16 flex items-center justify-between px-4 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
 				<div class="flex items-center gap-3 w-full">
-					<div class="w-8 h-8 rounded bg-slate-900 dark:bg-white flex items-center justify-center text-white dark:text-slate-900 font-bold">
+					<div class="w-9 h-9 rounded-xl bg-slate-900 dark:bg-white flex items-center justify-center text-white dark:text-slate-900 font-bold shadow-sm">
 						<svg width="16" height="16" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
 							<path d="M16 2L30 10V22L16 30L2 22V10L16 2Z" stroke="currentColor" stroke-width="2" fill="transparent"/>
 							<path d="M16 8L23 12V20L16 24L9 20V12L16 8Z" fill="currentColor"/>
 						</svg>
 					</div>
 					<div class="flex-1">
-						<p class="text-sm font-bold text-slate-900 dark:text-white leading-tight">RMG Workspace</p>
-						<p class="text-xs text-slate-500 dark:text-slate-400">Enterprise</p>
+						<p class="text-sm font-extrabold text-slate-900 dark:text-white leading-tight">RMG Workspace</p>
+						<p class="text-[11px] text-slate-500 dark:text-slate-400">Enterprise</p>
 					</div>
-					<button class="md:hidden text-slate-500 hover:text-slate-900 dark:hover:text-white" onclick="toggleSidebar()">
-						<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+					<button class="md:hidden p-1.5 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors" onclick="toggleSidebar()">
+						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
 					</button>
 				</div>
 			</div>
@@ -49,85 +49,77 @@ const { title } = Astro.props;
 				
 				<!-- ================= ADMIN SIDEBAR ================= -->
 				<div id="adminSidebar" class="hidden space-y-6">
-					
-					<!-- Core Command -->
 					<div>
-						<p class="px-2 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Command Center</p>
-						<div class="space-y-0.5">
-							<a data-side-nav href="/dashboard" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Global Overview</a>
-							<a data-side-nav href="/admin/analytics" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Deep Analytics</a>
-							<a data-side-nav href="/admin/live-feed" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Live Activity Feed</a>
+						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Command Center</p>
+						<div class="space-y-1">
+							<a data-side-nav href="/dashboard" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Global Overview</a>
+							<a data-side-nav href="/admin/analytics" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Deep Analytics</a>
+							<a data-side-nav href="/admin/live-feed" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Live Activity Feed</a>
 						</div>
 					</div>
 
-					<!-- User Management -->
 					<div>
-						<p class="px-2 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">User Management</p>
-						<div class="space-y-0.5">
-							<a data-side-nav href="/admin/users" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">All Accounts</a>
-							<a data-side-nav href="/admin/roles" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Roles & Permissions</a>
-							<a data-side-nav href="/admin/verification" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">KYC Verification</a>
-							<a data-side-nav href="/admin/sessions" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Active Sessions</a>
+						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">User Management</p>
+						<div class="space-y-1">
+							<a data-side-nav href="/admin/users" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">All Accounts</a>
+							<a data-side-nav href="/admin/roles" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Roles &amp; Permissions</a>
+							<a data-side-nav href="/admin/verification" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">KYC Verification</a>
+							<a data-side-nav href="/admin/sessions" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Active Sessions</a>
 						</div>
 					</div>
 
-					<!-- Deployments & Engines -->
 					<div>
-						<p class="px-2 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Deployments</p>
-						<div class="space-y-0.5">
-							<a data-side-nav href="/admin/trading-engines" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Trading Engines</a>
-							<a data-side-nav href="/admin/defense-protocols" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Defense Protocols</a>
-							<a data-side-nav href="/admin/enterprise-nodes" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Enterprise Nodes</a>
-							<a data-side-nav href="/admin/updates" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">System Updates</a>
-							<a data-side-nav href="/admin/rollbacks" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Rollback Manager</a>
+						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Deployments</p>
+						<div class="space-y-1">
+							<a data-side-nav href="/admin/trading-engines" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Trading Engines</a>
+							<a data-side-nav href="/admin/defense-protocols" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Defense Protocols</a>
+							<a data-side-nav href="/admin/enterprise-nodes" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Enterprise Nodes</a>
+							<a data-side-nav href="/admin/updates" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">System Updates</a>
+							<a data-side-nav href="/admin/rollbacks" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Rollback Manager</a>
 						</div>
 					</div>
 
-					<!-- Infrastructure & Security -->
 					<div>
-						<p class="px-2 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Infrastructure</p>
-						<div class="space-y-0.5">
-							<a data-side-nav href="/admin/system-health" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Server Health</a>
-							<a data-side-nav href="/admin/database" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Database Manager</a>
-							<a data-side-nav href="/admin/api-gateway" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">API Gateway</a>
-							<a data-side-nav href="/admin/firewall" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Firewall Rules</a>
-							<a data-side-nav href="/admin/encryption-keys" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Encryption Keys</a>
-							<a data-side-nav href="/admin/threat-map" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Global Threat Map</a>
+						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Infrastructure</p>
+						<div class="space-y-1">
+							<a data-side-nav href="/admin/system-health" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Server Health</a>
+							<a data-side-nav href="/admin/database" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Database Manager</a>
+							<a data-side-nav href="/admin/api-gateway" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">API Gateway</a>
+							<a data-side-nav href="/admin/firewall" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Firewall Rules</a>
+							<a data-side-nav href="/admin/encryption-keys" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Encryption Keys</a>
+							<a data-side-nav href="/admin/threat-map" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Global Threat Map</a>
 						</div>
 					</div>
 
-					<!-- Financials -->
 					<div>
-						<p class="px-2 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Financials</p>
-						<div class="space-y-0.5">
-							<a data-side-nav href="/admin/revenue" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Revenue Overview</a>
-							<a data-side-nav href="/admin/subscriptions" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Subscriptions</a>
-							<a data-side-nav href="/admin/invoices" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Global Invoices</a>
-							<a data-side-nav href="/admin/transactions" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Transaction Logs</a>
-							<a data-side-nav href="/admin/payouts" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Payout Management</a>
+						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Financials</p>
+						<div class="space-y-1">
+							<a data-side-nav href="/admin/revenue" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Revenue Overview</a>
+							<a data-side-nav href="/admin/subscriptions" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Subscriptions</a>
+							<a data-side-nav href="/admin/invoices" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Global Invoices</a>
+							<a data-side-nav href="/admin/transactions" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Transaction Logs</a>
+							<a data-side-nav href="/admin/payouts" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Payout Management</a>
 						</div>
 					</div>
 
-					<!-- Communications & Support -->
 					<div>
-						<p class="px-2 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Communications</p>
-						<div class="space-y-0.5">
-							<a data-side-nav href="/admin/marketing-inbox" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Marketing Inbox</a>
-							<a data-side-nav href="/admin/tickets" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Support Tickets</a>
-							<a data-side-nav href="/admin/waitlist" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Game Waitlists</a>
-							<a data-side-nav href="/admin/broadcast" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Broadcast Email</a>
-							<a data-side-nav href="/admin/announcements" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">System Announcements</a>
+						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Communications</p>
+						<div class="space-y-1">
+							<a data-side-nav href="/admin/marketing-inbox" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Marketing Inbox</a>
+							<a data-side-nav href="/admin/tickets" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Support Tickets</a>
+							<a data-side-nav href="/admin/waitlist" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Game Waitlists</a>
+							<a data-side-nav href="/admin/broadcast" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Broadcast Email</a>
+							<a data-side-nav href="/admin/announcements" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">System Announcements</a>
 						</div>
 					</div>
 
-					<!-- Dev Tools -->
 					<div>
-						<p class="px-2 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Developer Tools</p>
-						<div class="space-y-0.5">
-							<a data-side-nav href="/admin/api-logs" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">API Request Logs</a>
-							<a data-side-nav href="/admin/error-tracking" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Error Tracking</a>
-							<a data-side-nav href="/admin/webhooks" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Webhook Logs</a>
-							<a data-side-nav href="/admin/audit-trail" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Audit Trail</a>
+						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Developer Tools</p>
+						<div class="space-y-1">
+							<a data-side-nav href="/admin/api-logs" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">API Request Logs</a>
+							<a data-side-nav href="/admin/error-tracking" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Error Tracking</a>
+							<a data-side-nav href="/admin/webhooks" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Webhook Logs</a>
+							<a data-side-nav href="/admin/audit-trail" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Audit Trail</a>
 						</div>
 					</div>
 				</div>
@@ -135,77 +127,75 @@ const { title } = Astro.props;
 				<!-- ================= CLIENT SIDEBAR ================= -->
 				<div id="clientSidebar" class="hidden space-y-6">
 					<div>
-						<p class="px-2 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Main</p>
-						<div class="space-y-0.5">
-							<a data-side-nav href="/portal" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Overview</a>
-							<a data-side-nav href="/portal/analytics" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Analytics & Reports</a>
-							<a href="/biz" class="flex items-center justify-between px-2 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 rounded-md transition-colors">
-								<span>BizManager</span>
-								<span class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-600 text-white">Open</span>
-							</a>
+						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Main</p>
+						<div class="space-y-1">
+							<a data-side-nav href="/portal" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Overview</a>
+							<a data-side-nav href="/portal/analytics" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Analytics &amp; Reports</a>
 						</div>
 					</div>
 
-					<!-- SavannaBank Button (Updated to match BizManager style but with Teal color) -->
-					<a id="topBankBtn" href="/bank/unlock" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white shadow-sm transition-colors">
-						<!-- Bank / Institution Icon -->
-						<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11m16-11v11M8 14v3m4-3v3m4-3v3"></path>
-						</svg>
-						SavannaBank
-					</a>
-
-					<div class="hidden sm:flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700">
-						<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Online
+					<div class="space-y-2 px-1">
+						<a href="/biz" class="flex items-center justify-between px-3.5 py-2.5 text-sm font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 rounded-xl transition-all">
+							<span>BizManager</span>
+							<span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-600 text-white font-bold">Open</span>
+						</a>
+						<a href="/bank/unlock" class="flex items-center justify-between px-3.5 py-2.5 text-sm font-semibold text-teal-700 dark:text-teal-400 bg-teal-500/10 hover:bg-teal-500/20 rounded-xl transition-all">
+							<span>SavannaBank</span>
+							<span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-600 text-white font-bold">Vault</span>
+						</a>
+						<a href="/reezgames" class="flex items-center justify-between px-3.5 py-2.5 text-sm font-semibold text-fuchsia-700 dark:text-fuchsia-300 bg-fuchsia-500/10 hover:bg-fuchsia-500/20 rounded-xl transition-all">
+							<span>ReezGames</span>
+							<span id="sideGamerTag" class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-fuchsia-600 text-white font-bold">Studio</span>
+						</a>
 					</div>
 
 					<div>
-						<p class="px-2 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">RMG Divisions</p>
-						<div class="space-y-0.5">
-							<a data-side-nav href="/portal/bots" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Trading Bots</a>
-							<a data-side-nav href="/portal/defense" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Defense & Military</a>
-							<a data-side-nav href="/portal/enterprise" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Enterprise Tools</a>
-							<a data-side-nav href="/portal/integrations" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Integrations</a>
-						</div>
-					</div>
-
-					<div>
-						<p class="px-2 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Account & API</p>
-						<div class="space-y-0.5">
-							<a data-side-nav href="/portal/api-keys" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">API Credentials</a>
-							<a data-side-nav href="/portal/api-docs" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">API Documentation</a>
-							<a data-side-nav href="/portal/security" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Security Center</a>
-							<a data-side-nav href="/portal/logs" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">System Logs</a>
-							<a data-side-nav href="/portal/audit-logs" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Audit Logs</a>
+						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">RMG Divisions</p>
+						<div class="space-y-1">
+							<a data-side-nav href="/portal/bots" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Trading Bots</a>
+							<a data-side-nav href="/portal/defense" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Defense &amp; Military</a>
+							<a data-side-nav href="/portal/enterprise" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Enterprise Tools</a>
+							<a data-side-nav href="/portal/integrations" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Integrations</a>
 						</div>
 					</div>
 
 					<div>
-						<p class="px-2 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Manage</p>
-						<div class="space-y-0.5">
-							<a data-side-nav href="/portal/billing" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Billing</a>
-							<a data-side-nav href="/portal/support" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Support Tickets</a>
-							<a data-side-nav href="/portal/settings" class="flex items-center gap-3 px-2 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">Account Settings</a>
+						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Account &amp; API</p>
+						<div class="space-y-1">
+							<a data-side-nav href="/portal/api-keys" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">API Credentials</a>
+							<a data-side-nav href="/portal/api-docs" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">API Documentation</a>
+							<a data-side-nav href="/portal/security" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Security Center</a>
+							<a data-side-nav href="/portal/logs" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">System Logs</a>
+							<a data-side-nav href="/portal/audit-logs" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Audit Logs</a>
+						</div>
+					</div>
+
+					<div>
+						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Manage</p>
+						<div class="space-y-1">
+							<a data-side-nav href="/portal/billing" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Billing</a>
+							<a data-side-nav href="/portal/support" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Support Tickets</a>
+							<a data-side-nav href="/portal/settings" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Account Settings</a>
 						</div>
 					</div>
 				</div>
 			</nav>
 
 			<!-- User Profile -->
-			<div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 relative shrink-0">
-				<div id="profileMenu" class="hidden absolute bottom-full left-4 right-4 mb-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl overflow-hidden z-50">
+			<div class="p-4 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/50 relative shrink-0">
+				<div id="profileMenu" class="hidden absolute bottom-full left-4 right-4 mb-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl overflow-hidden z-50">
 					<div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
 						<p class="text-sm font-bold text-slate-900 dark:text-white truncate" id="menuName">Loading...</p>
 						<p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="menuEmail">loading@email.com</p>
 					</div>
-					<div class="border-t border-slate-100 dark:border-slate-700 py-1">
-						<button id="menuLogoutBtn" class="w-full text-left flex items-center gap-3 px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">
+					<div class="py-1.5 px-1.5">
+						<button id="menuLogoutBtn" class="w-full text-left flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors cursor-pointer">
 							Sign out
 						</button>
 					</div>
 				</div>
 
-				<button id="profileBtn" class="w-full flex items-center justify-between p-2 -mx-2 rounded-lg hover:bg-slate-200/50 dark:hover:bg-slate-800 transition-colors group text-left">
+				<button id="profileBtn" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors group text-left cursor-pointer">
 					<div class="flex items-center gap-3">
 						<div class="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/50 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-700 dark:text-blue-400 font-bold text-sm shadow-sm">
 							<span id="userInitial">U</span>
@@ -222,11 +212,10 @@ const { title } = Astro.props;
 		<div class="flex-1 flex flex-col h-[100dvh] overflow-hidden w-full">
 			
 			<!-- Top Bar -->
-						<!-- Top Bar -->
-			<header class="h-16 bg-white dark:bg-[#080b12] border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 md:px-8 shrink-0 transition-colors duration-200">
-				<div class="flex items-center gap-4">
-					<button class="md:hidden text-slate-500 hover:text-slate-900 dark:hover:text-white" onclick="toggleSidebar()">
-						<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+			<header class="h-16 bg-white/90 dark:bg-[#080b12]/90 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between px-4 md:px-8 shrink-0 transition-colors duration-200">
+				<div class="flex items-center gap-3 min-w-0">
+					<button class="md:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors" onclick="toggleSidebar()">
+						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
 					</button>
 					<div class="hidden sm:flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
 						<span>RMG Portal</span>
@@ -236,22 +225,24 @@ const { title } = Astro.props;
 				</div>
 				
 				<!-- Right Side App Buttons -->
-				<div class="flex items-center gap-3">
-					<!-- BizManager Button -->
-					<a id="topBizBtn" href="/biz" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors">
+				<div class="flex items-center gap-2.5">
+					<a id="topBizBtn" href="/biz" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-all">
 						<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-						BizManager
+						<span id="topBizLabel">BizManager</span>
 					</a>
 
-					<!-- SavannaBank Button -->
-					<a id="topBankBtn" href="/bank/unlock" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white shadow-sm transition-colors">
+					<a id="topBankBtn" href="/bank/unlock" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white shadow-sm transition-all">
 						<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11m16-11v11M8 14v3m4-3v3m4-3v3"></path>
 						</svg>
-						SavannaBank
+						<span>SavannaBank</span>
 					</a>
 
-					<div class="hidden sm:flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700">
+					<a id="topReezBtn" href="/reezgames" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-fuchsia-600 hover:bg-fuchsia-500 text-white shadow-sm transition-all">
+						<span>ReezGames</span>
+					</a>
+
+					<div class="hidden lg:flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/90 px-3 py-1.5 rounded-full border border-slate-200/80 dark:border-slate-700">
 						<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Online
 					</div>
 				</div>
@@ -300,6 +291,10 @@ const { title } = Astro.props;
 				}
 				if (email && emailEl) emailEl.innerText = email;
 
+				const gamerTag = localStorage.getItem('rmg_gamer_tag');
+				const sideTag = document.getElementById('sideGamerTag');
+				if (gamerTag && sideTag) sideTag.textContent = '@' + gamerTag;
+
 				// ROLE-BASED SIDEBAR SWITCHING
 				if (role === 'admin') {
 					document.getElementById('adminSidebar').classList.remove('hidden');
@@ -314,7 +309,7 @@ const { title } = Astro.props;
 				document.querySelectorAll('[data-side-nav]').forEach((a) => {
 					const href = (a.getAttribute('href') || '').replace(/\/+$/, '');
 					if (href === curPath) {
-						a.classList.add('bg-blue-50', 'dark:bg-blue-900/20', 'text-blue-700', 'dark:text-blue-400', 'font-semibold');
+						a.classList.add('bg-blue-50', 'dark:bg-blue-900/25', 'text-blue-700', 'dark:text-blue-400', 'font-semibold');
 					}
 				});
 
