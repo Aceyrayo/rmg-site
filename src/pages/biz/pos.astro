@@ -1,67 +1,348 @@
 ---
 import BizLayout from '../../layouts/BizLayout.astro';
 ---
-<BizLayout title="New Sale">
-	<div id="app" class="max-w-6xl mx-auto"></div>
+<BizLayout title="POS & Invoicing">
+	<div id="app" class="max-w-7xl mx-auto"></div>
 	<script is:inline>
 BIZ.ready.then(async () => {
  const app = document.getElementById('app'), g = id => document.getElementById(id), qs = new URLSearchParams(location.search);
- let prods = [], custs = [], cart = [], mode = qs.get('mode') === 'invoice' ? 'invoice' : 'sale', cat = '', touched = false;
- const rate = BIZ.ws.tax_rate || 0, lbl = 'text-xs font-semibold text-slate-500';
+ let prods = [], custs = [], cart = [], mode = qs.get('mode') === 'invoice' ? 'invoice' : 'sale', cat = '', touched = false, drawerOpen = false;
+ let taxMode = BIZ.tax.mode();
+ const rate = BIZ.ws.tax_rate || 0, lbl = 'block text-xs font-bold text-slate-500 mb-1';
  if (!BIZ.can('sell')) { app.innerHTML = '<div class="card p-8 text-center text-slate-500">Your role cannot create sales.</div>'; return; }
- app.innerHTML = `<div class="grid lg:grid-cols-5 gap-6"><div class="lg:col-span-3 space-y-4">
-  <div class="flex gap-3"><input id="q" class="inp" placeholder="Search products or scan a barcode / SKU…" autofocus><button id="cu" class="btn whitespace-nowrap">+ Custom item</button></div>
-  <div id="cats" class="flex flex-wrap gap-2"></div><div id="grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3"></div></div>
-  <div class="lg:col-span-2"><div class="card p-5 lg:sticky lg:top-0 space-y-4">
-   <div class="grid grid-cols-2 gap-1 bg-slate-100 dark:bg-slate-800 rounded-lg p-1" id="mt"></div>
-   <div class="flex gap-2"><select id="cs" class="inp"></select><button id="ac" class="btn" title="New customer">+</button></div>
-   <div id="lines" class="space-y-2 max-h-72 overflow-y-auto"></div>
-   <div class="grid grid-cols-2 gap-3"><div><label class="${lbl}">Discount (${esc(BIZ.ws.currency)})</label><input id="disc" type="number" min="0" step="any" value="0" class="inp"></div><div id="dw" class="hidden"><label class="${lbl}">Due date</label><input id="due" type="date" class="inp"></div></div>
-   <div id="tot" class="text-sm space-y-1"></div>
-   <div class="grid grid-cols-2 gap-3"><div><label class="${lbl}">Payment method</label><select id="me" class="inp">${METHODS.map(m => `<option>${m}</option>`).join('')}</select></div><div><label id="pl" class="${lbl}"></label><input id="paid" type="number" min="0" step="any" class="inp"></div></div>
-   <textarea id="nt" rows="1" class="inp" placeholder="Note (optional)"></textarea><button id="go" class="btn btn-p w-full !py-3 text-base"></button></div></div></div>`;
- const totals = () => { const sub = cart.reduce((s, l) => s + l.qty * l.price, 0), d = Math.min(Math.max(+g('disc').value || 0, 0), sub), tax = (sub - d) * rate / 100; return { sub, d, tax, total: sub - d + tax }; };
- const drawGrid = () => { const q = g('q').value.toLowerCase(); const list = prods.filter(p => (!cat || p.category === cat) && (!q || (p.name + p.sku).toLowerCase().includes(q)));
-  g('grid').innerHTML = list.map(p => `<button data-p="${p.id}" ${p.stock <= 0 ? 'disabled' : ''} class="card p-3 text-left hover:!border-blue-400 transition-colors disabled:opacity-40"><div class="font-semibold text-sm text-slate-900 dark:text-white leading-tight">${esc(p.name)}</div><div class="text-blue-600 dark:text-blue-400 font-bold mt-1">${fmt(p.price)}</div><div class="text-[11px] ${p.low ? 'text-amber-500' : 'text-slate-400'}">${p.stock <= 0 ? 'Out of stock' : p.stock + ' ' + esc(p.unit) + ' left'}</div></button>`).join('') || '<div class="col-span-full text-center text-sm text-slate-500 py-10">No products found. <a class="text-blue-500 hover:underline" href="/biz/products">Add products →</a></div>'; };
- const drawCart = () => { g('lines').innerHTML = cart.length ? cart.map((l, i) => `<div class="flex items-center gap-2"><div class="flex-1 min-w-0"><div class="text-sm font-medium text-slate-900 dark:text-white truncate">${esc(l.name)}</div><input data-pr="${i}" type="number" min="0" step="any" value="${l.price}" class="inp !py-1 !px-2 !w-24 text-xs mt-1"></div><input data-q="${i}" type="number" min="0" step="any" value="${l.qty}" class="inp !py-1 !px-2 !w-16 text-center"><span class="w-20 text-right text-sm font-semibold">${fmt(l.qty * l.price)}</span><button data-rm="${i}" class="text-slate-400 hover:text-red-500">✕</button></div>`).join('') : '<p class="text-center text-sm text-slate-400 py-6">Tap a product to add it</p>'; drawTot(); };
- const drawTot = () => { const t = totals(), r = (a, b, c = '') => `<div class="flex justify-between ${c}"><span class="text-slate-500">${a}</span><span>${b}</span></div>`;
-  g('tot').innerHTML = r('Subtotal', fmt(t.sub)) + (t.d ? r('Discount', '-' + fmt(t.d)) : '') + (rate ? r('Tax (' + rate + '%)', fmt(t.tax)) : '') + r('<b class="text-slate-900 dark:text-white text-base">Total</b>', '<b class="text-slate-900 dark:text-white text-xl">' + fmt(t.total) + '</b>');
+
+ app.innerHTML = `
+  <div class="grid lg:grid-cols-12 gap-5 items-start pb-20 lg:pb-0">
+   <!-- LEFT: PRODUCT CATALOG -->
+   <div class="lg:col-span-7 space-y-3.5">
+    <div class="flex flex-col sm:flex-row gap-2.5">
+     <div class="relative flex-1">
+      <input id="q" class="inp !pl-9" placeholder="Scan barcode / SKU or search products…" autofocus>
+      <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"></path></svg>
+     </div>
+     <button id="cu" class="btn whitespace-nowrap">+ Custom line</button>
+    </div>
+    <div id="cats" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+    <div id="grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3"></div>
+   </div>
+
+   <!-- RIGHT: CART & CHECKOUT (SLIDE-UP SHEET ON MOBILE, STICKY CARD ON DESKTOP) -->
+   <div id="cartSheet" class="hidden lg:block fixed inset-0 z-40 lg:static lg:z-auto lg:col-span-5 bg-slate-950/60 lg:bg-transparent">
+    <div class="card w-full max-w-lg mx-auto lg:max-w-none h-[90dvh] lg:h-auto mt-[10dvh] lg:mt-0 rounded-t-3xl lg:rounded-2xl p-4 sm:p-5 flex flex-col justify-between lg:sticky lg:top-0 space-y-3.5 overflow-y-auto">
+     <div class="space-y-3">
+      <div class="flex items-center justify-between lg:hidden pb-2 border-b border-slate-200 dark:border-slate-800">
+       <span class="font-extrabold text-sm">Current Order</span>
+       <button id="closeSheet" type="button" class="btn !py-1 !px-2.5 text-xs">Done</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1 bg-slate-100 dark:bg-slate-800 rounded-xl p-1" id="mt"></div>
+
+      <div class="flex gap-2">
+       <select id="cs" class="inp flex-1"></select>
+       <button id="ac" type="button" class="btn shrink-0" title="Quick add customer">+ Customer</button>
+      </div>
+      <div id="custInfo" class="hidden text-xs px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-amber-800 dark:text-amber-300"></div>
+
+      <div id="lines" class="space-y-2 max-h-60 sm:max-h-72 overflow-y-auto pr-1"></div>
+     </div>
+
+     <div class="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+      <div class="grid grid-cols-2 gap-2.5">
+       <div>
+        <label class="${lbl}">Discount (${esc(BIZ.ws.currency)})</label>
+        <input id="disc" type="number" min="0" step="any" value="0" class="inp !py-1.5">
+       </div>
+       <div id="taxModeWrap">
+        <label class="${lbl}">Tax Pricing (${rate}%)</label>
+        <select id="tmode" class="inp !py-1.5">
+         <option value="exclusive" ${taxMode === 'exclusive' ? 'selected' : ''}>Tax Exclusive (+${rate}%)</option>
+         <option value="inclusive" ${taxMode === 'inclusive' ? 'selected' : ''}>Tax Inclusive (VAT incl.)</option>
+        </select>
+       </div>
+       <div id="dw" class="hidden col-span-2">
+        <label class="${lbl}">Invoice Due Date</label>
+        <input id="due" type="date" class="inp !py-1.5">
+       </div>
+      </div>
+
+      <div id="tot" class="text-sm space-y-1 bg-slate-50 dark:bg-slate-950/60 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800"></div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+       <div>
+        <label class="${lbl}">Payment Method</label>
+        <select id="me" class="inp !py-1.5">${METHODS.map(m => `<option>${m}</option>`).join('')}</select>
+       </div>
+       <div>
+        <label id="pl" class="${lbl}"></label>
+        <input id="paid" type="number" min="0" step="any" class="inp !py-1.5 font-bold">
+       </div>
+      </div>
+
+      <div id="quickCash" class="flex flex-wrap gap-1.5"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+       <input id="ref" class="inp !py-1.5 text-xs" placeholder="Ref / M-Pesa code / LPO #">
+       <input id="nt" class="inp !py-1.5 text-xs" placeholder="Internal note (optional)">
+      </div>
+
+      <button id="go" class="btn btn-p w-full !py-3 text-sm sm:text-base font-extrabold shadow-md"></button>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- MOBILE STICKY CART BAR -->
+  <div id="mobileBar" class="lg:hidden fixed bottom-16 inset-x-0 z-30 px-3 pb-2 pointer-events-none">
+   <button id="openSheet" type="button" class="pointer-events-auto w-full rounded-2xl bg-slate-900 dark:bg-blue-600 text-white px-4 py-3 shadow-xl flex items-center justify-between font-bold text-sm">
+    <span id="mCount">0 items</span>
+    <span>View Order &amp; Pay →</span>
+    <span id="mTotal" class="font-extrabold"></span>
+   </button>
+  </div>`;
+
+ const totals = () => {
+  const rawSub = cart.reduce((s, l) => s + l.qty * l.price, 0);
+  const d = Math.min(Math.max(+g('disc').value || 0, 0), rawSub);
+  const afterDisc = rawSub - d;
+  const r = rate / 100;
+  let sub, tax, total;
+  if (!r) {
+   sub = afterDisc; tax = 0; total = afterDisc;
+  } else if (taxMode === 'inclusive') {
+   total = afterDisc;
+   sub = total / (1 + r);
+   tax = total - sub;
+  } else {
+   sub = afterDisc;
+   tax = sub * r;
+   total = sub + tax;
+  }
+  return { rawSub, sub, d, tax, total };
+ };
+
+ const drawGrid = () => {
+  const q = g('q').value.toLowerCase();
+  const list = prods.filter(p => (!cat || p.category === cat) && (!q || (p.name + ' ' + (p.sku || '')).toLowerCase().includes(q)));
+  g('grid').innerHTML = list.map(p => `
+   <button data-p="${p.id}" ${p.stock <= 0 ? 'disabled' : ''} class="card p-3 text-left hover:!border-blue-500 active:scale-[0.98] transition-all disabled:opacity-40 flex flex-col justify-between gap-1.5">
+    <div>
+     ${p.sku ? `<span class="text-[10px] font-mono text-slate-400 block truncate">${esc(p.sku)}</span>` : ''}
+     <div class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white leading-snug line-clamp-2">${esc(p.name)}</div>
+    </div>
+    <div>
+     <div class="text-blue-600 dark:text-blue-400 font-extrabold text-sm">${fmt(p.price)}</div>
+     <div class="text-[11px] ${p.low ? 'text-amber-500 font-semibold' : 'text-slate-400'}">${p.stock <= 0 ? 'Out of stock' : p.stock + ' ' + esc(p.unit)}</div>
+    </div>
+   </button>`).join('') || '<div class="col-span-full text-center text-sm text-slate-500 py-10">No matching products. <a class="text-blue-500 hover:underline" href="/biz/products">Manage stock →</a></div>';
+ };
+
+ const drawCart = () => {
+  const count = cart.reduce((s, l) => s + l.qty, 0);
+  g('mCount').textContent = `${count} item${count === 1 ? '' : 's'}`;
+  g('lines').innerHTML = cart.length ? cart.map((l, i) => `
+   <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+    <div class="flex-1 min-w-0">
+     <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${esc(l.name)}</div>
+     <div class="flex items-center gap-1.5 mt-1">
+      <span class="text-[10px] text-slate-400">Price</span>
+      <input data-pr="${i}" type="number" min="0" step="any" value="${l.price}" class="inp !py-0.5 !px-1.5 !w-20 text-xs">
+     </div>
+    </div>
+    <div class="flex items-center gap-1">
+     <button type="button" data-step="${i}" data-dir="-1" class="w-7 h-7 rounded-lg bg-slate-200/80 dark:bg-slate-800 font-bold text-sm">−</button>
+     <input data-q="${i}" type="number" min="0" step="any" value="${l.qty}" class="inp !py-1 !px-1 !w-12 text-center text-xs font-bold">
+     <button type="button" data-step="${i}" data-dir="1" class="w-7 h-7 rounded-lg bg-slate-200/80 dark:bg-slate-800 font-bold text-sm">+</button>
+    </div>
+    <span class="w-20 text-right text-xs sm:text-sm font-extrabold tabular-nums">${fmt(l.qty * l.price)}</span>
+    <button type="button" data-rm="${i}" class="text-slate-400 hover:text-red-500 p-1">✕</button>
+   </div>`).join('') : '<p class="text-center text-xs sm:text-sm text-slate-400 py-6">Tap any product card to add to order</p>';
+  drawTot();
+ };
+
+ const drawTot = () => {
+  const t = totals();
+  const r = (a, b) => `<div class="flex justify-between text-xs"><span class="text-slate-500">${a}</span><span class="tabular-nums font-medium">${b}</span></div>`;
+  g('tot').innerHTML =
+   r(taxMode === 'inclusive' ? 'Net Taxable Value' : 'Subtotal', fmt(t.sub)) +
+   (t.d ? r('Discount Applied', '-' + fmt(t.d)) : '') +
+   (rate ? r(`VAT / Tax (${rate}% ${taxMode === 'inclusive' ? 'incl.' : 'excl.'})`, fmt(t.tax)) : '') +
+   `<div class="flex justify-between items-baseline pt-1.5 mt-1 border-t border-slate-200 dark:border-slate-800"><b class="text-slate-900 dark:text-white text-sm">Total Payable</b><b class="text-slate-900 dark:text-white text-lg sm:text-xl tabular-nums">${fmt(t.total)}</b></div>`;
+  g('mTotal').textContent = fmt(t.total);
   if (!touched) g('paid').value = mode === 'sale' ? t.total.toFixed(2) : '0';
-  g('go').textContent = (mode === 'sale' ? 'Complete sale · ' : 'Create invoice · ') + fmt(t.total); };
- const setMode = m => { mode = m; g('mt').innerHTML = [['sale', 'Sale (receipt)'], ['invoice', 'Invoice']].map(([k, l]) => `<button data-m="${k}" class="py-1.5 rounded-md text-sm font-semibold ${k === m ? 'bg-white dark:bg-slate-900 shadow text-slate-900 dark:text-white' : 'text-slate-500'}">${l}</button>`).join('');
-  g('dw').classList.toggle('hidden', m !== 'invoice'); g('pl').textContent = m === 'sale' ? 'Amount received' : 'Paid now'; touched = false; drawTot(); };
- const drawCust = sel => { g('cs').innerHTML = '<option value="">Walk-in customer</option>' + custs.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join(''); if (sel) g('cs').value = sel; };
- const add = p => { const l = cart.find(x => x.pid === p.id); if ((l ? l.qty : 0) + 1 > p.stock) return toast('Only ' + p.stock + ' in stock', true); l ? l.qty++ : cart.push({ pid: p.id, name: p.name, price: p.price, qty: 1 }); drawCart(); };
- const load = async () => { [prods, custs] = await Promise.all([bapi('/products'), bapi('/customers')]); const cats = [...new Set(prods.map(p => p.category).filter(Boolean))];
-  g('cats').innerHTML = cats.length ? ['', ...cats].map(c => `<button data-c="${esc(c)}" class="btn ${c === cat ? 'btn-p' : ''} !py-1">${c ? esc(c) : 'All'}</button>`).join('') : ''; drawGrid(); drawCust(g('cs').value); };
- const d14 = new Date(Date.now() + 14 * 864e5); g('due').value = d14.getFullYear() + '-' + String(d14.getMonth() + 1).padStart(2, '0') + '-' + String(d14.getDate()).padStart(2, '0');
+  g('go').textContent = (mode === 'sale' ? 'Complete Sale · ' : 'Issue Tax Invoice · ') + fmt(t.total);
+
+  // Quick tender buttons
+  const exact = Math.ceil(t.total);
+  const presets = [...new Set([exact, Math.ceil(exact / 100) * 100, Math.ceil(exact / 500) * 500, Math.ceil(exact / 1000) * 1000])].filter(x => x > 0).slice(0, 4);
+  g('quickCash').innerHTML = presets.map(v => `<button type="button" data-tender="${v}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">${fmt(v)}</button>`).join('');
+ };
+
+ const setMode = m => {
+  mode = m;
+  g('mt').innerHTML = [['sale', 'POS Receipt'], ['invoice', 'Tax Invoice']].map(([k, l]) => `<button type="button" data-m="${k}" class="py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all ${k === m ? 'bg-white dark:bg-slate-900 shadow text-slate-900 dark:text-white' : 'text-slate-500'}">${l}</button>`).join('');
+  g('dw').classList.toggle('hidden', m !== 'invoice');
+  g('pl').textContent = m === 'sale' ? 'Amount Tendered' : 'Deposit Paid Now';
+  touched = false;
+  drawTot();
+ };
+
+ const drawCust = sel => {
+  g('cs').innerHTML = '<option value="">Walk-in Customer</option>' + custs.map(c => `<option value="${c.id}">${esc(c.name)}${c.balance > 0 ? ' (Owes ' + fmt(c.balance) + ')' : ''}</option>`).join('');
+  if (sel) g('cs').value = sel;
+  updateCustBanner();
+ };
+
+ const updateCustBanner = () => {
+  const c = custs.find(x => x.id == g('cs').value);
+  const box = g('custInfo');
+  if (c && c.balance > 0) {
+   box.textContent = `Existing unpaid balance: ${fmt(c.balance)} across ${c.documents} document(s).`;
+   box.classList.remove('hidden');
+  } else {
+   box.classList.add('hidden');
+  }
+ };
+
+ const add = p => {
+  const l = cart.find(x => x.pid === p.id);
+  if ((l ? l.qty : 0) + 1 > p.stock) return toast('Only ' + p.stock + ' in stock', true);
+  l ? l.qty++ : cart.push({ pid: p.id, name: p.name, price: p.price, qty: 1 });
+  drawCart();
+ };
+
+ const load = async () => {
+  [prods, custs] = await Promise.all([bapi('/products'), bapi('/customers')]);
+  const cats = [...new Set(prods.map(p => p.category).filter(Boolean))];
+  g('cats').innerHTML = cats.length ? ['', ...cats].map(c => `<button type="button" data-c="${esc(c)}" class="btn ${c === cat ? 'btn-p' : ''} !py-1.5 !px-3 !text-xs whitespace-nowrap">${c ? esc(c) : 'All Items'}</button>`).join('') : '';
+  drawGrid();
+  drawCust(g('cs').value);
+ };
+
+ const d14 = new Date(Date.now() + 14 * 864e5);
+ g('due').value = d14.getFullYear() + '-' + String(d14.getMonth() + 1).padStart(2, '0') + '-' + String(d14.getDate()).padStart(2, '0');
  try { await load(); } catch (e) { return toast(e.message, true); }
- if (qs.get('customer')) drawCust(qs.get('customer')); setMode(mode); drawCart();
- g('q').oninput = drawGrid; g('q').onkeydown = e => { if (e.key !== 'Enter') return; const q = g('q').value.trim().toLowerCase(), hit = prods.find(p => p.sku && p.sku.toLowerCase() === q) || (prods.filter(p => p.name.toLowerCase().includes(q)).length === 1 ? prods.find(p => p.name.toLowerCase().includes(q)) : null); if (hit) { add(hit); g('q').value = ''; drawGrid(); } };
+ if (qs.get('customer')) drawCust(qs.get('customer'));
+ setMode(mode);
+ drawCart();
+
+ g('openSheet').onclick = () => { g('cartSheet').classList.remove('hidden'); };
+ g('closeSheet').onclick = () => { g('cartSheet').classList.add('hidden'); };
+ g('cs').onchange = updateCustBanner;
+ g('tmode').onchange = () => { taxMode = g('tmode').value; drawTot(); };
+ g('q').oninput = drawGrid;
+ g('q').onkeydown = e => {
+  if (e.key !== 'Enter') return;
+  const q = g('q').value.trim().toLowerCase();
+  const hit = prods.find(p => p.sku && p.sku.toLowerCase() === q) || (prods.filter(p => p.name.toLowerCase().includes(q)).length === 1 ? prods.find(p => p.name.toLowerCase().includes(q)) : null);
+  if (hit) { add(hit); g('q').value = ''; drawGrid(); }
+ };
  g('cats').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { cat = b.dataset.c; load(); } };
  g('grid').onclick = e => { const b = e.target.closest('[data-p]'); if (b) add(prods.find(p => p.id == b.dataset.p)); };
  g('mt').onclick = e => { const b = e.target.closest('[data-m]'); if (b) setMode(b.dataset.m); };
- g('lines').onchange = e => { const t = e.target, i = t.dataset.q ?? t.dataset.pr; if (i === undefined) return; if (t.dataset.q !== undefined) { cart[i].qty = Math.max(+t.value || 0, 0); const p = prods.find(x => x.id === cart[i].pid); if (p && cart[i].qty > p.stock) { toast('Only ' + p.stock + ' in stock', true); cart[i].qty = p.stock; } if (!cart[i].qty) cart.splice(i, 1); } else cart[i].price = Math.max(+t.value || 0, 0); drawCart(); };
- g('lines').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { cart.splice(b.dataset.rm, 1); drawCart(); } };
- g('disc').oninput = drawTot; g('paid').oninput = () => { touched = true; };
- g('cu').onclick = async () => { const v = await ask('Custom item', [{ k: 'name', l: 'Description', req: 1, p: 'e.g. Delivery fee, Labour' }, { k: 'price', l: 'Price', t: 'number', req: 1, min: 0 }, { k: 'qty', l: 'Quantity', t: 'number', v: 1, min: 0.01 }]); if (v) { cart.push({ pid: null, name: v.name, price: v.price, qty: v.qty || 1 }); drawCart(); } };
- g('ac').onclick = async () => { const v = await ask('New customer', [{ k: 'name', l: 'Name', req: 1 }, { k: 'phone', l: 'Phone' }, { k: 'email', l: 'Email', t: 'email' }]); if (!v) return; try { const c = await bapi('/customers', bjson('POST', v)); custs.push(c); drawCust(c.id); toast('Customer added'); } catch (e) { toast(e.message, true); } };
+ g('quickCash').onclick = e => { const b = e.target.closest('[data-tender]'); if (b) { g('paid').value = b.dataset.tender; touched = true; } };
+
+ g('lines').onchange = e => {
+  const t = e.target, i = t.dataset.q ?? t.dataset.pr;
+  if (i === undefined) return;
+  if (t.dataset.q !== undefined) {
+   cart[i].qty = Math.max(+t.value || 0, 0);
+   const p = prods.find(x => x.id === cart[i].pid);
+   if (p && cart[i].qty > p.stock) { toast('Only ' + p.stock + ' in stock', true); cart[i].qty = p.stock; }
+   if (!cart[i].qty) cart.splice(i, 1);
+  } else {
+   cart[i].price = Math.max(+t.value || 0, 0);
+  }
+  drawCart();
+ };
+
+ g('lines').onclick = e => {
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { cart.splice(rm.dataset.rm, 1); drawCart(); return; }
+  const st = e.target.closest('[data-step]');
+  if (st) {
+   const idx = +st.dataset.step, dir = +st.dataset.dir;
+   const next = cart[idx].qty + dir;
+   const p = prods.find(x => x.id === cart[idx].pid);
+   if (p && next > p.stock) return toast('Only ' + p.stock + ' in stock', true);
+   if (next <= 0) cart.splice(idx, 1);
+   else cart[idx].qty = next;
+   drawCart();
+  }
+ };
+
+ g('disc').oninput = drawTot;
+ g('paid').oninput = () => { touched = true; };
+
+ g('cu').onclick = async () => {
+  const v = await ask('Add Custom Line Item', [{ k: 'name', l: 'Description', req: 1, p: 'e.g. Delivery fee, Installation' }, { k: 'price', l: 'Unit Price', t: 'number', req: 1, min: 0 }, { k: 'qty', l: 'Quantity', t: 'number', v: 1, min: 0.01 }]);
+  if (v) { cart.push({ pid: null, name: v.name, price: v.price, qty: v.qty || 1 }); drawCart(); }
+ };
+
+ g('ac').onclick = async () => {
+  const v = await ask('New Customer', [{ k: 'name', l: 'Full Name / Company', req: 1 }, { k: 'phone', l: 'Phone' }, { k: 'email', l: 'Email', t: 'email' }, { k: 'notes', l: 'KRA PIN / Tax ID or Terms' }]);
+  if (!v) return;
+  try { const c = await bapi('/customers', bjson('POST', v)); custs.push(c); drawCust(c.id); toast('Customer added'); } catch (e) { toast(e.message, true); }
+ };
+
  g('go').onclick = async () => {
-  if (!cart.length) return toast('Add at least one item', true); const t = totals(), cid = g('cs').value, paid = +g('paid').value || 0;
-  if (mode === 'invoice' && !cid) return toast('Choose a customer for the invoice', true);
-  if (mode === 'sale' && paid < t.total - 0.005 && !cid) return toast('Select a customer for a part-paid sale', true);
+  if (!cart.length) return toast('Add at least one item', true);
+  const t = totals(), cid = g('cs').value, paid = +g('paid').value || 0;
+  if (mode === 'invoice' && !cid) return toast('Select a customer for an invoice', true);
+  if (mode === 'sale' && paid < t.total - 0.005 && !cid) return toast('Select a customer for partial/credit payment', true);
+
+  // Convert line prices to tax-exclusive equivalents when taxMode === 'inclusive' so backend tax totals match exact gross
+  const factor = (taxMode === 'inclusive' && rate > 0) ? (1 / (1 + rate / 100)) : 1;
+  const apiItems = cart.map(l => ({ product_id: l.pid, name: l.name, qty: l.qty, price: +(l.price * factor).toFixed(4) }));
+  const apiDisc = +(t.d * factor).toFixed(4);
+  const combinedNotes = [g('ref').value ? 'Ref: ' + g('ref').value.trim() : '', g('nt').value.trim()].filter(Boolean).join(' · ');
+
   g('go').disabled = true;
-  try { const s = await bapi('/sales', bjson('POST', { kind: mode, customer_id: cid ? +cid : null, items: cart.map(l => ({ product_id: l.pid, name: l.name, qty: l.qty, price: l.price })), discount: t.d, paid, method: g('me').value, date: today(), due_date: mode === 'invoice' ? g('due').value : null, notes: g('nt').value }));
-   const change = mode === 'sale' ? Math.max(paid - t.total, 0) : 0, cust = custs.find(c => c.id == cid), dlg = document.createElement('dialog');
-   dlg.className = 'card p-0 w-full max-w-sm backdrop:bg-slate-900/60 text-slate-900 dark:text-slate-200';
-   dlg.innerHTML = `<div class="p-8 text-center space-y-3"><div class="w-14 h-14 mx-auto rounded-full bg-emerald-500 text-white text-2xl flex items-center justify-center">✓</div><h2 class="text-xl font-bold">${mode === 'sale' ? 'Sale complete' : 'Invoice created'}</h2><p class="font-mono text-sm text-slate-500">${esc(s.number)}</p><p class="text-3xl font-bold">${fmt(s.total)}</p>${change ? `<p class="text-sm">Change due: <b>${fmt(change)}</b></p>` : ''}${s.balance ? `<p class="text-sm text-amber-600">Balance owing: <b>${fmt(s.balance)}</b></p>` : ''}<div class="flex flex-col gap-2 pt-2"><button class="btn btn-p" data-pr>Print ${mode === 'sale' ? 'receipt' : 'invoice'}</button>${cust && cust.email ? '<button class="btn" data-em>Email to ' + esc(cust.email) + '</button>' : ''}<button class="btn" data-nw>New ${mode === 'sale' ? 'sale' : 'invoice'}</button></div></div>`;
-   document.body.appendChild(dlg); dlg.showModal();
+  try {
+   const s = await bapi('/sales', bjson('POST', {
+    kind: mode,
+    customer_id: cid ? +cid : null,
+    items: apiItems,
+    discount: apiDisc,
+    paid,
+    method: g('me').value,
+    date: today(),
+    due_date: mode === 'invoice' ? g('due').value : null,
+    notes: combinedNotes
+   }));
+   BIZ.sec.log('CREATE_' + mode.toUpperCase(), `#${s.number} · ${fmt(s.total)}`);
+   g('cartSheet').classList.add('hidden');
+
+   const change = mode === 'sale' ? Math.max(paid - t.total, 0) : 0, cust = custs.find(c => c.id == cid);
+   const dlg = document.createElement('dialog');
+   dlg.className = 'card p-0 w-[calc(100vw-1.5rem)] sm:w-full max-w-sm mx-auto my-auto backdrop:bg-slate-950/70 text-slate-900 dark:text-slate-200 rounded-2xl';
+   dlg.innerHTML = `<div class="p-6 sm:p-8 text-center space-y-3">
+    <div class="w-14 h-14 mx-auto rounded-full bg-emerald-500 text-white text-2xl flex items-center justify-center shadow-lg">✓</div>
+    <h2 class="text-xl font-extrabold">${mode === 'sale' ? 'Sale Recorded' : 'Tax Invoice Issued'}</h2>
+    <p class="font-mono text-xs text-slate-500">${esc(s.number)}</p>
+    <p class="text-3xl font-black">${fmt(s.total)}</p>
+    ${change ? `<p class="text-sm text-emerald-600 font-semibold">Change due: <b>${fmt(change)}</b></p>` : ''}
+    ${s.balance ? `<p class="text-sm text-amber-600 font-semibold">Balance owing: <b>${fmt(s.balance)}</b></p>` : ''}
+    <div class="flex flex-col gap-2 pt-3">
+     <button class="btn btn-p" data-pr>Print ${mode === 'sale' ? 'Receipt' : 'Tax Invoice'}</button>
+     ${cust && cust.email ? '<button class="btn" data-em>Email to ' + esc(cust.email) + '</button>' : ''}
+     <button class="btn" data-nw>New Transaction</button>
+    </div>
+   </div>`;
+   document.body.appendChild(dlg);
+   dlg.showModal();
    dlg.querySelector('[data-pr]').onclick = () => printDoc(s);
-   const em = dlg.querySelector('[data-em]'); if (em) em.onclick = async () => { try { const r = await bapi('/sales/' + s.id + '/email', bjson('POST', {})); toast(r.message); } catch (e) { toast(e.message, true); } };
+   const em = dlg.querySelector('[data-em]');
+   if (em) em.onclick = async () => { try { const r = await bapi('/sales/' + s.id + '/email', bjson('POST', {})); toast(r.message); } catch (e) { toast(e.message, true); } };
    dlg.querySelector('[data-nw]').onclick = () => { dlg.close(); dlg.remove(); };
-   cart = []; touched = false; g('disc').value = 0; g('nt').value = ''; drawCart(); await load();
-  } catch (e) { toast(e.message, true); }
-  g('go').disabled = false; };
+
+   cart = []; touched = false; g('disc').value = 0; g('ref').value = ''; g('nt').value = '';
+   drawCart();
+   await load();
+  } catch (e) {
+   toast(e.message, true);
+  }
+  g('go').disabled = false;
+ };
 });
 	</script>
 </BizLayout>

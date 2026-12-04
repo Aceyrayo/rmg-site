@@ -7,96 +7,185 @@ import BizLayout from '../../layouts/BizLayout.astro';
 	BIZ.ready.then(async () => {
 	 const app = document.getElementById('app'), g = id => document.getElementById(id);
 	 if (!BIZ.can('finance')) { app.innerHTML = '<div class="card p-8 text-center text-slate-500">Your role cannot view reports.</div>'; return; }
-	 const TYPES = [['Summaries', [['daily', 'Daily summary', 'Every day: sales, tax, cost, profit, payments'], ['monthly', 'Monthly summary', 'Month-by-month totals']]],
+
+	 const TYPES = [
+	  ['Summaries', [['daily', 'Daily summary', 'Every day: sales, tax, cost, profit, payments'], ['monthly', 'Monthly summary', 'Month-by-month totals']]],
 	  ['Sales detail', [['transactions', 'All transactions', 'Every receipt and invoice, with cashier'], ['items', 'Items sold', 'Every line item, line by line'], ['products', 'Product performance', 'Units, revenue, cost, margin'], ['customers', 'Customer summary', 'Billed, paid and owing']]],
 	  ['Money', [['payments', 'Payments received', 'Every payment, by method'], ['expenses', 'Expenses ledger', 'Every expense, by category'], ['tax', 'Sales tax', 'Taxable amount and tax per document']]],
-	  ['Inventory', [['stock', 'Stock movements', 'Every stock in / out with reason']]]];
+	  ['Inventory', [['stock', 'Stock movements', 'Every stock in / out with reason']]]
+	 ];
 	 const pad = n => String(n).padStart(2, '0'), iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-	 const PRE = { today: () => [today(), today()], yesterday: () => { const d = iso(new Date(Date.now() - 864e5)); return [d, d]; }, week: () => { const n = new Date(), dow = (n.getDay() + 6) % 7; return [iso(new Date(n - dow * 864e5)), today()]; }, month: () => [monthStart(), today()],
-	  last: () => { const n = new Date(); return [iso(new Date(n.getFullYear(), n.getMonth() - 1, 1)), iso(new Date(n.getFullYear(), n.getMonth(), 0))]; }, q3: () => { const n = new Date(); return [iso(new Date(n.getFullYear(), n.getMonth() - 2, 1)), today()]; }, year: () => [today().slice(0, 4) + '-01-01', today()] };
+	 const PRE = {
+	  today: () => [today(), today()],
+	  yesterday: () => { const d = iso(new Date(Date.now() - 864e5)); return [d, d]; },
+	  week: () => { const n = new Date(), dow = (n.getDay() + 6) % 7; return [iso(new Date(n - dow * 864e5)), today()]; },
+	  month: () => [monthStart(), today()],
+	  last: () => { const n = new Date(); return [iso(new Date(n.getFullYear(), n.getMonth() - 1, 1)), iso(new Date(n.getFullYear(), n.getMonth(), 0))]; },
+	  q3: () => { const n = new Date(); return [iso(new Date(n.getFullYear(), n.getMonth() - 2, 1)), today()]; },
+	  year: () => [today().slice(0, 4) + '-01-01', today()]
+	 };
+
 	 let kind = 'daily', rep = null;
 	 app.innerHTML = pageHead('Report Center', 'Detailed reports for every day, month and transaction — view, print or download as PDF / CSV') + `
-	  <div class="card mt-6 p-5 space-y-5">
-	   <div class="flex flex-wrap items-end gap-3"><div><label class="text-xs font-semibold text-slate-500">Period</label><select id="pre" class="inp !w-auto"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="week">This week</option><option value="month" selected>This month</option><option value="last">Last month</option><option value="q3">Last 3 months</option><option value="year">This year</option><option value="custom">Custom…</option></select></div>
-	    <div><label class="text-xs font-semibold text-slate-500">From</label><input id="f" type="date" class="inp !w-auto"></div><div><label class="text-xs font-semibold text-slate-500">To</label><input id="t" type="date" class="inp !w-auto"></div>
-	    <label class="flex items-center gap-2 text-sm pb-2"><input id="he" type="checkbox" checked> Hide days with no activity</label><button id="run" class="btn btn-p !px-6 !py-2.5">Generate report</button></div>
-	   <div id="tiles" class="space-y-4"></div></div>
-	  <div class="card mt-6 p-5"><div class="flex flex-wrap items-center justify-between gap-4"><div><h2 class="font-bold text-slate-900 dark:text-white">Complete report pack</h2><p class="text-sm text-slate-500">One document with the key figures and <b>every</b> detail table (daily, transactions, items, products, customers, payments, expenses, tax, stock) for the period above.</p></div>
-	   <div class="flex flex-wrap gap-2"><button class="btn btn-p" data-pack="view">View PDF</button><button class="btn" data-pack="save">Download PDF</button><button class="btn" data-pack="print">Print</button><button class="btn" data-pack="eod">End-of-day report (today)</button></div></div></div>
+	  <div class="card mt-6 p-4 sm:p-5 space-y-5">
+	   <div class="flex flex-wrap items-end gap-3">
+	    <div><label class="text-xs font-semibold text-slate-500 block mb-1">Period</label><select id="pre" class="inp !w-auto"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="week">This week</option><option value="month" selected>This month</option><option value="last">Last month</option><option value="q3">Last 3 months</option><option value="year">This year</option><option value="custom">Custom…</option></select></div>
+	    <div><label class="text-xs font-semibold text-slate-500 block mb-1">From</label><input id="f" type="date" class="inp !w-auto"></div>
+	    <div><label class="text-xs font-semibold text-slate-500 block mb-1">To</label><input id="t" type="date" class="inp !w-auto"></div>
+	    <label class="flex items-center gap-2 text-sm pb-2 cursor-pointer"><input id="he" type="checkbox" checked> Hide days with no activity</label>
+	    <button type="button" id="run" class="btn btn-p !px-6 !py-2.5">Generate report</button>
+	   </div>
+	   <div id="tiles" class="space-y-4"></div>
+	  </div>
+	  <div class="card mt-6 p-4 sm:p-5">
+	   <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+	    <div><h2 class="font-bold text-slate-900 dark:text-white">Complete report pack</h2><p class="text-sm text-slate-500">One document with key figures and every detail table for the selected period.</p></div>
+	    <div class="flex flex-wrap gap-2"><button type="button" class="btn btn-p" data-pack="view">View PDF</button><button type="button" class="btn" data-pack="save">Download PDF</button><button type="button" class="btn" data-pack="print">Print</button><button type="button" class="btn" data-pack="eod">End-of-day (today)</button></div>
+	   </div>
+	  </div>
 	  <div id="res" class="mt-6"></div>`;
-	 // ---------- helpers ----------
-	 const num = v => (+v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+	 const num = v => numVal(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 	 const isNum = c => ['money', 'number', 'pct'].includes(c.type);
-	 const cell = (c, v) => c.type === 'money' ? fmt(v) : c.type === 'pct' ? (+v).toFixed(1) + '%' : c.type === 'number' ? (v === '' || v == null ? '' : String(+(+v).toFixed(2))) : esc(v ?? '');
-	 const plain = (c, v) => c.type === 'money' ? num(v) : c.type === 'pct' ? (+v).toFixed(1) + '%' : c.type === 'number' ? (v === '' || v == null ? '' : String(+(+v).toFixed(2))) : String(v ?? '');
-	 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+	 const cell = (c, v) => c.type === 'money' ? fmt(v) : c.type === 'pct' ? numVal(v).toFixed(1) + '%' : c.type === 'number' ? (v === '' || v == null ? '' : String(+numVal(v).toFixed(2))) : esc(v ?? '');
+	 const plain = (c, v) => c.type === 'money' ? num(v) : c.type === 'pct' ? numVal(v).toFixed(1) + '%' : c.type === 'number' ? (v === '' || v == null ? '' : String(+numVal(v).toFixed(2))) : String(v ?? '');
+	 const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 	 const q = k => new URLSearchParams({ kind: k, date_from: g('f').value, date_to: g('t').value, hide_empty: g('he').checked }).toString();
 	 const fetchRep = k => bapi('/reports/detail?' + q(k));
 	 const days = () => Math.round((new Date(g('t').value) - new Date(g('f').value)) / 864e5) + 1;
-	 const tiles = () => { g('tiles').innerHTML = TYPES.map(([grp, items]) => `<div><p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">${grp}</p><div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">${items.map(([k, t, d]) => `<button data-k="${k}" class="text-left rounded-lg border p-3 transition-colors ${k === kind ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-700 hover:border-blue-400'}"><div class="font-semibold text-sm text-slate-900 dark:text-white">${t}</div><div class="text-xs text-slate-500 mt-0.5">${d}</div></button>`).join('')}</div></div>`).join(''); };
-	 // ---------- on-screen report ----------
+
+	 const tiles = () => {
+	  g('tiles').innerHTML = TYPES.map(([grp, items]) => `<div><p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">${esc(grp)}</p><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">${items.map(([k, t, d]) => `<button type="button" data-k="${k}" class="text-left rounded-lg border p-3 transition-colors cursor-pointer ${k === kind ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-700 hover:border-blue-400'}"><div class="font-semibold text-sm text-slate-900 dark:text-white">${esc(t)}</div><div class="text-xs text-slate-500 mt-0.5">${esc(d)}</div></button>`).join('')}</div></div>`).join('');
+	 };
+
 	 const render = r => {
-	  const sum = r.summary.map(s => `<div class="card p-4"><p class="text-[11px] font-semibold text-slate-500">${esc(s.label)}</p><p class="text-lg font-bold mt-1 text-slate-900 dark:text-white">${s.type === 'money' ? fmt(s.value) : s.value}</p></div>`).join('');
-	  const br = r.breakdowns.map(b => `<div class="card p-4"><h3 class="text-sm font-bold text-slate-900 dark:text-white mb-2">${esc(b.title)}</h3>${b.rows.map(([l, v, t]) => `<div class="flex justify-between text-sm py-1 border-t border-slate-100 dark:border-slate-800"><span class="text-slate-500">${esc(l)}</span><b>${t === 'money' ? fmt(v) : v}</b></div>`).join('')}</div>`).join('');
-	  const shown = r.rows.slice(0, 500), hasSum = r.columns.some(c => c.sum);
-	  g('res').innerHTML = `<div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><h2 class="text-xl font-bold text-slate-900 dark:text-white">${esc(r.title)}</h2><p class="text-sm text-slate-500">${esc(r.business.name)} · ${esc(r.from)} to ${esc(r.to)} · ${r.rows.length} rows</p></div>
-	   <div class="flex flex-wrap gap-2"><button class="btn btn-p" data-out="view">View PDF</button><button class="btn" data-out="save">Download PDF</button><button class="btn" data-out="print">Print</button><button class="btn" data-out="csv">Download CSV</button></div></div>
-	   <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">${sum}</div>${br ? `<div class="grid md:grid-cols-3 gap-3 mt-3">${br}</div>` : ''}
-	   <div class="card mt-4 overflow-x-auto max-h-[70vh]">${r.rows.length ? `<table class="w-full text-sm"><thead class="bg-slate-50 dark:bg-slate-900 text-xs uppercase text-slate-500 sticky top-0"><tr>${r.columns.map(c => `<th class="px-3 py-2.5 ${isNum(c) ? 'text-right' : 'text-left'} font-semibold whitespace-nowrap">${esc(c.label)}</th>`).join('')}</tr></thead>
-	    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">${shown.map(row => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 ${row._void ? 'opacity-50 line-through' : ''}">${r.columns.map(c => `<td class="px-3 py-2 whitespace-nowrap ${isNum(c) ? 'text-right tabular-nums' : ''}">${cell(c, row[c.key])}</td>`).join('')}</tr>`).join('')}</tbody>
-	    ${hasSum ? `<tfoot class="bg-slate-50 dark:bg-slate-900 font-bold sticky bottom-0"><tr>${r.columns.map((c, i) => `<td class="px-3 py-2.5 ${isNum(c) ? 'text-right tabular-nums' : ''}">${i === 0 ? 'TOTAL' : c.sum ? cell(c, r.totals[c.key]) : ''}</td>`).join('')}</tr></tfoot>` : ''}</table>` : '<div class="p-10 text-center text-sm text-slate-500">No records for this period.</div>'}</div>
-	   ${r.rows.length > 500 ? `<p class="text-xs text-slate-500 mt-2">Showing the first 500 of ${r.rows.length} rows. PDF, print and CSV include every row.</p>` : ''}${r.truncated ? '<p class="text-xs text-amber-600 mt-2">This range has more than 5,000 rows; narrow the period to see them all.</p>' : ''}`; };
-	 const run = async () => { g('res').innerHTML = '<div class="p-10 text-center text-sm text-slate-500 animate-pulse">Generating…</div>'; try { rep = await fetchRep(kind); render(rep); } catch (e) { g('res').innerHTML = ''; toast(e.message, true); } };
-	 // ---------- PDF ----------
-	 const loadJs = src => new Promise((ok, no) => { if ([...document.scripts].some(s => s.src === src)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Could not load the PDF library — check your internet connection.')); document.head.appendChild(s); });
-	 const pdfLib = async () => { if (!window.jspdf) await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); window.jsPDF = window.jspdf.jsPDF; if (!window.jspdf.jsPDF.API.autoTable) await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'); };
+	  const sum = (r.summary || []).map(s => `<div class="card p-4"><p class="text-[11px] font-semibold text-slate-500">${esc(s.label)}</p><p class="text-lg font-bold mt-1 text-slate-900 dark:text-white">${s.type === 'money' ? fmt(s.value) : esc(s.value)}</p></div>`).join('');
+	  const br = (r.breakdowns || []).map(b => `<div class="card p-4"><h3 class="text-sm font-bold text-slate-900 dark:text-white mb-2">${esc(b.title)}</h3>${(b.rows || []).map(([l, v, t]) => `<div class="flex justify-between gap-2 text-sm py-1 border-t border-slate-100 dark:border-slate-800"><span class="text-slate-500">${esc(l)}</span><b>${t === 'money' ? fmt(v) : esc(v)}</b></div>`).join('')}</div>`).join('');
+	  const rows = r.rows || [], shown = rows.slice(0, 500), hasSum = (r.columns || []).some(c => c.sum);
+	  g('res').innerHTML = `
+	   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+	    <div><h2 class="text-xl font-bold text-slate-900 dark:text-white">${esc(r.title)}</h2><p class="text-sm text-slate-500">${esc(r.business.name)} · ${esc(r.from)} to ${esc(r.to)} · ${rows.length} rows</p></div>
+	    <div class="flex flex-wrap gap-2"><button type="button" class="btn btn-p" data-out="view">View PDF</button><button type="button" class="btn" data-out="save">Download PDF</button><button type="button" class="btn" data-out="print">Print</button><button type="button" class="btn" data-out="csv">Download CSV</button></div>
+	   </div>
+	   <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">${sum}</div>
+	   ${br ? `<div class="grid md:grid-cols-3 gap-3 mt-3">${br}</div>` : ''}
+	   <div class="card mt-4 overflow-x-auto max-h-[70vh]">${rows.length ? `<table class="w-full text-sm"><thead class="bg-slate-50 dark:bg-slate-900 text-xs uppercase text-slate-500 sticky top-0"><tr>${r.columns.map(c => `<th class="px-3 py-2.5 ${isNum(c) ? 'text-right' : 'text-left'} font-semibold whitespace-nowrap">${esc(c.label)}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">${shown.map(row => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 ${row._void ? 'opacity-50 line-through' : ''}">${r.columns.map(c => `<td class="px-3 py-2 whitespace-nowrap ${isNum(c) ? 'text-right tabular-nums' : ''}">${cell(c, row[c.key])}</td>`).join('')}</tr>`).join('')}</tbody>${hasSum ? `<tfoot class="bg-slate-50 dark:bg-slate-900 font-bold sticky bottom-0"><tr>${r.columns.map((c, i) => `<td class="px-3 py-2.5 ${isNum(c) ? 'text-right tabular-nums' : ''}">${i === 0 ? 'TOTAL' : c.sum ? cell(c, r.totals[c.key]) : ''}</td>`).join('')}</tr></tfoot>` : ''}</table>` : '<div class="p-10 text-center text-sm text-slate-500">No records for this period.</div>'}</div>
+	   ${rows.length > 500 ? `<p class="text-xs text-slate-500 mt-2">Showing the first 500 of ${rows.length} rows. PDF, print and CSV include every row.</p>` : ''}${r.truncated ? '<p class="text-xs text-amber-600 mt-2">This range has more than 5,000 rows; narrow the period to see them all.</p>' : ''}`;
+	 };
+
+	 const run = async () => {
+	  g('res').innerHTML = '<div class="p-10 text-center text-sm text-slate-500 animate-pulse">Generating…</div>';
+	  try { rep = await fetchRep(kind); render(rep); } catch (e) { g('res').innerHTML = ''; toast(e.message, true); }
+	 };
+
+	 const loadJs = src => new Promise((ok, no) => {
+	  if ([...document.scripts].some(s => s.src === src)) return ok();
+	  const s = document.createElement('script'); s.src = src; s.onload = ok;
+	  s.onerror = () => no(new Error('Could not load the PDF library — check your internet connection.'));
+	  document.head.appendChild(s);
+	 });
+	 const pdfLib = async () => {
+	  if (!window.jspdf) await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+	  window.jsPDF = window.jspdf.jsPDF;
+	  if (!window.jspdf.jsPDF.API.autoTable) await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+	 };
 	 async function buildPdf(reps, title) {
-	  await pdfLib(); const { jsPDF } = window.jspdf, f = reps[0], B = f.business, wide = reps.length > 1 || reps.some(r => r.columns.length > 7);
+	  await pdfLib();
+	  const { jsPDF } = window.jspdf, f = reps[0], B = f.business, wide = reps.length > 1 || reps.some(r => r.columns.length > 7);
 	  const doc = new jsPDF({ orientation: wide ? 'landscape' : 'portrait', unit: 'pt', format: 'a4' }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = { left: 30, right: 30, top: 44, bottom: 36 };
-	  let y = 58; doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text(B.name, 30, y); y += 20; doc.setFontSize(13); doc.text(title, 30, y); y += 16;
-	  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(100); doc.text(`Period: ${f.from} to ${f.to}   |   Amounts in ${B.currency}   |   Generated ${f.generated}`, 30, y); doc.setTextColor(0);
+	  let y = 58;
+	  doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text(B.name, 30, y); y += 20;
+	  doc.setFontSize(13); doc.text(title, 30, y); y += 16;
+	  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(100);
+	  doc.text(`Period: ${f.from} to ${f.to}   |   Amounts in ${B.currency}   |   Generated ${f.generated}`, 30, y); doc.setTextColor(0);
 	  if (B.address || B.phone) { y += 12; doc.text([B.address, B.phone, B.email].filter(Boolean).join('   |   '), 30, y); }
 	  doc.autoTable({ startY: y + 10, head: [['Key figures', '']], body: f.summary.map(s => [s.label, s.type === 'money' ? num(s.value) : String(s.value)]), theme: 'grid', headStyles: { fillColor: [15, 23, 42] }, styles: { fontSize: 9, cellPadding: 4 }, columnStyles: { 0: { cellWidth: 230 }, 1: { halign: 'right', cellWidth: 110 } }, tableWidth: 340, margin: M });
 	  y = doc.lastAutoTable.finalY + 22;
 	  for (const r of reps) {
 	   if (y > H - 130) { doc.addPage(); y = 58; }
 	   doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text(r.title, 30, y); doc.setFont('helvetica', 'normal'); y += 4;
-	   for (const b of r.breakdowns) { doc.autoTable({ startY: y + 6, head: [[b.title, '']], body: b.rows.map(([l, v, t]) => [l, t === 'money' ? num(v) : String(v)]), theme: 'plain', headStyles: { fontStyle: 'bold', fillColor: [241, 245, 249] }, styles: { fontSize: 8, cellPadding: 3 }, columnStyles: { 0: { cellWidth: 170 }, 1: { halign: 'right', cellWidth: 90 } }, tableWidth: 260, margin: M }); y = doc.lastAutoTable.finalY + 4; }
+	   for (const b of r.breakdowns || []) {
+	    doc.autoTable({ startY: y + 6, head: [[b.title, '']], body: b.rows.map(([l, v, t]) => [l, t === 'money' ? num(v) : String(v)]), theme: 'plain', headStyles: { fontStyle: 'bold', fillColor: [241, 245, 249] }, styles: { fontSize: 8, cellPadding: 3 }, columnStyles: { 0: { cellWidth: 170 }, 1: { halign: 'right', cellWidth: 90 } }, tableWidth: 260, margin: M });
+	    y = doc.lastAutoTable.finalY + 4;
+	   }
 	   if (!r.rows.length) { doc.setFontSize(9); doc.setTextColor(120); doc.text('No records for this period.', 30, y + 18); doc.setTextColor(0); y += 40; continue; }
-	   const hasSum = r.columns.some(c => c.sum), right = {}; r.columns.forEach((c, i) => { if (isNum(c)) right[i] = { halign: 'right' }; });
-	   doc.autoTable({ startY: y + 6, head: [r.columns.map(c => c.label)], body: r.rows.map(row => r.columns.map(c => plain(c, row[c.key]))), foot: hasSum ? [r.columns.map((c, i) => i === 0 ? 'TOTAL' : c.sum ? plain(c, r.totals[c.key]) : '')] : undefined, showFoot: 'lastPage', theme: 'striped',
-	    headStyles: { fillColor: [15, 23, 42], fontSize: 8 }, footStyles: { fillColor: [226, 232, 240], textColor: 0, fontStyle: 'bold' }, styles: { fontSize: r.columns.length > 9 ? 7 : 8, cellPadding: 3, overflow: 'linebreak' }, columnStyles: right, margin: M,
-	    didParseCell: d => { if (d.section === 'body' && r.rows[d.row.index] && r.rows[d.row.index]._void) d.cell.styles.textColor = [160, 160, 160]; } });
+	   const hasSum = r.columns.some(c => c.sum), right = {};
+	   r.columns.forEach((c, i) => { if (isNum(c)) right[i] = { halign: 'right' }; });
+	   doc.autoTable({
+	    startY: y + 6, head: [r.columns.map(c => c.label)], body: r.rows.map(row => r.columns.map(c => plain(c, row[c.key]))),
+	    foot: hasSum ? [r.columns.map((c, i) => i === 0 ? 'TOTAL' : c.sum ? plain(c, r.totals[c.key]) : '')] : undefined, showFoot: 'lastPage', theme: 'striped',
+	    headStyles: { fillColor: [15, 23, 42], fontSize: 8 }, footStyles: { fillColor: [226, 232, 240], textColor: 0, fontStyle: 'bold' },
+	    styles: { fontSize: r.columns.length > 9 ? 7 : 8, cellPadding: 3, overflow: 'linebreak' }, columnStyles: right, margin: M,
+	    didParseCell: d => { if (d.section === 'body' && r.rows[d.row.index] && r.rows[d.row.index]._void) d.cell.styles.textColor = [160, 160, 160]; }
+	   });
 	   y = doc.lastAutoTable.finalY + 26;
 	  }
-	  const n = doc.internal.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120); if (i > 1) doc.text(`${B.name}  |  ${title}  |  ${f.from} to ${f.to}`, 30, 26); doc.text('Generated by RMG BizManager', 30, H - 16); doc.text(`Page ${i} of ${n}`, W - 30, H - 16, { align: 'right' }); }
+	  const n = doc.internal.getNumberOfPages();
+	  for (let i = 1; i <= n; i++) {
+	   doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120);
+	   if (i > 1) doc.text(`${B.name}  |  ${title}  |  ${f.from} to ${f.to}`, 30, 26);
+	   doc.text('Generated by RMG BizManager', 30, H - 16);
+	   doc.text(`Page ${i} of ${n}`, W - 30, H - 16, { align: 'right' });
+	  }
 	  return { doc, name: `${slug(B.name)}_${slug(title)}_${f.from}_to_${f.to}.pdf` };
 	 }
+
 	 function printReps(reps, title) {
-	  const w = window.open('', '_blank'); if (!w) return toast('Allow pop-ups to print', true); const f = reps[0], B = f.business, wide = reps.length > 1 || reps.some(r => r.columns.length > 7);
-	  const tbl = r => { const hasSum = r.columns.some(c => c.sum); return `<h2>${esc(r.title)}</h2>${r.breakdowns.map(b => `<table class="small"><tr><th colspan="2">${esc(b.title)}</th></tr>${b.rows.map(([l, v, t]) => `<tr><td>${esc(l)}</td><td class="r">${t === 'money' ? num(v) : v}</td></tr>`).join('')}</table>`).join('')}${r.rows.length ? `<table><thead><tr>${r.columns.map(c => `<th class="${isNum(c) ? 'r' : ''}">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(row => `<tr class="${row._void ? 'void' : ''}">${r.columns.map(c => `<td class="${isNum(c) ? 'r' : ''}">${esc(plain(c, row[c.key]))}</td>`).join('')}</tr>`).join('')}</tbody>${hasSum ? `<tfoot><tr>${r.columns.map((c, i) => `<td class="${isNum(c) ? 'r' : ''}">${i === 0 ? 'TOTAL' : c.sum ? esc(plain(c, r.totals[c.key])) : ''}</td>`).join('')}</tr></tfoot>` : ''}</table>` : '<p class="m">No records for this period.</p>'}`; };
-	  w.document.write(`<html><head><title>${esc(title)}</title><style>@page{size:A4 ${wide ? 'landscape' : 'portrait'};margin:12mm}*{box-sizing:border-box}body{font-family:system-ui,sans-serif;color:#0f172a;font-size:10px}h1{margin:0;font-size:20px}h2{font-size:13px;margin:20px 0 6px;break-after:avoid}.m{color:#64748b}table{width:100%;border-collapse:collapse;margin:6px 0 10px}th{background:#0f172a;color:#fff;text-align:left;padding:4px 5px;font-size:9px}td{padding:3px 5px;border-bottom:1px solid #e2e8f0}tr{break-inside:avoid}.r{text-align:right}tfoot td{font-weight:700;background:#e2e8f0}.small{width:auto;min-width:240px}.small th{background:#f1f5f9;color:#0f172a}.void td{color:#94a3b8;text-decoration:line-through}thead{display:table-header-group}tfoot{display:table-footer-group}</style></head><body>
-	   <h1>${esc(B.name)}</h1><div class="m">${esc([B.address, B.phone, B.email].filter(Boolean).join(' | '))}</div><h2 style="font-size:15px;margin-top:10px">${esc(title)}</h2><div class="m">Period: ${esc(f.from)} to ${esc(f.to)} | Amounts in ${esc(B.currency)} | Generated ${esc(f.generated)}</div>
-	   <table class="small"><tr><th colspan="2">Key figures</th></tr>${f.summary.map(s => `<tr><td>${esc(s.label)}</td><td class="r">${s.type === 'money' ? num(s.value) : s.value}</td></tr>`).join('')}</table>${reps.map(tbl).join('')}</body></html>`);
+	  const w = window.open('', '_blank'); if (!w) return toast('Allow pop-ups to print', true);
+	  const f = reps[0], B = f.business, wide = reps.length > 1 || reps.some(r => r.columns.length > 7);
+	  const tbl = r => {
+	   const hasSum = r.columns.some(c => c.sum);
+	   return `<h2>${esc(r.title)}</h2>${(r.breakdowns || []).map(b => `<table class="small"><tr><th colspan="2">${esc(b.title)}</th></tr>${b.rows.map(([l, v, t]) => `<tr><td>${esc(l)}</td><td class="r">${t === 'money' ? num(v) : esc(v)}</td></tr>`).join('')}</table>`).join('')}${r.rows.length ? `<table><thead><tr>${r.columns.map(c => `<th class="${isNum(c) ? 'r' : ''}">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(row => `<tr class="${row._void ? 'void' : ''}">${r.columns.map(c => `<td class="${isNum(c) ? 'r' : ''}">${esc(plain(c, row[c.key]))}</td>`).join('')}</tr>`).join('')}</tbody>${hasSum ? `<tfoot><tr>${r.columns.map((c, i) => `<td class="${isNum(c) ? 'r' : ''}">${i === 0 ? 'TOTAL' : c.sum ? esc(plain(c, r.totals[c.key])) : ''}</td>`).join('')}</tr></tfoot>` : ''}</table>` : '<p class="m">No records for this period.</p>'}`;
+	  };
+	  w.document.write(`<html><head><title>${esc(title)}</title><style>@page{size:A4 ${wide ? 'landscape' : 'portrait'};margin:12mm}*{box-sizing:border-box}body{font-family:system-ui,sans-serif;color:#0f172a;font-size:10px}h1{margin:0;font-size:20px}h2{font-size:13px;margin:20px 0 6px;break-after:avoid}.m{color:#64748b}table{width:100%;border-collapse:collapse;margin:6px 0 10px}th{background:#0f172a;color:#fff;text-align:left;padding:4px 5px;font-size:9px}td{padding:3px 5px;border-bottom:1px solid #e2e8f0}tr{break-inside:avoid}.r{text-align:right}tfoot td{font-weight:700;background:#e2e8f0}.small{width:auto;min-width:240px}.small th{background:#f1f5f9;color:#0f172a}.void td{color:#94a3b8;text-decoration:line-through}thead{display:table-header-group}tfoot{display:table-footer-group}</style></head><body><h1>${esc(B.name)}</h1><div class="m">${esc([B.address, B.phone, B.email].filter(Boolean).join(' | '))}</div><h2 style="font-size:15px;margin-top:10px">${esc(title)}</h2><div class="m">Period: ${esc(f.from)} to ${esc(f.to)} | Amounts in ${esc(B.currency)} | Generated ${esc(f.generated)}</div><table class="small"><tr><th colspan="2">Key figures</th></tr>${f.summary.map(s => `<tr><td>${esc(s.label)}</td><td class="r">${s.type === 'money' ? num(s.value) : esc(s.value)}</td></tr>`).join('')}</table>${reps.map(tbl).join('')}</body></html>`);
 	  w.document.close(); w.focus(); setTimeout(() => w.print(), 500);
 	 }
-	 const csvOut = r => { const esc2 = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', hasSum = r.columns.some(c => c.sum);
-	  const lines = [r.columns.map(c => esc2(c.label)).join(','), ...r.rows.map(row => r.columns.map(c => esc2(c.type === 'money' ? (+row[c.key]).toFixed(2) : row[c.key])).join(','))];
-	  if (hasSum) lines.push(r.columns.map((c, i) => esc2(i === 0 ? 'TOTAL' : c.sum ? (c.type === 'money' ? (+r.totals[c.key]).toFixed(2) : r.totals[c.key]) : '')).join(','));
-	  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = `${slug(r.business.name)}_${slug(r.title)}_${r.from}_to_${r.to}.csv`; a.click(); };
+
+	 const csvOut = r => {
+	  const esc2 = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', hasSum = r.columns.some(c => c.sum);
+	  const lines = [r.columns.map(c => esc2(c.label)).join(','), ...r.rows.map(row => r.columns.map(c => esc2(c.type === 'money' ? numVal(row[c.key]).toFixed(2) : row[c.key])).join(','))];
+	  if (hasSum) lines.push(r.columns.map((c, i) => esc2(i === 0 ? 'TOTAL' : c.sum ? (c.type === 'money' ? numVal(r.totals[c.key]).toFixed(2) : r.totals[c.key]) : '')).join(','));
+	  const a = document.createElement('a');
+	  a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+	  a.download = `${slug(r.business.name)}_${slug(r.title)}_${r.from}_to_${r.to}.csv`;
+	  a.click();
+	 };
+
 	 const deliver = async (mode, reps, title) => {
 	  if (mode === 'print') return printReps(reps, title);
-	  const w = mode === 'view' ? window.open('', '_blank') : null; if (w) w.document.write('<p style="font-family:sans-serif;padding:24px">Preparing your PDF…</p>');
-	  try { toast('Preparing PDF…'); const { doc, name } = await buildPdf(reps, title); if (mode === 'view' && w) w.location.href = doc.output('bloburl'); else doc.save(name); }
-	  catch (e) { if (w) w.close(); toast(e.message + ' You can still use Print → Save as PDF.', true); } };
-	 const pack = async mode => { const eod = mode === 'eod'; if (eod) { g('pre').value = 'today'; preset(); }
+	  const w = mode === 'view' ? window.open('', '_blank') : null;
+	  if (w) w.document.write('<p style="font-family:sans-serif;padding:24px">Preparing your PDF…</p>');
+	  try {
+	   toast('Preparing PDF…');
+	   const { doc, name } = await buildPdf(reps, title);
+	   if (mode === 'view' && w) w.location.href = doc.output('bloburl');
+	   else doc.save(name);
+	  } catch (e) { if (w) w.close(); toast(e.message + ' You can still use Print → Save as PDF.', true); }
+	 };
+
+	 const pack = async mode => {
+	  const eod = mode === 'eod';
+	  if (eod) { g('pre').value = 'today'; preset(); }
 	  const span = days(), kinds = eod ? ['daily', 'transactions', 'items', 'payments', 'expenses', 'stock'] : ['daily', ...(span > 31 ? ['monthly'] : []), 'transactions', 'items', 'products', 'customers', 'payments', 'expenses', 'tax', 'stock'];
-	  try { toast('Collecting data…'); const reps = await Promise.all(kinds.map(fetchRep)); await deliver(eod ? 'view' : mode, reps, eod ? 'End-of-day report' : 'Complete business report'); } catch (e) { toast(e.message, true); } };
-	 // ---------- wiring ----------
+	  try {
+	   toast('Collecting data…');
+	   const reps = await Promise.all(kinds.map(fetchRep));
+	   await deliver(eod ? 'view' : mode, reps, eod ? 'End-of-day report' : 'Complete business report');
+	  } catch (e) { toast(e.message, true); }
+	 };
+
 	 const preset = () => { const k = g('pre').value; if (k !== 'custom') { const [a, b] = PRE[k](); g('f').value = a; g('t').value = b; } };
-	 g('pre').onchange = () => { preset(); run(); }; ['f', 't'].forEach(i => g(i).onchange = () => { g('pre').value = 'custom'; }); g('run').onclick = run; g('he').onchange = () => { if (rep && rep.type === 'daily') run(); };
+	 g('pre').onchange = () => { preset(); run(); };
+	 ['f', 't'].forEach(i => g(i).onchange = () => { g('pre').value = 'custom'; });
+	 g('run').onclick = run;
+	 g('he').onchange = () => { if (rep && rep.type === 'daily') run(); };
 	 g('tiles').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { kind = b.dataset.k; tiles(); run(); } };
-	 app.addEventListener('click', e => { const p = e.target.closest('[data-pack]'), o = e.target.closest('[data-out]'); if (p) pack(p.dataset.pack); else if (o && rep) { o.dataset.out === 'csv' ? csvOut(rep) : deliver(o.dataset.out, [rep], rep.title); } });
+	 app.addEventListener('click', e => {
+	  const p = e.target.closest('[data-pack]'), o = e.target.closest('[data-out]');
+	  if (p) pack(p.dataset.pack);
+	  else if (o && rep) { o.dataset.out === 'csv' ? csvOut(rep) : deliver(o.dataset.out, [rep], rep.title); }
+	 });
+
 	 preset(); tiles(); run();
 	});
 	</script>

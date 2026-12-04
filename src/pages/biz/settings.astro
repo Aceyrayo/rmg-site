@@ -1,22 +1,158 @@
 ---
 import BizLayout from '../../layouts/BizLayout.astro';
 ---
-<BizLayout title="Settings">
+<BizLayout title="Settings & Security">
 	<div id="app" class="max-w-6xl mx-auto"></div>
 	<script is:inline>
 BIZ.ready.then(async () => {
  const app = document.getElementById('app'), g = id => document.getElementById(id), w = BIZ.ws;
  if (!BIZ.can('settings')) { app.innerHTML = '<div class="card p-8 text-center text-slate-500">Only the business owner can change settings.</div>'; return; }
- const L = 'text-xs font-semibold text-slate-500';
- app.innerHTML = pageHead('Settings', 'Business profile, tax and numbering') + `<div class="grid lg:grid-cols-3 gap-6 mt-6"><form id="fm" class="lg:col-span-2 card p-6 space-y-4">
-  <div><label class="${L}">Business name</label><input id="name" class="inp" required value="${esc(w.name)}"></div>
-  <div class="grid sm:grid-cols-3 gap-4"><div><label class="${L}">Currency</label><input id="currency" maxlength="3" class="inp uppercase" value="${esc(w.currency)}"></div><div><label class="${L}">Sales tax / VAT %</label><input id="tax" type="number" min="0" max="100" step="any" class="inp" value="${w.tax_rate}"></div><div><label class="${L}">Invoice prefix</label><input id="pfx" maxlength="8" class="inp uppercase" value="${esc(w.invoice_prefix)}"></div></div>
-  <div class="grid sm:grid-cols-2 gap-4"><div><label class="${L}">Phone</label><input id="phone" class="inp" value="${esc(w.phone)}"></div><div><label class="${L}">Business email</label><input id="email" type="email" class="inp" value="${esc(w.email)}"></div></div>
-  <div><label class="${L}">Address (shown on invoices)</label><input id="address" class="inp" value="${esc(w.address)}"></div><div class="flex justify-end"><button class="btn btn-p !px-6 !py-2">Save settings</button></div></form>
-  <div class="space-y-6"><div class="card p-6"><h2 class="font-bold text-slate-900 dark:text-white mb-3">Plan</h2><p class="mb-2">${w.plan === 'active' ? badge('Active', 'green') : w.plan === 'trial' ? badge('Free trial', 'blue') : badge('Suspended', 'red')}</p><p class="text-sm text-slate-500">${w.plan === 'trial' ? (w.days_left >= 0 ? 'Your trial ends on <b>' + esc(w.trial_ends) + '</b> (' + w.days_left + ' days left).' : 'Your trial ended on ' + esc(w.trial_ends) + '.') : w.plan === 'active' ? 'Thanks for being a BizManager customer.' : 'Contact RMG to reactivate.'}</p>${w.plan !== 'active' ? '<a href="/contact?topic=Sales%20enquiry" class="btn btn-p mt-4 inline-block">Activate BizManager</a>' : ''}</div>
-  <div class="card p-6"><h2 class="font-bold text-slate-900 dark:text-white mb-3">Export your data</h2><div class="flex flex-col gap-2"><button class="btn" data-x="products">Products (CSV)</button><button class="btn" data-x="customers">Customers (CSV)</button><button class="btn" data-x="sales">Sales & invoices (CSV)</button></div></div></div></div>`;
- g('fm').onsubmit = async e => { e.preventDefault(); try { await bapi('/settings', bjson('PATCH', { name: g('name').value, currency: g('currency').value, tax_rate: +g('tax').value || 0, invoice_prefix: g('pfx').value, phone: g('phone').value, email: g('email').value, address: g('address').value })); toast('Settings saved'); setTimeout(() => location.reload(), 600); } catch (err) { toast(err.message, true); } };
- app.onclick = async e => { const b = e.target.closest('[data-x]'); if (!b) return; try { const k = b.dataset.x, rows = await bapi('/' + k); downloadCsv(k + '.csv', rows.map(r => { const o = {}; for (const f in r) if (typeof r[f] !== 'object') o[f] = r[f]; return o; })); } catch (err) { toast(err.message, true); } };
+ const L = 'block text-xs font-bold text-slate-500 mb-1';
+ const savedPin = BIZ.tax.pin();
+ const savedMode = BIZ.tax.mode();
+ const savedIdle = localStorage.getItem('biz_idle_mins_' + BIZ.id) || '15';
+ const hasSecPin = !!localStorage.getItem('biz_sec_pin_' + BIZ.id);
+
+ app.innerHTML = pageHead('Entity Settings & Security', 'Tax compliance, invoice numbering, PIN protection & audit log') + `
+  <div class="grid lg:grid-cols-3 gap-6 mt-6">
+   <div class="lg:col-span-2 space-y-6">
+    <!-- BUSINESS & TAX SETTINGS -->
+    <form id="fm" class="card p-5 sm:p-6 space-y-4">
+     <h2 class="font-extrabold text-base text-slate-900 dark:text-white">Business Profile &amp; Tax Engine</h2>
+     <div><label class="${L}">Registered Business Name</label><input id="name" class="inp" required value="${esc(w.name)}"></div>
+     <div class="grid sm:grid-cols-3 gap-3.5">
+      <div><label class="${L}">Currency (ISO)</label><input id="currency" maxlength="3" class="inp uppercase" value="${esc(w.currency)}"></div>
+      <div><label class="${L}">Default VAT / Tax %</label><input id="tax" type="number" min="0" max="100" step="any" class="inp" value="${w.tax_rate}"></div>
+      <div><label class="${L}">Invoice Prefix</label><input id="pfx" maxlength="8" class="inp uppercase" value="${esc(w.invoice_prefix)}"></div>
+     </div>
+     <div class="grid sm:grid-cols-2 gap-3.5">
+      <div><label class="${L}">Tax / KRA PIN (printed on invoices)</label><input id="taxPin" class="inp uppercase font-mono" placeholder="e.g. P051234567Z" value="${esc(savedPin)}"></div>
+      <div><label class="${L}">POS Tax Calculation Mode</label>
+       <select id="taxMode" class="inp">
+        <option value="exclusive" ${savedMode === 'exclusive' ? 'selected' : ''}>Tax Exclusive (added on top)</option>
+        <option value="inclusive" ${savedMode === 'inclusive' ? 'selected' : ''}>Tax Inclusive (included in price)</option>
+       </select>
+      </div>
+     </div>
+     <div class="grid sm:grid-cols-2 gap-3.5">
+      <div><label class="${L}">Phone</label><input id="phone" class="inp" value="${esc(w.phone)}"></div>
+      <div><label class="${L}">Official Email</label><input id="email" type="email" class="inp" value="${esc(w.email)}"></div>
+     </div>
+     <div><label class="${L}">Physical Address (shown on statements &amp; invoices)</label><input id="address" class="inp" value="${esc(w.address)}"></div>
+     <div class="flex justify-end"><button class="btn btn-p !px-6 !py-2">Save Entity Settings</button></div>
+    </form>
+
+    <!-- ENTERPRISE SECURITY CONTROLS -->
+    <form id="secFm" class="card p-5 sm:p-6 space-y-4">
+     <div class="flex items-center justify-between">
+      <h2 class="font-extrabold text-base text-slate-900 dark:text-white">Terminal &amp; Audit Security</h2>
+      ${badge(hasSecPin ? 'Supervisor PIN Active' : 'PIN Not Set', hasSecPin ? 'green' : 'amber')}
+     </div>
+     <p class="text-xs text-slate-500">Require a Supervisor PIN before voiding invoices, deleting customers, or unlocking an idle POS screen.</p>
+     <div class="grid sm:grid-cols-2 gap-3.5">
+      <div><label class="${L}">${hasSecPin ? 'Change Supervisor PIN (4–6 digits)' : 'Set Supervisor PIN (4–6 digits)'}</label><input id="secPin" type="password" inputmode="numeric" maxlength="6" class="inp" placeholder="••••"></div>
+      <div><label class="${L}">Auto-Lock Idle Timeout</label>
+       <select id="idleMins" class="inp">
+        <option value="5" ${savedIdle === '5' ? 'selected' : ''}>5 minutes</option>
+        <option value="15" ${savedIdle === '15' ? 'selected' : ''}>15 minutes</option>
+        <option value="30" ${savedIdle === '30' ? 'selected' : ''}>30 minutes</option>
+        <option value="0" ${savedIdle === '0' ? 'selected' : ''}>Disabled</option>
+       </select>
+      </div>
+     </div>
+     <div class="flex flex-wrap justify-between gap-2 pt-1">
+      <button type="button" id="lockTestBtn" class="btn !text-xs">Test Screen Lock</button>
+      <button class="btn btn-p !px-5 !py-2 !text-xs">Update Security Policy</button>
+     </div>
+    </form>
+
+    <!-- SECURITY AUDIT LOG -->
+    <div class="card overflow-hidden">
+     <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div>
+       <h2 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">Security &amp; Compliance Audit Log</h2>
+       <p class="text-xs text-slate-500">Recent voids, prints, imports &amp; terminal locks</p>
+      </div>
+      <button id="exAudit" class="btn !text-xs">Export Log</button>
+     </div>
+     <div id="auditBox" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto text-xs"></div>
+    </div>
+   </div>
+
+   <div class="space-y-6">
+    <div class="card p-6">
+     <h2 class="font-bold text-slate-900 dark:text-white mb-3">Subscription Plan</h2>
+     <p class="mb-2">${w.plan === 'active' ? badge('Enterprise Active', 'green') : w.plan === 'trial' ? badge('Free Trial', 'blue') : badge('Suspended', 'red')}</p>
+     <p class="text-sm text-slate-500">${w.plan === 'trial' ? (w.days_left >= 0 ? 'Trial ends on <b>' + esc(w.trial_ends) + '</b> (' + w.days_left + ' days left).' : 'Trial ended on ' + esc(w.trial_ends) + '.') : w.plan === 'active' ? 'Full enterprise access enabled.' : 'Contact RMG to reactivate.'}</p>
+     ${w.plan !== 'active' ? '<a href="/contact?topic=Sales%20enquiry" class="btn btn-p mt-4 inline-block">Activate BizManager</a>' : ''}
+    </div>
+
+    <div class="card p-6">
+     <h2 class="font-bold text-slate-900 dark:text-white mb-3">Full Data Backups (CSV)</h2>
+     <div class="flex flex-col gap-2">
+      <button class="btn" data-x="products">Products &amp; Stock</button>
+      <button class="btn" data-x="customers">Customers &amp; Balances</button>
+      <button class="btn" data-x="sales">Sales &amp; Tax Invoices</button>
+      <button class="btn" data-x="expenses">Expenses Ledger</button>
+     </div>
+    </div>
+   </div>
+  </div>`;
+
+ const renderAudit = () => {
+  const logs = JSON.parse(localStorage.getItem('biz_audit_' + BIZ.id) || '[]');
+  g('auditBox').innerHTML = logs.length
+   ? logs.slice(0, 40).map(l => `<div class="px-4 py-2.5 flex items-center justify-between gap-3"><div><span class="font-mono font-bold text-blue-600 dark:text-blue-400">${esc(l.action)}</span> <span class="text-slate-600 dark:text-slate-300">${esc(l.detail)}</span><div class="text-[11px] text-slate-400">${esc(l.user)} (${esc(l.role)})</div></div><span class="font-mono text-[10px] text-slate-400 shrink-0">${esc(l.at.slice(0, 16).replace('T', ' '))}</span></div>`).join('')
+   : '<div class="p-6 text-center text-slate-400">No audit events recorded yet.</div>';
+ };
+ renderAudit();
+
+ g('fm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+   localStorage.setItem('biz_tax_pin_' + BIZ.id, g('taxPin').value.trim().toUpperCase());
+   localStorage.setItem('biz_tax_mode_' + BIZ.id, g('taxMode').value);
+   await bapi('/settings', bjson('PATCH', {
+    name: g('name').value,
+    currency: g('currency').value.toUpperCase(),
+    tax_rate: +g('tax').value || 0,
+    invoice_prefix: g('pfx').value.toUpperCase(),
+    phone: g('phone').value,
+    email: g('email').value,
+    address: g('address').value
+   }));
+   BIZ.sec.log('UPDATE_SETTINGS', 'Updated entity profile & tax config');
+   toast('Settings saved');
+   setTimeout(() => location.reload(), 600);
+  } catch (err) { toast(err.message, true); }
+ };
+
+ g('secFm').onsubmit = e => {
+  e.preventDefault();
+  const pin = g('secPin').value.trim();
+  if (pin) {
+   if (!/^\d{4,6}$/.test(pin)) return toast('Supervisor PIN must be 4 to 6 digits', true);
+   localStorage.setItem('biz_sec_pin_' + BIZ.id, pin);
+   g('secPin').value = '';
+  }
+  localStorage.setItem('biz_idle_mins_' + BIZ.id, g('idleMins').value);
+  BIZ.sec.log('UPDATE_SECURITY', `Idle timeout: ${g('idleMins').value}m`);
+  toast('Security policy updated');
+  renderAudit();
+ };
+
+ g('lockTestBtn').onclick = () => BIZ.sec.lock();
+ g('exAudit').onclick = () => downloadCsv('security_audit_log.csv', JSON.parse(localStorage.getItem('biz_audit_' + BIZ.id) || '[]'));
+
+ app.onclick = async e => {
+  const b = e.target.closest('[data-x]');
+  if (!b) return;
+  try {
+   const k = b.dataset.x, rows = await bapi('/' + k);
+   BIZ.sec.log('EXPORT_BACKUP', k);
+   downloadCsv(k + '.csv', rows.map(r => { const o = {}; for (const f in r) if (typeof r[f] !== 'object') o[f] = r[f]; return o; }));
+  } catch (err) { toast(err.message, true); }
+ };
 });
 	</script>
 </BizLayout>
