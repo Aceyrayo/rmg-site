@@ -72,78 +72,80 @@ const nav = [
 				</div>
 			</header>
 			<div id="banner"></div>
+
 			<main class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-5 md:p-8 pb-24 md:pb-8 min-w-0">
+				<AdminKit />
+				<script is:inline>
+					window.BIZ = {
+						id: null,
+						ws: null,
+						ready: null,
+						_ok: null,
+						can: p => !!(BIZ.ws && Array.isArray(BIZ.ws.perms) && BIZ.ws.perms.includes(p))
+					};
+					BIZ.ready = new Promise(r => { BIZ._ok = r; });
+
+					const numVal = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+					const bapi = (path, opts = {}) => {
+						const headers = { ...(opts.headers || {}) };
+						if (BIZ.id) headers['X-Biz-Workspace'] = String(BIZ.id);
+						return api('/api/biz/' + BIZ.id + path, { ...opts, headers });
+					};
+					const bjson = (method, body) => ({ method, body: JSON.stringify(body) });
+					const fmt = n => {
+						const val = numVal(n);
+						const cur = (BIZ.ws && BIZ.ws.currency) || 'USD';
+						try {
+							return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur }).format(val);
+						} catch (e) {
+							return cur + ' ' + val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+						}
+					};
+					const today = () => {
+						const d = new Date();
+						return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+					};
+					const METHODS = ['Cash', 'Card', 'Mobile Money', 'Bank Transfer', 'Cheque', 'Other'];
+					const monthStart = () => today().slice(0, 8) + '01';
+					const docStatus = s => badge(s.overdue ? 'Overdue' : s.status, s.overdue ? 'red' : { Paid: 'green', Partial: 'amber', Unpaid: 'slate', Void: 'slate' }[s.status] || 'slate');
+
+					const ask = (title, fields, init = {}) => new Promise(res => {
+						const d = document.createElement('dialog');
+						d.className = 'card p-0 w-[calc(100vw-1.5rem)] sm:w-full max-w-md mx-auto backdrop:bg-slate-900/60 text-slate-900 dark:text-slate-200 overflow-hidden';
+						d.innerHTML = `<form class="p-5 sm:p-6 space-y-4 max-h-[85dvh] overflow-y-auto"><h2 class="text-lg font-bold">${esc(title)}</h2>${fields.map(f => `<div><label class="text-xs font-semibold text-slate-500 block mb-1">${esc(f.l)}</label>${f.t === 'select' ? `<select name="${f.k}" class="inp w-full">${f.o.map(o => `<option ${o === (init[f.k] ?? f.v) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>` : f.t === 'textarea' ? `<textarea name="${f.k}" rows="3" class="inp w-full" ${f.req ? 'required' : ''}>${esc(init[f.k] ?? f.v ?? '')}</textarea>` : `<input name="${f.k}" type="${f.t || 'text'}" step="${f.step ?? 'any'}" min="${f.min ?? ''}" class="inp w-full" value="${esc(init[f.k] ?? f.v ?? '')}" placeholder="${esc(f.p || '')}" ${f.req ? 'required' : ''}>`}</div>`).join('')}<div class="flex justify-end gap-2 pt-2"><button type="button" class="btn" data-x>Cancel</button><button type="submit" class="btn btn-p">Save</button></div></form>`;
+						document.body.appendChild(d);
+						d.showModal();
+						let doneCalled = false;
+						const done = v => { if (doneCalled) return; doneCalled = true; d.close(); d.remove(); res(v); };
+						d.addEventListener('cancel', e => { e.preventDefault(); done(null); });
+						d.querySelector('[data-x]').onclick = () => done(null);
+						d.querySelector('form').onsubmit = e => {
+							e.preventDefault();
+							const o = {};
+							fields.forEach(f => {
+								const v = d.querySelector(`[name="${f.k}"]`).value;
+								o[f.k] = f.t === 'number' ? (v === '' ? null : numVal(v)) : v;
+							});
+							done(o);
+						};
+					});
+
+					function printDoc(s) {
+						const w = window.open('', '_blank');
+						if (!w) return toast('Allow pop-ups to print', true);
+						const b = BIZ.ws || {}, inv = s.kind === 'invoice';
+						w.document.write(`<html><head><title>${esc(s.number)}</title><style>*{box-sizing:border-box}body{font-family:system-ui,sans-serif;color:#0f172a;max-width:${inv ? 760 : 360}px;margin:24px auto;padding:0 16px;font-size:${inv ? 14 : 12}px}h1{margin:0;font-size:22px}table{width:100%;border-collapse:collapse;margin:16px 0}th{text-align:left;border-bottom:2px solid #0f172a;padding:6px 4px;font-size:11px;text-transform:uppercase}td{padding:6px 4px;border-bottom:1px solid #e2e8f0}.r{text-align:right}.t td{border:0;padding:3px 4px}.big{font-size:17px;font-weight:700}.m{color:#64748b}.tag{display:inline-block;border:2px solid #0f172a;padding:2px 10px;font-weight:700;letter-spacing:2px}</style></head><body>
+						<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><h1>${esc(b.name || '')}</h1><div class="m">${esc(b.address || '')}<br>${esc(b.phone || '')} ${esc(b.email || '')}${b.tax_pin ? '<br>Tax PIN: ' + esc(b.tax_pin) : ''}</div></div><div style="text-align:right"><div class="tag">${inv ? 'INVOICE' : 'RECEIPT'}</div><div class="m" style="margin-top:6px">#${esc(s.number)}<br>${esc(s.date)}${s.due_date ? '<br>Due ' + esc(s.due_date) : ''}</div></div></div>
+						<p><span class="m">Billed to</span><br><b>${esc(s.customer_name || 'Walk-in customer')}</b></p>
+						<table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th></tr></thead><tbody>${(s.items || []).map(l => `<tr><td>${esc(l.name)}</td><td class="r">${numVal(l.qty)}</td><td class="r">${numVal(l.price).toFixed(2)}</td><td class="r">${numVal(l.total).toFixed(2)}</td></tr>`).join('')}</tbody></table>
+						<table class="t" style="margin-left:auto;width:${inv ? 280 : '100%'}px"><tr><td>Subtotal</td><td class="r">${numVal(s.subtotal).toFixed(2)}</td></tr>${s.discount ? `<tr><td>Discount</td><td class="r">-${numVal(s.discount).toFixed(2)}</td></tr>` : ''}${s.tax ? `<tr><td>Tax</td><td class="r">${numVal(s.tax).toFixed(2)}</td></tr>` : ''}<tr class="big"><td>Total (${esc(b.currency || '')})</td><td class="r">${numVal(s.total).toFixed(2)}</td></tr><tr><td>Paid</td><td class="r">${numVal(s.paid).toFixed(2)}</td></tr><tr class="big"><td>Balance due</td><td class="r">${numVal(s.balance).toFixed(2)}</td></tr></table>
+						${s.status === 'Void' ? '<p style="color:#dc2626;font-weight:700">VOID</p>' : ''}${s.notes ? `<p class="m">${esc(s.notes)}</p>` : ''}<p class="m" style="text-align:center;margin-top:28px">Thank you for your business.</p></body></html>`);
+						w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+					}
+				</script>
+
 				<div id="gate" class="max-w-xl mx-auto"></div>
 				<div id="content" class="hidden min-w-0">
-					<AdminKit />
-					<script is:inline>
-						window.BIZ = {
-							id: null,
-							ws: null,
-							ready: null,
-							_ok: null,
-							can: p => !!(BIZ.ws && Array.isArray(BIZ.ws.perms) && BIZ.ws.perms.includes(p))
-						};
-						BIZ.ready = new Promise(r => { BIZ._ok = r; });
-
-						const bapi = (path, opts = {}) => {
-							const headers = { ...(opts.headers || {}) };
-							if (BIZ.id) headers['X-Biz-Workspace'] = String(BIZ.id);
-							return api('/api/biz/' + BIZ.id + path, { ...opts, headers });
-						};
-						const bjson = (method, body) => ({ method, body: JSON.stringify(body) });
-						const numVal = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
-						const fmt = n => {
-							const val = numVal(n);
-							const cur = (BIZ.ws && BIZ.ws.currency) || 'USD';
-							try {
-								return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur }).format(val);
-							} catch (e) {
-								return cur + ' ' + val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-							}
-						};
-						const today = () => {
-							const d = new Date();
-							return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-						};
-						const METHODS = ['Cash', 'Card', 'Mobile Money', 'Bank Transfer', 'Cheque', 'Other'];
-						const monthStart = () => today().slice(0, 8) + '01';
-						const docStatus = s => badge(s.overdue ? 'Overdue' : s.status, s.overdue ? 'red' : { Paid: 'green', Partial: 'amber', Unpaid: 'slate', Void: 'slate' }[s.status] || 'slate');
-
-						const ask = (title, fields, init = {}) => new Promise(res => {
-							const d = document.createElement('dialog');
-							d.className = 'card p-0 w-[calc(100vw-1.5rem)] sm:w-full max-w-md mx-auto backdrop:bg-slate-900/60 text-slate-900 dark:text-slate-200 overflow-hidden';
-							d.innerHTML = `<form class="p-5 sm:p-6 space-y-4 max-h-[85dvh] overflow-y-auto"><h2 class="text-lg font-bold">${esc(title)}</h2>${fields.map(f => `<div><label class="text-xs font-semibold text-slate-500 block mb-1">${esc(f.l)}</label>${f.t === 'select' ? `<select name="${f.k}" class="inp w-full">${f.o.map(o => `<option ${o === (init[f.k] ?? f.v) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>` : f.t === 'textarea' ? `<textarea name="${f.k}" rows="3" class="inp w-full" ${f.req ? 'required' : ''}>${esc(init[f.k] ?? f.v ?? '')}</textarea>` : `<input name="${f.k}" type="${f.t || 'text'}" step="${f.step ?? 'any'}" min="${f.min ?? ''}" class="inp w-full" value="${esc(init[f.k] ?? f.v ?? '')}" placeholder="${esc(f.p || '')}" ${f.req ? 'required' : ''}>`}</div>`).join('')}<div class="flex justify-end gap-2 pt-2"><button type="button" class="btn" data-x>Cancel</button><button type="submit" class="btn btn-p">Save</button></div></form>`;
-							document.body.appendChild(d);
-							d.showModal();
-							let doneCalled = false;
-							const done = v => { if (doneCalled) return; doneCalled = true; d.close(); d.remove(); res(v); };
-							d.addEventListener('cancel', e => { e.preventDefault(); done(null); });
-							d.querySelector('[data-x]').onclick = () => done(null);
-							d.querySelector('form').onsubmit = e => {
-								e.preventDefault();
-								const o = {};
-								fields.forEach(f => {
-									const v = d.querySelector(`[name="${f.k}"]`).value;
-									o[f.k] = f.t === 'number' ? (v === '' ? null : numVal(v)) : v;
-								});
-								done(o);
-							};
-						});
-
-						function printDoc(s) {
-							const w = window.open('', '_blank');
-							if (!w) return toast('Allow pop-ups to print', true);
-							const b = BIZ.ws || {}, inv = s.kind === 'invoice';
-							w.document.write(`<html><head><title>${esc(s.number)}</title><style>*{box-sizing:border-box}body{font-family:system-ui,sans-serif;color:#0f172a;max-width:${inv ? 760 : 360}px;margin:24px auto;padding:0 16px;font-size:${inv ? 14 : 12}px}h1{margin:0;font-size:22px}table{width:100%;border-collapse:collapse;margin:16px 0}th{text-align:left;border-bottom:2px solid #0f172a;padding:6px 4px;font-size:11px;text-transform:uppercase}td{padding:6px 4px;border-bottom:1px solid #e2e8f0}.r{text-align:right}.t td{border:0;padding:3px 4px}.big{font-size:17px;font-weight:700}.m{color:#64748b}.tag{display:inline-block;border:2px solid #0f172a;padding:2px 10px;font-weight:700;letter-spacing:2px}</style></head><body>
-							<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><h1>${esc(b.name || '')}</h1><div class="m">${esc(b.address || '')}<br>${esc(b.phone || '')} ${esc(b.email || '')}</div></div><div style="text-align:right"><div class="tag">${inv ? 'INVOICE' : 'RECEIPT'}</div><div class="m" style="margin-top:6px">#${esc(s.number)}<br>${esc(s.date)}${s.due_date ? '<br>Due ' + esc(s.due_date) : ''}</div></div></div>
-							<p><span class="m">Billed to</span><br><b>${esc(s.customer_name || 'Walk-in customer')}</b></p>
-							<table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th></tr></thead><tbody>${(s.items || []).map(l => `<tr><td>${esc(l.name)}</td><td class="r">${numVal(l.qty)}</td><td class="r">${numVal(l.price).toFixed(2)}</td><td class="r">${numVal(l.total).toFixed(2)}</td></tr>`).join('')}</tbody></table>
-							<table class="t" style="margin-left:auto;width:${inv ? 280 : '100%'}px"><tr><td>Subtotal</td><td class="r">${numVal(s.subtotal).toFixed(2)}</td></tr>${s.discount ? `<tr><td>Discount</td><td class="r">-${numVal(s.discount).toFixed(2)}</td></tr>` : ''}${s.tax ? `<tr><td>Tax</td><td class="r">${numVal(s.tax).toFixed(2)}</td></tr>` : ''}<tr class="big"><td>Total (${esc(b.currency || '')})</td><td class="r">${numVal(s.total).toFixed(2)}</td></tr><tr><td>Paid</td><td class="r">${numVal(s.paid).toFixed(2)}</td></tr><tr class="big"><td>Balance due</td><td class="r">${numVal(s.balance).toFixed(2)}</td></tr></table>
-							${s.status === 'Void' ? '<p style="color:#dc2626;font-weight:700">VOID</p>' : ''}${s.notes ? `<p class="m">${esc(s.notes)}</p>` : ''}<p class="m" style="text-align:center;margin-top:28px">Thank you for your business.</p></body></html>`);
-							w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
-						}
-					</script>
 					<slot />
 				</div>
 			</main>
