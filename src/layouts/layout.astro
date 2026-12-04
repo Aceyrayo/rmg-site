@@ -1,196 +1,172 @@
 ---
-import Layout from '../layouts/layout.astro';
+import '../styles/global.css';
+import Chatbot from '../components/chatbot.astro';
+const {
+  title,
+  description = 'High-performance software, trading systems, and defense-grade applications.',
+  hideChat = false,
+  hideNav = false   // set to true on pages where you don't want the top nav (e.g. unlock)
+} = Astro.props;
+
+const social = [
+  { name: 'X', url: '', path: 'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z' },
+  { name: 'LinkedIn', url: '', path: 'M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z' },
+  { name: 'GitHub', url: '', path: 'M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z' }
+].filter(s => s.url);
+const nav = [['Products', '/products'], ['Solutions', '/#solutions'], ['Pricing', '/pricing'], ['Security', '/security'], ['About', '/about'], ['Contact', '/contact']];
+const lnk = 'block px-3 py-1.5 -ml-3 rounded-md hover:bg-slate-800 hover:text-white transition-all';
 ---
 
-<Layout title="Register" hideChat>
-	<div class="flex min-h-screen bg-white">
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | RMG TECHNOLOGIES INC</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={`${title} | RMG TECHNOLOGIES INC`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0f172a" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2L30 10V22L16 30L2 22V10L16 2Z' fill='none' stroke='%230f172a' stroke-width='2'/%3E%3Cpath d='M16 8L23 12V20L16 24L9 20V12L16 8Z' fill='%230f172a'/%3E%3C/svg%3E" />
+    <script is:inline src="/rmg-client.js"></script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-blue-500 selection:text-white flex flex-col min-h-screen">
 
-		<!-- Left Side: Fixed Graphic & Branding -->
-		<div class="hidden lg:flex w-1/2 bg-slate-900 fixed h-screen left-0 top-2 p-12 flex-col justify-between overflow-hidden">
-			<div class="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-slate-800/50 to-slate-900 pointer-events-none"></div>
-			<div class="absolute top-1/2 -right-40 w-96 h-96 bg-emerald-500/20 blur-[100px] rounded-full pointer-events-none"></div>
+    {!hideNav && (
+      <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div class="flex items-center justify-between px-4 sm:px-8 py-3 w-full max-w-7xl mx-auto">
+          <a href="/" class="flex items-center gap-3 group">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="group-hover:drop-shadow-[0_0_10px_rgba(59,130,246,0.5)] transition-all duration-300">
+              <path d="M16 2L30 10V22L16 30L2 22V10L16 2Z" stroke="#0f172a" stroke-width="2" fill="transparent"/>
+              <path d="M16 8L23 12V20L16 24L9 20V12L16 8Z" fill="#0f172a"/>
+            </svg>
+            <span class="text-sm font-bold tracking-widest text-slate-900 uppercase">RMG TECHNOLOGIES</span>
+          </a>
 
-			<a href="/" class="text-white text-2xl font-bold tracking-widest flex items-center gap-3 relative z-10 uppercase">
-				<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 2L30 10V22L16 30L2 22V10L16 2Z" stroke="white" stroke-width="2" fill="transparent"/><path d="M16 8L23 12V20L16 24L9 20V12L16 8Z" fill="white"/></svg>
-				RMG Tech
-			</a>
+          <div class="hidden md:flex space-x-2 text-sm font-semibold text-slate-600">
+            {nav.map(([t, h]) => <a href={h} data-nav class="px-3 py-2 rounded-md hover:bg-slate-200 hover:text-slate-900 transition-all">{t}</a>)}
+          </div>
 
-			<div class="relative z-10">
-				<h1 class="text-5xl font-bold text-white mb-6 leading-tight tracking-tight">Join the elite.</h1>
-				<p class="text-slate-400 text-lg max-w-md mb-8">Get access to high-performance trading APIs, military-grade security protocols, and dedicated support.</p>
+          <div class="flex items-center gap-3">
+            <div id="authButtons" class="hidden sm:flex items-center gap-4">
+              <a href="/login" class="text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors">Log In</a>
+              <a href="/signup" class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2 text-sm font-semibold rounded-md shadow-sm transition-all">Sign Up</a>
+            </div>
+            <a href="/portal" id="dashboardBtn" class="hidden bg-slate-900 hover:bg-slate-800 text-white px-5 py-2 text-sm font-semibold rounded-md shadow-sm transition-all">Go to Dashboard</a>
+            <button id="menuBtn" aria-label="Open menu" aria-expanded="false" class="md:hidden p-2 rounded-md text-slate-700 hover:bg-slate-100">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+          </div>
+        </div>
 
-				<ul class="space-y-4 text-sm text-slate-300">
-					<li class="flex items-center gap-3"><span class="text-emerald-500 font-bold">✓</span> 99.99% Uptime SLA</li>
-					<li class="flex items-center gap-3"><span class="text-emerald-500 font-bold">✓</span> End-to-end encryption</li>
-					<li class="flex items-center gap-3"><span class="text-emerald-500 font-bold">✓</span> 24/7 dedicated support</li>
-				</ul>
-			</div>
+        <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 pb-4">
+          <div class="flex flex-col py-2 text-sm font-semibold text-slate-700">
+            {nav.map(([t, h]) => <a href={h} data-nav class="px-3 py-3 rounded-md hover:bg-slate-100">{t}</a>)}
+          </div>
+          <div id="mobileAuth" class="grid grid-cols-2 gap-3 pt-2">
+            <a href="/login" class="text-center border border-slate-200 text-slate-900 font-semibold text-sm py-2.5 rounded-md">Log In</a>
+            <a href="/signup" class="text-center bg-slate-900 text-white font-semibold text-sm py-2.5 rounded-md">Sign Up</a>
+          </div>
+          <a id="mobileDash" href="/portal" class="hidden text-center bg-slate-900 text-white font-semibold text-sm py-2.5 rounded-md">Go to Dashboard</a>
+        </div>
+      </nav>
+    )}
 
-			<div class="relative z-10 text-slate-500 text-sm">
-				© 2026 RMG TECHNOLOGIES INC.
-			</div>
-		</div>
+    <div class="flex-grow">
+      <slot />
+    </div>
 
-		<!-- Right Side: The Form -->
-		<div class="w-full lg:w-1/2 lg:ml-[50%] flex items-center justify-center p-8 sm:p-12 min-h-screen">
-			<div class="w-full max-w-2xl">
-				<div class="mb-10 text-center lg:text-left">
-					<h2 class="text-3xl font-bold text-slate-900 mb-2 tracking-tight">Create an enterprise account</h2>
-					<p class="text-slate-500">Fill out your details to request access.</p>
-				</div>
+    <footer class="bg-white pt-16 sm:pt-20 pb-10 border-t border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-2 md:grid-cols-5 gap-10 md:gap-12 mb-16">
+        <div class="col-span-2">
+          <a href="/" class="flex items-center gap-3 mb-6">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M16 2L30 10V22L16 30L2 22V10L16 2Z" stroke="#0f172a" stroke-width="2" fill="transparent"/>
+              <path d="M16 8L23 12V20L16 24L9 20V12L16 8Z" fill="#0f172a"/>
+            </svg>
+            <span class="text-lg font-bold tracking-widest text-slate-900 uppercase">RMG TECHNOLOGIES</span>
+          </a>
+          <p class="text-slate-500 text-sm leading-relaxed mb-6 max-w-sm">
+            High-performance software engineered for financial markets, defense systems, and modern enterprises. Built for zero downtime.
+          </p>
+          <a href="mailto:support@rmgtechnologies.com" class="text-sm font-semibold text-slate-700 hover:text-blue-600 transition-colors">support@rmgtechnologies.com</a>
+          {social.length > 0 && (
+            <div class="flex space-x-3 mt-6">
+              {social.map(s => (
+                <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name} class="w-9 h-9 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-900 hover:text-white transition-all">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d={s.path}/></svg>
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
 
-				<div id="planBanner" class="hidden mb-6 rounded-lg border border-blue-200 bg-blue-50 text-blue-800 text-sm px-4 py-3"></div>
-				<form id="signupForm" class="space-y-5">
-					<div class="grid grid-cols-2 gap-5">
-						<div>
-							<label class="block text-sm font-semibold text-slate-700 mb-1">First Name</label>
-							<input type="text" id="first_name" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" required>
-						</div>
-						<div>
-							<label class="block text-sm font-semibold text-slate-700 mb-1">Last Name</label>
-							<input type="text" id="last_name" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" required>
-						</div>
-					</div>
+        <div>
+          <h4 class="text-slate-900 text-sm font-bold mb-6 uppercase tracking-wider">Product</h4>
+          <ul class="space-y-2 text-sm text-slate-600">
+            <li><a href="/#solutions" class={lnk}>Solutions</a></li>
+            <li><a href="/pricing" class={lnk}>Pricing</a></li>
+            <li><a href="/security" class={lnk}>Security</a></li>
+            <li><a href="/signup" class={lnk}>Get Started</a></li>
+          </ul>
+        </div>
 
-					<div class="grid grid-cols-2 gap-5">
-						<div>
-							<label class="block text-sm font-semibold text-slate-700 mb-1">Company Name</label>
-							<input type="text" id="company_name" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" required>
-						</div>
-						<div>
-							<label class="block text-sm font-semibold text-slate-700 mb-1">Job Title</label>
-							<input type="text" id="job_title" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" required>
-						</div>
-					</div>
+        <div>
+          <h4 class="text-slate-900 text-sm font-bold mb-6 uppercase tracking-wider">Company</h4>
+          <ul class="space-y-2 text-sm text-slate-600">
+            <li><a href="/about" class={lnk}>About Us</a></li>
+            <li><a href="/contact" class={lnk}>Contact</a></li>
+            <li><a href="/reezgames" class={lnk}>ReezGames</a></li>
+            <li><a href="/clutchco" class={lnk}>ClutchCo</a></li>
+            <li><a href="/login" class={lnk}>Client Login</a></li>
+          </ul>
+        </div>
 
-					<div class="grid grid-cols-2 gap-5">
-						<div>
-							<label class="block text-sm font-semibold text-slate-700 mb-1">Work Email</label>
-							<input type="email" id="email" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" required>
-						</div>
-						<div>
-							<label class="block text-sm font-semibold text-slate-700 mb-1">Phone Number</label>
-							<input type="tel" id="phone" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" required>
-						</div>
-					</div>
+        <div>
+          <h4 class="text-slate-900 text-sm font-bold mb-6 uppercase tracking-wider">Legal</h4>
+          <ul class="space-y-2 text-sm text-slate-600">
+            <li><a href="/privacy" class={lnk}>Privacy Policy</a></li>
+            <li><a href="/terms" class={lnk}>Terms of Service</a></li>
+            <li><a href="/cookies" class={lnk}>Cookie Policy</a></li>
+            <li><a href="/compliance" class={lnk}>Compliance</a></li>
+          </ul>
+        </div>
+      </div>
 
-					<div>
-						<label class="block text-sm font-semibold text-slate-700 mb-1">Desired Username</label>
-						<input type="text" id="username" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" required>
-					</div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500 font-medium">
+        <p>© {new Date().getFullYear()} RMG TECHNOLOGIES INC. All rights reserved.</p>
+        <div class="flex items-center gap-2">
+          <span id="footDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+          <span id="footStatus">Checking status…</span>
+        </div>
+      </div>
+    </footer>
 
-					<div>
-						<label class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
-						<div class="relative">
-							<input type="password" id="password" onkeyup="checkStrength()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all pr-12" required>
-							<button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-900">
-								<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-							</button>
-						</div>
-						<div class="mt-2 flex gap-1 h-1">
-							<div id="bar1" class="flex-1 bg-slate-200 rounded"></div>
-							<div id="bar2" class="flex-1 bg-slate-200 rounded"></div>
-							<div id="bar3" class="flex-1 bg-slate-200 rounded"></div>
-							<div id="bar4" class="flex-1 bg-slate-200 rounded"></div>
-						</div>
-						<p id="strengthText" class="text-xs text-slate-500 mt-1">Password must be at least 8 characters with numbers and symbols.</p>
-					</div>
+    {!hideChat && <Chatbot />}
 
-					<div class="flex items-start pt-2">
-						<input id="terms" type="checkbox" required class="mt-1 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-						<label for="terms" class="ml-2 text-sm text-slate-600">I agree to the <a href="/terms" target="_blank" class="text-blue-600 font-semibold hover:underline">Terms of Service</a> and <a href="/privacy" target="_blank" class="text-blue-600 font-semibold hover:underline">Privacy Policy</a>.</label>
-					</div>
-
-					<button type="submit" id="submitBtn" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-4 rounded-lg transition-all shadow-md mt-4">
-						Register Account
-					</button>
-
-					<p id="errorMsg" class="text-red-600 text-sm text-center hidden bg-red-50 py-2 rounded-lg border border-red-200"></p>
-
-					<div class="text-center text-sm text-slate-500 mt-4">
-						Already have an account? <a id="loginLink" href="/login" class="text-slate-900 font-semibold hover:underline">Log in</a>
-					</div>
-				</form>
-			</div>
-		</div>
-	</div>
-
-	<script is:inline>
-		const safeNext = (val) => (val && val.startsWith('/') && !val.startsWith('//')) ? val : null;
-		const nextParam = safeNext(new URLSearchParams(location.search).get('next'));
-		if (nextParam) {
-			localStorage.setItem('rmg_next', nextParam);
-			document.getElementById('loginLink').href = '/login?next=' + encodeURIComponent(nextParam);
-		}
-
-		const togglePassword = document.getElementById('togglePassword');
-		const passwordInput = document.getElementById('password');
-		togglePassword.addEventListener('click', () => {
-			const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-			passwordInput.setAttribute('type', type);
-		});
-
-		function checkStrength() {
-			const val = passwordInput.value;
-			const bars = [document.getElementById('bar1'), document.getElementById('bar2'), document.getElementById('bar3'), document.getElementById('bar4')];
-			const text = document.getElementById('strengthText');
-
-			bars.forEach(bar => { bar.className = 'flex-1 bg-slate-200 rounded'; });
-
-			let strength = 0;
-			if (val.length >= 8) strength++;
-			if (val.match(/[A-Z]/)) strength++;
-			if (val.match(/[0-9]/)) strength++;
-			if (val.match(/[^A-Za-z0-9]/)) strength++;
-
-			if (val.length === 0) {
-				text.innerText = "Password must be at least 8 characters with numbers and symbols.";
-				text.className = "text-xs text-slate-500 mt-1";
-				return;
-			}
-
-			if (strength <= 1) {
-				bars[0].className = 'flex-1 bg-red-500 rounded';
-				text.innerText = "Weak password"; text.className = "text-xs text-red-500 mt-1";
-			} else if (strength === 2) {
-				bars[0].className = 'flex-1 bg-yellow-500 rounded'; bars[1].className = 'flex-1 bg-yellow-500 rounded';
-				text.innerText = "Fair password"; text.className = "text-xs text-yellow-600 mt-1";
-			} else if (strength === 3) {
-				bars[0].className = 'flex-1 bg-blue-500 rounded'; bars[1].className = 'flex-1 bg-blue-500 rounded'; bars[2].className = 'flex-1 bg-blue-500 rounded';
-				text.innerText = "Good password"; text.className = "text-xs text-blue-600 mt-1";
-			} else if (strength === 4) {
-				bars.forEach(bar => bar.className = 'flex-1 bg-emerald-500 rounded');
-				text.innerText = "Strong password"; text.className = "text-xs text-emerald-600 mt-1";
-			}
-		}
-
-		const form = document.getElementById('signupForm');
-		const submitBtn = document.getElementById('submitBtn');
-		const errorMsg = document.getElementById('errorMsg');
-		const PLANS = { developer: 'Developer (free)', professional: 'Professional — $99/mo', enterprise: 'Enterprise — custom', bizmanager: 'BizManager — 14-day free trial' };
-		const wanted = new URLSearchParams(location.search).get('plan');
-		if (wanted && PLANS[wanted]) {
-			localStorage.setItem('rmg_plan', wanted);
-			const b = document.getElementById('planBanner'); b.innerHTML = 'You are signing up for the <b>' + PLANS[wanted] + '</b> plan. Our team will confirm it once your account is verified.'; b.classList.remove('hidden');
-		}
-		const fail = (msg) => { errorMsg.innerText = msg; errorMsg.classList.remove('hidden'); submitBtn.disabled = false; submitBtn.innerText = 'Register Account'; };
-		form.addEventListener('submit', async (e) => {
-			e.preventDefault();
-			errorMsg.classList.add('hidden');
-			const pw = document.getElementById('password').value;
-			if (pw.length < 8) return fail('Password must be at least 8 characters.');
-			submitBtn.disabled = true; submitBtn.innerText = 'Processing...';
-			const payload = {
-				first_name: document.getElementById('first_name').value.trim(), last_name: document.getElementById('last_name').value.trim(),
-				company_name: document.getElementById('company_name').value.trim(), job_title: document.getElementById('job_title').value.trim(),
-				email: document.getElementById('email').value.trim(), phone: document.getElementById('phone').value.trim(),
-				username: document.getElementById('username').value.trim(), password: pw
-			};
-			const r = await RMG.call('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }, () => { submitBtn.innerText = 'Waking up secure server…'; });
-			if (!r.ok) return fail(r.message);
-			localStorage.setItem('verify_email', payload.email);
-			const storedNext = safeNext(localStorage.getItem('rmg_next'));
-			window.location.href = storedNext ? '/verify?next=' + encodeURIComponent(storedNext) : '/verify';
-		});
-	</script>
-</Layout>
+    <script is:inline>
+      (function () {
+        const g = id => document.getElementById(id);
+        if (localStorage.getItem('rmg_token')) {
+          const dest = localStorage.getItem('rmg_role') === 'admin' ? '/dashboard' : '/portal';
+          g('authButtons')?.classList.add('hidden'); g('authButtons')?.classList.remove('sm:flex');
+          g('dashboardBtn')?.classList.remove('hidden'); g('dashboardBtn').href = dest;
+          g('mobileAuth')?.classList.add('hidden'); g('mobileDash')?.classList.remove('hidden'); g('mobileDash').href = dest;
+        }
+        const btn = g('menuBtn'), menu = g('mobileMenu');
+        if (btn && menu) {
+          btn.addEventListener('click', () => { const open = menu.classList.toggle('hidden') === false; btn.setAttribute('aria-expanded', open); });
+        }
+        document.querySelectorAll('[data-nav]').forEach(a => {
+          const h = a.getAttribute('href');
+          if (h === location.pathname.replace(/\/$/, '') && h !== '/') a.classList.add('bg-slate-100', 'text-slate-900');
+        });
+        if (window.RMG) RMG.call('/api/status').then(r => {
+          const ok = r.ok && r.data.components.every(c => ['Operational', 'Unknown', 'Not configured'].includes(c.status));
+          g('footDot').className = 'w-2 h-2 rounded-full ' + (r.ok ? (ok ? 'bg-emerald-500' : 'bg-amber-500') : 'bg-slate-400');
+          g('footStatus').textContent = r.ok ? (ok ? 'All systems operational' : 'Partial degradation') : 'Status unavailable';
+        });
+      })();
+    </script>
+  </body>
+</html>
