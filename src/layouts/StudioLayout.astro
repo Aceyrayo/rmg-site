@@ -197,12 +197,12 @@ const isMoreActive = moreLinks.some(l => currentPath === l.href.split('#')[0].sp
 				<!-- Right Actions -->
 				<div class="flex items-center gap-2.5 shrink-0">
 					<span id="studioGamerTag" class="hidden lg:inline-flex items-center gap-1.5 text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl"></span>
-					<a href="/" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-950 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 transition-all">
+					<a id="studioPortalLink" href="/portal" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-800 hover:text-blue-600 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 border border-slate-200/80 transition-all">
 						<svg class="w-3.5 h-3.5 text-blue-600" viewBox="0 0 32 32" fill="none">
 							<path d="M16 2L30 10V22L16 30L2 22V10L16 2Z" stroke="currentColor" stroke-width="2.2"/>
 							<path d="M16 8L23 12V20L16 24L9 20V12L16 8Z" fill="currentColor"/>
 						</svg>
-						<span>RMG</span>
+						<span>← RMG Portal</span>
 					</a>
 					<a
 						href={`${homeLink}/games`}
@@ -232,6 +232,13 @@ const isMoreActive = moreLinks.some(l => currentPath === l.href.split('#')[0].sp
 				if (tag && pill) {
 					pill.textContent = '@' + tag;
 					pill.classList.remove('hidden');
+				}
+				if (localStorage.getItem('rmg_role') === 'admin') {
+					const portalLink = document.getElementById('studioPortalLink');
+					if (portalLink) {
+						portalLink.href = '/dashboard';
+						portalLink.querySelector('span').textContent = '← Admin Dashboard';
+					}
 				}
 			})();
 		</script>
