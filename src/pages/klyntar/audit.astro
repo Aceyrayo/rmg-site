@@ -1,0 +1,94 @@
+---
+import KlyntarLayout from '../../layouts/KlyntarLayout.astro';
+---
+
+<KlyntarLayout title="Klyntar Audit Trail | Project Klyntar">
+	<main class="bg-[#030712] text-white min-h-screen transition-colors duration-200">
+		<div class="max-w-6xl mx-auto px-6 md:px-8 pt-12 pb-24">
+
+			<div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+				<span class="text-xs font-mono text-slate-400">
+					MODULE: KYN-AUDIT // PERIMETER &amp; ACCESS TELEMETRY
+				</span>
+				<button
+					type="button"
+					id="refresh-audit-btn"
+					class="text-xs font-mono px-3.5 py-1.5 rounded-lg border border-slate-700 hover:border-rose-500 text-slate-200 cursor-pointer"
+				>
+					Refresh Telemetry
+				</button>
+			</div>
+
+			<section class="bg-slate-900 border border-slate-800 rounded-3xl p-8">
+				<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold bg-slate-800 text-slate-300 mb-4">
+					CONTINUOUS MONITORING LOG
+				</div>
+				<h1 class="text-3xl md:text-4xl font-bold tracking-tight mb-3">
+					Security &amp; Audit Trail
+				</h1>
+				<p class="text-slate-300 text-sm md:text-base mb-6">
+					Records local perimeter checks, session state, and available backend audit events for Project Klyntar.
+				</p>
+
+				<div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 font-mono text-xs space-y-2.5" id="audit-feed">
+					<div class="text-slate-400">[INIT] Klyntar audit telemetry viewer initialized.</div>
+				</div>
+			</section>
+
+		</div>
+	</main>
+
+	<script>
+		const apiBase =
+			(window as Window & { __RMG_API_BASE__?: string }).__RMG_API_BASE__ ||
+			'https://rmg-api.onrender.com';
+		const auditFeed = document.getElementById('audit-feed');
+
+		function appendLog(line: string, toneClass = 'text-slate-300') {
+			if (!auditFeed) return;
+			const div = document.createElement('div');
+			div.className = toneClass;
+			div.textContent = line;
+			auditFeed.prepend(div);
+		}
+
+		async function collectTelemetry() {
+			const ts = new Date().toLocaleTimeString();
+			const token = localStorage.getItem('token') || localStorage.getItem('access_token') || '';
+			const gatePassed = sessionStorage.getItem('klyntar_gate_passed') === '1';
+
+			appendLog(
+				`[${ts}] PERIMETER_GATE: passed=${gatePassed} | session_token=${token ? 'PRESENT' : 'ABSENT'} | origin=${window.location.origin}`,
+				token ? 'text-emerald-300' : 'text-amber-300'
+			);
+
+			if (!token) {
+				appendLog(`[${ts}] AUTH_CHECK: No active token; restricted Klyntar routes remain guarded.`, 'text-rose-300');
+				return;
+			}
+
+			try {
+				const res = await fetch(`${apiBase}/api/klyntar/status`, {
+					headers: { Authorization: `Bearer ${token}` },
+				});
+				if (res.ok) {
+					const data = await res.json();
+					appendLog(
+						`[${ts}] CLEARANCE_STATUS: status=${data.account_status} | level=${data.clearance_level} | role=${data.requested_role}`,
+						'text-emerald-300'
+					);
+				} else {
+					appendLog(`[${ts}] CLEARANCE_STATUS: Denied (HTTP ${res.status}).`, 'text-rose-300');
+				}
+			} catch {
+				appendLog(`[${ts}] TELEMETRY_PROBE: Unable to reach ${apiBase}/api/klyntar/status.`, 'text-amber-300');
+			}
+		}
+
+		document.getElementById('refresh-audit-btn')?.addEventListener('click', () => {
+			collectTelemetry();
+		});
+
+		collectTelemetry();
+	</script>
+</KlyntarLayout>

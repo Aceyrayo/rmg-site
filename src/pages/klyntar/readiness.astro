@@ -1,5 +1,5 @@
 ---
-import Layout from '../../layouts/layout.astro';
+import KlyntarLayout from '../../layouts/KlyntarLayout.astro';
 
 const initialAssets = [
 	{
@@ -55,113 +55,121 @@ const initialAssets = [
 ];
 ---
 
-<Layout title="Klyntar Readiness | Project Klyntar">
-	<main class="bg-white dark:bg-[#030712] text-slate-900 dark:text-white min-h-screen transition-colors duration-200">
-		<div class="max-w-7xl mx-auto px-6 md:px-8 pt-16 pb-24">
+<KlyntarLayout title="Klyntar Readiness | Project Klyntar">
+	<main class="bg-[#030712] text-white min-h-screen transition-colors duration-200">
+		<div class="max-w-7xl mx-auto px-6 md:px-8 pt-12 pb-24">
 
-			<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
-				<a href="/products/klyntar" class="inline-flex items-center text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-rose-500 transition-colors">
-					<svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-					Back to Klyntar Welcome
-				</a>
-
-				<span id="clearance-pill" class="text-xs font-bold px-3 py-1.5 rounded-full bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
+			<!-- Status Header -->
+			<div class="flex flex-wrap items-center justify-between gap-4 mb-10">
+				<span class="text-xs font-mono text-slate-400">
+					MODULE: KYN-READINESS // DEPOT & SUPPLY TELEMETRY
+				</span>
+				<span id="clearance-pill" class="text-xs font-mono font-bold px-3 py-1.5 rounded-full bg-rose-950/70 text-rose-300 border border-rose-800">
 					STATUS: UNDER_REVIEW
 				</span>
 			</div>
 
 			<!-- Quarantine Lock Banner (Shown unless CLEARED) -->
-			<section id="restricted-gate" class="bg-slate-50 dark:bg-slate-900 border border-rose-500/30 rounded-3xl p-8 md:p-10 mb-10">
+			<section id="restricted-gate" class="bg-slate-900 border border-rose-500/35 rounded-3xl p-8 md:p-10 mb-10">
+				<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold bg-rose-950/80 text-rose-300 border border-rose-800/80 mb-4">
+					<span class="w-2 h-2 rounded-full bg-rose-500"></span>
+					QUARANTINED • CLEARANCE REQUIRED
+				</div>
 				<h1 class="text-2xl md:text-4xl font-bold tracking-tight mb-3">
-					Logistics & Supply Readiness is Restricted
+					Logistics &amp; Supply Readiness is Restricted
 				</h1>
-				<p class="text-slate-600 dark:text-slate-300 text-sm md:text-base max-w-2xl mb-6">
-					Your account has not been cleared for operational Klyntar modules. Submit or check your vetting dossier before accessing depot stock or registering equipment.
+				<p class="text-slate-300 text-sm md:text-base max-w-2xl mb-6">
+					Your account does not hold server-verified <code class="text-rose-400">CLEARED</code> status. Complete or verify your vetting dossier before viewing depot stock or registering assets.
 				</p>
-				<a href="/klyntar/vetting" class="inline-block bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl">
-					Go to Vetting Dossier
-				</a>
+				<div class="flex flex-wrap gap-3">
+					<a href="/klyntar/vetting" class="inline-block bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors">
+						Go to Vetting Dossier
+					</a>
+					<a href="/products/klyntar" class="inline-block bg-slate-950 border border-slate-700 hover:border-slate-500 text-slate-200 text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors">
+						Return to Welcome Gate
+					</a>
+				</div>
 			</section>
 
 			<!-- Cleared Readiness System -->
 			<section id="cleared-workspace" class="hidden">
 				<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
 					<div>
-						<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 mb-4">
+						<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-950/70 text-emerald-300 border border-emerald-800 mb-4">
 							<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
 							CLEARANCE VERIFIED • READINESS MODULE
 						</div>
 						<h1 class="text-4xl md:text-5xl font-bold tracking-tight">
-							Logistics & Supply <span class="text-rose-600 dark:text-rose-500">Readiness</span>
+							Logistics &amp; Supply <span class="text-rose-500">Readiness</span>
 						</h1>
 					</div>
 
 					<button
 						id="toggle-form-btn"
 						type="button"
-						class="inline-flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-3 rounded-xl cursor-pointer"
+						class="inline-flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-3 rounded-xl cursor-pointer transition-colors"
 					>
 						Register Asset
 					</button>
 				</div>
 
 				<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-10">
-					<div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
-						<p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tracked Line Items</p>
+					<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+						<p class="text-xs font-bold uppercase tracking-wider text-slate-400">Tracked Line Items</p>
 						<p id="stat-total" class="text-3xl font-bold mt-2">0</p>
 					</div>
-					<div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
-						<p class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Operational</p>
+					<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+						<p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Operational</p>
 						<p id="stat-operational" class="text-3xl font-bold mt-2">0</p>
 					</div>
-					<div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
-						<p class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Attention Needed</p>
+					<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+						<p class="text-xs font-bold uppercase tracking-wider text-amber-400">Attention Needed</p>
 						<p id="stat-attention" class="text-3xl font-bold mt-2">0</p>
 					</div>
-					<div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
-						<p class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Offline / Critical</p>
+					<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+						<p class="text-xs font-bold uppercase tracking-wider text-rose-400">Offline / Critical</p>
 						<p id="stat-offline" class="text-3xl font-bold mt-2">0</p>
 					</div>
 				</div>
 
-				<div id="asset-form-panel" class="hidden bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 md:p-8 mb-10">
+				<div id="asset-form-panel" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 mb-10">
 					<h2 class="text-xl font-bold mb-4">Register New Supply / Equipment Entry</h2>
 					<form id="asset-form" class="grid md:grid-cols-3 gap-4">
 						<div>
-							<label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Asset Code</label>
-							<input name="id" required placeholder="KYN-LOG-009" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm" />
+							<label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Asset Code</label>
+							<input name="id" required placeholder="KYN-LOG-009" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
 						</div>
 						<div>
-							<label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Equipment / Supply Name</label>
-							<input name="name" required placeholder="Portable Solar Microgrid" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm" />
+							<label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Equipment / Supply Name</label>
+							<input name="name" required placeholder="Portable Solar Microgrid" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
 						</div>
 						<div>
-							<label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Category</label>
-							<select name="category" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm">
+							<label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Category</label>
+							<select name="category" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
 								<option>Field Support</option>
 								<option>Communications</option>
-								<option>Fleet & Mobility</option>
-								<option>Medical & Sustainment</option>
-								<option>Recon & Sensors</option>
+								<option>Fleet &amp; Mobility</option>
+								<option>Medical &amp; Sustainment</option>
+								<option>Recon &amp; Sensors</option>
 							</select>
 						</div>
 						<div>
-							<label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Depot / Unit Location</label>
-							<input name="location" required placeholder="Depot Alpha" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm" />
+							<label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Depot / Unit Location</label>
+							<input name="location" required placeholder="Depot Alpha" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
 						</div>
 						<div class="grid grid-cols-2 gap-3">
 							<div>
-								<label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Quantity</label>
-								<input name="quantity" type="number" min="0" value="10" required class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm" />
+								<label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Quantity</label>
+								<input name="quantity" type="number" min="0" value="10" required class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
 							</div>
 							<div>
-								<label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Min Alert</label>
-								<input name="minThreshold" type="number" min="0" value="4" required class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm" />
+								<label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Min Alert</label>
+								<input name="minThreshold" type="number" min="0" value="4" required class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
 							</div>
 						</div>
 						<div>
-							<label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Readiness Status</label>
-							<select name="status" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm">
+							<label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Readiness Status</label>
+							<select name="status" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
 								<option>Operational</option>
 								<option>Maintenance Due</option>
 								<option>Low Stock</option>
@@ -169,15 +177,15 @@ const initialAssets = [
 							</select>
 						</div>
 						<div class="md:col-span-3 flex justify-end gap-3 pt-2">
-							<button type="button" id="cancel-form-btn" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold cursor-pointer">Cancel</button>
+							<button type="button" id="cancel-form-btn" class="px-4 py-2 rounded-xl border border-slate-700 text-sm font-semibold cursor-pointer">Cancel</button>
 							<button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold cursor-pointer">Save to Registry</button>
 						</div>
 					</form>
 				</div>
 
 				<div class="flex flex-col sm:flex-row gap-4 justify-between mb-6">
-					<input id="search-input" type="text" placeholder="Search by ID, asset name, or depot..." class="w-full sm:max-w-md px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm" />
-					<select id="status-filter" class="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium">
+					<input id="search-input" type="text" placeholder="Search by ID, asset name, or depot..." class="w-full sm:max-w-md px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white" />
+					<select id="status-filter" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm font-medium text-white">
 						<option value="ALL">All Statuses</option>
 						<option value="Operational">Operational</option>
 						<option value="Maintenance Due">Maintenance Due</option>
@@ -186,11 +194,11 @@ const initialAssets = [
 					</select>
 				</div>
 
-				<div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden">
+				<div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden">
 					<div class="overflow-x-auto">
 						<table class="w-full text-left border-collapse">
 							<thead>
-								<tr class="border-b border-slate-200 dark:border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+								<tr class="border-b border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-400">
 									<th class="py-4 px-6">Asset ID</th>
 									<th class="py-4 px-6">Equipment / Supply</th>
 									<th class="py-4 px-6">Location</th>
@@ -200,7 +208,7 @@ const initialAssets = [
 									<th class="py-4 px-6 text-right">Quick Action</th>
 								</tr>
 							</thead>
-							<tbody id="assets-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
+							<tbody id="assets-tbody" class="divide-y divide-slate-800 text-sm"></tbody>
 						</table>
 					</div>
 				</div>
@@ -210,7 +218,9 @@ const initialAssets = [
 	</main>
 
 	<script define:vars={{ initialAssets }}>
-		const API_BASE = window.__RMG_API_BASE__ || 'https://rmg-api.onrender.com';
+		const apiBase =
+			window.__RMG_API_BASE__ ||
+			'https://rmg-api.onrender.com';
 		let assets = [...initialAssets];
 		let isCleared = false;
 
@@ -235,27 +245,35 @@ const initialAssets = [
 		function badgeClasses(status) {
 			switch (status) {
 				case 'Operational':
-					return 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800';
+					return 'bg-emerald-950/60 text-emerald-300 border-emerald-800';
 				case 'Maintenance Due':
 				case 'Low Stock':
-					return 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800';
+					return 'bg-amber-950/60 text-amber-300 border-amber-800';
 				default:
-					return 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800';
+					return 'bg-rose-950/60 text-rose-300 border-rose-800';
 			}
 		}
 
 		function updateStats() {
-			document.getElementById('stat-total').textContent = assets.length;
-			document.getElementById('stat-operational').textContent = assets.filter(a => a.status === 'Operational').length;
-			document.getElementById('stat-attention').textContent = assets.filter(a => a.status === 'Maintenance Due' || a.status === 'Low Stock').length;
-			document.getElementById('stat-offline').textContent = assets.filter(a => a.status === 'Offline').length;
+			const elTotal = document.getElementById('stat-total');
+			const elOp = document.getElementById('stat-operational');
+			const elAttn = document.getElementById('stat-attention');
+			const elOff = document.getElementById('stat-offline');
+			if (elTotal) elTotal.textContent = String(assets.length);
+			if (elOp) elOp.textContent = String(assets.filter((a) => a.status === 'Operational').length);
+			if (elAttn)
+				elAttn.textContent = String(
+					assets.filter((a) => a.status === 'Maintenance Due' || a.status === 'Low Stock').length
+				);
+			if (elOff) elOff.textContent = String(assets.filter((a) => a.status === 'Offline').length);
 		}
 
 		function render() {
-			if (!isCleared) return;
-			const q = searchInput.value.toLowerCase().trim();
-			const filter = statusFilter.value;
-			const filtered = assets.filter(item => {
+			if (!isCleared || !tbody) return;
+			const rawSearch = searchInput && 'value' in searchInput ? String(searchInput.value) : '';
+			const q = rawSearch.toLowerCase().trim();
+			const filter = statusFilter && 'value' in statusFilter ? String(statusFilter.value) : 'ALL';
+			const filtered = assets.filter((item) => {
 				const matchesQuery =
 					String(item.id).toLowerCase().includes(q) ||
 					String(item.name).toLowerCase().includes(q) ||
@@ -264,34 +282,38 @@ const initialAssets = [
 				return matchesQuery && (filter === 'ALL' || item.status === filter);
 			});
 
-			tbody.innerHTML = filtered.map(item => `
-				<tr class="hover:bg-slate-100/60 dark:hover:bg-slate-800/40 transition-colors">
+			tbody.innerHTML = filtered
+				.map(
+					(item) => `
+				<tr class="hover:bg-slate-800/40 transition-colors">
 					<td class="py-4 px-6 font-mono font-bold text-xs">${item.id}</td>
 					<td class="py-4 px-6">
 						<div class="font-semibold">${item.name}</div>
-						<div class="text-xs text-slate-500 dark:text-slate-400">${item.category}</div>
+						<div class="text-xs text-slate-400">${item.category}</div>
 					</td>
-					<td class="py-4 px-6 text-slate-600 dark:text-slate-300">${item.location}</td>
+					<td class="py-4 px-6 text-slate-300">${item.location}</td>
 					<td class="py-4 px-6 font-semibold">${item.quantity} <span class="text-xs font-normal text-slate-400">(min ${item.minThreshold ?? 0})</span></td>
 					<td class="py-4 px-6"><span class="inline-block text-xs font-bold px-2.5 py-1 rounded-full border ${badgeClasses(item.status)}">${item.status}</span></td>
-					<td class="py-4 px-6 text-xs text-slate-500 dark:text-slate-400">${item.lastChecked || ''}</td>
+					<td class="py-4 px-6 text-xs text-slate-400">${item.lastChecked || ''}</td>
 					<td class="py-4 px-6 text-right">
-						<button data-id="${item.id}" class="cycle-btn text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer">Mark Inspected</button>
+						<button data-id="${item.id}" class="cycle-btn text-xs font-semibold text-rose-400 hover:underline cursor-pointer">Mark Inspected</button>
 					</td>
 				</tr>
-			`).join('');
+			`
+				)
+				.join('');
 
-			document.querySelectorAll('.cycle-btn').forEach(btn => {
+			document.querySelectorAll('.cycle-btn').forEach((btn) => {
 				btn.addEventListener('click', async () => {
 					if (!isCleared) return;
 					const id = btn.getAttribute('data-id');
-					const target = assets.find(a => String(a.id) === String(id));
+					const target = assets.find((a) => String(a.id) === String(id));
 					if (!target) return;
 					const inspectedDate = new Date().toISOString().slice(0, 10);
 					target.status = 'Operational';
 					target.lastChecked = inspectedDate;
 					try {
-						await fetch(`${API_BASE}/api/klyntar/assets/${encodeURIComponent(id)}/inspect`, {
+						await fetch(`${apiBase}/api/klyntar/assets/${encodeURIComponent(String(id))}/inspect`, {
 							method: 'POST',
 							headers: authHeaders({ 'Content-Type': 'application/json' }),
 							body: JSON.stringify({ status: 'Operational', last_checked: inspectedDate }),
@@ -307,16 +329,16 @@ const initialAssets = [
 			const token = getAuthToken();
 			if (!token) return;
 			try {
-				const res = await fetch(`${API_BASE}/api/klyntar/status`, { headers: authHeaders() });
+				const res = await fetch(`${apiBase}/api/klyntar/status`, { headers: authHeaders() });
 				if (!res.ok) return;
 				const data = await res.json();
 				const status = data.account_status || 'UNDER_REVIEW';
-				clearancePill.textContent = `STATUS: ${status}`;
+				if (clearancePill) clearancePill.textContent = `STATUS: ${status}`;
 				isCleared = status === 'CLEARED' && Number(data.clearance_level || 0) >= 1;
 				if (isCleared) {
-					restrictedGate.classList.add('hidden');
-					clearedWorkspace.classList.remove('hidden');
-					const aRes = await fetch(`${API_BASE}/api/klyntar/assets`, { headers: authHeaders() });
+					restrictedGate?.classList.add('hidden');
+					clearedWorkspace?.classList.remove('hidden');
+					const aRes = await fetch(`${apiBase}/api/klyntar/assets`, { headers: authHeaders() });
 					if (aRes.ok) {
 						const rows = await aRes.json();
 						if (Array.isArray(rows) && rows.length) assets = rows;
@@ -327,16 +349,16 @@ const initialAssets = [
 			} catch {}
 		}
 
-		document.getElementById('toggle-form-btn').addEventListener('click', () => {
-			if (isCleared) formPanel.classList.toggle('hidden');
+		document.getElementById('toggle-form-btn')?.addEventListener('click', () => {
+			if (isCleared) formPanel?.classList.toggle('hidden');
 		});
-		document.getElementById('cancel-form-btn').addEventListener('click', () => {
-			formPanel.classList.add('hidden');
+		document.getElementById('cancel-form-btn')?.addEventListener('click', () => {
+			formPanel?.classList.add('hidden');
 		});
 
-		assetForm.addEventListener('submit', async (e) => {
+		assetForm?.addEventListener('submit', async (e) => {
 			e.preventDefault();
-			if (!isCleared) return;
+			if (!isCleared || !(assetForm instanceof HTMLFormElement)) return;
 			const fd = new FormData(assetForm);
 			const quantity = Number(fd.get('quantity'));
 			const minThreshold = Number(fd.get('minThreshold'));
@@ -344,10 +366,10 @@ const initialAssets = [
 			if (quantity <= minThreshold && status === 'Operational') status = 'Low Stock';
 
 			const newAsset = {
-				id: String(fd.get('id')).toUpperCase(),
-				name: String(fd.get('name')),
-				category: String(fd.get('category')),
-				location: String(fd.get('location')),
+				id: String(fd.get('id') || '').toUpperCase(),
+				name: String(fd.get('name') || ''),
+				category: String(fd.get('category') || ''),
+				location: String(fd.get('location') || ''),
 				quantity,
 				minThreshold,
 				status,
@@ -355,28 +377,28 @@ const initialAssets = [
 			};
 
 			try {
-				const res = await fetch(`${API_BASE}/api/klyntar/assets`, {
+				const res = await fetch(`${apiBase}/api/klyntar/assets`, {
 					method: 'POST',
 					headers: authHeaders({ 'Content-Type': 'application/json' }),
 					body: JSON.stringify(newAsset),
 				});
 				if (res.status === 403 || res.status === 401) {
 					isCleared = false;
-					restrictedGate.classList.remove('hidden');
-					clearedWorkspace.classList.add('hidden');
+					restrictedGate?.classList.remove('hidden');
+					clearedWorkspace?.classList.add('hidden');
 					return;
 				}
 			} catch {}
 
 			assets.unshift(newAsset);
 			assetForm.reset();
-			formPanel.classList.add('hidden');
+			formPanel?.classList.add('hidden');
 			updateStats();
 			render();
 		});
 
-		searchInput.addEventListener('input', render);
-		statusFilter.addEventListener('change', render);
+		searchInput?.addEventListener('input', render);
+		statusFilter?.addEventListener('change', render);
 		initReadiness();
 	</script>
-</Layout>
+</KlyntarLayout>

@@ -1,0 +1,58 @@
+---
+interface Props {
+	title?: string;
+}
+
+const { title = 'Project Klyntar | Isolated Defence Perimeter' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>{title}</title>
+	</head>
+	<body class="bg-[#030712] text-slate-100 antialiased selection:bg-rose-600 selection:text-white">
+		<!-- Isolated Klyntar Command Header (No public marketing navbar or home search) -->
+		<header class="sticky top-0 z-40 border-b border-slate-800/90 bg-[#050b18]/95 backdrop-blur-md">
+			<div class="max-w-7xl mx-auto px-6 md:px-8 h-16 flex items-center justify-between gap-4">
+				<div class="flex items-center gap-6">
+					<a href="/products/klyntar" class="flex items-center gap-2.5 font-mono text-sm font-bold tracking-wider text-white">
+						<span class="h-2.5 w-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+						<span>KLYNTAR // SEC-ENV</span>
+					</a>
+
+					<nav aria-label="Klyntar Internal Navigation" class="hidden md:flex items-center gap-1 text-xs font-semibold">
+						<a href="/products/klyntar" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors">
+							Welcome Gate
+						</a>
+						<a href="/klyntar/vetting" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors">
+							Vetting
+						</a>
+						<a href="/klyntar/readiness" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors">
+							Readiness
+						</a>
+						<a href="/klyntar/audit" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors">
+							Audit Trail
+						</a>
+					</nav>
+				</div>
+
+				<div class="flex items-center gap-3">
+					<span id="klyntar-net-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-900 border border-slate-800 text-amber-400">
+						NET: CHECKING
+					</span>
+					<a
+						href="/products"
+						class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-rose-500/40 text-rose-300 hover:bg-rose-950/50 transition-colors"
+					>
+						Exit Perimeter
+					</a>
+				</div>
+			</div>
+		</header>
+
+		<slot />
+	</body>
+</html>
