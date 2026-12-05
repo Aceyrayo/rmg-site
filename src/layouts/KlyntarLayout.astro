@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+
 interface Props {
 	title?: string;
 }
@@ -13,9 +14,9 @@ const { title = 'Project Klyntar | Isolated Defence Perimeter' } = Astro.props;
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>{title}</title>
+		<script is:inline src="/rmg-client.js"></script>
 	</head>
 	<body class="bg-[#030712] text-slate-100 antialiased selection:bg-rose-600 selection:text-white">
-		<!-- Isolated Klyntar Command Header (No public marketing navbar or home search) -->
 		<header class="sticky top-0 z-40 border-b border-slate-800/90 bg-[#050b18]/95 backdrop-blur-md">
 			<div class="max-w-7xl mx-auto px-6 md:px-8 h-16 flex items-center justify-between gap-4">
 				<div class="flex items-center gap-6">
