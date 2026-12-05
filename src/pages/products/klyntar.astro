@@ -1,0 +1,357 @@
+---
+import Layout from '../../layouts/layout.astro';
+
+const initialAssets = [
+	{
+		id: 'KYN-LOG-001',
+		name: 'Field Power Generator 15kW',
+		category: 'Field Support',
+		location: 'Depot Alpha',
+		quantity: 12,
+		minThreshold: 5,
+		status: 'Operational',
+		lastChecked: '2026-12-01',
+	},
+	{
+		id: 'KYN-COM-014',
+		name: 'Tactical VHF Relay Kit',
+		category: 'Communications',
+		location: 'Forward Base Bravo',
+		quantity: 4,
+		minThreshold: 6,
+		status: 'Low Stock',
+		lastChecked: '2026-12-03',
+	},
+	{
+		id: 'KYN-VEH-008',
+		name: '4x4 Utility Transport Unit',
+		category: 'Fleet & Mobility',
+		location: 'Motor Pool North',
+		quantity: 9,
+		minThreshold: 8,
+		status: 'Maintenance Due',
+		lastChecked: '2026-11-24',
+	},
+	{
+		id: 'KYN-MED-022',
+		name: 'Trauma Field Pack (Tier II)',
+		category: 'Medical & Sustainment',
+		location: 'Depot Alpha',
+		quantity: 35,
+		minThreshold: 15,
+		status: 'Operational',
+		lastChecked: '2026-12-04',
+	},
+	{
+		id: 'KYN-OPT-003',
+		name: 'Thermal Perimeter Sensor',
+		category: 'Recon & Sensors',
+		location: 'Sector 4 Outpost',
+		quantity: 2,
+		minThreshold: 4,
+		status: 'Offline',
+		lastChecked: '2026-11-29',
+	},
+];
+---
+
+<Layout title="Project Klyntar | Defence Logistics & Readiness">
+	<main class="bg-white dark:bg-[#030712] text-slate-900 dark:text-white min-h-screen transition-colors duration-200">
+		<div class="max-w-7xl mx-auto px-6 md:px-8 pt-16 pb-24">
+			
+			<!-- Breadcrumb & Header -->
+			<div class="mb-10">
+				<a href="/products" class="inline-flex items-center text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-rose-500 transition-colors mb-6">
+					<svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+					Back to Software Suite
+				</a>
+
+				<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+					<div>
+						<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800 mb-4">
+							<span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+							PROJECT KLYNTAR • MODULE 01 (PROTOTYPE)
+						</div>
+						<h1 class="text-4xl md:text-5xl font-bold tracking-tight">
+							Logistics & Supply <span class="text-rose-600 dark:text-rose-500">Readiness</span>
+						</h1>
+						<p class="text-slate-500 dark:text-slate-400 mt-3 max-w-2xl text-lg">
+							Track equipment availability, depot stock thresholds, maintenance cycles, and auditable asset updates in one unified command view.
+						</p>
+					</div>
+
+					<button
+						id="toggle-form-btn"
+						type="button"
+						class="inline-flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-3 rounded-xl shadow-lg shadow-rose-600/20 transition-all cursor-pointer"
+					>
+						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+						Register Asset
+					</button>
+				</div>
+			</div>
+
+			<!-- KPI Summary Cards -->
+			<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-10">
+				<div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+					<p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tracked Line Items</p>
+					<p id="stat-total" class="text-3xl font-bold mt-2">5</p>
+				</div>
+				<div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+					<p class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Operational</p>
+					<p id="stat-operational" class="text-3xl font-bold mt-2">2</p>
+				</div>
+				<div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+					<p class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Attention Needed</p>
+					<p id="stat-attention" class="text-3xl font-bold mt-2">2</p>
+				</div>
+				<div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+					<p class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Offline / Critical</p>
+					<p id="stat-offline" class="text-3xl font-bold mt-2">1</p>
+				</div>
+			</div>
+
+			<!-- Collapsible Add Asset Form -->
+			<div id="asset-form-panel" class="hidden bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 md:p-8 mb-10">
+				<h2 class="text-xl font-bold mb-4">Register New Supply / Equipment Entry</h2>
+				<form id="asset-form" class="grid md:grid-cols-3 gap-4">
+					<div>
+						<label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Asset Code</label>
+						<input name="id" required placeholder="KYN-LOG-009" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm" />
+					</div>
+					<div>
+						<label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Equipment / Supply Name</label>
+						<input name="name" required placeholder="Portable Solar Microgrid" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm" />
+					</div>
+					<div>
+						<label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Category</label>
+						<select name="category" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm">
+							<option>Field Support</option>
+							<option>Communications</option>
+							<option>Fleet & Mobility</option>
+							<option>Medical & Sustainment</option>
+							<option>Recon & Sensors</option>
+						</select>
+					</div>
+					<div>
+						<label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Depot / Unit Location</label>
+						<input name="location" required placeholder="Depot Alpha" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm" />
+					</div>
+					<div class="grid grid-cols-2 gap-3">
+						<div>
+							<label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Quantity</label>
+							<input name="quantity" type="number" min="0" value="10" required class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm" />
+						</div>
+						<div>
+							<label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Min Alert</label>
+							<input name="minThreshold" type="number" min="0" value="4" required class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm" />
+						</div>
+					</div>
+					<div>
+						<label class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 mb-1.5">Readiness Status</label>
+						<select name="status" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm">
+							<option>Operational</option>
+							<option>Maintenance Due</option>
+							<option>Low Stock</option>
+							<option>Offline</option>
+						</select>
+					</div>
+					<div class="md:col-span-3 flex justify-end gap-3 pt-2">
+						<button type="button" id="cancel-form-btn" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold cursor-pointer">Cancel</button>
+						<button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold cursor-pointer">Save to Registry</button>
+					</div>
+				</form>
+			</div>
+
+			<!-- Search & Filter Controls -->
+			<div class="flex flex-col sm:flex-row gap-4 justify-between mb-6">
+				<input
+					id="search-input"
+					type="text"
+					placeholder="Search by ID, asset name, or depot..."
+					class="w-full sm:max-w-md px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:border-rose-500"
+				/>
+				<select
+					id="status-filter"
+					class="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium"
+				>
+					<option value="ALL">All Statuses</option>
+					<option value="Operational">Operational</option>
+					<option value="Maintenance Due">Maintenance Due</option>
+					<option value="Low Stock">Low Stock</option>
+					<option value="Offline">Offline</option>
+				</select>
+			</div>
+
+			<!-- Asset Registry Table -->
+			<div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden mb-10">
+				<div class="overflow-x-auto">
+					<table class="w-full text-left border-collapse">
+						<thead>
+							<tr class="border-b border-slate-200 dark:border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+								<th class="py-4 px-6">Asset ID</th>
+								<th class="py-4 px-6">Equipment / Supply</th>
+								<th class="py-4 px-6">Location</th>
+								<th class="py-4 px-6">Stock</th>
+								<th class="py-4 px-6">Status</th>
+								<th class="py-4 px-6">Last Inspection</th>
+								<th class="py-4 px-6 text-right">Quick Action</th>
+							</tr>
+						</thead>
+						<tbody id="assets-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<!-- Audit Log -->
+			<div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6">
+				<div class="flex items-center justify-between mb-4">
+					<h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">System Audit Trail</h3>
+					<span class="text-xs text-slate-400">Session Log (Demo Data)</span>
+				</div>
+				<ul id="audit-log" class="space-y-2 text-xs font-mono text-slate-600 dark:text-slate-300">
+					<li>[INIT] Loaded 5 baseline depot records into Project Klyntar readiness registry.</li>
+				</ul>
+			</div>
+
+		</div>
+	</main>
+
+	<script define:vars={{ initialAssets }}>
+		let assets = [...initialAssets];
+
+		const tbody = document.getElementById('assets-tbody');
+		const searchInput = document.getElementById('search-input');
+		const statusFilter = document.getElementById('status-filter');
+		const auditLog = document.getElementById('audit-log');
+		const formPanel = document.getElementById('asset-form-panel');
+		const assetForm = document.getElementById('asset-form');
+
+		function logEvent(message) {
+			const li = document.createElement('li');
+			const time = new Date().toLocaleTimeString();
+			li.textContent = `[${time}] ${message}`;
+			auditLog.prepend(li);
+		}
+
+		function badgeClasses(status) {
+			switch (status) {
+				case 'Operational':
+					return 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800';
+				case 'Maintenance Due':
+				case 'Low Stock':
+					return 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800';
+				default:
+					return 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800';
+			}
+		}
+
+		function updateStats() {
+			document.getElementById('stat-total').textContent = assets.length;
+			document.getElementById('stat-operational').textContent = assets.filter(a => a.status === 'Operational').length;
+			document.getElementById('stat-attention').textContent = assets.filter(a => a.status === 'Maintenance Due' || a.status === 'Low Stock').length;
+			document.getElementById('stat-offline').textContent = assets.filter(a => a.status === 'Offline').length;
+		}
+
+		function render() {
+			const q = searchInput.value.toLowerCase().trim();
+			const filter = statusFilter.value;
+
+			const filtered = assets.filter(item => {
+				const matchesQuery =
+					item.id.toLowerCase().includes(q) ||
+					item.name.toLowerCase().includes(q) ||
+					item.location.toLowerCase().includes(q) ||
+					item.category.toLowerCase().includes(q);
+				const matchesStatus = filter === 'ALL' || item.status === filter;
+				return matchesQuery && matchesStatus;
+			});
+
+			tbody.innerHTML = filtered.map(item => `
+				<tr class="hover:bg-slate-100/60 dark:hover:bg-slate-800/40 transition-colors">
+					<td class="py-4 px-6 font-mono font-bold text-xs">${item.id}</td>
+					<td class="py-4 px-6">
+						<div class="font-semibold">${item.name}</div>
+						<div class="text-xs text-slate-500 dark:text-slate-400">${item.category}</div>
+					</td>
+					<td class="py-4 px-6 text-slate-600 dark:text-slate-300">${item.location}</td>
+					<td class="py-4 px-6 font-semibold">
+						${item.quantity} <span class="text-xs font-normal text-slate-400">(min ${item.minThreshold})</span>
+					</td>
+					<td class="py-4 px-6">
+						<span class="inline-block text-xs font-bold px-2.5 py-1 rounded-full border ${badgeClasses(item.status)}">
+							${item.status}
+						</span>
+					</td>
+					<td class="py-4 px-6 text-xs text-slate-500 dark:text-slate-400">${item.lastChecked}</td>
+					<td class="py-4 px-6 text-right">
+						<button
+							data-id="${item.id}"
+							class="cycle-btn text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+						>
+							Mark Inspected
+						</button>
+					</td>
+				</tr>
+			`).join('');
+
+			document.querySelectorAll('.cycle-btn').forEach(btn => {
+				btn.addEventListener('click', () => {
+					const id = btn.getAttribute('data-id');
+					const target = assets.find(a => a.id === id);
+					if (!target) return;
+					target.status = 'Operational';
+					target.lastChecked = new Date().toISOString().slice(0, 10);
+					logEvent(`Inspection verified for ${target.id} (${target.name}) -> Status set to Operational.`);
+					updateStats();
+					render();
+				});
+			});
+		}
+
+		document.getElementById('toggle-form-btn').addEventListener('click', () => {
+			formPanel.classList.toggle('hidden');
+		});
+
+		document.getElementById('cancel-form-btn').addEventListener('click', () => {
+			formPanel.classList.add('hidden');
+		});
+
+		assetForm.addEventListener('submit', (e) => {
+			e.preventDefault();
+			const fd = new FormData(assetForm);
+			const quantity = Number(fd.get('quantity'));
+			const minThreshold = Number(fd.get('minThreshold'));
+			let status = String(fd.get('status'));
+
+			if (quantity <= minThreshold && status === 'Operational') {
+				status = 'Low Stock';
+			}
+
+			const newAsset = {
+				id: String(fd.get('id')).toUpperCase(),
+				name: String(fd.get('name')),
+				category: String(fd.get('category')),
+				location: String(fd.get('location')),
+				quantity,
+				minThreshold,
+				status,
+				lastChecked: new Date().toISOString().slice(0, 10),
+			};
+
+			assets.unshift(newAsset);
+			logEvent(`Registered new asset ${newAsset.id} (${newAsset.name}) at ${newAsset.location}.`);
+			assetForm.reset();
+			formPanel.classList.add('hidden');
+			updateStats();
+			render();
+		});
+
+		searchInput.addEventListener('input', render);
+		statusFilter.addEventListener('change', render);
+
+		updateStats();
+		render();
+	</script>
+</Layout>
