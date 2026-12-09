@@ -4,7 +4,7 @@ import Layout from '../layouts/layout.astro';
 
 <Layout title="Our Software">
 	<main class="bg-white dark:bg-[#030712] transition-colors duration-200">
-		
+
 		<!-- Hero -->
 		<div class="max-w-7xl mx-auto px-8 pt-24 pb-16 text-center">
 			<h1 class="text-5xl md:text-6xl font-bold tracking-tighter text-slate-900 dark:text-white mb-6">
@@ -17,10 +17,19 @@ import Layout from '../layouts/layout.astro';
 
 		<!-- Product Grid -->
 		<div class="max-w-7xl mx-auto px-8 pb-32">
-			<div class="grid md:grid-cols-2 gap-8">
-				
+			<!-- Division Filter Tabs -->
+			<div class="flex flex-wrap gap-2 mb-8" role="tablist">
+				<button role="tab" aria-selected="true" class="px-4 py-2 rounded-full border text-sm font-medium transition-all bg-slate-900 text-white border-slate-900" data-filter="all">All Products</button>
+				<button role="tab" aria-selected="false" class="px-4 py-2 rounded-full border text-sm font-medium transition-all bg-white border-slate-200 hover:border-emerald-500 dark:bg-slate-900 dark:border-slate-700 dark:text-white" data-filter="financial">Financial</button>
+				<button role="tab" aria-selected="false" class="px-4 py-2 rounded-full border text-sm font-medium transition-all bg-white border-slate-200 hover:border-rose-500 dark:bg-slate-900 dark:border-slate-700 dark:text-white" data-filter="defense">Defense</button>
+				<button role="tab" aria-selected="false" class="px-4 py-2 rounded-full border text-sm font-medium transition-all bg-white border-slate-200 hover:border-blue-500 dark:bg-slate-900 dark:border-slate-700 dark:text-white" data-filter="operations">Operations</button>
+				<button role="tab" aria-selected="false" class="px-4 py-2 rounded-full border text-sm font-medium transition-all bg-white border-slate-200 hover:border-fuchsia-500 dark:bg-slate-900 dark:border-slate-700 dark:text-white" data-filter="studios">Studios</button>
+			</div>
+			
+			<div class="grid md:grid-cols-2 gap-8" id="productGrid">
+
 				<!-- Product 1: BizManager (Active) -->
-				<a href="/products/bizmanager" class="group relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl hover:border-blue-500/50 transition-all duration-300 overflow-hidden">
+				<a href="/products/bizmanager" class="group relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl hover:border-blue-500/50 transition-all duration-300 overflow-hidden" data-division="operations">
 					<div class="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 blur-3xl rounded-full -mr-20 -mt-20 pointer-events-none"></div>
 					<div class="flex items-center justify-between mb-8 relative z-10">
 						<div class="w-14 h-14 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center">
@@ -36,67 +45,87 @@ import Layout from '../layouts/layout.astro';
 				</a>
 
 				<!-- Product 2: School System -->
-				<div class="relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 opacity-75 overflow-hidden">
+				<a href="/products/school-manager" class="group relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl hover:border-amber-500/50 transition-all duration-300 overflow-hidden" data-division="operations">
+					<div class="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 blur-3xl rounded-full -mr-20 -mt-20 pointer-events-none"></div>
 					<div class="flex items-center justify-between mb-8 relative z-10">
 						<div class="w-14 h-14 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-2xl flex items-center justify-center">
 							<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path></svg>
 						</div>
-						<span class="bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-bold px-3 py-1 rounded-full">In Development</span>
+						<span class="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-xs font-bold px-3 py-1 rounded-full border border-amber-200 dark:border-amber-800">In Development</span>
 					</div>
-					<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 relative z-10">RMG School Manager</h2>
+					<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 relative z-10 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">RMG School Manager</h2>
 					<p class="text-slate-500 dark:text-slate-400 mb-6 relative z-10">Complete school administration. Manage students, teachers, attendance, exam records, and fees.</p>
-				</div>
+					<div class="flex items-center text-amber-600 dark:text-amber-400 font-bold text-sm relative z-10">
+						View Details <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+					</div>
+				</a>
 
 				<!-- Product 3: Gym & Spa -->
-				<div class="relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 opacity-75 overflow-hidden">
+				<a href="/products/gym-spa" class="group relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl hover:border-pink-500/50 transition-all duration-300 overflow-hidden" data-division="operations">
+					<div class="absolute top-0 right-0 w-64 h-64 bg-pink-500/10 blur-3xl rounded-full -mr-20 -mt-20 pointer-events-none"></div>
 					<div class="flex items-center justify-between mb-8 relative z-10">
 						<div class="w-14 h-14 bg-pink-100 dark:bg-pink-900/30 text-pink-600 dark:text-pink-400 rounded-2xl flex items-center justify-center">
 							<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
 						</div>
-						<span class="bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-bold px-3 py-1 rounded-full">In Development</span>
+						<span class="bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-400 text-xs font-bold px-3 py-1 rounded-full border border-pink-200 dark:border-pink-800">In Development</span>
 					</div>
-					<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 relative z-10">RMG Gym & Spa</h2>
+					<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 relative z-10 group-hover:text-pink-600 dark:group-hover:text-pink-400 transition-colors">RMG Gym & Spa</h2>
 					<p class="text-slate-500 dark:text-slate-400 mb-6 relative z-10">Membership tracking, attendance, spa bookings, and payment management for fitness centers.</p>
-				</div>
+					<div class="flex items-center text-pink-600 dark:text-pink-400 font-bold text-sm relative z-10">
+						View Details <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+					</div>
+				</a>
 
 				<!-- Product 4: Inventory & POS -->
-				<div class="relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 opacity-75 overflow-hidden">
+				<a href="/products/pos" class="group relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl hover:border-indigo-500/50 transition-all duration-300 overflow-hidden" data-division="operations">
+					<div class="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 blur-3xl rounded-full -mr-20 -mt-20 pointer-events-none"></div>
 					<div class="flex items-center justify-between mb-8 relative z-10">
 						<div class="w-14 h-14 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center">
 							<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
 						</div>
-						<span class="bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-bold px-3 py-1 rounded-full">In Development</span>
+						<span class="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 text-xs font-bold px-3 py-1 rounded-full border border-indigo-200 dark:border-indigo-800">In Development</span>
 					</div>
-					<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 relative z-10">RMG POS</h2>
+					<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 relative z-10 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">RMG POS</h2>
 					<p class="text-slate-500 dark:text-slate-400 mb-6 relative z-10">Point of Sale and inventory system with barcode scanning and low-stock alerts for supermarkets and pharmacies.</p>
-				</div>
+					<div class="flex items-center text-indigo-600 dark:text-indigo-400 font-bold text-sm relative z-10">
+						View Details <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+					</div>
+				</a>
 
 				<!-- Product 5: AI Solutions -->
-				<div class="relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 opacity-75 overflow-hidden">
+				<a href="/products/ai-solutions" class="group relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl hover:border-purple-500/50 transition-all duration-300 overflow-hidden" data-division="operations">
+					<div class="absolute top-0 right-0 w-64 h-64 bg-purple-500/10 blur-3xl rounded-full -mr-20 -mt-20 pointer-events-none"></div>
 					<div class="flex items-center justify-between mb-8 relative z-10">
 						<div class="w-14 h-14 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-2xl flex items-center justify-center">
 							<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
 						</div>
-						<span class="bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-bold px-3 py-1 rounded-full">Planned</span>
+						<span class="bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 text-xs font-bold px-3 py-1 rounded-full border border-purple-200 dark:border-purple-800">Planned</span>
 					</div>
-					<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 relative z-10">RMG AI Solutions</h2>
+					<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 relative z-10 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">RMG AI Solutions</h2>
 					<p class="text-slate-500 dark:text-slate-400 mb-6 relative z-10">AI customer support assistants, document processing, and automated report generation.</p>
-				</div>
-				
+					<div class="flex items-center text-purple-600 dark:text-purple-400 font-bold text-sm relative z-10">
+						View Details <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+					</div>
+				</a>
+
 				<!-- Product 6: Trading Systems -->
-				<div class="relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 opacity-75 overflow-hidden">
+				<a href="/products/alpha-trade" class="group relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl hover:border-teal-500/50 transition-all duration-300 overflow-hidden" data-division="financial">
+					<div class="absolute top-0 right-0 w-64 h-64 bg-teal-500/10 blur-3xl rounded-full -mr-20 -mt-20 pointer-events-none"></div>
 					<div class="flex items-center justify-between mb-8 relative z-10">
 						<div class="w-14 h-14 bg-teal-100 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 rounded-2xl flex items-center justify-center">
 							<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
 						</div>
-						<span class="bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-bold px-3 py-1 rounded-full">Planned</span>
+						<span class="bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400 text-xs font-bold px-3 py-1 rounded-full border border-teal-200 dark:border-teal-800">Planned</span>
 					</div>
-					<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 relative z-10">RMG Alpha Trade</h2>
+					<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 relative z-10 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">RMG Alpha Trade</h2>
 					<p class="text-slate-500 dark:text-slate-400 mb-6 relative z-10">Ultra-low latency algorithmic trading engine for cryptocurrency and forex markets.</p>
-				</div>
+					<div class="flex items-center text-teal-600 dark:text-teal-400 font-bold text-sm relative z-10">
+						View Details <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+					</div>
+				</a>
 
 				<!-- Product 7: Banking System -->
-				<a href="/bank" class="group relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl hover:border-cyan-500/50 transition-all duration-300 overflow-hidden">
+				<a href="/bank" class="group relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl hover:border-cyan-500/50 transition-all duration-300 overflow-hidden" data-division="financial">
 					<div class="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 blur-3xl rounded-full -mr-20 -mt-20 pointer-events-none"></div>
 					<div class="flex items-center justify-between mb-8 relative z-10">
 						<div class="w-14 h-14 bg-cyan-100 dark:bg-cyan-900/30 text-cyan-600 dark:text-cyan-400 rounded-2xl flex items-center justify-center">
@@ -112,22 +141,64 @@ import Layout from '../layouts/layout.astro';
 				</a>
 
 				<!-- Product 8: Defence & Military Systems (Project Klyntar) -->
-<a href="/products/klyntar" class="group relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl hover:border-rose-500/50 transition-all duration-300 overflow-hidden">
-	<div class="absolute top-0 right-0 w-64 h-64 bg-rose-500/10 blur-3xl rounded-full -mr-20 -mt-20 pointer-events-none"></div>
-	<div class="flex items-center justify-between mb-8 relative z-10">
-		<div class="w-14 h-14 bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 rounded-2xl flex items-center justify-center">
-			<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-		</div>
-		<span class="bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 text-xs font-bold px-3 py-1 rounded-full border border-rose-200 dark:border-rose-800">In Development</span>
-	</div>
-	<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 relative z-10 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">Project Klyntar</h2>
-	<p class="text-slate-500 dark:text-slate-400 mb-6 relative z-10">Defence and military software focused on logistics readiness, operational simulation, asset tracking, and security auditing.</p>
-	<div class="flex items-center text-rose-600 dark:text-rose-400 font-bold text-sm relative z-10">
-		Launch Klyntar Prototype <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-	</div>
-</a>
+				<a href="/products/klyntar" class="group relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl hover:border-rose-500/50 transition-all duration-300 overflow-hidden" data-division="defense">
+					<div class="absolute top-0 right-0 w-64 h-64 bg-rose-500/10 blur-3xl rounded-full -mr-20 -mt-20 pointer-events-none"></div>
+					<div class="flex items-center justify-between mb-8 relative z-10">
+						<div class="w-14 h-14 bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 rounded-2xl flex items-center justify-center">
+							<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+						</div>
+						<span class="bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 text-xs font-bold px-3 py-1 rounded-full border border-rose-200 dark:border-rose-800">In Development</span>
+					</div>
+					<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 relative z-10 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">Project Klyntar</h2>
+					<p class="text-slate-500 dark:text-slate-400 mb-6 relative z-10">Defence and military software focused on logistics readiness, operational simulation, asset tracking, and security auditing.</p>
+					<div class="flex items-center text-rose-600 dark:text-rose-400 font-bold text-sm relative z-10">
+						Launch Klyntar Prototype <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+					</div>
+				</a>
 
 			</div>
 		</div>
 	</main>
+
+<script is:inline>
+  // Division filter tabs
+  const filterTabs = document.querySelectorAll('[data-filter]');
+  const productCards = document.querySelectorAll('#productGrid > a');
+
+  filterTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const filter = tab.dataset.filter;
+
+      // Update tab states
+      filterTabs.forEach(t => {
+        t.setAttribute('aria-selected', t === tab);
+        if (t === tab) {
+          t.classList.add('bg-slate-900', 'text-white', 'border-slate-900');
+          t.classList.remove('bg-white', 'border-slate-200', 'dark:bg-slate-900', 'dark:border-slate-700');
+        } else {
+          t.classList.remove('bg-slate-900', 'text-white', 'border-slate-900');
+          t.classList.add('bg-white', 'border-slate-200', 'dark:bg-slate-900', 'dark:border-slate-700');
+        }
+      });
+
+      // Filter products
+      productCards.forEach(card => {
+        const division = card.dataset.division;
+        if (filter === 'all' || division === filter) {
+          card.style.display = 'block';
+          card.style.animation = 'fadeIn 0.3s ease-out';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
 </Layout>

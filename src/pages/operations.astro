@@ -1,0 +1,143 @@
+---
+import Layout from '../layouts/layout.astro';
+
+const products = [
+  {
+    name: 'BizManager',
+    tagline: 'All-in-one business management for SMEs: POS, inventory, invoicing',
+    href: '/products/bizmanager',
+    status: 'Available Now',
+    color: 'blue',
+    icon: 'M21 13.255A23.931 23.423 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'
+  },
+  {
+    name: 'School Manager',
+    tagline: 'Complete school administration: students, attendance, exams, fees',
+    href: '/products/school-manager',
+    status: 'In Development',
+    color: 'amber',
+    icon: 'M12 14l9-5-9-5-9 5 9 5z'
+  },
+  {
+    name: 'Gym & Spa',
+    tagline: 'Membership, bookings, access control, retail & retention',
+    href: '/products/gym-spa',
+    status: 'In Development',
+    color: 'pink',
+    icon: 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z'
+  },
+  {
+    name: 'POS',
+    tagline: 'Modern POS & inventory: offline-first, omnichannel, hardware-agnostic',
+    href: '/products/pos',
+    status: 'In Development',
+    color: 'indigo',
+    icon: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17'
+  },
+  {
+    name: 'AI Solutions',
+    tagline: 'Document intelligence, support agents, code gen, data analyst',
+    href: '/products/ai-solutions',
+    status: 'Planned',
+    color: 'purple',
+    icon: 'M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z'
+  },
+  {
+    name: 'FieldOps',
+    tagline: 'Mobile-first field service: work orders, scheduling, dispatch, assets',
+    href: '/products/fieldops',
+    status: 'New',
+    color: 'blue',
+    icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'
+  },
+  {
+    name: 'FleetIQ',
+    tagline: 'Fleet telematics: tracking, predictive maintenance, ELD, fuel/EV',
+    href: '/products/fleet-iq',
+    status: 'New',
+    color: 'indigo',
+    icon: 'M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z'
+  },
+  {
+    name: 'ComplianceHub',
+    tagline: 'Policy-as-code compliance: evidence, frameworks, risk, vendors, audit',
+    href: '/products/compliance-hub',
+    status: 'New',
+    color: 'purple',
+    icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'
+  },
+  {
+    name: 'DocumentAI',
+    tagline: 'Intelligent document processing: invoices, contracts, KYC, statements',
+    href: '/products/document-ai',
+    status: 'New',
+    color: 'emerald',
+    icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'
+  },
+];
+
+const tone: Record<string, string> = {
+  blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 border-blue-200 dark:border-blue-800',
+  amber: 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 border-amber-200 dark:border-amber-800',
+  pink: 'bg-pink-100 dark:bg-pink-900/30 text-pink-600 border-pink-200 dark:border-pink-800',
+  indigo: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 border-indigo-200 dark:border-indigo-800',
+  purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600 border-purple-200 dark:border-purple-800',
+  emerald: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 border-emerald-200 dark:border-emerald-800',
+};
+---
+
+<Layout title="RMG Operations" description="Operations division: business management, education, fitness, retail, field service, fleet, compliance and document AI.">
+<main class="bg-white dark:bg-[#030712] transition-colors duration-200">
+
+<!-- Hero -->
+<section class="relative max-w-7xl mx-auto px-6 sm:px-8 pt-20 sm:pt-24 pb-16 text-center">
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-blue-500/10 blur-[100px] rounded-full -z-10"></div>
+  <a href="/products" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900 dark:hover:text-white mb-6">← All Divisions</a><br/>
+  <div class="inline-flex items-center gap-2 bg-blue-100 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-400 text-xs font-bold px-3 py-1 rounded-full mb-6">
+    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+    <span class="uppercase tracking-wider">RMG OPERATIONS</span>
+  </div>
+  <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tighter text-slate-900 dark:text-white mb-6">Software that runs <br class="hidden sm:block"/><span class="text-blue-600 dark:text-blue-500">your business.</span></h1>
+  <p class="text-lg sm:text-xl text-slate-500 dark:text-slate-400 max-w-2xl mx-auto mb-10">From SME back-office to school administration. From gym management to field service dispatch. RMG Operations builds the daily tools that keep organizations running — reliably, securely and at scale.</p>
+  <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+    <a href="/contact?topic=Operations%20Division" class="w-full sm:w-auto bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-8 py-3 rounded-lg font-bold shadow-lg hover:scale-105 transition-transform">Talk to Operations Sales</a>
+    <a href="/products" class="w-full sm:w-auto bg-transparent border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white px-8 py-3 rounded-lg font-bold hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">View All Divisions →</a>
+  </div>
+</section>
+
+<!-- Product Grid -->
+<section class="max-w-7xl mx-auto px-6 sm:px-8 pb-24">
+  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {products.map(p => (
+      <a href={p.href} class="group relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl transition-all duration-300 overflow-hidden">
+        <div class={`absolute top-0 right-0 w-64 h-64 ${tone[p.color].replace('text-', 'bg-').replace('border-', '/10 ').replace('dark:border-', 'dark:bg-')} blur-3xl rounded-full -mr-20 -mt-20 pointer-events-none`}></div>
+        <div class="flex items-center justify-between mb-8 relative z-10">
+          <div class={`w-14 h-14 rounded-2xl flex items-center justify-center ${tone[p.color].replace('border-', '/30 ').replace('dark:border-', 'dark:bg-')}`}>
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p.icon} /></svg>
+          </div>
+          <span class={`text-xs font-bold px-3 py-1 rounded-full ${p.status === 'Available Now' ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' : p.status === 'New' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800' : p.status === 'In Development' ? 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700' : p.status === 'Planned' ? 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700' : 'bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-800'}`}>{p.status}</span>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2 relative z-10 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{p.name}</h2>
+        <p class="text-slate-500 dark:text-slate-400 mb-6 relative z-10 text-sm">{p.tagline}</p>
+        <div class="flex items-center text-blue-600 dark:text-blue-400 font-bold text-sm relative z-10">
+          View Product <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+        </div>
+      </a>
+    ))}
+  </div>
+</section>
+
+<!-- Division CTA -->
+<section class="px-6 sm:px-8 pb-24">
+  <div class="max-w-5xl mx-auto bg-slate-900 rounded-3xl p-10 sm:p-14 text-center">
+    <h2 class="text-3xl font-bold text-white mb-3">Run your operations on software that doesn't quit.</h2>
+    <p class="text-slate-400 mb-8">Whether you're a retailer, a school, a field service company or a fleet operator — RMG Operations has your back.</p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="/contact?topic=Operations%20Division" class="bg-white text-slate-900 font-bold px-8 py-3 rounded-lg hover:bg-slate-100">Contact Operations Sales</a>
+      <a href="/products" class="border border-slate-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-slate-800">Browse All Products</a>
+    </div>
+  </div>
+</section>
+
+</main>
+</Layout>

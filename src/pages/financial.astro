@@ -1,0 +1,127 @@
+---
+import Layout from '../layouts/layout.astro';
+
+const products = [
+  {
+    name: 'SavannaBank',
+    tagline: 'Multi-currency banking, mobile money, crypto & loans for Africa',
+    href: '/products/savannabank',
+    status: 'Live (Sandbox)',
+    color: 'emerald',
+    icon: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z'
+  },
+  {
+    name: 'Alpha Trade',
+    tagline: 'Ultra-low latency algorithmic trading for crypto & FX',
+    href: '/products/alpha-trade',
+    status: 'Planned',
+    color: 'teal',
+    icon: 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6'
+  },
+  {
+    name: 'LedgerCore',
+    tagline: 'Immutable audit ledger for regulated financial infrastructure',
+    href: '/products/ledgercore',
+    status: 'New',
+    color: 'indigo',
+    icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'
+  },
+  {
+    name: 'PayOps',
+    tagline: 'Multi-rail payment orchestration across 100+ processors',
+    href: '/products/payops',
+    status: 'New',
+    color: 'blue',
+    icon: 'M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1'
+  },
+  {
+    name: 'RiskEngine',
+    tagline: 'Real-time fraud, AML & credit scoring with explainable AI',
+    href: '/products/risk-engine',
+    status: 'New',
+    color: 'rose',
+    icon: 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6'
+  },
+  {
+    name: 'TreasuryOS',
+    tagline: 'Corporate treasury: cash visibility, FX hedging, liquidity & payments',
+    href: '/products/treasuryos',
+    status: 'New',
+    color: 'emerald',
+    icon: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1'
+  },
+  {
+    name: 'VaultBank',
+    tagline: 'Core banking & digital ledger platform',
+    href: '/bank',
+    status: 'In Development',
+    color: 'cyan',
+    icon: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z'
+  },
+];
+
+const tone: Record<string, string> = {
+  emerald: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 border-emerald-200 dark:border-emerald-800',
+  teal: 'bg-teal-100 dark:bg-teal-900/30 text-teal-600 border-teal-200 dark:border-teal-800',
+  indigo: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 border-indigo-200 dark:border-indigo-800',
+  blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 border-blue-200 dark:border-blue-800',
+  rose: 'bg-rose-100 dark:bg-rose-900/30 text-rose-600 border-rose-200 dark:border-rose-800',
+  cyan: 'bg-cyan-100 dark:bg-cyan-900/30 text-cyan-600 border-cyan-200 dark:border-cyan-800',
+};
+---
+
+<Layout title="RMG Financial" description="Financial technology division: banking, trading, payments, risk, treasury and ledger infrastructure.">
+<main class="bg-white dark:bg-[#030712] transition-colors duration-200">
+
+<!-- Hero -->
+<section class="relative max-w-7xl mx-auto px-6 sm:px-8 pt-20 sm:pt-24 pb-16 text-center">
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-emerald-500/10 blur-[100px] rounded-full -z-10"></div>
+  <a href="/products" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900 dark:hover:text-white mb-6">← All Divisions</a><br/>
+  <div class="inline-flex items-center gap-2 bg-emerald-100 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-xs font-bold px-3 py-1 rounded-full mb-6">
+    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+    <span class="uppercase tracking-wider">RMG FINANCIAL</span>
+  </div>
+  <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tighter text-slate-900 dark:text-white mb-6">Financial infrastructure <br class="hidden sm:block"/><span class="text-emerald-600 dark:text-emerald-500">that never fails.</span></h1>
+  <p class="text-lg sm:text-xl text-slate-500 dark:text-slate-400 max-w-2xl mx-auto mb-10">From consumer banking in Africa to institutional trading in London. From payment orchestration to immutable ledgers. RMG Financial builds the rails that money moves on.</p>
+  <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+    <a href="/contact?topic=Financial%20Division" class="w-full sm:w-auto bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-8 py-3 rounded-lg font-bold shadow-lg hover:scale-105 transition-transform">Talk to Financial Sales</a>
+    <a href="/products" class="w-full sm:w-auto bg-transparent border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white px-8 py-3 rounded-lg font-bold hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">View All Divisions →</a>
+  </div>
+</section>
+
+<!-- Product Grid -->
+<section class="max-w-7xl mx-auto px-6 sm:px-8 pb-24">
+  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {products.map(p => (
+      <a href={p.href} class="group relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl transition-all duration-300 overflow-hidden">
+        <div class={`absolute top-0 right-0 w-64 h-64 ${tone[p.color].replace('text-', 'bg-').replace('border-', '/10 ').replace('dark:border-', 'dark:bg-')} blur-3xl rounded-full -mr-20 -mt-20 pointer-events-none`}></div>
+        <div class="flex items-center justify-between mb-8 relative z-10">
+          <div class={`w-14 h-14 rounded-2xl flex items-center justify-center ${tone[p.color].replace('border-', '/30 ').replace('dark:border-', 'dark:bg-')}`}>
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p.icon} /></svg>
+          </div>
+          <span class={`text-xs font-bold px-3 py-1 rounded-full ${p.status === 'Live (Sandbox)' ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' : p.status === 'New' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800' : p.status === 'Planned' ? 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700' : 'bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-800'}`}>{p.status}</span>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2 relative z-10 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">{p.name}</h2>
+        <p class="text-slate-500 dark:text-slate-400 mb-6 relative z-10 text-sm">{p.tagline}</p>
+        <div class="flex items-center text-emerald-600 dark:text-emerald-400 font-bold text-sm relative z-10">
+          View Product <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+        </div>
+      </a>
+    ))}
+  </div>
+</section>
+
+<!-- Division CTA -->
+<section class="px-6 sm:px-8 pb-24">
+  <div class="max-w-5xl mx-auto bg-slate-900 rounded-3xl p-10 sm:p-14 text-center">
+    <h2 class="text-3xl font-bold text-white mb-3">Build on financial infrastructure that scales.</h2>
+    <p class="text-slate-400 mb-8">Whether you're launching a neobank, building a trading desk, or orchestrating global payments — RMG Financial has the rails.</p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="/contact?topic=Financial%20Division" class="bg-white text-slate-900 font-bold px-8 py-3 rounded-lg hover:bg-slate-100">Contact Financial Sales</a>
+      <a href="/products" class="border border-slate-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-slate-800">Browse All Products</a>
+    </div>
+  </div>
+</section>
+
+</main>
+</Layout>

@@ -1,0 +1,118 @@
+---
+import Layout from '../layouts/layout.astro';
+
+const products = [
+  {
+    name: 'ClutchCo',
+    tagline: 'Competitive esports & tactical arena: 5v5, arena, commander modes',
+    href: '/clutchco',
+    status: 'In Development',
+    color: 'orange',
+    icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'
+  },
+  {
+    name: 'ReezGames',
+    tagline: 'Mobile & web gaming studio: arcade, creation, community',
+    href: '/reezgames',
+    status: 'In Development',
+    color: 'fuchsia',
+    icon: 'M15 12a3 3 0 11-6 0 3 3 0 016 0z'
+  },
+  {
+    name: 'ReezEngine',
+    tagline: 'Low-code game backend: matchmaking, leaderboards, economy, LiveOps',
+    href: '/products/reez-engine',
+    status: 'Available Now',
+    color: 'blue',
+    icon: 'M17 20h5v-2a3 3 0 00-5.4-1.9M17 20H7m10 0v-2m-10 2H2v-2a3 3 0 015.4-1.9M15 7a3 3 0 11-6 0 3 3 0 016 0z'
+  },
+  {
+    name: 'ReezMarket',
+    tagline: 'In-game asset marketplace with enforced royalties & multi-chain',
+    href: '/products/reez-market',
+    status: 'New',
+    color: 'purple',
+    icon: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1'
+  },
+  {
+    name: 'ClutchCo Academy',
+    tagline: 'AI replay analysis, pro curriculum, team tools & tournament prep',
+    href: '/products/clutchco-academy',
+    status: 'New',
+    color: 'orange',
+    icon: 'M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z'
+  },
+  {
+    name: 'ClutchCo Arenas',
+    tagline: 'Tournament infrastructure: brackets, streaming, prizes, anti-cheat',
+    href: '/products/clutchco-arenas',
+    status: 'New',
+    color: 'amber',
+    icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'
+  },
+];
+
+const tone: Record<string, string> = {
+  orange: 'bg-orange-100 dark:bg-orange-900/30 text-orange-600 border-orange-200 dark:border-orange-800',
+  fuchsia: 'bg-fuchsia-100 dark:bg-fuchsia-900/30 text-fuchsia-600 border-fuchsia-200 dark:border-fuchsia-800',
+  blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 border-blue-200 dark:border-blue-800',
+  purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600 border-purple-200 dark:border-purple-800',
+  amber: 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 border-amber-200 dark:border-amber-800',
+};
+---
+
+<Layout title="RMG Studios" description="Gaming division: competitive esports, creator platforms, game backend, asset marketplace, coaching and tournament infrastructure.">
+<main class="bg-white dark:bg-[#030712] transition-colors duration-200">
+
+<!-- Hero -->
+<section class="relative max-w-7xl mx-auto px-6 sm:px-8 pt-20 sm:pt-24 pb-16 text-center">
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-fuchsia-500/10 blur-[100px] rounded-full -z-10"></div>
+  <a href="/products" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900 dark:hover:text-white mb-6">← All Divisions</a><br/>
+  <div class="inline-flex items-center gap-2 bg-fuchsia-100 dark:bg-fuchsia-900/30 border border-fuchsia-200 dark:border-fuchsia-800 text-fuchsia-700 dark:text-fuchsia-400 text-xs font-bold px-3 py-1 rounded-full mb-6">
+    <span class="w-2 h-2 rounded-full bg-fuchsia-500"></span>
+    <span class="uppercase tracking-wider">RMG STUDIOS</span>
+  </div>
+  <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tighter text-slate-900 dark:text-white mb-6">Gaming infrastructure <br class="hidden sm:block"/><span class="text-fuchsia-600 dark:text-fuchsia-500">that scales.</span></h1>
+  <p class="text-lg sm:text-xl text-slate-500 dark:text-slate-400 max-w-2xl mx-auto mb-10">From competitive esports arenas to creator economies. From game backends to asset marketplaces. RMG Studios builds the infrastructure that powers play — at any scale.</p>
+  <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+    <a href="/contact?topic=Studios%20Division" class="w-full sm:w-auto bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-8 py-3 rounded-lg font-bold shadow-lg hover:scale-105 transition-transform">Talk to Studios Sales</a>
+    <a href="/products" class="w-full sm:w-auto bg-transparent border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white px-8 py-3 rounded-lg font-bold hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">View All Divisions →</a>
+  </div>
+</section>
+
+<!-- Product Grid -->
+<section class="max-w-7xl mx-auto px-6 sm:px-8 pb-24">
+  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {products.map(p => (
+      <a href={p.href} class="group relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl transition-all duration-300 overflow-hidden">
+        <div class={`absolute top-0 right-0 w-64 h-64 ${tone[p.color].replace('text-', 'bg-').replace('border-', '/10 ').replace('dark:border-', 'dark:bg-')} blur-3xl rounded-full -mr-20 -mt-20 pointer-events-none`}></div>
+        <div class="flex items-center justify-between mb-8 relative z-10">
+          <div class={`w-14 h-14 rounded-2xl flex items-center justify-center ${tone[p.color].replace('border-', '/30 ').replace('dark:border-', 'dark:bg-')}`}>
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p.icon} /></svg>
+          </div>
+          <span class={`text-xs font-bold px-3 py-1 rounded-full ${p.status === 'Available Now' ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' : p.status === 'New' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800' : p.status === 'In Development' ? 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700' : p.status === 'Planned' ? 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700' : 'bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-800'}`}>{p.status}</span>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2 relative z-10 group-hover:text-fuchsia-600 dark:group-hover:text-fuchsia-400 transition-colors">{p.name}</h2>
+        <p class="text-slate-500 dark:text-slate-400 mb-6 relative z-10 text-sm">{p.tagline}</p>
+        <div class="flex items-center text-fuchsia-600 dark:text-fuchsia-400 font-bold text-sm relative z-10">
+          View Product <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+        </div>
+      </a>
+    ))}
+  </div>
+</section>
+
+<!-- Division CTA -->
+<section class="px-6 sm:px-8 pb-24">
+  <div class="max-w-5xl mx-auto bg-slate-900 rounded-3xl p-10 sm:p-14 text-center">
+    <h2 class="text-3xl font-bold text-white mb-3">Build games. Not infrastructure.</h2>
+    <p class="text-slate-400 mb-8">Whether you're an indie studio, a tournament organizer, or a creator economy platform — RMG Studios powers the play.</p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="/contact?topic=Studios%20Division" class="bg-white text-slate-900 font-bold px-8 py-3 rounded-lg hover:bg-slate-100">Contact Studios Sales</a>
+      <a href="/products" class="border border-slate-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-slate-800">Browse All Products</a>
+    </div>
+  </div>
+</section>
+
+</main>
+</Layout>

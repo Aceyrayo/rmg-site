@@ -1,0 +1,144 @@
+---
+import Layout from '../../layouts/layout.astro';
+type Feature = [string, string, string, string];
+type FAQ = [string, string];
+
+const features: Feature[] = [
+  ['Work order management', 'Create, assign, track and close work orders. SLA timers, parts reservation, checklist enforcement and customer sign-off.', 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4', 'blue'],
+  ['Scheduling & dispatch', 'Drag-drop scheduler, skill matching, territory optimization, real-time GPS tracking and automated customer ETA notifications.', 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z', 'indigo'],
+  ['Mobile field app', 'Offline-first iOS/Android. Work orders, forms, photos, signatures, barcode scan, AR remote assist and turn-by-turn navigation.', 'M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z', 'purple'],
+  ['Asset & equipment', 'Hierarchical asset register, preventive maintenance schedules, meter-based triggers, warranty tracking and QR code labels.', 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10', 'emerald'],
+  ['Inventory & parts', 'Van stock, warehouse, consignment and vendor-managed inventory. Auto-reorder, kit building, cycle counts and cost tracking.', 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4', 'amber'],
+  ['Analytics & billing', 'Technician utilization, first-time fix rate, SLA compliance, revenue per job, contract margin and automated invoicing.', 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z', 'rose'],
+];
+
+const tone: Record<string, string> = {
+  blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600',
+  indigo: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600',
+  purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600',
+  emerald: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600',
+  amber: 'bg-amber-100 dark:bg-amber-900/30 text-amber-600',
+  rose: 'bg-rose-100 dark:bg-rose-900/30 text-rose-600',
+};
+
+const who = ['HVAC & plumbing', 'Electrical & solar', 'Telecom & fiber', 'Fire & security', 'Medical equipment', 'Industrial machinery', 'Facilities management', 'Utilities (water, gas, power)'];
+
+const faqs: FAQ[] = [
+  ['Does it work offline?', 'Yes. Full offline capability: work orders, forms, photos, signatures and maps cache locally. Syncs automatically on reconnect.'],
+  ['Can customers book appointments?', 'Yes. Self-service portal with real-time availability, tech tracking, automated reminders and post-job surveys.'],
+  ['What about preventive maintenance?', 'Time, meter and condition-based schedules. Auto-generate work orders with checklists, parts kits and compliance documentation.'],
+  ['Does it integrate with our ERP?', 'Pre-built: NetSuite, SAP Business One, QuickBooks, Xero, Sage, Oracle. REST API and webhooks for custom integrations.'],
+  ['Can we track contractor vs employee?', 'Yes. Unified workforce view with different rate cards, permissions, compliance docs and insurance tracking per worker type.'],
+  ['What hardware is supported?', 'Rugged tablets (Getac, Panasonic, Zebra), phones, barcode scanners, thermal printers and vehicle telematics (Samsara, Geotab).'],
+];
+
+const steps = [
+  ['1', 'Set up your operation', 'Service types, SLAs, territories, skills, rate cards and forms library.'],
+  ['2', 'Equip your team', 'Mobile app rollout, device enrollment, asset import and van stock setup.'],
+  ['3', 'Go live', 'Dispatch first jobs. Track KPIs. Optimize routes and schedules from day one.'],
+];
+---
+
+<Layout title="RMG FieldOps" description="Mobile-first field service management: work orders, scheduling, dispatch, asset tracking, inventory and analytics.">
+<main class="bg-white dark:bg-[#030712] transition-colors duration-200">
+
+<!-- Hero -->
+<section class="relative max-w-7xl mx-auto px-6 sm:px-8 pt-20 sm:pt-24 pb-16 text-center">
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-blue-500/10 blur-[100px] rounded-full -z-10"></div>
+  <a href="/products" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900 dark:hover:text-white mb-6">← All products</a><br/>
+  <div class="inline-flex items-center gap-2 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full px-4 py-1.5 mb-6">
+    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+    <span class="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">New Product</span>
+  </div>
+  <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tighter text-slate-900 dark:text-white mb-6">Field service <br class="hidden sm:block"/><span class="text-blue-600 dark:text-blue-500">that shows up.</span></h1>
+  <p class="text-lg sm:text-xl text-slate-500 dark:text-slate-400 max-w-2xl mx-auto mb-10">RMG FieldOps is the mobile-first field service platform for teams that work in the field. Work orders, scheduling, dispatch, assets, inventory and analytics — offline-capable, GPS-tracked and built for first-time fix.</p>
+  <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+    <a href="/contact?topic=FieldOps%20enquiry" class="w-full sm:w-auto bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-8 py-3 rounded-lg font-bold shadow-lg hover:scale-105 transition-transform">Request Early Access</a>
+    <a href="/products" class="w-full sm:w-auto bg-transparent border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white px-8 py-3 rounded-lg font-bold hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">View All Products →</a>
+  </div>
+  <p class="text-sm text-slate-500 mt-5">Offline-first · GPS tracking · AR remote assist · ERP integration</p>
+
+  <!-- Product preview -->
+  <div class="relative max-w-4xl mx-auto mt-16 text-left">
+    <div class="absolute -inset-4 bg-gradient-to-r from-blue-500/20 via-indigo-500/20 to-purple-500/20 blur-2xl rounded-3xl -z-10"></div>
+    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+        <span class="w-3 h-3 rounded-full bg-red-400"></span><span class="w-3 h-3 rounded-full bg-amber-400"></span><span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+        <span class="ml-3 text-xs text-slate-400">FieldOps · Dispatch Board</span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+          {[['Active techs', '24/47', 'text-slate-900 dark:text-white'], ['Jobs today', '87', 'text-blue-500'], ['First-time fix', '91%', 'text-emerald-500'], ['Avg response', '2.3h', 'text-amber-500']].map(([l, v, c]) => <div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3"><p class="text-[11px] text-slate-500">{l}</p><p class={`text-lg sm:text-xl font-bold ${c}`}>{v}</p></div>)}
+        </div>
+        <div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4">
+          <p class="text-xs font-semibold text-slate-500 mb-3">Technician utilization — this week</p>
+          <div class="flex items-end gap-1.5 h-28">{[78, 82, 85, 79, 88, 91, 87, 83, 86, 89, 84, 88, 90, 85].map(h => <div class="flex-1 rounded-t bg-blue-500/80" style={`height:${h}%`}></div>)}</div>
+        </div>
+      </div>
+    </div>
+    <p class="text-center text-xs text-slate-400 mt-3">Illustration with sample data</p>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-24">
+  <div class="max-w-7xl mx-auto px-6 sm:px-8">
+    <div class="text-center mb-16"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">Built for the field, not the office.</h2><p class="text-slate-500 dark:text-slate-400">Offline. Mobile. Connected when it matters.</p></div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      {features.map(([t, d, p, c]) => (
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+          <div class={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${tone[c]}`}><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p}></path></svg></div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{d}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="max-w-7xl mx-auto px-6 sm:px-8 py-24">
+  <div class="text-center mb-14"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-3">Live in days, not months</h2><p class="text-slate-500 dark:text-slate-400">Configurable, not customizable. Your processes, our platform.</p></div>
+  <div class="grid md:grid-cols-3 gap-10">
+    {steps.map(([n, t, d]) => <div class="text-center"><div class="w-12 h-12 mx-auto rounded-full bg-blue-600 text-white font-bold flex items-center justify-center mb-4">{n}</div><h3 class="font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400">{d}</p></div>)}
+  </div>
+</section>
+
+<!-- Who it's for -->
+<section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-20">
+  <div class="max-w-5xl mx-auto px-6 sm:px-8 text-center">
+    <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">Powering field teams worldwide</h2>
+    <div class="flex flex-wrap justify-center gap-3">{who.map(w => <span class="px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-700 dark:text-slate-300">{w}</span>)}</div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing" class="py-24 max-w-7xl mx-auto px-6 sm:px-8 text-center">
+  <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-16">Per-technician, simple.</h2>
+  <div class="max-w-md mx-auto bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative">
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-blue-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Standard</div>
+    <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">$39<span class="text-lg text-slate-400 dark:text-slate-500 font-normal">/tech/mo</span></div>
+    <p class="text-slate-400 dark:text-slate-500 mb-8">Unlimited work orders & assets</p>
+    <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+      {['Work orders & scheduling', 'Mobile app (iOS/Android)', 'Offline mode + sync', 'Asset & PM tracking', 'Inventory & van stock', 'Customer portal', 'Email support'].map(f => <li class="flex items-center gap-2"><span class="text-blue-500">✓</span> {f}</li>)}
+    </ul>
+    <a href="/contact?topic=FieldOps%20Standard" class="block w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition-colors">Start Trial</a>
+    <p class="text-xs text-slate-500 mt-3">Enterprise: AR assist, custom forms, dedicated CSM — <a href="/contact?topic=FieldOps%20Enterprise" class="text-blue-600 hover:underline">talk to us</a></p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="max-w-3xl mx-auto px-6 sm:px-8 pb-24">
+  <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-10">Frequently asked questions</h2>
+  <div class="rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
+    {faqs.map(([q, a]) => <details class="group p-6"><summary class="flex justify-between items-center cursor-pointer list-none font-semibold text-slate-900 dark:text-white">{q}<span class="text-slate-400 group-open:rotate-45 transition-transform text-xl leading-none">+</span></summary><p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mt-3">{a}</p></details>)}
+  </div>
+</section>
+
+<!-- Final CTA -->
+<section class="px-6 sm:px-8 pb-24"><div class="max-w-5xl mx-auto bg-slate-900 rounded-3xl p-10 sm:p-14 text-center">
+  <h2 class="text-3xl font-bold text-white mb-3">Dispatch with confidence. Deliver on promise.</h2><p class="text-slate-400 mb-8">Join the field teams running FieldOps.</p>
+  <div class="flex flex-col sm:flex-row gap-4 justify-center"><a href="/contact?topic=FieldOps%20enquiry" class="bg-white text-slate-900 font-bold px-8 py-3 rounded-lg hover:bg-slate-100">Request Early Access</a><a href="/products" class="border border-slate-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-slate-800">Browse All Products</a></div>
+</div></section>
+
+</main>
+</Layout>
