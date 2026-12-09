@@ -104,11 +104,14 @@ import Layout from '../layouts/layout.astro';
 			}
 			localStorage.removeItem('rmg_plan');
 			localStorage.removeItem('rmg_next');
-			if (nextTarget && d.role !== 'admin') {
-				window.location.href = nextTarget;
-			} else {
-				window.location.href = d.role === 'admin' ? '/dashboard' : (goBiz ? '/biz' : '/portal');
+			// Determine destination based on role
+			let destination = nextTarget;
+			if (!destination) {
+				if (d.role === 'admin') destination = '/dashboard';
+				else if (d.role === 'defense') destination = '/klyntar';
+				else destination = goBiz ? '/biz' : '/portal';
 			}
+			window.location.href = destination;
 		});
 	</script>
 </Layout>
