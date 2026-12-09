@@ -139,5 +139,16 @@ const tone: Record<string, string> = {
   </div>
 </section>
 
+<script is:inline>
+  // Division access control - require authentication
+  (function() {
+    const token = localStorage.getItem('rmg_token');
+    if (!token) {
+      const currentPath = window.location.pathname;
+      localStorage.setItem('rmg_next', currentPath);
+      window.location.href = '/signup?next=' + encodeURIComponent(currentPath);
+    }
+  })();
+</script>
 </main>
 </Layout>

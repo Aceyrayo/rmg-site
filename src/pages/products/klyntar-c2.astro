@@ -6,7 +6,7 @@ type FAQ = [string, string];
 const features: Feature[] = [
   ['Mission Planning & Orders', 'Web-based OPORD/FRAGO builder. SMEAC format. Graphical COA development with terrain analysis. Digital signature workflow. Auto-dissemination via Klyntar COMMS.', 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', 'indigo'],
   ['Real-Time Situational Awareness', 'Common Operational Picture (COP): blue force tracking, red force estimation, neutral/unknown entities. Multi-INT fusion overlay. Time-enabled playback. 3D/2D toggle.', 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0', 'blue'],
-  ['Fires Coordination & Airspace', 'Digital CAS/artillery requests. Target mensuration. Deconfliction (ACM/ASCA). Airspace control measures (ACA/ROZ/HIDACZ). SEAD/DEAD planning. NATO ATDLP-5.234.', 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z', 'amber'],
+  ['Fires Coordination & Airspace', 'Digital CAS/artillery requests. Target mensuration. Deconfliction (ACM/ASCA). Airspace control measures (ACA/ROZ/HIDACZ). SEAD/DEAD planning. NATO ATDLP-5.234.', 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2-2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z', 'amber'],
   ['Blue Force Tracking (BFT)', 'GPS/LoRa/SATCOM position reporting. 10-sec updates. Geofencing, route deviation alerts, man-down detection. Historical replay. Coalition BFT interop (STANAG 4586).', 'M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z', 'emerald'],
   ['Red Force Estimation', 'AI-driven threat COA generation. Pattern-of-life analysis. Probabilistic templating. Update cycles: deliberate (6hr) vs hasty (15min). Red team validation.', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', 'rose'],
   ['Coalition Interoperability', 'NATO STANAG 4586 (UCS), MIP, JC3IEDM, ADatP-3, Link 16 (JREAP), VMF. Coalition C2 workstations. Releasability automation. Multilingual UI (EN/FR/AR/PT/SW).', 'M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1', 'purple'],
@@ -176,7 +176,7 @@ const africaUseCases = [
           <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">$89<span class="text-lg text-slate-400 dark:text-slate-500 font-normal">/seat/mo</span></div>
           <p class="text-slate-400 dark:text-slate-500 mb-8">Min 25 seats</p>
           <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
-            {['Mission planning & orders', 'COP (friendly/hostile/unknown)', 'Blue force tracking', 'Fires coordination', 'BFT ingest (CoT/NMEA)', 'Email support'].map(f => <li class="flex items-center gap-2"><span class="text-rose-500">✓</span> {f}</li>)}
+            {['Everything in Tactical', 'Fires coordination & airspace', 'Red force estimation AI', 'Coalition interop (STANAG)', 'Classified network (SIPR/JWICS)', 'Dedicated C2 engineer', '24/7 mission support', 'Source code escrow'].map(f => <li class="flex items-center gap-2"><span class="text-rose-500">✓</span> {f}</li>)}
           </ul>
           <a href="/contact?topic=Klyntar%20C2%20Tactical" class="block w-full bg-rose-600 hover:bg-rose-500 text-white font-bold py-3 rounded-xl transition-colors">Request Evaluation</a>
         </div>
@@ -297,5 +297,17 @@ const africaUseCases = [
       });
     }
   }
+</script>
+
+<script is:inline>
+  // Division access control - require authentication
+  (function() {
+    const token = localStorage.getItem('rmg_token');
+    if (!token) {
+      const currentPath = window.location.pathname;
+      localStorage.setItem('rmg_next', currentPath);
+      window.location.href = '/signup?next=' + encodeURIComponent(currentPath);
+    }
+  })();
 </script>
 </Layout>

@@ -8,7 +8,7 @@ const features: Feature[] = [
   ['Automated Target Recognition', 'AI/ML computer vision: EO/IR/SAR/MTI. Object detection, classification, tracking. Trained on military datasets. Continuous learning from operator feedback. Export to C2/Intel.', 'M15 12a3 3 0 11-6 0 3 3 0 016 0z', 'indigo'],
   ['Sensor Resource Optimization', 'Automated collection planning: task assignment, deconfliction, weather/terrain awareness, priority balancing. Maximize coverage, minimize redundancy. 40% efficiency gain.', 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6', 'purple'],
   ['Rapid Exploitation & Dissemination', 'Near-real-time processing: NITF/STANAG 4607, FMV (STANAG 4609), SAR CPHD. Automated chipping, mensuration, reporting. Cross-domain guards for coalition sharing.', 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', 'amber'],
-  ['Persistent Surveillance', 'Multi-INT pattern-of-life: maritime (AIS/SAR), land (GMTI/FOPEN), air (ADS-B/radar). Anomaly detection, route analysis, infrastructure monitoring. 24/7 unblinking eye.', 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z', 'rose'],
+  ['Persistent Surveillance', 'Multi-INT pattern-of-life: maritime (AIS/SAR), land (GMTI/FOPEN), air (ADS-B/radar). Anomaly detection, route analysis, infrastructure monitoring. 24/7 unblinking eye.', 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2-2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z', 'rose'],
   ['Sovereign & Offline', 'Air-gapped deployment. Edge processing on sensor platforms. No cloud dependency. STIG-hardened. Local data residency. Coalition sharing via cross-domain guards.', 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1', 'emerald'],
 ];
 
@@ -274,5 +274,17 @@ const africaUseCases = [
       });
     }
   }
+</script>
+
+<script is:inline>
+  // Division access control - require authentication
+  (function() {
+    const token = localStorage.getItem('rmg_token');
+    if (!token) {
+      const currentPath = window.location.pathname;
+      localStorage.setItem('rmg_next', currentPath);
+      window.location.href = '/signup?next=' + encodeURIComponent(currentPath);
+    }
+  })();
 </script>
 </Layout>

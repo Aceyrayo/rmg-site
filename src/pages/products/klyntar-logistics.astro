@@ -236,4 +236,15 @@ const africaUseCases = [
     if (pathEl) pathEl.setAttribute('d', path);
   }
 </script>
+<script is:inline>
+  // Division access control - require authentication
+  (function() {
+    const token = localStorage.getItem('rmg_token');
+    if (!token) {
+      const currentPath = window.location.pathname;
+      localStorage.setItem('rmg_next', currentPath);
+      window.location.href = '/signup?next=' + encodeURIComponent(currentPath);
+    }
+  })();
+</script>
 </Layout>
