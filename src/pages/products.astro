@@ -25,7 +25,7 @@ import Layout from '../layouts/layout.astro';
 				<button role="tab" aria-selected="false" class="px-4 py-2 rounded-full border text-sm font-medium transition-all bg-white border-slate-200 hover:border-blue-500 dark:bg-slate-900 dark:border-slate-700 dark:text-white" data-filter="operations">Operations</button>
 				<button role="tab" aria-selected="false" class="px-4 py-2 rounded-full border text-sm font-medium transition-all bg-white border-slate-200 hover:border-fuchsia-500 dark:bg-slate-900 dark:border-slate-700 dark:text-white" data-filter="studios">Studios</button>
 			</div>
-			
+
 			<div class="grid md:grid-cols-2 gap-8" id="productGrid">
 
 				<!-- Product 1: BizManager (Active) -->
@@ -140,19 +140,83 @@ import Layout from '../layouts/layout.astro';
 					</div>
 				</a>
 
-				<!-- Product 8: Defence & Military Systems (Project Klyntar) -->
+				<!-- Product 8: Defence & Military Systems (Project Klyntar Platform) -->
 				<a href="/products/klyntar" class="group relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl hover:border-rose-500/50 transition-all duration-300 overflow-hidden" data-division="defense">
 					<div class="absolute top-0 right-0 w-64 h-64 bg-rose-500/10 blur-3xl rounded-full -mr-20 -mt-20 pointer-events-none"></div>
 					<div class="flex items-center justify-between mb-8 relative z-10">
 						<div class="w-14 h-14 bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 rounded-2xl flex items-center justify-center">
 							<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
 						</div>
-						<span class="bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 text-xs font-bold px-3 py-1 rounded-full border border-rose-200 dark:border-rose-800">In Development</span>
+						<span class="bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 text-xs font-bold px-3 py-1 rounded-full border border-purple-200 dark:border-purple-800">Platform</span>
 					</div>
 					<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 relative z-10 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">Project Klyntar</h2>
-					<p class="text-slate-500 dark:text-slate-400 mb-6 relative z-10">Defence and military software focused on logistics readiness, operational simulation, asset tracking, and security auditing.</p>
+					<p class="text-slate-500 dark:text-slate-400 mb-6 relative z-10">Unified defence platform: Intelligence Fusion, Logistics & Sustainment, Command & Control, ISR & Targeting, Tactical Communications, Mission Simulation, and Cyber Defense.</p>
 					<div class="flex items-center text-rose-600 dark:text-rose-400 font-bold text-sm relative z-10">
-						Launch Klyntar Prototype <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+						Explore Platform <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+					</div>
+				</a>
+
+				<!-- Product 9: Klyntar INTEL -->
+				<a href="/products/klyntar-intelligence" class="group relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl hover:border-purple-500/50 transition-all duration-300 overflow-hidden" data-division="defense">
+					<div class="absolute top-0 right-0 w-64 h-64 bg-purple-500/10 blur-3xl rounded-full -mr-20 -mt-20 pointer-events-none"></div>
+					<div class="flex items-center justify-between mb-8 relative z-10">
+						<div class="w-14 h-14 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-2xl flex items-center justify-center">
+							<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0"></path></svg>
+						</div>
+						<span class="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-xs font-bold px-3 py-1 rounded-full border border-amber-200 dark:border-amber-800">New</span>
+					</div>
+					<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 relative z-10 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">Klyntar INTEL</h2>
+					<p class="text-slate-500 dark:text-slate-400 mb-6 relative z-10">Multi-INT fusion (OSINT/HUMINT/SIGINT/GEOINT/CYBINT), entity resolution, predictive threat analytics, automated briefing generation, cross-domain dissemination.</p>
+					<div class="flex items-center text-purple-600 dark:text-purple-400 font-bold text-sm relative z-10">
+						View Details <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+					</div>
+				</a>
+
+				<!-- Product 10: Klyntar LOG -->
+				<a href="/products/klyntar-logistics" class="group relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl hover:border-amber-500/50 transition-all duration-300 overflow-hidden" data-division="defense">
+					<div class="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 blur-3xl rounded-full -mr-20 -mt-20 pointer-events-none"></div>
+					<div class="flex items-center justify-between mb-8 relative z-10">
+						<div class="w-14 h-14 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-2xl flex items-center justify-center">
+							<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0"></path></svg>
+						</div>
+						<span class="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-xs font-bold px-3 py-1 rounded-full border border-amber-200 dark:border-amber-800">New</span>
+					</div>
+					<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 relative z-10 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">Klyntar LOG</h2>
+					<p class="text-slate-500 dark:text-slate-400 mb-6 relative z-10">Predictive maintenance (CBM+), autonomous resupply planning, supply chain optimization, equipment lifecycle management, forward base sustainment, medical logistics.</p>
+					<div class="flex items-center text-amber-600 dark:text-amber-400 font-bold text-sm relative z-10">
+						View Details <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+					</div>
+				</a>
+
+				<!-- Product 11: Klyntar C2 -->
+				<a href="/products/klyntar-c2" class="group relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl hover:border-rose-500/50 transition-all duration-300 overflow-hidden" data-division="defense">
+					<div class="absolute top-0 right-0 w-64 h-64 bg-rose-500/10 blur-3xl rounded-full -mr-20 -mt-20 pointer-events-none"></div>
+					<div class="flex items-center justify-between mb-8 relative z-10">
+						<div class="w-14 h-14 bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 rounded-2xl flex items-center justify-center">
+							<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+						</div>
+						<span class="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-xs font-bold px-3 py-1 rounded-full border border-amber-200 dark:border-amber-800">New</span>
+					</div>
+					<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 relative z-10 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">Klyntar C2</h2>
+					<p class="text-slate-500 dark:text-slate-400 mb-6 relative z-10">Mission planning, real-time COP, fires coordination, blue force tracking, red force estimation, coalition interoperability (STANAG 4586, MIP, JC3IEDM).</p>
+					<div class="flex items-center text-rose-600 dark:text-rose-400 font-bold text-sm relative z-10">
+						View Details <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+					</div>
+				</a>
+
+				<!-- Product 12: Klyntar ISR -->
+				<a href="/products/klyntar-isr" class="group relative bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 hover:shadow-2xl hover:border-blue-500/50 transition-all duration-300 overflow-hidden" data-division="defense">
+					<div class="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 blur-3xl rounded-full -mr-20 -mt-20 pointer-events-none"></div>
+					<div class="flex items-center justify-between mb-8 relative z-10">
+						<div class="w-14 h-14 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center">
+							<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0"></path></svg>
+						</div>
+						<span class="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-xs font-bold px-3 py-1 rounded-full border border-amber-200 dark:border-amber-800">New</span>
+					</div>
+					<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-3 relative z-10 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">Klyntar ISR</h2>
+					<p class="text-slate-500 dark:text-slate-400 mb-6 relative z-10">Multi-platform management (UAS/manned/space), AI target recognition (ATR), automated collection planning, rapid exploitation, persistent surveillance, sovereign deployment.</p>
+					<div class="flex items-center text-blue-600 dark:text-blue-400 font-bold text-sm relative z-10">
+						View Details <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
 					</div>
 				</a>
 

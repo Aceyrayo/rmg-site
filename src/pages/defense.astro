@@ -4,17 +4,49 @@ import Layout from '../layouts/layout.astro';
 const products = [
   {
     name: 'Project Klyntar',
-    tagline: 'Defence logistics, vetting, audit & operational readiness',
+    tagline: 'Unified defence platform: Intel, Logistics, C2, ISR, Comms, SIM, Cyber',
     href: '/products/klyntar',
-    status: 'In Development',
+    status: 'Platform',
     color: 'rose',
     icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'
+  },
+  {
+    name: 'Klyntar INTEL',
+    tagline: 'Multi-INT fusion, entity resolution, predictive analytics, automated briefings',
+    href: '/products/klyntar-intelligence',
+    status: 'New',
+    color: 'purple',
+    icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0'
+  },
+  {
+    name: 'Klyntar LOG',
+    tagline: 'Predictive maintenance, autonomous resupply, equipment lifecycle, FOB sustainment',
+    href: '/products/klyntar-logistics',
+    status: 'New',
+    color: 'amber',
+    icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0'
+  },
+  {
+    name: 'Klyntar C2',
+    tagline: 'Mission planning, real-time COP, fires coordination, BFT, coalition interop',
+    href: '/products/klyntar-c2',
+    status: 'New',
+    color: 'rose',
+    icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'
+  },
+  {
+    name: 'Klyntar ISR',
+    tagline: 'Multi-platform management, AI target recognition, collection planning, rapid exploitation',
+    href: '/products/klyntar-isr',
+    status: 'New',
+    color: 'blue',
+    icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0'
   },
   {
     name: 'Klyntar COMMS',
     tagline: 'E2E encrypted tactical comms with mesh networking',
     href: '/products/klyntar-comms',
-    status: 'New',
+    status: 'Available',
     color: 'rose',
     icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z'
   },
@@ -22,7 +54,7 @@ const products = [
     name: 'Klyntar SIM',
     tagline: 'Mission rehearsal & wargaming simulation (HLA/DIS)',
     href: '/products/klyntar-sim',
-    status: 'New',
+    status: 'Available',
     color: 'blue',
     icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0'
   },
@@ -30,7 +62,7 @@ const products = [
     name: 'Klyntar CYBER',
     tagline: 'Air-gapped threat intel, IR & hunting for classified nets',
     href: '/products/klyntar-cyber',
-    status: 'New',
+    status: 'Available',
     color: 'purple',
     icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'
   },
@@ -40,6 +72,7 @@ const tone: Record<string, string> = {
   rose: 'bg-rose-100 dark:bg-rose-900/30 text-rose-600 border-rose-200 dark:border-rose-800',
   blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 border-blue-200 dark:border-blue-800',
   purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600 border-purple-200 dark:border-purple-800',
+  amber: 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 border-amber-200 dark:border-amber-800',
 };
 ---
 
@@ -55,10 +88,37 @@ const tone: Record<string, string> = {
     <span class="uppercase tracking-wider">RMG DEFENSE</span>
   </div>
   <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tighter text-slate-900 dark:text-white mb-6">Software for <br class="hidden sm:block"/><span class="text-rose-600 dark:text-rose-500">mission success.</span></h1>
-  <p class="text-lg sm:text-xl text-slate-500 dark:text-slate-400 max-w-2xl mx-auto mb-10">From forward-deployed comms to classified cyber defense. From mission rehearsal to logistics readiness. RMG Defense builds software that operates in denied, degraded and disconnected environments.</p>
+  <p class="text-lg sm:text-xl text-slate-500 dark:text-slate-400 max-w-2xl mx-auto mb-10">A unified, modular defence platform: Intelligence Fusion, Logistics & Sustainment, Command & Control, ISR & Targeting, Tactical Communications, Mission Simulation, and Cyber Defense. Sovereign. Offline-capable. Coalition-ready.</p>
   <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
     <a href="/contact?topic=Defense%20Division" class="w-full sm:w-auto bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-8 py-3 rounded-lg font-bold shadow-lg hover:scale-105 transition-transform">Talk to Defense Sales</a>
     <a href="/products" class="w-full sm:w-auto bg-transparent border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white px-8 py-3 rounded-lg font-bold hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">View All Divisions →</a>
+  </div>
+</section>
+
+<!-- Platform Overview -->
+<section class="max-w-7xl mx-auto px-6 sm:px-8 pb-16">
+  <div class="text-center mb-12">
+    <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">The Klyntar Platform</h2>
+    <p class="text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">Seven interoperable modules. One sovereign perimeter. Zero cloud dependency.</p>
+  </div>
+  <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+    {[
+      {name: 'INTEL', desc: 'Multi-INT Fusion', color: 'purple', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0'},
+      {name: 'LOG', desc: 'Autonomous Sustainment', color: 'amber', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0'},
+      {name: 'C2', desc: 'Unified Command', color: 'rose', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'},
+      {name: 'ISR', desc: 'Persistent Surveillance', color: 'blue', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0'},
+      {name: 'COMMS', desc: 'Encrypted Mesh', color: 'rose', icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z'},
+      {name: 'SIM', desc: 'Mission Rehearsal', color: 'indigo', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0'},
+      {name: 'CYBER', desc: 'Sovereign Defense', color: 'purple', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'},
+    ].map(m => (
+      <div class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center hover:border-rose-500/50 transition-colors">
+        <div class={`w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-4 ${tone[m.color]?.replace('text-', 'bg-').replace('border-', '/30 ').replace('dark:border-', 'dark:bg-') || 'bg-rose-100 dark:bg-rose-900/30'}`}>
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={m.icon} /></svg>
+        </div>
+        <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-1">{m.name}</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400">{m.desc}</p>
+      </div>
+    ))}
   </div>
 </section>
 
@@ -72,7 +132,7 @@ const tone: Record<string, string> = {
           <div class={`w-14 h-14 rounded-2xl flex items-center justify-center ${tone[p.color].replace('border-', '/30 ').replace('dark:border-', 'dark:bg-')}`}>
             <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p.icon} /></svg>
           </div>
-          <span class={`text-xs font-bold px-3 py-1 rounded-full ${p.status === 'New' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800' : p.status === 'In Development' ? 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700'}`}>{p.status}</span>
+          <span class={`text-xs font-bold px-3 py-1 rounded-full ${p.status === 'New' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800' : p.status === 'Available' ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' : p.status === 'Platform' ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 border border-purple-200 dark:border-purple-800' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700'}`}>{p.status}</span>
         </div>
         <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2 relative z-10 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">{p.name}</h2>
         <p class="text-slate-500 dark:text-slate-400 mb-6 relative z-10 text-sm">{p.tagline}</p>
@@ -84,6 +144,39 @@ const tone: Record<string, string> = {
   </div>
 </section>
 
+<!-- Africa Focus -->
+<section class="bg-slate-50 dark:bg-slate-900/30 border-y border-slate-200 dark:border-slate-800 py-24">
+  <div class="max-w-7xl mx-auto px-6 sm:px-8">
+    <div class="flex items-center justify-between mb-12">
+      <h2 class="text-3xl font-bold text-slate-900 dark:text-white">Africa Defence Operations</h2>
+      <span class="text-xs font-mono px-3 py-1 rounded-full bg-rose-950/70 text-rose-300 border border-rose-800">REGIONAL PRIORITY</span>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {[
+        {region: 'Sahel', threat: 'JNIM/IS-Sahel insurgency', modules: ['INTEL', 'C2', 'ISR', 'LOG']},
+        {region: 'Gulf of Guinea', threat: 'Piracy, IUU fishing, smuggling', modules: ['ISR', 'C2', 'LOG', 'COMMS']},
+        {region: 'Horn of Africa', threat: 'Al-Shabaab, clan conflicts', modules: ['INTEL', 'C2', 'ISR', 'CYBER']},
+        {region: 'Great Lakes', threat: 'Armed groups, mineral smuggling', modules: ['INTEL', 'ISR', 'LOG']},
+        {region: 'Mozambique Channel', threat: 'Insurgency, cyclone response', modules: ['C2', 'ISR', 'LOG', 'COMMS']},
+        {region: 'West Africa Coastal', threat: 'Coups, maritime crime, election security', modules: ['INTEL', 'C2', 'CYBER', 'COMMS']},
+      ].map(r => (
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 hover:border-rose-500/50 transition-colors">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300">{r.region}</span>
+            <span class="text-xs font-bold text-rose-400">ACTIVE THEATER</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">{r.threat}</h3>
+          <div class="flex flex-wrap gap-2 mt-4">
+            {r.modules.map(m => (
+              <span class="px-2 py-1 text-xs font-bold rounded-full bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400">{m}</span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
 <!-- Division CTA -->
 <section class="px-6 sm:px-8 pb-24">
   <div class="max-w-5xl mx-auto bg-slate-900 rounded-3xl p-10 sm:p-14 text-center">
@@ -91,7 +184,8 @@ const tone: Record<string, string> = {
     <p class="text-slate-400 mb-8">Whether you're a special operations unit, a coalition HQ, or a critical infrastructure defender — RMG Defense has your six.</p>
     <div class="flex flex-col sm:flex-row gap-4 justify-center">
       <a href="/contact?topic=Defense%20Division" class="bg-white text-slate-900 font-bold px-8 py-3 rounded-lg hover:bg-slate-100">Contact Defense Sales</a>
-      <a href="/products" class="border border-slate-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-slate-800">Browse All Products</a>
+      <a href="/products/klyntar" class="border border-slate-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-slate-800">Explore Klyntar Platform →</a>
+      <a href="/products" class="border border-slate-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-slate-800">View All Divisions →</a>
     </div>
   </div>
 </section>
