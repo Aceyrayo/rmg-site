@@ -1,0 +1,359 @@
+---
+import KlyntarAppLayout from '../../layouts/KlyntarAppLayout.astro';
+---
+
+<KlyntarAppLayout title="Project Klyntar | Command & Control">
+  <div class="space-y-6">
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-rose-950/20 to-slate-950 border border-rose-500/20 p-6 md:p-8">
+      <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-rose-500 to-transparent scan-line"></div>
+      <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs font-bold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            MOD-C2 // UNIFIED COMMAND
+          </div>
+          <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-white">
+            Command & <span class="text-rose-400">Control</span> (C2)
+          </h1>
+          <p class="text-slate-400 text-sm max-w-2xl">
+            Mission planning · Real-time COP · Fires coordination · Blue Force Tracking · Coalition interop
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">COPs ACTIVE</span>
+            <span id="c2Cops" class="font-mono text-xl font-bold text-rose-400 tabular-nums">3</span>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">BFT UNITS</span>
+            <span id="c2Bft" class="font-mono text-xl font-bold text-blue-400 tabular-nums">247</span>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">FIRE MISSIONS</span>
+            <span id="c2Missions" class="font-mono text-xl font-bold text-amber-400 tabular-nums">12</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 relative rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="px-2 py-1 text-[10px] font-mono bg-rose-500/10 text-rose-300 rounded border border-rose-500/20">LIVE</span>
+            <h2 class="font-bold text-white">Common Operational Picture (COP)</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="copLayer" class="px-3 py-1.5 text-xs bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-rose-500">
+              <option value="all">All Domains</option>
+              <option value="land">Land</option>
+              <option value="air">Air</option>
+              <option value="maritime">Maritime</option>
+              <option value="cyber">Cyber</option>
+            </select>
+            <div class="px-3 py-1.5 text-xs bg-slate-900 border border-slate-700 rounded-lg text-slate-400">STANAG 4586</div>
+          </div>
+        </div>
+        <div class="relative h-[500px] bg-[#030712]">
+          <svg id="c2Map" viewBox="0 0 1200 600" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+            <rect width="1200" height="600" fill="#030712" />
+            <rect width="1200" height="600" fill="url(#oceanPattern)" opacity="0.3" />
+            <defs>
+              <pattern id="oceanPattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M0,10 C5,5 15,5 20,10" stroke="#0ea5e9" stroke-width="0.5" fill="none" opacity="0.2"/>
+              </pattern>
+            </defs>
+            <g fill="#1e293b" opacity="0.5">
+              <path d="M480,280 Q520,240 580,260 Q620,280 640,320 Q650,380 600,420 Q540,440 480,400 Q420,380 400,320 Q390,290 440,270 Z" />
+              <path d="M560,120 Q620,100 680,130 Q700,180 660,200 Q600,180 560,150 Z" />
+              <path d="M660,200 Q720,180 780,220 Q760,280 700,280 Q680,240 660,220 Z" />
+              <path d="M780,100 Q850,80 920,120 Q960,180 900,220 Q840,200 780,150 Z" />
+              <path d="M100,180 Q180,140 240,180 Q220,240 160,280 Q100,260 80,200 Z" />
+              <path d="M160,300 Q200,340 180,420 Q140,440 120,380 Z" />
+            </g>
+            <g stroke="#1e293b" stroke-width="0.5" opacity="0.3">
+              <line x1="0" y1="100" x2="1200" y2="100" />
+              <line x1="0" y1="200" x2="1200" y2="200" />
+              <line x1="0" y1="300" x2="1200" y2="300" />
+              <line x1="0" y1="400" x2="1200" y2="400" />
+              <line x1="0" y1="500" x2="1200" y2="500" />
+              <line x1="200" y1="0" x2="200" y2="600" />
+              <line x1="400" y1="0" x2="400" y2="600" />
+              <line x1="600" y1="0" x2="600" y2="600" />
+              <line x1="800" y1="0" x2="800" y2="600" />
+              <line x1="1000" y1="0" x2="1000" y2="600" />
+            </g>
+            <g id="c2Markers"></g>
+            <g id="c2RangeRings" stroke="#f43f5e" stroke-width="1" stroke-dasharray="5,5" opacity="0.2" fill="none">
+              <circle cx="540" cy="340" r="100" />
+              <circle cx="540" cy="340" r="200" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Active COPs</h3>
+          <div class="space-y-3" id="copList">
+            <div class="p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-rose-400 text-sm">COP-SAHEL</span>
+                <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+              </div>
+              <p class="text-[11px] text-slate-400">JTF-Sahel • 89 BFT • 12 fire missions</p>
+            </div>
+            <div class="p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-rose-400 text-sm">COP-GULF</span>
+                <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+              </div>
+              <p class="text-[11px] text-slate-400">CTF-Gulf • 67 BFT • Maritime domain</p>
+            </div>
+            <div class="p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-rose-400 text-sm">COP-HORN</span>
+                <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+              </div>
+              <p class="text-[11px] text-slate-400">CJTF-HOA • 91 BFT • CT ops</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Fire Support Coordination</h3>
+          <div class="space-y-3" id="fireMissions">
+            <div class="p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-rose-400">FM-4421</span>
+                <span class="px-2 py-0.5 text-[10px] font-mono bg-rose-500/10 text-rose-400 rounded border border-rose-500/20">EXECUTING</span>
+              </div>
+              <p class="text-[11px] text-slate-400">155mm HE • Grid 44S PK 123456 • TOT: 2 min</p>
+            </div>
+            <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-amber-400">FM-4422</span>
+                <span class="px-2 py-0.5 text-[10px] font-mono bg-amber-500/10 text-amber-400 rounded border border-amber-500/20">PLANNED</span>
+              </div>
+              <p class="text-[11px] text-slate-400">120mm Mortar • Grid 44S PK 234567 • Awaiting clearance</p>
+            </div>
+            <div class="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-blue-400">FM-4423</span>
+                <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">COMPLETE</span>
+              </div>
+              <p class="text-[11px] text-slate-400">GMLRS • Grid 44S PK 345678 • BDA: 90% neutralized</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Blue Force Tracking</h3>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /></svg>
+                </div>
+                <div>
+                  <p class="font-mono text-white text-sm">ALPHA-1-1</p>
+                  <p class="text-[10px] text-slate-500">M1A2 SEPv3 • Sahel Grid 44</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="font-mono text-emerald-400 text-sm">MOVING</p>
+                <p class="text-[10px] text-slate-500">23 kph • 245°</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-rose-500/20 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0" /></svg>
+                </div>
+                <div>
+                  <p class="font-mono text-white text-sm">BRAVO-2-3</p>
+                  <p class="text-[10px] text-slate-500">M109A7 • Gulf of Guinea</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="font-mono text-emerald-400 text-sm">HOLDING</p>
+                <p class="text-[10px] text-slate-500">Fire mission queued</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid lg:grid-cols-4 gap-4">
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">Mission Planning</h3>
+        <div class="space-y-3 text-sm">
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">OP-ORD 2024-044</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">APPROVED</span>
+          </div>
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">FRAGO 07</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-amber-500/10 text-amber-400 rounded border border-amber-500/20">DRAFT</span>
+          </div>
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">AIR TASKING ORDER</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-blue-500/10 text-blue-400 rounded border border-blue-500/20">ACTIVE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">Coalition Interop</h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded bg-blue-600 flex items-center justify-center text-[10px] font-bold">NATO</span>
+              <span class="font-mono text-white">JC3IEDM</span>
+            </div>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">LINKED</span>
+          </div>
+          <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded bg-amber-600 flex items-center justify-center text-[10px] font-bold">AU</span>
+              <span class="font-mono text-white">MIP</span>
+            </div>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">LINKED</span>
+          </div>
+          <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded bg-rose-600 flex items-center justify-center text-[10px] font-bold">ECOWAS</span>
+              <span class="font-mono text-white">STANAG 4586</span>
+            </div>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">LINKED</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">Communications Net</h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <span class="font-mono text-white">HF/VHF Net</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">UP</span>
+          </div>
+          <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <span class="font-mono text-white">SATCOM Net</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">UP</span>
+          </div>
+          <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <span class="font-mono text-white">Mesh Network</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">847 NODES</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">Red Force Estimation</h3>
+        <div class="space-y-3 text-sm">
+          <div class="p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-rose-400">HIGH CONFIDENCE</span>
+              <span class="font-mono text-rose-400">2</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Enemy artillery batteries located</p>
+          </div>
+          <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-amber-400">MEDIUM CONFIDENCE</span>
+              <span class="font-mono text-amber-400">5</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Suspected maneuver elements</p>
+          </div>
+          <div class="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-blue-400">TEMPLATES</span>
+              <span class="font-mono text-blue-400">12</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Doctrinal templates applied</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script is:inline>
+  function animateC2Counters() {
+    const copsEl = document.getElementById('c2Cops');
+    const bftEl = document.getElementById('c2Bft');
+    const missionsEl = document.getElementById('c2Missions');
+    if (copsEl) copsEl.textContent = (3 + Math.floor(Math.random() * 2) - 1).toString();
+    if (bftEl) bftEl.textContent = (247 + Math.floor(Math.random() * 10) - 5).toString();
+    if (missionsEl) missionsEl.textContent = (12 + Math.floor(Math.random() * 4) - 2).toString();
+  }
+  setInterval(animateC2Counters, 10000);
+
+  // C2 Map markers
+  const c2Markers = [
+    // COP Centers (rose)
+    { x: 520, y: 310, type: 'cop', label: 'COP-SAHEL', desc: 'JTF-Sahel HQ', region: 'Sahel' },
+    { x: 470, y: 370, type: 'cop', label: 'COP-GULF', desc: 'CTF-Gulf HQ', region: 'Gulf of Guinea' },
+    { x: 580, y: 280, type: 'cop', label: 'COP-HORN', desc: 'CJTF-HOA HQ', region: 'Horn of Africa' },
+
+    // Friendly Units (blue)
+    { x: 500, y: 300, type: 'friendly', label: 'ALPHA-1-1', desc: 'M1A2 SEPv3', region: 'Sahel' },
+    { x: 540, y: 320, type: 'friendly', label: 'BRAVO-2-3', desc: 'M109A7', region: 'Gulf of Guinea' },
+    { x: 560, y: 290, type: 'friendly', label: 'CHARLIE-3-2', desc: 'LAV-25', region: 'Horn of Africa' },
+    { x: 480, y: 350, type: 'friendly', label: 'DELTA-1-4', desc: 'M2A4', region: 'Sahel' },
+
+    // Fire Missions (rose)
+    { x: 530, y: 315, type: 'fire', label: 'FM-4421', desc: '155mm HE • EXECUTING', region: 'Sahel' },
+    { x: 490, y: 360, type: 'fire', label: 'FM-4422', desc: '120mm Mortar • PLANNED', region: 'Gulf of Guinea' },
+  ];
+
+  const c2Colors = {
+    cop: { main: '#f43f5e', glow: '#f43f5e' },
+    friendly: { main: '#3b82f6', glow: '#3b82f6' },
+    fire: { main: '#f43f5e', glow: '#f43f5e' },
+  };
+
+  const c2Svg = document.getElementById('c2Map');
+  const c2MarkersGroup = document.getElementById('c2Markers');
+
+  if (c2Svg && c2MarkersGroup) {
+    c2Markers.forEach((m, i) => {
+      const color = c2Colors[m.type];
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+      if (m.type === 'fire') {
+        const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        ring.setAttribute('cx', m.x);
+        ring.setAttribute('cy', m.y);
+        ring.setAttribute('r', '15');
+        ring.setAttribute('fill', 'none');
+        ring.setAttribute('stroke', color.main);
+        ring.setAttribute('stroke-width', '2');
+        ring.setAttribute('class', 'pulse-ring');
+        g.appendChild(ring);
+      }
+
+      const marker = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      marker.setAttribute('cx', m.x);
+      marker.setAttribute('cy', m.y);
+      marker.setAttribute('r', m.type === 'cop' ? '9' : m.type === 'fire' ? '7' : '6');
+      marker.setAttribute('fill', color.main);
+      marker.setAttribute('filter', 'url(#intelGlow)');
+      g.appendChild(marker);
+
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('x', m.x + 12);
+      label.setAttribute('y', m.y - 12);
+      label.setAttribute('fill', color.main);
+      label.setAttribute('font-family', 'monospace');
+      label.setAttribute('font-size', m.type === 'cop' ? '9' : '8');
+      label.setAttribute('font-weight', 'bold');
+      label.setAttribute('opacity', '0.9');
+      label.textContent = m.label;
+      g.appendChild(label);
+
+      c2MarkersGroup.appendChild(g);
+    });
+  }
+</script>
+</KlyntarAppLayout>

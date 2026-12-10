@@ -1,0 +1,361 @@
+---
+import KlyntarAppLayout from '../../layouts/KlyntarAppLayout.astro';
+---
+
+<KlyntarAppLayout title="Project Klyntar | Mission Simulation">
+  <div class="space-y-6">
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-indigo-950/20 to-slate-950 border border-indigo-500/20 p-6 md:p-8">
+      <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent scan-line"></div>
+      <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-bold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            MOD-SIM // HLA/DIS NATIVE
+          </div>
+          <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-white">
+            Mission <span class="text-indigo-400">Simulation</span> & Wargaming
+          </h1>
+          <p class="text-slate-400 text-sm max-w-2xl">
+            Constructive · Virtual · Live · HLA/DIS · One World Terrain · Red-team AI · After-action review
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">EXERCISES</span>
+            <span id="simExercises" class="font-mono text-xl font-bold text-indigo-400 tabular-nums">3</span>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">ENTITIES</span>
+            <span id="simEntities" class="font-mono text-xl font-bold text-blue-400 tabular-nums">12,847</span>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">FEDERATES</span>
+            <span id="simFederates" class="font-mono text-xl font-bold text-emerald-400 tabular-nums">23</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 relative rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="px-2 py-1 text-[10px] font-mono bg-indigo-500/10 text-indigo-300 rounded border border-indigo-500/20">LIVE</span>
+            <h2 class="font-bold text-white">One World Terrain - Exercise View</h2>
+          </div>
+        </div>
+        <div class="relative h-[500px] bg-[#030712]">
+          <svg id="simMap" viewBox="0 0 1200 600" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+            <rect width="1200" height="600" fill="#030712" />
+            <rect width="1200" height="600" fill="url(#oceanPattern)" opacity="0.3" />
+            <defs>
+              <pattern id="oceanPattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M0,10 C5,5 15,5 20,10" stroke="#0ea5e9" stroke-width="0.5" fill="none" opacity="0.2"/>
+              </pattern>
+            </defs>
+            <g fill="#1e293b" opacity="0.5">
+              <path d="M480,280 Q520,240 580,260 Q620,280 640,320 Q650,380 600,420 Q540,440 480,400 Q420,380 400,320 Q390,290 440,270 Z" />
+              <path d="M560,120 Q620,100 680,130 Q700,180 660,200 Q600,180 560,150 Z" />
+              <path d="M660,200 Q720,180 780,220 Q760,280 700,280 Q680,240 660,220 Z" />
+            </g>
+            <g stroke="#1e293b" stroke-width="0.5" opacity="0.3">
+              <line x1="0" y1="100" x2="1200" y2="100" />
+              <line x1="0" y1="200" x2="1200" y2="200" />
+              <line x1="0" y1="300" x2="1200" y2="300" />
+              <line x1="0" y1="400" x2="1200" y2="400" />
+              <line x1="0" y1="500" x2="1200" y2="500" />
+              <line x1="200" y1="0" x2="200" y2="600" />
+              <line x1="400" y1="0" x2="400" y2="600" />
+              <line x1="600" y1="0" x2="600" y2="600" />
+              <line x1="800" y1="0" x2="800" y2="600" />
+              <line x1="1000" y1="0" x2="1000" y2="600" />
+            </g>
+            <g id="simMarkers"></g>
+            <g id="simUnitTracks" stroke="#6366f1" stroke-width="1" stroke-dasharray="4,4" opacity="0.4" fill="none"></g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Active Exercises</h3>
+          <div class="space-y-3" id="exerciseList">
+            <div class="p-4 bg-indigo-500/10 border border-indigo-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-indigo-400 text-sm">EX-2024-SAHEL-01</span>
+                <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">RUNNING</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mb-2">JTF-Sahel COA Analysis • 47 entities • 12 federates</p>
+              <div class="flex gap-2">
+                <button class="px-3 py-1.5 text-xs font-mono bg-indigo-600 hover:bg-indigo-700 text-white rounded transition-colors">Join</button>
+                <button class="px-3 py-1.5 text-xs font-mono bg-slate-800 border border-slate-700 text-slate-300 rounded hover:border-indigo-500 transition-colors">Observe</button>
+              </div>
+            </div>
+            <div class="p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-blue-400 text-sm">EX-2024-GULF-03</span>
+                <span class="px-2 py-0.5 text-[10px] font-mono bg-amber-500/10 text-amber-400 rounded border border-amber-500/20">SCHEDULED</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mb-2">CTF-Gulf Maritime Security • T-4h 22m • 89 entities</p>
+              <button class="px-3 py-1.5 text-xs font-mono bg-slate-800 border border-slate-700 text-slate-300 rounded hover:border-blue-500 transition-colors">Register</button>
+            </div>
+            <div class="p-4 bg-slate-900/50 border border-slate-700 rounded-lg">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-slate-400 text-sm">EX-2024-HORN-02</span>
+                <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">COMPLETE</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mb-2">CJTF-HOA CT Operations • AAR available</p>
+              <button class="px-3 py-1.5 text-xs font-mono bg-emerald-600 hover:bg-emerald-700 text-white rounded transition-colors">View AAR</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Federation Status</h3>
+          <div class="space-y-2" id="federationStatus">
+            <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                <span class="font-mono text-white text-sm">KLYNTAR-C2-FED</span>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">JOINED</span>
+            </div>
+            <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                <span class="font-mono text-white text-sm">KLYNTAR-ISR-FED</span>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">JOINED</span>
+            </div>
+            <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                <span class="font-mono text-white text-sm">KLYNTAR-LOG-FED</span>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">JOINED</span>
+            </div>
+            <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full bg-amber-500"></div>
+                <span class="font-mono text-white text-sm">RED-TEAM-AI</span>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-amber-500/10 text-amber-400 rounded border border-amber-500/20">CONNECTING</span>
+            </div>
+            <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full bg-slate-500"></div>
+                <span class="font-mono text-white text-sm">COALITION-JC3IEDM</span>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-slate-500/10 text-slate-400 rounded border border-slate-500/20">STANDBY</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">RTI Services</h3>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+              <span class="font-mono text-white">RTI Executive</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">RUNNING</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+              <span class="font-mono text-white">Time Management</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">SYNCED</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+              <span class="font-mono text-white">Data Distribution</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+              <span class="font-mono text-white">Ownership Management</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid lg:grid-cols-4 gap-4">
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">Simulation Types</h3>
+        <div class="space-y-3 text-sm">
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">Constructive</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">READY</span>
+          </div>
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">Virtual</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-blue-500/10 text-blue-400 rounded border border-blue-500/20">CONFIG</span>
+          </div>
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">Live</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-amber-500/10 text-amber-400 rounded border border-amber-500/20">PLANNED</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">Red Team AI</h3>
+        <div class="space-y-3 text-sm">
+          <div class="p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-rose-400">ADVERSARY MODE</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-rose-500/10 text-rose-400 rounded border border-rose-500/20">ACTIVE</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Doctrinal OPFOR behavior enabled</p>
+          </div>
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">Adaptation Level</span>
+            <span class="font-mono text-amber-400">DYNAMIC</span>
+          </div>
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">Learning Rate</span>
+            <span class="font-mono text-blue-400">0.15</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">One World Terrain</h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">Tile Coverage</span>
+            <span class="font-mono text-emerald-400">99.8%</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">Resolution</span>
+            <span class="font-mono text-emerald-400">0.5m / 1m / 5m</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">Elevation Accuracy</span>
+            <span class="font-mono text-emerald-400">LE90 < 1m</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">Last Update</span>
+            <span class="font-mono text-emerald-400">6h ago</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">After-Action Review</h3>
+        <div class="space-y-3 text-sm">
+          <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">EX-2024-HORN-02</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">AVAILABLE</span>
+          </div>
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">EX-2024-SAHEL-01</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-amber-500/10 text-amber-400 rounded border border-amber-500/20">GENERATING</span>
+          </div>
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">EX-2024-GULF-03</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-slate-500/10 text-slate-400 rounded border border-slate-500/20">POST-EX</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script is:inline>
+  function animateSimCounters() {
+    const exercisesEl = document.getElementById('simExercises');
+    const entitiesEl = document.getElementById('simEntities');
+    const federatesEl = document.getElementById('simFederates');
+    if (exercisesEl) exercisesEl.textContent = (3 + Math.floor(Math.random() * 2) - 1).toString();
+    if (entitiesEl) entitiesEl.textContent = (12847 + Math.floor(Math.random() * 100) - 50).toLocaleString();
+    if (federatesEl) federatesEl.textContent = (23 + Math.floor(Math.random() * 4) - 2).toString();
+  }
+  setInterval(animateSimCounters, 10000);
+
+  // Simulation map markers
+  const simMarkers = [
+    // Blue Forces (friendly)
+    { x: 520, y: 310, type: 'blue', label: 'TF-ALPHA', desc: 'Mech Inf BN', force: 'BLUE', region: 'Sahel' },
+    { x: 540, y: 320, type: 'blue', label: 'TF-BRAVO', desc: 'Armor Coy', force: 'BLUE', region: 'Sahel' },
+    { x: 480, y: 350, type: 'blue', label: 'TF-CHARLIE', desc: 'Air Assault', force: 'BLUE', region: 'Sahel' },
+
+    // Red Forces (opfor)
+    { x: 500, y: 290, type: 'red', label: 'OPFOR-1', desc: 'Motorized BDE', force: 'RED', region: 'Sahel' },
+    { x: 470, y: 360, type: 'red', label: 'OPFOR-2', desc: 'Insurgent Cell', force: 'RED', region: 'Sahel' },
+
+    // Neutral
+    { x: 460, y: 380, type: 'neutral', label: 'CIV-POP-1', desc: 'Civilian', force: 'NEUTRAL', region: 'Sahel' },
+    { x: 560, y: 280, type: 'neutral', label: 'NGO-CONVOY', desc: 'Humanitarian', force: 'NEUTRAL', region: 'Sahel' },
+
+    // Observers
+    { x: 580, y: 300, type: 'observer', label: 'OBS-AU', desc: 'AU Observer', force: 'OBSERVER', region: 'Sahel' },
+  ];
+
+  const simColors = {
+    blue: { main: '#3b82f6', glow: '#3b82f6' },
+    red: { main: '#f43f5e', glow: '#f43f5e' },
+    neutral: { main: '#22c55e', glow: '#22c55e' },
+    observer: { main: '#a855f7', glow: '#a855f7' },
+  };
+
+  const simSvg = document.getElementById('simMap');
+  const simMarkersGroup = document.getElementById('simMarkers');
+
+  if (simSvg && simMarkersGroup) {
+    simMarkers.forEach((m, i) => {
+      const color = simColors[m.type];
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+      const marker = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      marker.setAttribute('cx', m.x);
+      marker.setAttribute('cy', m.y);
+      marker.setAttribute('r', '6');
+      marker.setAttribute('fill', color.main);
+      marker.setAttribute('filter', 'url(#intelGlow)');
+      g.appendChild(marker);
+
+      // Force indicator
+      const indicator = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      indicator.setAttribute('x', m.x - 8);
+      indicator.setAttribute('y', m.y + 10);
+      indicator.setAttribute('width', '16');
+      indicator.setAttribute('height', '3');
+      indicator.setAttribute('fill', color.main);
+      indicator.setAttribute('rx', '1.5');
+      g.appendChild(indicator);
+
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('x', m.x + 10);
+      label.setAttribute('y', m.y - 8);
+      label.setAttribute('fill', color.main);
+      label.setAttribute('font-family', 'monospace');
+      label.setAttribute('font-size', '8');
+      label.setAttribute('font-weight', 'bold');
+      label.setAttribute('opacity', '0.8');
+      label.textContent = m.label;
+      g.appendChild(label);
+
+      // Track line for moving units
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const angle = Math.random() * Math.PI * 2;
+      const x2 = m.x + Math.cos(angle) * 30;
+      const y2 = m.y + Math.sin(angle) * 30;
+      path.setAttribute('d', `M${m.x},${m.y} L${x2},${y2}`);
+      path.setAttribute('stroke', color.main);
+      path.setAttribute('stroke-width', '1.5');
+      path.setAttribute('stroke-dasharray', '5,5');
+      path.setAttribute('opacity', '0.5');
+      path.setAttribute('class', 'sim-track');
+      g.appendChild(path);
+
+      simMarkersGroup.appendChild(g);
+    });
+
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes track-move {
+        0% { stroke-dashoffset: 0; }
+        100% { stroke-dashoffset: 20; }
+      }
+      .sim-track { animation: track-move 3s linear infinite; }
+    `;
+    document.head.appendChild(style);
+  }
+</script>
+</KlyntarAppLayout>

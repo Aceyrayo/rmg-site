@@ -1,0 +1,436 @@
+---
+import KlyntarAppLayout from '../../layouts/KlyntarAppLayout.astro';
+---
+
+<KlyntarAppLayout title="Project Klyntar | ISR & Targeting">
+  <div class="space-y-6">
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-blue-950/20 to-slate-950 border border-blue-500/20 p-6 md:p-8">
+      <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-500 to-transparent scan-line"></div>
+      <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs font-bold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            MOD-ISR // PERSISTENT SURVEILLANCE
+          </div>
+          <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-white">
+            ISR & <span class="text-blue-400">Targeting</span>
+          </h1>
+          <p class="text-slate-400 text-sm max-w-2xl">
+            Multi-platform management · AI target recognition · Collection planning · Rapid exploitation
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">PLATFORMS</span>
+            <span id="isrPlatforms" class="font-mono text-xl font-bold text-blue-400 tabular-nums">8</span>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">TARGETS TRACKED</span>
+            <span id="isrTargets" class="font-mono text-xl font-bold text-rose-400 tabular-nums">156</span>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">COLLECTION RATE</span>
+            <span id="isrRate" class="font-mono text-xl font-bold text-emerald-400 tabular-nums">2.4 TB/h</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 relative rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="px-2 py-1 text-[10px] font-mono bg-blue-500/10 text-blue-300 rounded border border-blue-500/20">LIVE</span>
+            <h2 class="font-bold text-white">ISR Asset Management</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="isrPlatformFilter" class="px-3 py-1.5 text-xs bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-blue-500">
+              <option value="all">All Platforms</option>
+              <option value="uas">UAS</option>
+              <option value="manned">Manned</option>
+              <option value="space">Space</option>
+            </select>
+          </div>
+        </div>
+        <div class="relative h-[500px] bg-[#030712]">
+          <svg id="isrMap" viewBox="0 0 1200 600" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+            <rect width="1200" height="600" fill="#030712" />
+            <rect width="1200" height="600" fill="url(#oceanPattern)" opacity="0.3" />
+            <defs>
+              <pattern id="oceanPattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M0,10 C5,5 15,5 20,10" stroke="#0ea5e9" stroke-width="0.5" fill="none" opacity="0.2"/>
+              </pattern>
+            </defs>
+            <g fill="#1e293b" opacity="0.5">
+              <path d="M480,280 Q520,240 580,260 Q620,280 640,320 Q650,380 600,420 Q540,440 480,400 Q420,380 400,320 Q390,290 440,270 Z" />
+              <path d="M560,120 Q620,100 680,130 Q700,180 660,200 Q600,180 560,150 Z" />
+              <path d="M660,200 Q720,180 780,220 Q760,280 700,280 Q680,240 660,220 Z" />
+              <path d="M780,100 Q850,80 920,120 Q960,180 900,220 Q840,200 780,150 Z" />
+              <path d="M100,180 Q180,140 240,180 Q220,240 160,280 Q100,260 80,200 Z" />
+              <path d="M160,300 Q200,340 180,420 Q140,440 120,380 Z" />
+            </g>
+            <g stroke="#1e293b" stroke-width="0.5" opacity="0.3">
+              <line x1="0" y1="100" x2="1200" y2="100" />
+              <line x1="0" y1="200" x2="1200" y2="200" />
+              <line x1="0" y1="300" x2="1200" y2="300" />
+              <line x1="0" y1="400" x2="1200" y2="400" />
+              <line x1="0" y1="500" x2="1200" y2="500" />
+              <line x1="200" y1="0" x2="200" y2="600" />
+              <line x1="400" y1="0" x2="400" y2="600" />
+              <line x1="600" y1="0" x2="600" y2="600" />
+              <line x1="800" y1="0" x2="800" y2="600" />
+              <line x1="1000" y1="0" x2="1000" y2="600" />
+            </g>
+            <g id="isrMarkers"></g>
+            <g id="isrFootprints" stroke="#3b82f6" stroke-width="1" stroke-dasharray="3,3" opacity="0.2" fill="none">
+              <circle cx="520" cy="310" r="120" />
+              <circle cx="470" cy="370" r="150" />
+              <circle cx="580" cy="280" r="100" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Platform Status</h3>
+          <div class="space-y-2" id="platformStatus">
+            <div class="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /></svg>
+                </div>
+                <div>
+                  <p class="font-mono text-white text-sm">MQ-9B REAPER #12</p>
+                  <p class="text-[10px] text-slate-500">Sahel Orbit • 200km radius</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">COLLECTING</span>
+            </div>
+            <div class="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0" /></svg>
+                </div>
+                <div>
+                  <p class="font-mono text-white text-sm">SAT-OPT-7</p>
+                  <p class="text-[10px] text-slate-500">EO/IR • Sahel Grid 33</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">TASKING</span>
+            </div>
+            <div class="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2 2 2 0 002 2 2 2 0 012 2v1a2 2 0 01-2 2 2 2 0 00-2 2 2 2 0 01-2 2H5a2 2 0 01-2-2v-1a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-2-2 2 2 0 01-2-2v-1a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-2-2H3" /></svg>
+                </div>
+                <div>
+                  <p class="font-mono text-white text-sm">SAT-SAR-3</p>
+                  <p class="text-[10px] text-slate-500">SAR • Gulf of Guinea</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-amber-500/10 text-amber-400 rounded border border-amber-500/20">STANDBY</span>
+            </div>
+            <div class="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-rose-500/20 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /></svg>
+                </div>
+                <div>
+                  <p class="font-mono text-white text-sm">MQ-9B REAPER #8</p>
+                  <p class="text-[10px] text-slate-500">Horn of Africa • 150km radius</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">COLLECTING</span>
+            </div>
+            <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-slate-600/20 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2 2 2 0 002 2 2 2 0 012 2v1a2 2 0 01-2 2 2 2 0 00-2 2 2 2 0 01-2 2H5a2 2 0 01-2-2v-1a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-2-2 2 2 0 01-2-2v-1a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-2-2H3" /></svg>
+                </div>
+                <div>
+                  <p class="font-mono text-white text-sm">SAT-ELINT-2</p>
+                  <p class="text-[10px] text-slate-500">ELINT • Global</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-slate-500/10 text-slate-400 rounded border border-slate-500/20">MAINTENANCE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Collection Planning</h3>
+          <div class="space-y-3" id="collectionPlan">
+            <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-emerald-400 text-sm">EXECUTING</span>
+                <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">12</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Active collection requirements</p>
+            </div>
+            <div class="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-blue-400 text-sm">QUEUED</span>
+                <span class="px-2 py-0.5 text-[10px] font-mono bg-blue-500/10 text-blue-400 rounded border border-blue-500/20">23</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Awaiting platform availability</p>
+            </div>
+            <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-amber-400 text-sm">PENDING APPROVAL</span>
+                <span class="px-2 py-0.5 text-[10px] font-mono bg-amber-500/10 text-amber-400 rounded border border-amber-500/20">5</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Requires commander authorization</p>
+            </div>
+            <div class="p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-rose-400 text-sm">DENIED</span>
+                <span class="px-2 py-0.5 text-[10px] font-mono bg-rose-500/10 text-rose-400 rounded border border-rose-500/20">2</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Airspace denial / weather</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">AI Target Recognition (ATR)</h3>
+          <div class="space-y-3">
+            <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0" /></svg>
+                </div>
+                <div>
+                  <p class="font-mono text-white text-sm">VEHICLE DETECTION</p>
+                  <p class="text-[10px] text-slate-500">Confidence: 94.7%</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+            </div>
+            <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                </div>
+                <div>
+                  <p class="font-mono text-white text-sm">VESSEL CLASSIFICATION</p>
+                  <p class="text-[10px] text-slate-500">Confidence: 91.2%</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+            </div>
+            <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                </div>
+                <div>
+                  <p class="font-mono text-white text-sm">PERSONNEL DETECTION</p>
+                  <p class="text-[10px] text-slate-500">Confidence: 87.3%</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+            </div>
+            <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                </div>
+                <div>
+                  <p class="font-mono text-white text-sm">COMMS GEOLOCATION</p>
+                  <p class="text-[10px] text-slate-500">Confidence: 89.1%</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid lg:grid-cols-4 gap-4">
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">Rapid Exploitation</h3>
+        <div class="space-y-3 text-sm">
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">IMINT Products</span>
+            <span class="font-mono text-blue-400">147/24h</span>
+          </div>
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">SIGINT Reports</span>
+            <span class="font-mono text-purple-400">89/24h</span>
+          </div>
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">MTI Tracks</span>
+            <span class="font-mono text-emerald-400">2,456</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">Dissemination</h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <span class="font-mono text-white">JWICS</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">CONNECTED</span>
+          </div>
+          <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <span class="font-mono text-white">SIPRNET</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">CONNECTED</span>
+          </div>
+          <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <span class="font-mono text-white">COALITION</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">CONNECTED</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">Sensor Health</h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">EO/IR Sensors</span>
+            <span class="font-mono text-emerald-400">8/8 OPERATIONAL</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">SAR Sensors</span>
+            <span class="font-mono text-emerald-400">3/3 OPERATIONAL</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">SIGINT Suites</span>
+            <span class="font-mono text-emerald-400">4/4 OPERATIONAL</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">Data Links</span>
+            <span class="font-mono text-emerald-400">12/12 UP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">Upcoming Passes</h3>
+        <div class="space-y-2 text-sm" id="upcomingPasses">
+          <div class="p-2 bg-slate-900/50 border border-slate-700 rounded flex items-center justify-between">
+            <span class="font-mono text-blue-400">SAT-OPT-7</span>
+            <span class="text-slate-400">T+12m • Sahel Grid 33</span>
+          </div>
+          <div class="p-2 bg-slate-900/50 border border-slate-700 rounded flex items-center justify-between">
+            <span class="font-mono text-purple-400">SAT-SAR-3</span>
+            <span class="text-slate-400">T+28m • Gulf of Guinea</span>
+          </div>
+          <div class="p-2 bg-slate-900/50 border border-slate-700 rounded flex items-center justify-between">
+            <span class="font-mono text-amber-400">SAT-ELINT-2</span>
+            <span class="text-slate-400">T+45m • Horn of Africa</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script is:inline>
+  function animateIsrCounters() {
+    const platformsEl = document.getElementById('isrPlatforms');
+    const targetsEl = document.getElementById('isrTargets');
+    const rateEl = document.getElementById('isrRate');
+    if (platformsEl) platformsEl.textContent = (8 + Math.floor(Math.random() * 2) - 1).toString();
+    if (targetsEl) targetsEl.textContent = (156 + Math.floor(Math.random() * 10) - 5).toString();
+    if (rateEl) rateEl.textContent = (2.4 + Math.random() * 0.3).toFixed(1) + ' TB/h';
+  }
+  setInterval(animateIsrCounters, 10000);
+
+  // ISR Map markers
+  const isrMarkers = [
+    // UAS Platforms
+    { x: 520, y: 310, type: 'uas', label: 'MQ-9B #12', desc: 'COLLECTING', region: 'Sahel', footprint: true },
+    { x: 580, y: 280, type: 'uas', label: 'MQ-9B #8', desc: 'COLLECTING', region: 'Horn of Africa', footprint: true },
+    { x: 490, y: 350, type: 'uas', label: 'MQ-9B #3', desc: 'STANDBY', region: 'Gulf of Guinea', footprint: false },
+
+    // Space Assets
+    { x: 500, y: 300, type: 'space', label: 'SAT-OPT-7', desc: 'TASKING', region: 'Sahel', footprint: true },
+    { x: 460, y: 380, type: 'space', label: 'SAT-SAR-3', desc: 'STANDBY', region: 'Gulf of Guinea', footprint: true },
+    { x: 540, y: 330, type: 'space', label: 'SAT-ELINT-2', desc: 'COLLECTING', region: 'Horn of Africa', footprint: false },
+
+    // Manned
+    { x: 470, y: 340, type: 'manned', label: 'RC-135V', desc: 'SIGINT', region: 'Sahel', footprint: false },
+    { x: 510, y: 360, type: 'manned', label: 'P-8A', desc: 'MARITIME', region: 'Gulf of Guinea', footprint: false },
+  ];
+
+  const isrTypeColors = {
+    uas: { main: '#3b82f6', glow: '#3b82f6' },
+    space: { main: '#a855f7', glow: '#a855f7' },
+    manned: { main: '#22c55e', glow: '#22c55e' },
+  };
+
+  const isrSvg = document.getElementById('isrMap');
+  const isrMarkersGroup = document.getElementById('isrMarkers');
+
+  if (isrSvg && isrMarkersGroup) {
+    isrMarkers.forEach((m, i) => {
+      const color = isrTypeColors[m.type];
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+      if (m.footprint) {
+        const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        ring.setAttribute('cx', m.x);
+        ring.setAttribute('cy', m.y);
+        ring.setAttribute('r', '130');
+        ring.setAttribute('fill', 'none');
+        ring.setAttribute('stroke', color.main);
+        ring.setAttribute('stroke-width', '1');
+        ring.setAttribute('stroke-dasharray', '4,4');
+        ring.setAttribute('opacity', '0.3');
+        ring.setAttribute('class', 'footprint-ring');
+        g.appendChild(ring);
+      }
+
+      const marker = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      marker.setAttribute('cx', m.x);
+      marker.setAttribute('cy', m.y);
+      marker.setAttribute('r', '7');
+      marker.setAttribute('fill', color.main);
+      marker.setAttribute('filter', 'url(#intelGlow)');
+      g.appendChild(marker);
+
+      // Direction indicator for moving platforms
+      if (m.type === 'uas') {
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const angle = Math.random() * Math.PI * 2;
+        const x2 = m.x + Math.cos(angle) * 25;
+        const y2 = m.y + Math.sin(angle) * 25;
+        path.setAttribute('d', `M${m.x},${m.y} L${x2},${y2}`);
+        path.setAttribute('stroke', color.main);
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('stroke-dasharray', '5,5');
+        path.setAttribute('opacity', '0.6');
+        path.setAttribute('class', 'track-line');
+        g.appendChild(path);
+      }
+
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('x', m.x + 10);
+      label.setAttribute('y', m.y - 10);
+      label.setAttribute('fill', color.main);
+      label.setAttribute('font-family', 'monospace');
+      label.setAttribute('font-size', '8');
+      label.setAttribute('font-weight', 'bold');
+      label.setAttribute('opacity', '0.8');
+      label.textContent = m.label;
+      g.appendChild(label);
+
+      isrMarkersGroup.appendChild(g);
+    });
+
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes footprint-pulse {
+        0% { r: 120; opacity: 0.15; }
+        50% { r: 150; opacity: 0.3; }
+        100% { r: 120; opacity: 0.15; }
+      }
+      .footprint-ring { animation: footprint-pulse 4s ease-in-out infinite; }
+      .track-line { transition: opacity 0.3s; }
+    `;
+    document.head.appendChild(style);
+  }
+</script>
+</KlyntarAppLayout>

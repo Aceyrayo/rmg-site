@@ -1,0 +1,344 @@
+---
+import KlyntarAppLayout from '../../layouts/KlyntarAppLayout.astro';
+---
+
+<KlyntarAppLayout title="Project Klyntar | Logistics & Sustainment">
+  <div class="space-y-6">
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-amber-950/20 to-slate-950 border border-amber-500/20 p-6 md:p-8">
+      <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-500 to-transparent scan-line"></div>
+      <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-bold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            MOD-LOG // AUTONOMOUS SUSTAINMENT
+          </div>
+          <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-white">
+            Logistics <span class="text-amber-400">Sustainment</span> & Readiness
+          </h1>
+          <p class="text-slate-400 text-sm max-w-2xl">
+            Predictive maintenance (CBM+) · Autonomous resupply · Equipment lifecycle · FOB sustainment · Medical logistics
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">DEPOTS</span>
+            <span id="logDepots" class="font-mono text-xl font-bold text-amber-400 tabular-nums">15</span>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">CONVOYS</span>
+            <span id="logConvoys" class="font-mono text-xl font-bold text-blue-400 tabular-nums">8</span>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">ALERTS</span>
+            <span id="logAlerts" class="font-mono text-xl font-bold text-rose-400 tabular-nums">2</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 relative rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="px-2 py-1 text-[10px] font-mono bg-amber-500/10 text-amber-300 rounded border border-amber-500/20">LIVE</span>
+            <h2 class="font-bold text-white">Global Logistics Network</h2>
+          </div>
+        </div>
+        <div class="relative h-[500px] bg-[#030712]">
+          <svg id="logisticsMap" viewBox="0 0 1200 600" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+            <rect width="1200" height="600" fill="#030712" />
+            <rect width="1200" height="600" fill="url(#oceanPattern)" opacity="0.3" />
+            <defs>
+              <pattern id="oceanPattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M0,10 C5,5 15,5 20,10" stroke="#0ea5e9" stroke-width="0.5" fill="none" opacity="0.2"/>
+              </pattern>
+            </defs>
+            <g fill="#1e293b" opacity="0.5">
+              <path d="M480,280 Q520,240 580,260 Q620,280 640,320 Q650,380 600,420 Q540,440 480,400 Q420,380 400,320 Q390,290 440,270 Z" />
+              <path d="M560,120 Q620,100 680,130 Q700,180 660,200 Q600,180 560,150 Z" />
+              <path d="M660,200 Q720,180 780,220 Q760,280 700,280 Q680,240 660,220 Z" />
+              <path d="M780,100 Q850,80 920,120 Q960,180 900,220 Q840,200 780,150 Z" />
+              <path d="M100,180 Q180,140 240,180 Q220,240 160,280 Q100,260 80,200 Z" />
+              <path d="M160,300 Q200,340 180,420 Q140,440 120,380 Z" />
+            </g>
+            <g stroke="#1e293b" stroke-width="0.5" opacity="0.3">
+              <line x1="0" y1="100" x2="1200" y2="100" />
+              <line x1="0" y1="200" x2="1200" y2="200" />
+              <line x1="0" y1="300" x2="1200" y2="300" />
+              <line x1="0" y1="400" x2="1200" y2="400" />
+              <line x1="0" y1="500" x2="1200" y2="500" />
+              <line x1="200" y1="0" x2="200" y2="600" />
+              <line x1="400" y1="0" x2="400" y2="600" />
+              <line x1="600" y1="0" x2="600" y2="600" />
+              <line x1="800" y1="0" x2="800" y2="600" />
+              <line x1="1000" y1="0" x2="1000" y2="600" />
+            </g>
+            <g id="logisticsMarkers"></g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Depot Status</h3>
+          <div class="space-y-2" id="depotStatus">
+            <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center justify-between">
+              <div><span class="font-mono text-emerald-400">FOB ALPHA</span> <span class="text-[10px] text-slate-500 ml-2">Sahel</span></div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">OPERATIONAL</span>
+            </div>
+            <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center justify-between">
+              <div><span class="font-mono text-emerald-400">FOB BRAVO</span> <span class="text-[10px] text-slate-500 ml-2">Sahel</span></div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">OPERATIONAL</span>
+            </div>
+            <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-center justify-between">
+              <div><span class="font-mono text-amber-400">PORT LIMA</span> <span class="text-[10px] text-slate-500 ml-2">Gulf of Guinea</span></div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-amber-500/10 text-amber-400 rounded border border-amber-500/20">DEGRADED</span>
+            </div>
+            <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center justify-between">
+              <div><span class="font-mono text-emerald-400">AIRFIELD MIKE</span> <span class="text-[10px] text-slate-500 ml-2">Horn of Africa</span></div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">OPERATIONAL</span>
+            </div>
+            <div class="p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg flex items-center justify-between">
+              <div><span class="font-mono text-rose-400">DEPOT ZULU</span> <span class="text-[10px] text-slate-500 ml-2">Great Lakes</span></div>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-rose-500/10 text-rose-400 rounded border border-rose-500/20">CRITICAL</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Active Convoys</h3>
+          <div class="space-y-2" id="convoyStatus">
+            <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-blue-400">CONVOY KLY-774</span>
+                <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">EN ROUTE</span>
+              </div>
+              <p class="text-[11px] text-slate-400">FOB Alpha → FOB Bravo • ETA: 4h 22m • Medical, Ammo</p>
+            </div>
+            <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-blue-400">CONVOY KLY-891</span>
+                <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">EN ROUTE</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Port Lima → Airfield Mike • ETA: 18h • Fuel, Rations</p>
+            </div>
+            <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-blue-400">CONVOY KLY-332</span>
+                <span class="px-2 py-0.5 text-[10px] font-mono bg-amber-500/10 text-amber-400 rounded border border-amber-500/20">DELAYED</span>
+              </div>
+              <p class="text-[11px] text-slate-400">FOB Charlie → Depot Zulu • IED threat • Rerouting</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Resource Levels</h3>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-sm">Fuel Reserves</span>
+              <span class="font-mono text-emerald-400">87%</span>
+            </div>
+            <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full" style="width: 87%"></div>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-sm">Ammunition</span>
+              <span class="font-mono text-emerald-400">92%</span>
+            </div>
+            <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full" style="width: 92%"></div>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-sm">Medical Supplies</span>
+              <span class="font-mono text-amber-400">64% ⚠</span>
+            </div>
+            <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-amber-500 to-amber-400 rounded-full" style="width: 64%"></div>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-sm">Spare Parts</span>
+              <span class="font-mono text-emerald-400">78%</span>
+            </div>
+            <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full" style="width: 78%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid lg:grid-cols-4 gap-4">
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">Predictive Maintenance (CBM+)</h3>
+        <div class="space-y-3 text-sm">
+          <div class="p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-rose-400">CRITICAL</span>
+              <span class="font-mono text-rose-400">3</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Assets requiring immediate maintenance</p>
+          </div>
+          <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-amber-400">DUE SOON</span>
+              <span class="font-mono text-amber-400">12</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Maintenance due within 72 hours</p>
+          </div>
+          <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-emerald-400">NOMINAL</span>
+              <span class="font-mono text-emerald-400">147</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Assets operating within parameters</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">Autonomous Resupply Planning</h3>
+        <div class="space-y-3 text-sm">
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-blue-400">PLANNED</span>
+              <span class="font-mono text-blue-400">5</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Resupply missions in planning phase</p>
+          </div>
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-emerald-400">APPROVED</span>
+              <span class="font-mono text-emerald-400">3</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Missions approved, awaiting execution</p>
+          </div>
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-rose-400">REQUIRES AUTH</span>
+              <span class="font-mono text-rose-400">2</span>
+            </div>
+            <p class="text-[11px] text-slate-400">High-risk routes requiring commander approval</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">Equipment Lifecycle</h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">Mission Ready</span>
+            <span class="font-mono text-emerald-400">89%</span>
+          </div>
+          <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-emerald-500 rounded-full" style="width: 89%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-3">
+            <span class="text-slate-400">In Maintenance</span>
+            <span class="font-mono text-amber-400">7%</span>
+          </div>
+          <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-amber-500 rounded-full" style="width: 7%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-3">
+            <span class="text-slate-400">End of Life</span>
+            <span class="font-mono text-rose-400">4%</span>
+          </div>
+          <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-rose-500 rounded-full" style="width: 4%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">Medical Logistics</h3>
+        <div class="space-y-3 text-sm">
+          <div class="p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-rose-400">CRITICAL LOW</span>
+              <span class="font-mono text-rose-400">Blood Products</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Resupply requested - Priority 1</p>
+          </div>
+          <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-amber-400">LOW</span>
+              <span class="font-mono text-amber-400">IV Fluids, Antibiotics</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Included in next convoy KLY-891</p>
+          </div>
+          <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-emerald-400">ADEQUATE</span>
+              <span class="font-mono text-emerald-400">Trauma Kits, PPE</span>
+            </div>
+            <p class="text-[11px] text-slate-400">All depots above threshold</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script is:inline>
+  // Animate counters
+  function animateLogCounters() {
+    const depotsEl = document.getElementById('logDepots');
+    const convoysEl = document.getElementById('logConvoys');
+    const alertsEl = document.getElementById('logAlerts');
+    if (depotsEl) depotsEl.textContent = (15 + Math.floor(Math.random() * 2) - 1).toString();
+    if (convoysEl) convoysEl.textContent = (8 + Math.floor(Math.random() * 3) - 1).toString();
+    if (alertsEl) alertsEl.textContent = (2 + Math.floor(Math.random() * 2)).toString();
+  }
+  setInterval(animateLogCounters, 12000);
+
+  // Simple logistics map markers
+  const logisticsMarkers = [
+    { x: 500, y: 300, type: 'depot', label: 'FOB ALPHA', status: 'OPERATIONAL', region: 'Sahel' },
+    { x: 540, y: 320, type: 'depot', label: 'FOB BRAVO', status: 'OPERATIONAL', region: 'Sahel' },
+    { x: 460, y: 380, type: 'depot', label: 'PORT LIMA', status: 'DEGRADED', region: 'Gulf of Guinea' },
+    { x: 580, y: 280, type: 'depot', label: 'AIRFIELD MIKE', status: 'OPERATIONAL', region: 'Horn of Africa' },
+    { x: 440, y: 350, type: 'depot', label: 'DEPOT ZULU', status: 'CRITICAL', region: 'Great Lakes' },
+
+    { x: 520, y: 310, type: 'convoy', label: 'KLY-774', status: 'EN ROUTE', region: 'Sahel' },
+    { x: 480, y: 370, type: 'convoy', label: 'KLY-891', status: 'EN ROUTE', region: 'Gulf of Guinea' },
+    { x: 510, y: 340, type: 'convoy', label: 'KLY-332', status: 'DELAYED', region: 'Sahel' },
+  ];
+
+  const logColors = {
+    depot: { main: '#22c55e', glow: '#22c55e' },
+    convoy: { main: '#3b82f6', glow: '#3b82f6' },
+  };
+
+  const logisticsSvg = document.getElementById('logisticsMap');
+  const logisticsMarkersGroup = document.getElementById('logisticsMarkers');
+
+  if (logisticsSvg && logisticsMarkersGroup) {
+    logisticsMarkers.forEach((m, i) => {
+      const color = logColors[m.type];
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'log-marker-group');
+
+      const marker = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      marker.setAttribute('cx', m.x);
+      marker.setAttribute('cy', m.y);
+      marker.setAttribute('r', m.type === 'depot' ? '8' : '5');
+      marker.setAttribute('fill', color.main);
+      marker.setAttribute('filter', 'url(#intelGlow)');
+      g.appendChild(marker);
+
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('x', m.x + (m.type === 'depot' ? 12 : 8));
+      label.setAttribute('y', m.y - (m.type === 'depot' ? 12 : 8));
+      label.setAttribute('fill', color.main);
+      label.setAttribute('font-family', 'monospace');
+      label.setAttribute('font-size', m.type === 'depot' ? '9' : '8');
+      label.setAttribute('font-weight', 'bold');
+      label.setAttribute('opacity', '0.8');
+      label.textContent = m.label;
+      g.appendChild(label);
+
+      logisticsMarkersGroup.appendChild(g);
+    });
+  }
+</script>
+</KlyntarAppLayout>

@@ -1,0 +1,334 @@
+---
+import KlyntarAppLayout from '../../layouts/KlyntarAppLayout.astro';
+---
+
+<KlyntarAppLayout title="Project Klyntar | Communications">
+  <div class="space-y-6">
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-rose-950/20 to-slate-950 border border-rose-500/20 p-6 md:p-8">
+      <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-rose-500 to-transparent scan-line"></div>
+      <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs font-bold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            MOD-COMMS // ENCRYPTED MESH
+          </div>
+          <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-white">
+            Tactical <span class="text-rose-400">Communications</span>
+          </h1>
+          <p class="text-slate-400 text-sm max-w-2xl">
+            E2E encrypted · Mesh networking (BT/Wi-Fi/LoRa/SATCOM) · Cross-domain guards · ATAK/BFT integration
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">MESH NODES</span>
+            <span id="commsNodes" class="font-mono text-xl font-bold text-rose-400 tabular-nums">847</span>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">THROUGHPUT</span>
+            <span id="commsThroughput" class="font-mono text-xl font-bold text-blue-400 tabular-nums">2.4 Gbps</span>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">LATENCY</span>
+            <span id="commsLatency" class="font-mono text-xl font-bold text-emerald-400 tabular-nums">12 ms</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 relative rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="px-2 py-1 text-[10px] font-mono bg-rose-500/10 text-rose-300 rounded border border-rose-500/20">LIVE</span>
+            <h2 class="font-bold text-white">Mesh Network Topology</h2>
+          </div>
+        </div>
+        <div class="relative h-[500px] bg-[#030712]">
+          <svg id="commsMap" viewBox="0 0 1200 600" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+            <rect width="1200" height="600" fill="#030712" />
+            <rect width="1200" height="600" fill="url(#oceanPattern)" opacity="0.3" />
+            <defs>
+              <pattern id="oceanPattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M0,10 C5,5 15,5 20,10" stroke="#0ea5e9" stroke-width="0.5" fill="none" opacity="0.2"/>
+              </pattern>
+            </defs>
+            <g fill="#1e293b" opacity="0.5">
+              <path d="M480,280 Q520,240 580,260 Q620,280 640,320 Q650,380 600,420 Q540,440 480,400 Q420,380 400,320 Q390,290 440,270 Z" />
+              <path d="M560,120 Q620,100 680,130 Q700,180 660,200 Q600,180 560,150 Z" />
+              <path d="M660,200 Q720,180 780,220 Q760,280 700,280 Q680,240 660,220 Z" />
+            </g>
+            <g stroke="#1e293b" stroke-width="0.5" opacity="0.3">
+              <line x1="0" y1="100" x2="1200" y2="100" />
+              <line x1="0" y1="200" x2="1200" y2="200" />
+              <line x1="0" y1="300" x2="1200" y2="300" />
+              <line x1="0" y1="400" x2="1200" y2="400" />
+              <line x1="0" y1="500" x2="1200" y2="500" />
+              <line x1="200" y1="0" x2="200" y2="600" />
+              <line x1="400" y1="0" x2="400" y2="600" />
+              <line x1="600" y1="0" x2="600" y2="600" />
+              <line x1="800" y1="0" x2="800" y2="600" />
+              <line x1="1000" y1="0" x2="1000" y2="600" />
+            </g>
+            <g id="commsMeshLinks" stroke="#f43f5e" stroke-width="0.5" opacity="0.3" fill="none"></g>
+            <g id="commsMarkers"></g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Network Health</h3>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+              <span class="text-slate-400 text-sm">Mesh Connectivity</span>
+              <span class="font-mono text-emerald-400">99.97%</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+              <span class="text-slate-400 text-sm">Encryption Integrity</span>
+              <span class="font-mono text-emerald-400">VERIFIED</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+              <span class="text-slate-400 text-sm">Key Rotation</span>
+              <span class="font-mono text-emerald-400">COMPLIANT</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+              <span class="text-slate-400 text-sm">SATCOM Links</span>
+              <span class="font-mono text-amber-400">11/12 UP</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Spectrum Management</h3>
+          <div class="space-y-3">
+            <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+              <span class="font-mono text-white">HF (3-30 MHz)</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+            </div>
+            <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+              <span class="font-mono text-white">VHF (30-300 MHz)</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+            </div>
+            <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+              <span class="font-mono text-white">UHF (300-3000 MHz)</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+            </div>
+            <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+              <span class="font-mono text-white">L-Band SATCOM</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+            </div>
+            <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+              <span class="font-mono text-white">Ka-Band SATCOM</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+            </div>
+            <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+              <span class="font-mono text-white">LoRa Mesh</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">847 NODES</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Cross-Domain Guards</h3>
+          <div class="space-y-3">
+            <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center justify-between">
+              <span class="font-mono text-white">JWICS ↔ SIPRNET</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">FLOWING</span>
+            </div>
+            <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center justify-between">
+              <span class="font-mono text-white">SIPRNET ↔ NIPRNET</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">FLOWING</span>
+            </div>
+            <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center justify-between">
+              <span class="font-mono text-white">COALITION ↔ NATO</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">FLOWING</span>
+            </div>
+            <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-center justify-between">
+              <span class="font-mono text-white">TARELINE AUTO</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-amber-500/10 text-amber-400 rounded border border-amber-500/20">3 PENDING</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid lg:grid-cols-4 gap-4">
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">Push-to-Talk Nets</h3>
+        <div class="space-y-3 text-sm">
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">CMD NET</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+          </div>
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">OPS NET</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+          </div>
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">INT NET</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+          </div>
+          <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg flex items-center justify-between">
+            <span class="font-mono text-white">LOG NET</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">ATAK / BFT Integration</h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <span class="font-mono text-white">ATAK Plugin</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">v3.4.1</span>
+          </div>
+          <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <span class="font-mono text-white">BFT Sync</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">SYNCED</span>
+          </div>
+          <div class="flex items-center justify-between p-3 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <span class="font-mono text-white">CoT Gateway</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">UP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">Situational Awareness</h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">Blue Force Tracks</span>
+            <span class="font-mono text-blue-400">247</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">Red Force Tracks</span>
+            <span class="font-mono text-rose-400">12</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">Geo-Fences</span>
+            <span class="font-mono text-amber-400">23</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">Chat Channels</span>
+            <span class="font-mono text-emerald-400">18</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+        <h3 class="font-bold text-white mb-4">Crypto Status</h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex items-center justify-between p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+            <span class="font-mono text-white">AES-256-GCM</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ACTIVE</span>
+          </div>
+          <div class="flex items-center justify-between p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+            <span class="font-mono text-white">Key Rotation</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">AUTO • 1h</span>
+          </div>
+          <div class="flex items-center justify-between p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+            <span class="font-mono text-white">Forward Secrecy</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">ENABLED</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script is:inline>
+  function animateCommsCounters() {
+    const nodesEl = document.getElementById('commsNodes');
+    const throughputEl = document.getElementById('commsThroughput');
+    const latencyEl = document.getElementById('commsLatency');
+    if (nodesEl) nodesEl.textContent = (847 + Math.floor(Math.random() * 20) - 10).toString();
+    if (throughputEl) throughputEl.textContent = (2.4 + Math.random() * 0.3 - 0.15).toFixed(1) + ' Gbps';
+    if (latencyEl) latencyEl.textContent = (12 + Math.floor(Math.random() * 6) - 3).toString() + ' ms';
+  }
+  setInterval(animateCommsCounters, 8000);
+
+  // Comms mesh network visualization
+  const commsNodes = [
+    // Major hubs
+    { x: 520, y: 310, type: 'hub', label: 'HUB-SAHEL', connections: 147, region: 'Sahel' },
+    { x: 470, y: 370, type: 'hub', label: 'HUB-GULF', connections: 98, region: 'Gulf of Guinea' },
+    { x: 580, y: 280, type: 'hub', label: 'HUB-HORN', connections: 112, region: 'Horn of Africa' },
+
+    // Forward nodes
+    { x: 500, y: 300, type: 'node', label: 'FWD-ALPHA', connections: 23, region: 'Sahel' },
+    { x: 540, y: 320, type: 'node', label: 'FWD-BRAVO', connections: 31, region: 'Sahel' },
+    { x: 460, y: 380, type: 'node', label: 'FWD-CHARLIE', connections: 18, region: 'Gulf of Guinea' },
+    { x: 560, y: 290, type: 'node', label: 'FWD-DELTA', connections: 27, region: 'Horn of Africa' },
+    { x: 480, y: 340, type: 'node', label: 'FWD-ECHO', connections: 15, region: 'Sahel' },
+    { x: 530, y: 330, type: 'node', label: 'FWD-FOXTROT', connections: 22, region: 'Sahel' },
+
+    // SATCOM gateways
+    { x: 450, y: 200, type: 'satcom', label: 'SAT-GW-1', connections: 45, region: 'Europe' },
+    { x: 600, y: 180, type: 'satcom', label: 'SAT-GW-2', connections: 38, region: 'ME' },
+  ];
+
+  const commsSvg = document.getElementById('commsMap');
+  const commsMarkersGroup = document.getElementById('commsMarkers');
+  const commsLinksGroup = document.getElementById('commsMeshLinks');
+
+  if (commsSvg && commsMarkersGroup && commsLinksGroup) {
+    // Draw mesh links first
+    const hubs = commsNodes.filter(n => n.type === 'hub');
+    hubs.forEach(hub => {
+      commsNodes.filter(n => n.type === 'node' || n.type === 'satcom').forEach(node => {
+        const link = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        link.setAttribute('x1', hub.x);
+        link.setAttribute('y1', hub.y);
+        link.setAttribute('x2', node.x);
+        link.setAttribute('y2', node.y);
+        link.setAttribute('stroke', '#f43f5e');
+        link.setAttribute('stroke-width', '0.5');
+        link.setAttribute('opacity', '0.2');
+        link.setAttribute('stroke-dasharray', '3,3');
+        commsLinksGroup.appendChild(link);
+      });
+    });
+
+    // Draw nodes
+    commsNodes.forEach((m, i) => {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+      const color = m.type === 'hub' ? '#f43f5e' : m.type === 'satcom' ? '#a855f7' : '#3b82f6';
+
+      // Pulse ring for hubs
+      if (m.type === 'hub') {
+        const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        ring.setAttribute('cx', m.x);
+        ring.setAttribute('cy', m.y);
+        ring.setAttribute('r', '16');
+        ring.setAttribute('fill', 'none');
+        ring.setAttribute('stroke', color);
+        ring.setAttribute('stroke-width', '1.5');
+        ring.setAttribute('class', 'pulse-ring');
+        g.appendChild(ring);
+      }
+
+      const marker = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      marker.setAttribute('cx', m.x);
+      marker.setAttribute('cy', m.y);
+      marker.setAttribute('r', m.type === 'hub' ? '8' : m.type === 'satcom' ? '6' : '5');
+      marker.setAttribute('fill', color);
+      marker.setAttribute('filter', 'url(#intelGlow)');
+      g.appendChild(marker);
+
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('x', m.x + (m.type === 'hub' ? 12 : 8));
+      label.setAttribute('y', m.y - (m.type === 'hub' ? 12 : 8));
+      label.setAttribute('fill', color);
+      label.setAttribute('font-family', 'monospace');
+      label.setAttribute('font-size', m.type === 'hub' ? '9' : '7');
+      label.setAttribute('font-weight', 'bold');
+      label.setAttribute('opacity', '0.8');
+      label.textContent = m.label;
+      g.appendChild(label);
+
+      commsMarkersGroup.appendChild(g);
+    });
+  }
+</script>
+</KlyntarAppLayout>

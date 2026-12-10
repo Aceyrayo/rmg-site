@@ -1,0 +1,508 @@
+---
+import KlyntarAppLayout from '../../layouts/KlyntarAppLayout.astro';
+---
+
+<KlyntarAppLayout title="Project Klyntar | Intelligence Fusion">
+  <div class="space-y-6">
+    <!-- MODULE HEADER -->
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-purple-950/20 to-slate-950 border border-purple-500/20 p-6 md:p-8">
+      <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-purple-500 to-transparent scan-line"></div>
+
+      <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-bold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            MOD-INTEL // MULTI-INT FUSION
+          </div>
+          <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-white">
+            Intelligence <span class="text-purple-400">Fusion</span> & Analytics
+          </h1>
+          <p class="text-slate-400 text-sm max-w-2xl">
+            Multi-source intelligence fusion: OSINT · HUMINT · SIGINT · GEOINT · CYBINT · MASINT
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">SOURCES</span>
+            <span id="intelSources" class="font-mono text-xl font-bold text-purple-400 tabular-nums">127</span>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">ENTITIES</span>
+            <span id="intelEntities" class="font-mono text-xl font-bold text-blue-400 tabular-nums">84,921</span>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">BRIEFINGS/24h</span>
+            <span id="intelBriefings" class="font-mono text-xl font-bold text-amber-400 tabular-nums">47</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE INTEL MAP & FEEDS -->
+    <section class="grid lg:grid-cols-3 gap-6">
+      <!-- Live Intel Map -->
+      <div class="lg:col-span-2 relative rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="px-2 py-1 text-[10px] font-mono bg-purple-500/10 text-purple-300 rounded border border-purple-500/20">LIVE</span>
+            <h2 class="font-bold text-white">Global Intelligence Picture</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="intelMapLayer" class="px-3 py-1.5 text-xs bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-purple-500">
+              <option value="fusion">Fusion View</option>
+              <option value="osint">OSINT</option>
+              <option value="sigint">SIGINT</option>
+              <option value="geoint">GEOINT</option>
+              <option value="cybint">CYBINT</option>
+              <option value="humint">HUMINT</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="relative h-[500px] bg-[#030712]">
+          <svg id="intelMap" viewBox="0 0 1200 600" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <filter id="intelGlow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <!-- Ocean -->
+            <rect width="1200" height="600" fill="#030712" />
+            <rect width="1200" height="600" fill="url(#oceanPattern)" opacity="0.3" />
+            <defs>
+              <pattern id="oceanPattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M0,10 C5,5 15,5 20,10" stroke="#0ea5e9" stroke-width="0.5" fill="none" opacity="0.2"/>
+              </pattern>
+            </defs>
+
+            <!-- Continents -->
+            <g fill="#1e293b" opacity="0.5">
+              <path d="M480,280 Q520,240 580,260 Q620,280 640,320 Q650,380 600,420 Q540,440 480,400 Q420,380 400,320 Q390,290 440,270 Z" />
+              <path d="M560,120 Q620,100 680,130 Q700,180 660,200 Q600,180 560,150 Z" />
+              <path d="M660,200 Q720,180 780,220 Q760,280 700,280 Q680,240 660,220 Z" />
+              <path d="M780,100 Q850,80 920,120 Q960,180 900,220 Q840,200 780,150 Z" />
+              <path d="M100,180 Q180,140 240,180 Q220,240 160,280 Q100,260 80,200 Z" />
+              <path d="M160,300 Q200,340 180,420 Q140,440 120,380 Z" />
+            </g>
+
+            <!-- Grid -->
+            <g stroke="#1e293b" stroke-width="0.5" opacity="0.3">
+              <line x1="0" y1="100" x2="1200" y2="100" />
+              <line x1="0" y1="200" x2="1200" y2="200" />
+              <line x1="0" y1="300" x2="1200" y2="300" />
+              <line x1="0" y1="400" x2="1200" y2="400" />
+              <line x1="0" y1="500" x2="1200" y2="500" />
+              <line x1="200" y1="0" x2="200" y2="600" />
+              <line x1="400" y1="0" x2="400" y2="600" />
+              <line x1="600" y1="0" x2="600" y2="600" />
+              <line x1="800" y1="0" x2="800" y2="600" />
+              <line x1="1000" y1="0" x2="1000" y2="600" />
+            </g>
+
+            <!-- Intel markers -->
+            <g id="intelMarkers"></g>
+          </svg>
+
+          <div class="absolute bottom-4 left-4 right-4 flex flex-wrap justify-center gap-4 px-4 pb-4">
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <div class="w-3 h-3 rounded-full bg-purple-500 animate-pulse"></div>
+              <span>SIGINT Collectors</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+              <span>GEOINT Satellites</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <div class="w-3 h-3 rounded-full bg-amber-500"></div>
+              <span>OSINT Sources</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <div class="w-3 h-3 rounded-full bg-rose-500"></div>
+              <span>HUMINT Assets</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+              <span>CYBINT Sensors</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Intelligence Feeds Panel -->
+      <div class="space-y-4">
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-white">Live Collection Feeds</h3>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-purple-500/10 text-purple-300 rounded border border-purple-500/20">ACTIVE</span>
+          </div>
+          <div id="collectionFeeds" class="space-y-3 max-h-[300px] overflow-y-auto">
+            <!-- Feeds inserted by JS -->
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Entity Resolution Queue</h3>
+          <div class="space-y-2">
+            <div class="p-3 bg-purple-500/10 border border-purple-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-mono text-purple-400">PENDING</span>
+                <span class="text-xs font-bold text-amber-400">23</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Entities awaiting analyst adjudication</p>
+            </div>
+            <div class="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-mono text-blue-400">AUTO-MERGED</span>
+                <span class="text-xs font-bold text-emerald-400">1,247</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Last 24 hours - 99.2% confidence</p>
+            </div>
+            <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-mono text-emerald-400">NEW ENTITIES</span>
+                <span class="text-xs font-bold text-emerald-400">847</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Created from multi-source correlation</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Predictive Analytics</h3>
+          <div class="space-y-3">
+            <div class="p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-mono text-rose-400">HIGH CONFIDENCE</span>
+                <span class="text-xs font-bold text-rose-400">3</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Insurgent movement forecast - Sahel</p>
+            </div>
+            <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-mono text-amber-400">MEDIUM CONFIDENCE</span>
+                <span class="text-xs font-bold text-amber-400">7</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Smuggling route prediction - Gulf of Guinea</p>
+            </div>
+            <div class="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-mono text-blue-400">MONITORING</span>
+                <span class="text-xs font-bold text-blue-400">12</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Cyber campaign attribution tracking</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BRIEFING GENERATOR & SOURCE STATUS -->
+    <section class="grid lg:grid-cols-2 gap-6">
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-6">
+        <h3 class="font-bold text-white mb-4 flex items-center gap-2">
+          <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+          Automated Briefing Generator
+        </h3>
+        <p class="text-slate-400 text-sm mb-6">Generate classified intelligence products from fused multi-INT sources</p>
+
+        <div class="space-y-4">
+          <div class="p-4 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-purple-400 text-sm">INTSUM-DAILY</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">READY</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Daily intelligence summary - all theaters</p>
+            <div class="flex gap-2 mt-3">
+              <button class="px-4 py-2 text-sm font-mono bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors">Generate</button>
+              <button class="px-4 py-2 text-sm font-mono bg-slate-800 border border-slate-700 text-slate-300 rounded-lg hover:border-purple-500 transition-colors">Review</button>
+            </div>
+          </div>
+
+          <div class="p-4 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-purple-400 text-sm">SPOTREP-URGENT</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-rose-500/10 text-rose-400 rounded border border-rose-500/20">PENDING</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Urgent threat alert - Unidentified UAS Sahel</p>
+            <div class="flex gap-2 mt-3">
+              <button class="px-4 py-2 text-sm font-mono bg-rose-600 hover:bg-rose-700 text-white rounded-lg transition-colors">Generate</button>
+            </div>
+          </div>
+
+          <div class="p-4 bg-slate-900/50 border border-slate-700 rounded-lg">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-purple-400 text-sm">THREAT-ASSESS</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-amber-500/10 text-amber-400 rounded border border-amber-500/20">DRAFT</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Weekly threat assessment - Gulf of Guinea</p>
+            <div class="flex gap-2 mt-3">
+              <button class="px-4 py-2 text-sm font-mono bg-slate-800 border border-slate-700 text-slate-300 rounded-lg hover:border-purple-500 transition-colors">Continue Draft</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-6">
+        <h3 class="font-bold text-white mb-4 flex items-center gap-2">
+          <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+          Collection Source Status
+        </h3>
+        <div class="space-y-3" id="sourceStatus">
+          <!-- Sources inserted by JS -->
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script is:inline>
+  // Intelligence map markers
+  const intelMarkers = [
+    // SIGINT (purple)
+    { x: 520, y: 310, type: 'sigint', label: 'SIGINT-ALPHA', desc: 'COMINT/ELINT Collector', region: 'Sahel', confidence: 94 },
+    { x: 470, y: 350, type: 'sigint', label: 'SIGINT-BRAVO', desc: 'Satellite Intercept', region: 'Gulf of Guinea', confidence: 87 },
+    { x: 580, y: 280, type: 'sigint', label: 'SIGINT-CHARLIE', desc: 'Ground Station', region: 'Horn of Africa', confidence: 91 },
+
+    // GEOINT (blue)
+    { x: 500, y: 300, type: 'geoint', label: 'SAT-OPT-7', desc: 'EO/IR Satellite', region: 'Sahel', confidence: 96 },
+    { x: 460, y: 380, type: 'geoint', label: 'SAT-SAR-3', desc: 'SAR Satellite', region: 'Gulf of Guinea', confidence: 93 },
+    { x: 540, y: 330, type: 'geoint', label: 'UAS-MQ9-12', desc: 'MQ-9B Reaper', region: 'Horn of Africa', confidence: 89 },
+
+    // OSINT (amber)
+    { x: 510, y: 320, type: 'osint', label: 'OSINT-NODE-44', desc: 'Open Source Monitor', region: 'Sahel', confidence: 82 },
+    { x: 480, y: 370, type: 'osint', label: 'OSINT-NODE-12', desc: 'Social Media Intel', region: 'Gulf of Guinea', confidence: 78 },
+    { x: 560, y: 290, type: 'osint', label: 'OSINT-NODE-88', desc: 'Dark Web Monitor', region: 'Horn of Africa', confidence: 85 },
+
+    // HUMINT (rose)
+    { x: 490, y: 340, type: 'humint', label: 'HUMINT-ASSET-7', desc: 'Field Operator', region: 'Sahel', confidence: 76 },
+    { x: 450, y: 360, type: 'humint', label: 'HUMINT-ASSET-3', desc: 'Local Partner', region: 'Gulf of Guinea', confidence: 71 },
+
+    // CYBINT (emerald)
+    { x: 530, y: 310, type: 'cybint', label: 'CYBINT-SENSOR-1', desc: 'Network Sensor', region: 'Sahel', confidence: 95 },
+    { x: 570, y: 340, type: 'cybint', label: 'CYBINT-SENSOR-2', desc: 'Honeypot Cluster', region: 'Gulf of Guinea', confidence: 92 },
+  ];
+
+  const intelColors = {
+    sigint: { main: '#a855f7', glow: '#a855f7', label: 'SIGINT' },
+    geoint: { main: '#3b82f6', glow: '#3b82f6', label: 'GEOINT' },
+    osint: { main: '#f59e0b', glow: '#f59e0b', label: 'OSINT' },
+    humint: { main: '#f43f5e', glow: '#f43f5e', label: 'HUMINT' },
+    cybint: { main: '#22c55e', glow: '#22c55e', label: 'CYBINT' },
+  };
+
+  const intelSvg = document.getElementById('intelMap');
+  const intelMarkersGroup = document.getElementById('intelMarkers');
+
+  if (intelSvg && intelMarkersGroup) {
+    intelMarkers.forEach((m, i) => {
+      const color = intelColors[m.type];
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'intel-marker-group');
+      g.style.cursor = 'pointer';
+
+      const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      ring.setAttribute('cx', m.x);
+      ring.setAttribute('cy', m.y);
+      ring.setAttribute('r', '14');
+      ring.setAttribute('fill', 'none');
+      ring.setAttribute('stroke', color.main);
+      ring.setAttribute('stroke-width', '1.5');
+      ring.setAttribute('stroke-dasharray', '4,4');
+      ring.setAttribute('class', 'intel-ring');
+      g.appendChild(ring);
+
+      const marker = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      marker.setAttribute('cx', m.x);
+      marker.setAttribute('cy', m.y);
+      marker.setAttribute('r', '7');
+      marker.setAttribute('fill', color.main);
+      marker.setAttribute('filter', 'url(#intelGlow)');
+      marker.setAttribute('class', 'intel-marker-dot');
+      g.appendChild(marker);
+
+      // Label
+      const labelBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      labelBg.setAttribute('x', m.x + 14);
+      labelBg.setAttribute('y', m.y - 24);
+      labelBg.setAttribute('width', '160');
+      labelBg.setAttribute('height', '44');
+      labelBg.setAttribute('rx', '4');
+      labelBg.setAttribute('fill', '#050b18');
+      labelBg.setAttribute('stroke', color.main);
+      labelBg.setAttribute('stroke-width', '1');
+      labelBg.setAttribute('opacity', '0');
+      labelBg.setAttribute('class', 'intel-label-bg');
+      g.appendChild(labelBg);
+
+      const label1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label1.setAttribute('x', m.x + 18);
+      label1.setAttribute('y', m.y - 14);
+      label1.setAttribute('fill', color.main);
+      label1.setAttribute('font-family', 'monospace');
+      label1.setAttribute('font-size', '9');
+      label1.setAttribute('font-weight', 'bold');
+      label1.setAttribute('opacity', '0');
+      label1.setAttribute('class', 'intel-label-text');
+      label1.textContent = m.label;
+      g.appendChild(label1);
+
+      const label2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label2.setAttribute('x', m.x + 18);
+      label2.setAttribute('y', m.y - 3);
+      label2.setAttribute('fill', '#94a3b8');
+      label2.setAttribute('font-family', 'monospace');
+      label2.setAttribute('font-size', '8');
+      label2.setAttribute('opacity', '0');
+      label2.setAttribute('class', 'intel-label-text');
+      label2.textContent = `${m.desc} • ${m.region}`;
+      g.appendChild(label2);
+
+      const label3 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label3.setAttribute('x', m.x + 18);
+      label3.setAttribute('y', m.y + 8);
+      label3.setAttribute('fill', color.main);
+      label3.setAttribute('font-family', 'monospace');
+      label3.setAttribute('font-size', '8');
+      label3.setAttribute('font-weight', 'bold');
+      label3.setAttribute('opacity', '0');
+      label3.setAttribute('class', 'intel-label-text');
+      label3.textContent = `CONFIDENCE: ${m.confidence}%`;
+      g.appendChild(label3);
+
+      g.addEventListener('mouseenter', () => {
+        labelBg.setAttribute('opacity', '1');
+        label1.setAttribute('opacity', '1');
+        label2.setAttribute('opacity', '1');
+        label3.setAttribute('opacity', '1');
+        marker.setAttribute('r', '9');
+        ring.setAttribute('r', '16');
+      });
+      g.addEventListener('mouseleave', () => {
+        labelBg.setAttribute('opacity', '0');
+        label1.setAttribute('opacity', '0');
+        label2.setAttribute('opacity', '0');
+        label3.setAttribute('opacity', '0');
+        marker.setAttribute('r', '7');
+        ring.setAttribute('r', '14');
+      });
+
+      intelMarkersGroup.appendChild(g);
+    });
+
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes intel-ring-spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      .intel-ring { animation: intel-ring-spin 20s linear infinite; }
+      .intel-marker-dot { transition: r 0.2s ease; }
+      .intel-label-bg, .intel-label-text { transition: opacity 0.2s ease; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  // Collection feeds simulation
+  const feeds = [
+    { source: 'SIGINT-ALPHA', type: 'SIGINT', status: 'COLLECTING', data: '1.2 GB/h', location: 'Sahel Grid 44' },
+    { source: 'SAT-OPT-7', type: 'GEOINT', status: 'TASKING', data: '4.7 GB/h', location: 'Sahel Grid 33' },
+    { source: 'OSINT-NODE-44', type: 'OSINT', status: 'MONITORING', data: '847 posts/h', location: 'Global' },
+    { source: 'HUMINT-ASSET-7', type: 'HUMINT', status: 'REPORTING', data: '3 reports', location: 'Sahel Grid 44' },
+    { source: 'CYBINT-SENSOR-1', type: 'CYBINT', status: 'ANALYZING', data: '234 events/h', location: 'Sahel Grid 44' },
+    { source: 'SIGINT-BRAVO', type: 'SIGINT', status: 'COLLECTING', data: '892 MB/h', location: 'Gulf of Guinea' },
+    { source: 'SAT-SAR-3', type: 'GEOINT', status: 'STANDBY', data: '—', location: 'Gulf of Guinea' },
+    { source: 'OSINT-NODE-12', type: 'OSINT', status: 'MONITORING', data: '1.2k posts/h', location: 'Global' },
+    { source: 'HUMINT-ASSET-3', type: 'HUMINT', status: 'DORMANT', data: '—', location: 'Gulf of Guinea' },
+    { source: 'CYBINT-SENSOR-2', type: 'CYBINT', status: 'COLLECTING', data: '1.1k events/h', location: 'Gulf of Guinea' },
+  ];
+
+  const feedColors = {
+    SIGINT: 'purple',
+    GEOINT: 'blue',
+    OSINT: 'amber',
+    HUMINT: 'rose',
+    CYBINT: 'emerald',
+  };
+
+  const statusColors = {
+    COLLECTING: 'emerald',
+    TASKING: 'blue',
+    MONITORING: 'emerald',
+    REPORTING: 'amber',
+    ANALYZING: 'purple',
+    STANDBY: 'slate',
+    DORMANT: 'slate',
+  };
+
+  const feedsContainer = document.getElementById('collectionFeeds');
+  if (feedsContainer) {
+    feedsContainer.innerHTML = feeds.map(f => `
+      <div class="p-3 bg-slate-900/50 border border-slate-700 rounded-lg hover:border-${feedColors[f.type]}-500/50 transition-colors">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono text-${feedColors[f.type]}-400 text-sm">${f.source}</span>
+          <span class="px-2 py-0.5 text-[10px] font-mono bg-${feedColors[f.type]}-500/10 text-${feedColors[f.type]}-400 rounded border border-${feedColors[f.type]}-500/20">${f.type}</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="px-2 py-0.5 text-[10px] font-mono bg-${statusColors[f.status]}-500/10 text-${statusColors[f.status]}-400 rounded border border-${statusColors[f.status]}-500/20">${f.status}</span>
+          <span class="font-mono tabular-nums text-${feedColors[f.type]}-400">${f.data}</span>
+        </div>
+        <p class="text-[10px] text-slate-500 mt-1">${f.location}</p>
+      </div>
+    `).join('');
+  }
+
+  // Source status
+  const sources = [
+    { name: 'SIGINT Collector Network', type: 'SIGINT', status: 'OPERATIONAL', uptime: '99.97%', lastContact: '12s ago', health: 100 },
+    { name: 'GEOINT Satellite Constellation', type: 'GEOINT', status: 'OPERATIONAL', uptime: '99.99%', lastContact: '3s ago', health: 100 },
+    { name: 'OSINT Global Monitor', type: 'OSINT', status: 'OPERATIONAL', uptime: '99.95%', lastContact: '5s ago', health: 98 },
+    { name: 'HUMINT Field Network', type: 'HUMINT', status: 'DEGRADED', uptime: '94.2%', lastContact: '4h ago', health: 72 },
+    { name: 'CYBINT Sensor Grid', type: 'CYBINT', status: 'OPERATIONAL', uptime: '99.98%', lastContact: '8s ago', health: 100 },
+    { name: 'MASINT Acoustic Array', type: 'MASINT', status: 'MAINTENANCE', uptime: '87.3%', lastContact: '2d ago', health: 45 },
+  ];
+
+  const sourceContainer = document.getElementById('sourceStatus');
+  if (sourceContainer) {
+    sourceContainer.innerHTML = sources.map(s => `
+      <div class="p-4 bg-slate-900/50 border border-slate-700 rounded-lg">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <p class="font-mono text-white text-sm">${s.name}</p>
+            <p class="text-[10px] text-slate-500">${s.type} Collection</p>
+          </div>
+          <span class="px-2 py-1 text-[10px] font-mono bg-${s.health > 90 ? 'emerald' : s.health > 70 ? 'amber' : 'rose'}-500/10 text-${s.health > 90 ? 'emerald' : s.health > 70 ? 'amber' : 'rose'}-400 rounded border border-${s.health > 90 ? 'emerald' : s.health > 70 ? 'amber' : 'rose'}-500/20">${s.status}</span>
+        </div>
+        <div class="flex items-center gap-6 text-[11px]">
+          <div class="flex items-center gap-2">
+            <span class="text-slate-500">UPTIME</span>
+            <span class="font-mono tabular-nums text-${s.health > 90 ? 'emerald' : s.health > 70 ? 'amber' : 'rose'}-400">${s.uptime}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-500">LAST</span>
+            <span class="font-mono tabular-nums text-slate-400">${s.lastContact}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-500">HEALTH</span>
+            <div class="w-24 h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-${s.health > 90 ? 'emerald' : s.health > 70 ? 'amber' : 'rose'}-500 rounded-full transition-all" style="width: ${s.health}%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Animate counters
+  function animateIntelCounters() {
+    const sourcesEl = document.getElementById('intelSources');
+    const entitiesEl = document.getElementById('intelEntities');
+    const briefingsEl = document.getElementById('intelBriefings');
+    if (sourcesEl) sourcesEl.textContent = (127 + Math.floor(Math.random() * 3)).toString();
+    if (entitiesEl) entitiesEl.textContent = (84921 + Math.floor(Math.random() * 100)).toLocaleString();
+    if (briefingsEl) briefingsEl.textContent = (47 + Math.floor(Math.random() * 5)).toString();
+  }
+  setInterval(animateIntelCounters, 10000);
+</script>
+</KlyntarAppLayout>

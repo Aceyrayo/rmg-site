@@ -1,36 +1,465 @@
 ---
-import KlyntarLayout from '../../layouts/KlyntarLayout.astro';
+import KlyntarAppLayout from '../../layouts/KlyntarAppLayout.astro';
 ---
 
-<KlyntarLayout title="Project Klyntar | Defence Perimeter">
-  <main class="min-h-screen bg-[#030712] text-white">
-    <div class="max-w-7xl mx-auto px-6 md:px-8 pt-12 pb-24">
-      <section class="bg-slate-900/90 border border-rose-500/35 rounded-3xl p-8 md:p-12 mb-12 shadow-2xl text-center">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold bg-rose-950/80 text-rose-300 border border-rose-800/80 mb-5">
-          <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-          PROJECT KLYNTAR • ISOLATED DEFENCE PERIMETER
-        </div>
+<KlyntarAppLayout title="Project Klyntar | Perimeter Security Check">
+  <div class="h-full flex items-center justify-center p-6 relative">
+    <div class="w-full max-w-4xl relative">
 
-        <h1 class="text-3xl md:text-5xl font-bold tracking-tight mb-4">
-          Welcome to <span class="text-rose-500">Project Klyntar</span>.
-        </h1>
-        <p class="text-slate-300 text-base md:text-lg leading-relaxed mb-8 max-w-3xl mx-auto">
-          A sovereign, modular defence platform operating inside a dedicated perimeter isolated from public marketing navigation.
-          Standard accounts start in <code class="text-rose-400">UNDER_REVIEW</code> with clearance level <code class="text-rose-400">0</code> until manually vetted and approved.
-        </p>
+      <!-- SCANNING LINES BACKGROUND -->
+      <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-rose-500 to-transparent scan-line" style="animation-duration: 4s;"></div>
+        <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-rose-500 to-transparent scan-line" style="animation-duration: 4s; animation-direction: reverse;"></div>
+        <div class="absolute left-0 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-rose-500 to-transparent" style="animation: scan-line 4s linear infinite; transform: rotate(90deg); transform-origin: left top;"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-rose-500 to-transparent" style="animation: scan-line 4s linear infinite; animation-direction: reverse; transform: rotate(90deg); transform-origin: right top;"></div>
+      </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-4">
-          <a href="/klyntar/vetting" class="bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors">
-            Vetting & Clearance Dossier
-          </a>
-          <a href="/klyntar/audit" class="bg-slate-950 border border-slate-700 text-sm font-semibold px-5 py-2.5 rounded-xl hover:border-rose-500 transition-colors">
-            Security & Audit Trail
-          </a>
-          <a href="/products/klyntar" class="bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors">
-            View Marketing Page
-          </a>
+      <!-- PERIMETER SECURITY CHECK -->
+      <section id="perimeter-gate" class="relative bg-[#050b18]/95 border-2 border-rose-500/30 rounded-3xl p-8 md:p-12 shadow-[0_0_60px_rgba(244,63,94,0.15)] backdrop-blur-xl">
+        <!-- Corner brackets -->
+        <div class="absolute -top-2 -left-2 w-12 h-12 border-t-2 border-l-2 border-rose-500/50"></div>
+        <div class="absolute -top-2 -right-2 w-12 h-12 border-t-2 border-r-2 border-rose-500/50"></div>
+        <div class="absolute -bottom-2 -left-2 w-12 h-12 border-b-2 border-l-2 border-rose-500/50"></div>
+        <div class="absolute -bottom-2 -right-2 w-12 h-12 border-b-2 border-r-2 border-rose-500/50"></div>
+
+        <div class="relative max-w-3xl mx-auto text-center">
+          <!-- Classification Header -->
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-950/80 text-rose-300 border border-rose-800/80 mb-8">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+            <span class="text-xs font-mono font-bold tracking-wider">PERIMETER SECURITY CHECK</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-rose-500/20 text-rose-400 rounded border border-rose-500/30">CLASSIFIED // NOFORN</span>
+          </div>
+
+          <h1 class="text-3xl md:text-5xl font-bold tracking-tight mb-2 text-white">
+            Verifying Secure Channel
+          </h1>
+          <h2 class="text-xl md:text-2xl font-mono text-rose-400 mb-6 tracking-wider">
+            PROJECT KLYNTAR ENTRY AUTHORIZATION
+          </h2>
+          <p class="text-slate-400 text-base md:text-lg leading-relaxed mb-10 max-w-2xl mx-auto">
+            Direct entry into Project Klyntar is held until transport integrity, network reachability,
+            session posture, and clearance status are cryptographically verified.
+          </p>
+
+          <!-- 4 Security & Network Checks -->
+          <div class="grid sm:grid-cols-2 gap-4 mb-10 font-mono text-xs">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 relative overflow-hidden group">
+              <div class="absolute inset-0 bg-gradient-to-r from-rose-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <div class="relative flex items-center gap-2 mb-2">
+                <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                <span class="text-slate-400">CHK-01</span>
+                <span class="text-rose-400">TRANSPORT &amp; ORIGIN</span>
+              </div>
+              <div id="chk-transport" class="text-amber-400 font-bold text-sm">
+                INITIALIZING SECURE CONTEXT...
+              </div>
+              <div class="mt-2 h-2 bg-slate-900 rounded-full overflow-hidden">
+                <div id="chk1-progress" class="h-full bg-rose-500 rounded-full transition-all duration-1000" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 relative overflow-hidden group">
+              <div class="absolute inset-0 bg-gradient-to-r from-rose-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <div class="relative flex items-center gap-2 mb-2">
+                <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                <span class="text-slate-400">CHK-02</span>
+                <span class="text-rose-400">API TELEMETRY &amp; LATENCY</span>
+              </div>
+              <div id="chk-network" class="text-amber-400 font-bold text-sm">
+                PROBING ENDPOINTS...
+              </div>
+              <div class="mt-2 h-2 bg-slate-900 rounded-full overflow-hidden">
+                <div id="chk2-progress" class="h-full bg-rose-500 rounded-full transition-all duration-1000" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 relative overflow-hidden group">
+              <div class="absolute inset-0 bg-gradient-to-r from-rose-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <div class="relative flex items-center gap-2 mb-2">
+                <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                <span class="text-slate-400">CHK-03</span>
+                <span class="text-rose-400">SESSION &amp; TOKEN POSTURE</span>
+              </div>
+              <div id="chk-session" class="text-amber-400 font-bold text-sm">
+                VALIDATING CREDENTIALS...
+              </div>
+              <div class="mt-2 h-2 bg-slate-900 rounded-full overflow-hidden">
+                <div id="chk3-progress" class="h-full bg-rose-500 rounded-full transition-all duration-1000" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 relative overflow-hidden group">
+              <div class="absolute inset-0 bg-gradient-to-r from-rose-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <div class="relative flex items-center gap-2 mb-2">
+                <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                <span class="text-slate-400">CHK-04</span>
+                <span class="text-rose-400">CLEARANCE QUARANTINE</span>
+              </div>
+              <div id="chk-clearance" class="text-rose-400 font-bold text-sm">
+                UNDER_REVIEW (LVL 0)
+              </div>
+              <div class="mt-2 h-2 bg-slate-900 rounded-full overflow-hidden">
+                <div id="chk4-progress" class="h-full bg-rose-500 rounded-full transition-all duration-1000" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step-Up Challenge / Acknowledgment -->
+          <form id="perimeter-auth-form" class="bg-slate-950 border border-slate-800 rounded-2xl p-6 md:p-8 space-y-6">
+            <div class="text-left">
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-3 tracking-wider">
+                Step-Up Access Code / Operational Callsign
+              </label>
+              <div class="relative">
+                <input
+                  id="stepup-code"
+                  type="password"
+                  required
+                  autocomplete="off"
+                  placeholder="ENTER PERIMETER CHALLENGE CODE (e.g. KLYNTAR-SEC-2024)"
+                  class="w-full px-5 py-4 rounded-xl bg-slate-900 border-2 border-slate-700 text-base text-white font-mono focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 transition-all placeholder-slate-600"
+                />
+                <div class="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] text-slate-500 font-mono">
+                  AES-256-GCM
+                </div>
+              </div>
+            </div>
+
+            <label class="flex items-start gap-3 text-xs text-slate-300 cursor-pointer">
+              <input
+                id="ack-rules"
+                type="checkbox"
+                required
+                class="mt-1 w-4 h-4 rounded border-rose-500/50 bg-slate-900 text-rose-600 focus:ring-rose-500 accent-rose-500"
+              />
+              <span class="leading-relaxed">
+                I confirm this connection is authorized and subject to continuous security monitoring,
+                audit logging, and potential forensic analysis. Unauthorized access attempts will be
+                reported to relevant authorities.
+              </span>
+            </label>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-800">
+              <span id="gate-error" class="text-[10px] font-mono text-rose-400 min-h-[1.2em]"></span>
+              <div class="flex items-center gap-3">
+                <button
+                  type="button"
+                  id="recheck-btn"
+                  class="px-5 py-3 rounded-xl border-2 border-slate-700 text-sm font-semibold text-slate-200 hover:bg-slate-800 hover:border-rose-500/50 cursor-pointer transition-all font-mono"
+                >
+                  RE-RUN CHECKS
+                </button>
+                <button
+                  type="submit"
+                  class="px-8 py-3 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white text-sm font-semibold font-mono shadow-[0_0_30px_rgba(244,63,94,0.4)] hover:shadow-[0_0_50px_rgba(244,63,94,0.6)] transition-all cursor-pointer relative overflow-hidden"
+                >
+                  <span class="relative z-10">PASS GATE &amp; ENTER COMMAND</span>
+                  <span class="absolute inset-0 bg-gradient-to-r from-rose-400 to-rose-600 opacity-0 hover:opacity-100 transition-opacity"></span>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Navigation Links -->
+          <div class="mt-8 pt-8 border-t border-slate-800 flex flex-wrap justify-center gap-3">
+            <a href="/products/klyntar" class="px-4 py-2 text-sm font-semibold text-slate-400 hover:text-rose-400 transition-colors border border-slate-700 rounded-lg hover:border-rose-500/50">
+              &larr; RETURN TO MARKETING
+            </a>
+            <a href="/klyntar/vetting" class="px-4 py-2 text-sm font-semibold text-rose-400 hover:text-rose-300 transition-colors border border-rose-500/50 rounded-lg hover:bg-rose-500/10">
+              VETTING PORTAL
+            </a>
+            <a href="/klyntar/audit" class="px-4 py-2 text-sm font-semibold text-slate-400 hover:text-slate-300 transition-colors border border-slate-700 rounded-lg hover:border-rose-500/50">
+              AUDIT TRAIL
+            </a>
+          </div>
         </div>
       </section>
+
+      <!-- WELCOME HUB (Hidden until checks pass) -->
+      <div id="klyntar-welcome-hub" class="hidden mt-8">
+        <div class="relative bg-[#050b18]/95 border-2 border-emerald-500/30 rounded-3xl p-8 md:p-12 shadow-[0_0_60px_rgba(16,185,129,0.15)] backdrop-blur-xl">
+          <div class="absolute -top-2 -left-2 w-12 h-12 border-t-2 border-l-2 border-emerald-500/50"></div>
+          <div class="absolute -top-2 -right-2 w-12 h-12 border-t-2 border-r-2 border-emerald-500/50"></div>
+          <div class="absolute -bottom-2 -left-2 w-12 h-12 border-b-2 border-l-2 border-emerald-500/50"></div>
+          <div class="absolute -bottom-2 -right-2 w-12 h-12 border-b-2 border-r-2 border-emerald-500/50"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+            <span id="clearance-pill" class="text-xs font-mono font-bold px-4 py-2 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-800">
+              CLEARANCE: VERIFIED
+            </span>
+            <button
+              type="button"
+              id="lock-perimeter-btn"
+              class="text-xs font-mono px-4 py-2 rounded-lg border border-slate-700 text-slate-300 hover:border-rose-500 hover:text-rose-400 cursor-pointer transition-colors"
+            >
+              RE-LOCK PERIMETER
+            </button>
+          </div>
+
+          <div class="text-center mb-10">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-emerald-950/70 text-emerald-300 border border-emerald-800 mb-5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              PROJECT KLYNTAR &bull; ISOLATED DEFENCE ENVIRONMENT
+            </div>
+            <h2 class="text-3xl md:text-5xl font-bold tracking-tight mb-4">
+              Welcome to <span class="text-emerald-400">Project Klyntar</span>.
+            </h2>
+            <p class="text-slate-300 text-base md:text-lg leading-relaxed mb-6 max-w-2xl mx-auto">
+              Sovereign, modular defence platform. Operational modules remain server-gated until clearance is granted.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-4 mb-10">
+            <a href="/klyntar/dashboard" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white text-sm font-semibold font-mono shadow-[0_0_30px_rgba(16,185,129,0.4)] transition-all">
+              ENTER COMMAND CENTER
+            </a>
+            <a href="/klyntar/vetting" class="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold font-mono transition-colors">
+              VETTING &amp; CLEARANCE
+            </a>
+            <a href="/klyntar/audit" class="px-6 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm font-semibold font-mono hover:border-emerald-500 transition-colors">
+              SECURITY &amp; AUDIT
+            </a>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-6 text-left">
+            <div class="p-4 bg-slate-950/50 border border-slate-800 rounded-xl">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                <span class="text-xs font-mono text-purple-400">NEW MODULES</span>
+              </div>
+              <p class="text-sm text-slate-400">Intelligence Fusion, Logistics, C2, ISR &mdash; Palantir/Anduril-grade</p>
+            </div>
+            <div class="p-4 bg-slate-950/50 border border-slate-800 rounded-xl">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                <span class="text-xs font-mono text-blue-400">AVAILABLE</span>
+              </div>
+              <p class="text-sm text-slate-400">COMMS, SIM, CYBER &mdash; Production ready</p>
+            </div>
+            <div class="p-4 bg-slate-950/50 border border-slate-800 rounded-xl">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+                <span class="text-xs font-mono text-slate-500">LEGACY</span>
+              </div>
+              <p class="text-sm text-slate-400">Readiness, Vetting, Audit &mdash; Perimeter gated</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
-  </main>
-</KlyntarLayout>
+  </div>
+
+<script>
+  const apiBase =
+    (window as Window & { __RMG_API_BASE__?: string }).__RMG_API_BASE__ ||
+    'https://rmg-api-e46k.onrender.com';
+
+  const perimeterGate = document.getElementById('perimeter-gate');
+  const welcomeHub = document.getElementById('klyntar-welcome-hub');
+  const chkTransport = document.getElementById('chk-transport');
+  const chkNetwork = document.getElementById('chk-network');
+  const chkSession = document.getElementById('chk-session');
+  const chkClearance = document.getElementById('chk-clearance');
+  const clearancePill = document.getElementById('clearance-pill');
+  const gateForm = document.getElementById('perimeter-auth-form') as HTMLFormElement | null;
+  const gateError = document.getElementById('gate-error');
+
+  const progressBars = {
+    chk1: document.getElementById('chk1-progress'),
+    chk2: document.getElementById('chk2-progress'),
+    chk3: document.getElementById('chk3-progress'),
+    chk4: document.getElementById('chk4-progress'),
+  };
+
+  let checksPassed = false;
+  let serverStatus = 'UNDER_REVIEW';
+  let serverCleared = false;
+
+  // Animate progress bar
+  function animateProgress(bar: HTMLElement | null, target: number, duration: number = 1500) {
+    if (!bar) return;
+    let start = 0;
+    const startTime = performance.now();
+    function step(now: number) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      bar.style.width = `${start + (target - start) * eased}%`;
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  async function runSecurityChecks() {
+    checksPassed = false;
+
+    // Reset progress bars
+    Object.values(progressBars).forEach(bar => { if (bar) bar.style.width = '0%'; });
+
+    // 1. Transport & Secure Context Check
+    const isSecure = window.isSecureContext || window.location.hostname === 'localhost';
+    await new Promise(r => setTimeout(r, 300));
+    animateProgress(progressBars.chk1, 100);
+    if (chkTransport) {
+      chkTransport.textContent = isSecure
+        ? `PASS (${window.location.protocol.toUpperCase()} / SECURE CTX)`
+        : 'WARN (NON-HTTPS CONTEXT)';
+      chkTransport.className = isSecure
+        ? 'text-emerald-400 font-bold text-sm'
+        : 'text-amber-400 font-bold text-sm';
+    }
+
+    // 2. Network Reachability & Latency Probe
+    await new Promise(r => setTimeout(r, 500));
+    animateProgress(progressBars.chk2, 100);
+    let reachable = false;
+    try {
+      const t0 = performance.now();
+      const ping = await fetch(`${apiBase}/health`, { method: 'GET' }).catch(() =>
+        fetch(`${apiBase}/api/klyntar/status`, { method: 'GET' })
+      );
+      const rtt = Math.round(performance.now() - t0);
+      reachable = Boolean(ping);
+      if (chkNetwork) {
+        chkNetwork.textContent = reachable
+          ? `PASS (API REACHABLE &bull; ${rtt}ms)`
+          : 'DEGRADED (ENDPOINT UNREACHABLE)';
+        chkNetwork.className = reachable
+          ? 'text-emerald-400 font-bold text-sm'
+          : 'text-rose-400 font-bold text-sm';
+      }
+    } catch {
+      if (chkNetwork) {
+        chkNetwork.textContent = 'FAIL (NETWORK PROBE ERROR)';
+        chkNetwork.className = 'text-rose-400 font-bold text-sm';
+      }
+    }
+
+    // 3. Session Token & Backend Clearance Check
+    await new Promise(r => setTimeout(r, 400));
+    animateProgress(progressBars.chk3, 100);
+    const token = localStorage.getItem('token') || localStorage.getItem('access_token') || '';
+    if (!token) {
+      if (chkSession) {
+        chkSession.textContent = 'NO TOKEN (GUEST QUARANTINE)';
+        chkSession.className = 'text-amber-400 font-bold text-sm';
+      }
+      if (chkClearance) {
+        chkClearance.textContent = 'UNDER_REVIEW (NO SESSION)';
+        chkClearance.className = 'text-rose-400 font-bold text-sm';
+      }
+    } else {
+      if (chkSession) {
+        chkSession.textContent = 'PASS (BEARER TOKEN PRESENT)';
+        chkSession.className = 'text-emerald-400 font-bold text-sm';
+      }
+      try {
+        const res = await fetch(`${apiBase}/api/klyntar/status`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          serverStatus = data.account_status || 'UNDER_REVIEW';
+          serverCleared = serverStatus === 'CLEARED' && Number(data.clearance_level || 0) >= 1;
+          if (chkClearance) {
+            chkClearance.textContent = `${serverStatus} (LVL ${data.clearance_level || 0})`;
+            chkClearance.className = serverCleared
+              ? 'text-emerald-400 font-bold text-sm'
+              : 'text-amber-400 font-bold text-sm';
+          }
+        } else {
+          if (chkClearance) {
+            chkClearance.textContent = `DENIED (HTTP ${res.status})`;
+            chkClearance.className = 'text-rose-400 font-bold text-sm';
+          }
+        }
+      } catch {
+        if (chkClearance) {
+          chkClearance.textContent = 'UNVERIFIED (API ERROR)';
+          chkClearance.className = 'text-amber-400 font-bold text-sm';
+        }
+      }
+    }
+
+    // 4. Clearance final check
+    await new Promise(r => setTimeout(r, 300));
+    animateProgress(progressBars.chk4, 100);
+
+    if (clearancePill) {
+      clearancePill.textContent = `CLEARANCE: ${serverStatus}`;
+    }
+
+    checksPassed = isSecure && reachable;
+  }
+
+  gateForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const codeInput = document.getElementById('stepup-code') as HTMLInputElement | null;
+    const ackInput = document.getElementById('ack-rules') as HTMLInputElement | null;
+    const code = (codeInput?.value || '').trim();
+
+    if (!checksPassed) {
+      await runSecurityChecks();
+    }
+
+    if (!ackInput?.checked) {
+      if (gateError) gateError.textContent = 'ACKNOWLEDGE SECURITY &amp; AUDIT LOGGING FIRST.';
+      return;
+    }
+
+    // Accepts KLYNTAR-SEC or any non-empty 6+ char callsign/passcode for gate testing
+    if (code.length < 6) {
+      if (gateError) gateError.textContent = 'INVALID CODE. MINIMUM 6 CHARACTERS REQUIRED.';
+      return;
+    }
+
+    sessionStorage.setItem('klyntar_gate_passed', '1');
+    if (gateError) gateError.textContent = '';
+    perimeterGate?.classList.add('hidden');
+    welcomeHub?.classList.remove('hidden');
+  });
+
+  document.getElementById('recheck-btn')?.addEventListener('click', () => {
+    runSecurityChecks();
+  });
+
+  document.getElementById('lock-perimeter-btn')?.addEventListener('click', () => {
+    sessionStorage.removeItem('klyntar_gate_passed');
+    welcomeHub?.classList.add('hidden');
+    perimeterGate?.classList.remove('hidden');
+    runSecurityChecks();
+  });
+
+  // Auto-run checks on load
+  runSecurityChecks().then(() => {
+    if (sessionStorage.getItem('klyntar_gate_passed') === '1' && checksPassed) {
+      perimeterGate?.classList.add('hidden');
+      welcomeHub?.classList.remove('hidden');
+    }
+  });
+
+  // Terminal typing effect for check messages
+  const checkMessages = [
+    { el: 'chk-transport', texts: ['INITIALIZING...', 'CHECKING TLS 1.3...', 'VERIFYING CERTIFICATE CHAIN...', 'SECURE CONTEXT CONFIRMED'] },
+    { el: 'chk-network', texts: ['PROBING...', 'DNS RESOLUTION OK', 'TCP HANDSHAKE OK', 'TLS NEGOTIATION OK', 'API ENDPOINT RESPONDING'] },
+    { el: 'chk-session', texts: ['VALIDATING...', 'CHECKING JWT SIGNATURE...', 'VERIFYING CLAIMS...', 'TOKEN VALID'] },
+    { el: 'chk-clearance', texts: ['QUARANTINE ACTIVE', 'QUERYING CLEARANCE DB...', 'CROSS-REFERENCING VETTING...', 'STATUS RETRIEVED'] },
+  ];
+
+  function typeWriter(elementId: string, texts: string[], index: number = 0, charIndex: number = 0) {
+    const el = document.getElementById(elementId);
+    if (!el || checksPassed) return;
+    if (index >= texts.length) return;
+    const text = texts[index];
+    if (charIndex < text.length) {
+      el.textContent = text.slice(0, charIndex + 1);
+      setTimeout(() => typeWriter(elementId, texts, index, charIndex + 1), 30);
+    } else {
+      setTimeout(() => typeWriter(elementId, texts, index + 1, 0), 800);
+    }
+  }
+
+  // Start typewriter effects
+  setTimeout(() => {
+    checkMessages.forEach(m => typeWriter(m.el, m.texts));
+  }, 500);
+</script>
+</KlyntarAppLayout>

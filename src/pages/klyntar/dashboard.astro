@@ -1,0 +1,549 @@
+---
+import KlyntarAppLayout from '../../layouts/KlyntarAppLayout.astro';
+---
+
+<KlyntarAppLayout title="Project Klyntar | Command Center">
+  <div class="space-y-6">
+    <!-- COMMAND HEADER -->
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-rose-950/20 to-slate-950 border border-rose-500/20 p-6 md:p-8">
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-rose-500/10 via-transparent to-transparent"></div>
+      <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-rose-500 to-transparent scan-line"></div>
+
+      <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs font-bold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            COMMAND CENTER ONLINE
+          </div>
+          <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-white">
+            Klyntar <span class="text-rose-400">Command</span> Center
+          </h1>
+          <p class="text-slate-400 text-sm max-w-2xl">
+            Unified defence platform: Intel Fusion · Logistics · C2 · ISR · Comms · SIM · Cyber
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">DEFCON</span>
+            <span class="font-mono text-xl font-bold text-emerald-400 tabular-nums">5</span>
+            <span class="text-[10px] font-mono text-slate-500">PEACE</span>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">ASSETS</span>
+            <span id="assetCount" class="font-mono text-xl font-bold text-blue-400 tabular-nums">1,247</span>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">ALERTS</span>
+            <span id="alertCount" class="font-mono text-xl font-bold text-amber-400 tabular-nums">3</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TACTICAL MAP & KEY METRICS -->
+    <section class="grid lg:grid-cols-3 gap-6">
+      <!-- Live Tactical Map -->
+      <div class="lg:col-span-2 relative rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="px-2 py-1 text-[10px] font-mono bg-rose-500/10 text-rose-300 rounded border border-rose-500/20">LIVE</span>
+            <h2 class="font-bold text-white">Global Tactical Picture</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="mapLayer" class="px-3 py-1.5 text-xs bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-rose-500">
+              <option value="intel">Intel Fusion</option>
+              <option value="logistics">Logistics</option>
+              <option value="c2">C2 Networks</option>
+              <option value="isr">ISR Coverage</option>
+              <option value="cyber">Cyber Threats</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="relative h-[500px] bg-[#030712]">
+          <!-- World Map SVG -->
+          <svg id="tacticalMap" viewBox="0 0 1200 600" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                <feMerge>
+                  <feMergeNode in="coloredBlur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+              <filter id="pulse" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Ocean -->
+            <rect width="1200" height="600" fill="#030712" />
+            <rect width="1200" height="600" fill="url(#oceanPattern)" opacity="0.3" />
+            <defs>
+              <pattern id="oceanPattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M0,10 C5,5 15,5 20,10" stroke="#0ea5e9" stroke-width="0.5" fill="none" opacity="0.2"/>
+              </pattern>
+            </defs>
+
+            <!-- Continents (simplified) -->
+            <g fill="#1e293b" opacity="0.6">
+              <!-- Africa -->
+              <path d="M480,280 Q520,240 580,260 Q620,280 640,320 Q650,380 600,420 Q540,440 480,400 Q420,380 400,320 Q390,290 440,270 Z" />
+              <!-- Europe -->
+              <path d="M560,120 Q620,100 680,130 Q700,180 660,200 Q600,180 560,150 Z" />
+              <!-- Middle East -->
+              <path d="M660,200 Q720,180 780,220 Q760,280 700,280 Q680,240 660,220 Z" />
+              <!-- Asia (partial) -->
+              <path d="M780,100 Q850,80 920,120 Q960,180 900,220 Q840,200 780,150 Z" />
+              <!-- Americas (partial) -->
+              <path d="M100,180 Q180,140 240,180 Q220,240 160,280 Q100,260 80,200 Z" />
+              <path d="M160,300 Q200,340 180,420 Q140,440 120,380 Z" />
+            </g>
+
+            <!-- Grid lines -->
+            <g stroke="#1e293b" stroke-width="0.5" opacity="0.5">
+              <line x1="0" y1="100" x2="1200" y2="100" />
+              <line x1="0" y1="200" x2="1200" y2="200" />
+              <line x1="0" y1="300" x2="1200" y2="300" />
+              <line x1="0" y1="400" x2="1200" y2="400" />
+              <line x1="0" y1="500" x2="1200" y2="500" />
+              <line x1="200" y1="0" x2="200" y2="600" />
+              <line x1="400" y1="0" x2="400" y2="600" />
+              <line x1="600" y1="0" x2="600" y2="600" />
+              <line x1="800" y1="0" x2="800" y2="600" />
+              <line x1="1000" y1="0" x2="1000" y2="600" />
+            </g>
+
+            <!-- Dynamic markers will be inserted here -->
+            <g id="mapMarkers"></g>
+
+            <!-- Range rings -->
+            <g id="rangeRings" stroke="#f43f5e" stroke-width="1" stroke-dasharray="5,5" opacity="0.3" fill="none">
+              <circle cx="540" cy="340" r="80" />
+              <circle cx="540" cy="340" r="160" />
+            </g>
+          </svg>
+
+          <!-- Map Legend -->
+          <div class="absolute bottom-4 left-4 right-4 flex flex-wrap justify-center gap-4 px-4 pb-4">
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <div class="w-3 h-3 rounded-full bg-rose-500 animate-pulse"></div>
+              <span>Active Threats</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+              <span>Friendly Assets</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <div class="w-3 h-3 rounded-full bg-amber-500"></div>
+              <span>Logistics Nodes</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <div class="w-3 h-3 rounded-full bg-purple-500"></div>
+              <span>ISR Coverage</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Metrics Panel -->
+      <div class="space-y-4">
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-white">System Health</h3>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">NOMINAL</span>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-sm">Core Network</span>
+              <span class="font-mono text-emerald-400">99.99%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-sm">Encryption Keys</span>
+              <span class="font-mono text-emerald-400">ROTATED 2h ago</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-sm">Satellite Links</span>
+              <span class="font-mono text-emerald-400">12/12 UP</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-sm">Mesh Nodes</span>
+              <span class="font-mono text-emerald-400">847 ACTIVE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Threat Summary</h3>
+          <div class="space-y-3">
+            <div class="p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-mono text-rose-400">CRITICAL</span>
+                <span class="text-xs font-bold text-rose-400">1</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Unidentified UAS - Sahel Grid 44</p>
+            </div>
+            <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-mono text-amber-400">HIGH</span>
+                <span class="text-xs font-bold text-amber-400">2</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Comms intercept - Gulf of Guinea</p>
+            </div>
+            <div class="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-mono text-blue-400">MONITOR</span>
+                <span class="text-xs font-bold text-blue-400">7</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Routine surveillance contacts</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Logistics Status</h3>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-sm">Forward Depots</span>
+              <span class="font-mono text-emerald-400">12/15 OPERATIONAL</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-sm">Resupply Convoys</span>
+              <span class="font-mono text-blue-400">3 EN ROUTE</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-sm">Fuel Reserves</span>
+              <span class="font-mono text-emerald-400">87%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-sm">Ammunition</span>
+              <span class="font-mono text-emerald-400">92%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-sm">Medical Supplies</span>
+              <span class="font-mono text-amber-400">64% ⚠</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
+          <h3 class="font-bold text-white mb-4">Cyber Posture</h3>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-sm">Intrusion Attempts (24h)</span>
+              <span class="font-mono text-rose-400">1,247 BLOCKED</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-sm">Malware Signatures</span>
+              <span class="font-mono text-emerald-400">48,921 CURRENT</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-sm">Air-Gap Integrity</span>
+              <span class="font-mono text-emerald-400">VERIFIED</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-sm">Key Rotation</span>
+              <span class="font-mono text-emerald-400">COMPLIANT</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE QUICK ACCESS -->
+    <section>
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-white">Operational Modules</h2>
+        <span class="text-xs font-mono text-slate-500">Click to enter module</span>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
+        {[
+          { href: '/klyntar/intelligence', label: 'INTELLIGENCE', color: 'purple', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0', status: 'ACTIVE', metrics: '127 sources' },
+          { href: '/klyntar/logistics', label: 'LOGISTICS', color: 'amber', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0', status: 'ACTIVE', metrics: '12 depots' },
+          { href: '/klyntar/c2', label: 'COMMAND & CONTROL', color: 'rose', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', status: 'ACTIVE', metrics: '3 COPs live' },
+          { href: '/klyntar/isr', label: 'ISR & TARGETING', color: 'blue', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0', status: 'ACTIVE', metrics: '8 platforms' },
+          { href: '/klyntar/comms', label: 'COMMUNICATIONS', color: 'rose', icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z', status: 'ACTIVE', metrics: '847 nodes' },
+          { href: '/klyntar/sim', label: 'SIMULATION', color: 'indigo', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0', status: 'STANDBY', metrics: 'HLA/DIS ready' },
+          { href: '/klyntar/cyber', label: 'CYBER DEFENSE', color: 'purple', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', status: 'ACTIVE', metrics: '1.2k blocked/24h' },
+          { href: '/klyntar/readiness', label: 'READINESS', color: 'emerald', icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4', status: 'LEGACY', metrics: 'MOD-01' },
+        ].map(m => (
+          <a href={m.href} class="group relative rounded-2xl bg-slate-950 border border-slate-800 p-5 hover:border-current/50 hover:shadow-[0_0_30px_rgba(var(--color),0.2)] transition-all duration-300 overflow-hidden" style={{ '--color': m.color === 'purple' ? '168,85,247' : m.color === 'amber' ? '245,158,11' : m.color === 'rose' ? '244,63,94' : m.color === 'blue' ? '59,130,246' : m.color === 'indigo' ? '99,102,241' : '16,185,129' }}>
+            <div class="absolute top-0 right-0 w-24 h-24 bg-current/10 rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            <div class="relative z-10">
+              <div class="w-12 h-12 rounded-xl bg-current/20 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                <svg class="w-6 h-6 text-current" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={m.icon} /></svg>
+              </div>
+              <h3 class="font-bold text-white text-sm mb-1">{m.label}</h3>
+              <span class="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 rounded border border-emerald-500/20">{m.status}</span>
+              <p class="text-[10px] text-slate-500 mt-2">{m.metrics}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- RECENT ACTIVITY FEED -->
+    <section>
+      <h2 class="text-2xl font-bold text-white mb-6">Recent Activity Feed</h2>
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
+        <div id="activityFeed" class="divide-y divide-slate-800">
+          <div class="p-4 hover:bg-slate-900/50 transition-colors flex items-center gap-4">
+            <div class="w-10 h-10 rounded-full bg-rose-500/20 flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm text-white"><span class="font-mono text-rose-400">ALERT</span> Unidentified UAS detected in Sector 44, Sahel Grid</p>
+              <p class="text-[11px] text-slate-500">Intelligence Fusion • 2 min ago</p>
+            </div>
+            <span class="text-[10px] font-mono text-rose-400 whitespace-nowrap">CRITICAL</span>
+          </div>
+          <div class="p-4 hover:bg-slate-900/50 transition-colors flex items-center gap-4">
+            <div class="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm text-white"><span class="font-mono text-amber-400">WARNING</span> Comms anomaly detected - Gulf of Guinea mesh sector</p>
+              <p class="text-[11px] text-slate-500">Communications • 15 min ago</p>
+            </div>
+            <span class="text-[10px] font-mono text-amber-400 whitespace-nowrap">HIGH</span>
+          </div>
+          <div class="p-4 hover:bg-slate-900/50 transition-colors flex items-center gap-4">
+            <div class="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm text-white"><span class="font-mono text-emerald-400">LOGISTICS</span> Convoy KLY-774 arrived at Forward Depot Foxtrot</p>
+              <p class="text-[11px] text-slate-500">Logistics • 42 min ago</p>
+            </div>
+            <span class="text-[10px] font-mono text-emerald-400 whitespace-nowrap">COMPLETE</span>
+          </div>
+          <div class="p-4 hover:bg-slate-900/50 transition-colors flex items-center gap-4">
+            <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm text-white"><span class="font-mono text-blue-400">ISR</span> MQ-9B Reaper launched from Base Alpha - ISR Mission 4421</p>
+              <p class="text-[11px] text-slate-500">ISR & Targeting • 1h 23m ago</p>
+            </div>
+            <span class="text-[10px] font-mono text-blue-400 whitespace-nowrap">LAUNCHED</span>
+          </div>
+          <div class="p-4 hover:bg-slate-900/50 transition-colors flex items-center gap-4">
+            <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm text-white"><span class="font-mono text-purple-400">CYBER</span> Automated threat hunt completed - 0 critical findings</p>
+              <p class="text-[11px] text-slate-500">Cyber Defense • 3h ago</p>
+            </div>
+            <span class="text-[10px] font-mono text-emerald-400 whitespace-nowrap">CLEAR</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script is:inline>
+  // Initialize tactical map markers
+  const markers = [
+    // Threats (red)
+    { x: 520, y: 310, type: 'threat', label: 'UNIDENTIFIED UAS', severity: 'critical', region: 'Sahel' },
+    { x: 480, y: 380, type: 'threat', label: 'COMMS ANOMALY', severity: 'high', region: 'Gulf of Guinea' },
+    { x: 560, y: 340, type: 'threat', label: 'RADAR CONTACT', severity: 'monitor', region: 'Horn of Africa' },
+
+    // Friendly assets (blue)
+    { x: 500, y: 300, type: 'friendly', label: 'FOB ALPHA', assets: 'Inf, Armor, Air', region: 'Sahel' },
+    { x: 540, y: 320, type: 'friendly', label: 'FOB BRAVO', assets: 'Inf, Med, Log', region: 'Sahel' },
+    { x: 460, y: 360, type: 'friendly', label: 'NAVAL TF-7', assets: 'DDG, LPD, MH-60R', region: 'Gulf of Guinea' },
+    { x: 580, y: 280, type: 'friendly', label: 'AIR BASE CHARLIE', assets: 'F-35, MQ-9, KC-135', region: 'Horn of Africa' },
+
+    // Logistics (amber)
+    { x: 510, y: 330, type: 'logistics', label: 'DEPOT FOXTROT', status: 'OPERATIONAL', region: 'Sahel' },
+    { x: 490, y: 370, type: 'logistics', label: 'PORT LIMA', status: 'ACTIVE', region: 'Gulf of Guinea' },
+    { x: 530, y: 350, type: 'logistics', label: 'AIRFIELD MIKE', status: 'OPERATIONAL', region: 'Horn of Africa' },
+
+    // ISR Coverage (purple)
+    { x: 520, y: 290, type: 'isr', label: 'MQ-9B ORBIT', coverage: '200km', region: 'Sahel' },
+    { x: 470, y: 350, type: 'isr', label: 'SAR SAT PASS', coverage: '500km', region: 'Gulf of Guinea' },
+  ];
+
+  const colors = {
+    threat: { main: '#f43f5e', glow: '#f43f5e', label: 'THREAT' },
+    friendly: { main: '#3b82f6', glow: '#3b82f6', label: 'FRIENDLY' },
+    logistics: { main: '#f59e0b', glow: '#f59e0b', label: 'LOGISTICS' },
+    isr: { main: '#a855f7', glow: '#a855f7', label: 'ISR' },
+  };
+
+  const svg = document.getElementById('tacticalMap');
+  const markersGroup = document.getElementById('mapMarkers');
+
+  if (svg && markersGroup) {
+    markers.forEach((m, i) => {
+      const color = colors[m.type];
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'marker-group');
+      g.style.cursor = 'pointer';
+
+      // Pulse ring for threats
+      if (m.type === 'threat') {
+        const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        ring.setAttribute('cx', m.x);
+        ring.setAttribute('cy', m.y);
+        ring.setAttribute('r', '12');
+        ring.setAttribute('fill', 'none');
+        ring.setAttribute('stroke', color.main);
+        ring.setAttribute('stroke-width', '2');
+        ring.setAttribute('filter', 'url(#pulse)');
+        ring.setAttribute('class', 'pulse-ring');
+        g.appendChild(ring);
+      }
+
+      // Main marker
+      const marker = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      marker.setAttribute('cx', m.x);
+      marker.setAttribute('cy', m.y);
+      marker.setAttribute('r', m.type === 'threat' ? '8' : '6');
+      marker.setAttribute('fill', color.main);
+      marker.setAttribute('filter', 'url(#glow)');
+      marker.setAttribute('class', 'marker-dot');
+      g.appendChild(marker);
+
+      // Label background
+      const labelBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      labelBg.setAttribute('x', m.x + 12);
+      labelBg.setAttribute('y', m.y - 20);
+      labelBg.setAttribute('width', '140');
+      labelBg.setAttribute('height', '36');
+      labelBg.setAttribute('rx', '4');
+      labelBg.setAttribute('fill', '#050b18');
+      labelBg.setAttribute('stroke', color.main);
+      labelBg.setAttribute('stroke-width', '1');
+      labelBg.setAttribute('opacity', '0');
+      labelBg.setAttribute('class', 'label-bg');
+      g.appendChild(labelBg);
+
+      // Label text
+      const label1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label1.setAttribute('x', m.x + 16);
+      label1.setAttribute('y', m.y - 11);
+      label1.setAttribute('fill', color.main);
+      label1.setAttribute('font-family', 'monospace');
+      label1.setAttribute('font-size', '9');
+      label1.setAttribute('font-weight', 'bold');
+      label1.setAttribute('opacity', '0');
+      label1.setAttribute('class', 'label-text');
+      label1.textContent = m.label;
+      g.appendChild(label1);
+
+      const label2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label2.setAttribute('x', m.x + 16);
+      label2.setAttribute('y', m.y - 1);
+      label2.setAttribute('fill', '#94a3b8');
+      label2.setAttribute('font-family', 'monospace');
+      label2.setAttribute('font-size', '8');
+      label2.setAttribute('opacity', '0');
+      label2.setAttribute('class', 'label-text');
+      label2.textContent = m.region;
+      g.appendChild(label2);
+
+      // Hover effects
+      g.addEventListener('mouseenter', () => {
+        labelBg.setAttribute('opacity', '1');
+        label1.setAttribute('opacity', '1');
+        label2.setAttribute('opacity', '1');
+        marker.setAttribute('r', m.type === 'threat' ? '10' : '8');
+      });
+      g.addEventListener('mouseleave', () => {
+        labelBg.setAttribute('opacity', '0');
+        label1.setAttribute('opacity', '0');
+        label2.setAttribute('opacity', '0');
+        marker.setAttribute('r', m.type === 'threat' ? '8' : '6');
+      });
+
+      markersGroup.appendChild(g);
+    });
+
+    // Add pulse animation for rings
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes pulse-ring {
+        0% { r: 12; opacity: 0.6; }
+        50% { r: 24; opacity: 0.2; }
+        100% { r: 12; opacity: 0.6; }
+      }
+      .pulse-ring { animation: pulse-ring 2s ease-out infinite; }
+      .marker-dot { transition: r 0.2s ease; }
+      .label-bg, .label-text { transition: opacity 0.2s ease; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  // Animate activity feed
+  const feed = document.getElementById('activityFeed');
+  const activities = [
+    { icon: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z', color: 'rose', label: 'ALERT', text: 'New SIGINT intercept - encrypted comms detected Sector 12', module: 'Intelligence', time: 'Just now', severity: 'critical' },
+    { icon: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z', color: 'amber', label: 'WARNING', text: 'Mesh network latency spike - Node cluster 7', module: 'Communications', time: '3 min ago', severity: 'high' },
+    { icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', color: 'emerald', label: 'LOGISTICS', text: 'Resupply drop confirmed - FOB Echo medical supplies', module: 'Logistics', time: '8 min ago', severity: 'complete' },
+    { icon: 'M15 12a3 3 0 11-6 0 3 3 0 016 0z', color: 'blue', label: 'ISR', text: 'SAR satellite tasking complete - Gulf of Guinea coverage', module: 'ISR', time: '12 min ago', severity: 'complete' },
+    { icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', color: 'purple', label: 'CYBER', text: 'Penetration test initiated - Red Team exercise', module: 'Cyber Defense', time: '18 min ago', severity: 'active' },
+  ];
+
+  let activityIndex = 5;
+  setInterval(() => {
+    if (!feed) return;
+    const a = activities[activityIndex % activities.length];
+    activityIndex++;
+
+    const div = document.createElement('div');
+    div.className = 'p-4 hover:bg-slate-900/50 transition-colors flex items-center gap-4 animate-slide-in';
+    div.innerHTML = `
+      <div class="w-10 h-10 rounded-full bg-${a.color}-500/20 flex items-center justify-center flex-shrink-0">
+        <svg class="w-5 h-5 text-${a.color}-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${a.icon}" /></svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm text-white"><span class="font-mono text-${a.color}-400">${a.label}</span> ${a.text}</p>
+        <p class="text-[11px] text-slate-500">${a.module} • ${a.time}</p>
+      </div>
+      <span class="text-[10px] font-mono text-${a.color}-400 whitespace-nowrap">${a.severity.toUpperCase()}</span>
+    `;
+    feed.insertBefore(div, feed.firstChild);
+
+    // Keep only last 10 items
+    while (feed.children.length > 10) {
+      feed.lastChild?.remove();
+    }
+  }, 8000);
+
+  // Add slide-in animation
+  const style2 = document.createElement('style');
+  style2.textContent = `
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-in { animation: slide-in 0.3s ease-out; }
+  `;
+  document.head.appendChild(style2);
+
+  // Update metric counters
+  function animateCounters() {
+    const assetEl = document.getElementById('assetCount');
+    const alertEl = document.getElementById('alertCount');
+    if (assetEl) {
+      const current = parseInt(assetEl.textContent.replace(',', ''));
+      const target = current + Math.floor(Math.random() * 3) - 1;
+      assetEl.textContent = Math.max(1200, target).toLocaleString();
+    }
+    if (alertEl) {
+      const current = parseInt(alertEl.textContent);
+      const target = Math.max(1, Math.min(8, current + Math.floor(Math.random() * 3) - 1));
+      alertEl.textContent = target;
+    }
+  }
+  setInterval(animateCounters, 15000);
+</script>
+</KlyntarAppLayout>
