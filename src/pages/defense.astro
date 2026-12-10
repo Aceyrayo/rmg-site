@@ -1,5 +1,5 @@
 ---
-import Layout from '../layouts/layout.astro';
+import MarketingLayout from '../layouts/MarketingLayout.astro';
 
 const products = [
   {
@@ -76,7 +76,7 @@ const tone: Record<string, string> = {
 };
 ---
 
-<Layout title="RMG Defense" description="Defence & military division: tactical comms, mission simulation, cyber defense and operational readiness.">
+<MarketingLayout title="RMG Defense" description="Defence & military division: tactical comms, mission simulation, cyber defense and operational readiness.">
 <main class="bg-white dark:bg-[#030712] transition-colors duration-200">
 
 <!-- Hero -->
@@ -189,17 +189,5 @@ const tone: Record<string, string> = {
     </div>
   </div>
 </section>
-
-<script is:inline>
-  // Division access control - require authentication
-  (function() {
-    const token = localStorage.getItem('rmg_token');
-    if (!token) {
-      const currentPath = window.location.pathname;
-      localStorage.setItem('rmg_next', currentPath);
-      window.location.href = '/signup?next=' + encodeURIComponent(currentPath);
-    }
-  })();
-</script>
 </main>
-</Layout>
+</MarketingLayout>

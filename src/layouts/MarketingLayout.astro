@@ -1,0 +1,277 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'High-performance software, trading systems, and defense-grade applications.' } = Astro.props;
+
+const logoSrc = '/my-logo.png';
+
+const marketingNav = [
+  ['Products', '/products'],
+  ['Solutions', '/#solutions'],
+  ['Pricing', '/pricing'],
+  ['Security', '/security'],
+  ['About', '/about'],
+  ['Contact', '/contact']
+];
+
+const divisionNav = [
+  ['Financial', '/financial'],
+  ['Defense', '/defense'],
+  ['Operations', '/operations'],
+  ['Studios', '/studios']
+];
+
+const lnk = 'block px-3 py-1.5 -ml-3 rounded-md hover:bg-slate-800 hover:text-white transition-all';
+---
+
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | RMG TECHNOLOGIES INC</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={`${title} | RMG TECHNOLOGIES INC`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0f172a" />
+    <link rel="icon" type="image/png" href={logoSrc} />
+    <script is:inline src="/rmg-client.js"></script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-blue-500 selection:text-white flex flex-col min-h-screen">
+
+    <!-- MARKETING NAVBAR - No app dashboard links, no auth state -->
+    <header class="sticky top-3 sm:top-4 z-50 px-3 sm:px-6 pointer-events-none">
+      <nav id="floatingNav" class="pointer-events-auto max-w-6xl mx-auto rounded-2xl bg-white/85 backdrop-blur-xl border border-slate-200/80 shadow-lg shadow-slate-900/5 transition-all duration-300">
+        <div id="navInner" class="flex items-center justify-between gap-3 px-4 sm:px-6 py-2.5 transition-all duration-300">
+          <a href="/" class="flex items-center gap-2.5 shrink-0 group">
+            <img src={logoSrc} alt="RMG Logo" class="w-10 h-10 sm:w-11 sm:h-11 object-contain shrink-0" />
+            <span class="text-xs sm:text-sm font-bold tracking-widest text-slate-900 uppercase">RMG TECH</span>
+          </a>
+
+          <!-- Main Marketing Navigation -->
+          <div class="hidden lg:flex items-center space-x-1 text-sm font-semibold text-slate-600">
+            {marketingNav.map(([t, h]) => <a href={h} data-nav class="px-3 py-1.5 rounded-full hover:bg-slate-100 hover:text-slate-900 transition-all">{t}</a>)}
+          </div>
+
+          <!-- Divisions Dropdown (Marketing Only - No Auth) -->
+          <div class="hidden lg:flex items-center space-x-1 text-sm font-semibold text-slate-600">
+            <div class="relative group">
+              <button class="px-3 py-1.5 rounded-full hover:bg-slate-100 hover:text-slate-900 transition-all flex items-center gap-1 text-sm font-semibold text-slate-600" aria-haspopup="true" aria-expanded="false">
+                Divisions
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+              </button>
+              <div class="absolute right-0 mt-2 w-48 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 bg-white border border-slate-200 rounded-xl shadow-lg py-2 z-50">
+                {divisionNav.map(([t, h]) => <a href={h} class="block px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors">{t}</a>)}
+              </div>
+            </div>
+          </div>
+
+          <!-- Search -->
+          <div class="relative hidden sm:block w-44 xl:w-56">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"></path>
+            </svg>
+            <input
+              id="navSearch"
+              type="search"
+              autocomplete="off"
+              placeholder="Search pages..."
+              aria-label="Search pages and features"
+              class="w-full rounded-full bg-slate-100/90 border border-slate-200/80 pl-9 pr-3 py-1.5 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
+            />
+            <div id="navSearchResults" class="hidden absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-slate-200 shadow-xl py-1.5 z-50"></div>
+          </div>
+
+          <!-- CTA Buttons - Marketing Only (No Dashboard Link) -->
+          <div class="flex items-center gap-2 shrink-0">
+            <a href="/contact" class="text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-full hover:bg-slate-100 transition-colors">Contact Sales</a>
+            <a href="/signup" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-full shadow-sm transition-all">Get Started</a>
+          </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-200/80 px-4 pb-4 pt-3 space-y-3">
+          <div class="sm:hidden">
+            <input
+              id="mobileSearch"
+              type="search"
+              placeholder="Search pages..."
+              aria-label="Search pages"
+              class="w-full rounded-full bg-slate-100 border border-slate-200 px-4 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500"
+            />
+            <div id="mobileSearchResults" class="hidden mt-2 rounded-xl bg-slate-50 border border-slate-200 py-1"></div>
+          </div>
+
+          <div class="flex flex-col text-sm font-semibold text-slate-700">
+            {marketingNav.map(([t, h]) => <a href={h} data-nav class="px-3 py-2.5 rounded-xl hover:bg-slate-100 transition-colors">{t}</a>)}
+          </div>
+
+          <div class="pt-2 border-t border-slate-200/80">
+            <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Divisions</h4>
+            {divisionNav.map(([t, h]) => <a href={h} class="px-3 py-2 rounded-xl hover:bg-slate-100 transition-colors">{t}</a>)}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-2">
+            <a href="/contact" class="text-center border border-slate-200 text-slate-900 font-semibold text-sm py-2 rounded-full">Contact Sales</a>
+            <a href="/signup" class="text-center bg-slate-900 text-white font-semibold text-sm py-2 rounded-full">Get Started</a>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <div class="flex-grow">
+      <slot />
+    </div>
+
+    <footer class="bg-white pt-16 sm:pt-20 pb-10 border-t border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-2 md:grid-cols-5 gap-10 md:gap-12 mb-16">
+        <div class="col-span-2">
+          <a href="/" class="flex items-center gap-3 mb-6">
+            <img src={logoSrc} alt="RMG Technologies Logo" class="w-12 h-12 object-contain shrink-0" />
+            <span class="text-lg font-bold tracking-widest text-slate-900 uppercase">RMG TECHNOLOGIES</span>
+          </a>
+          <p class="text-slate-500 text-sm leading-relaxed mb-6 max-w-sm">
+            High-performance software engineered for financial markets, defense systems, and modern enterprises. Built for zero downtime.
+          </p>
+          <a href="mailto:support@rmgtechnologies.com" class="text-sm font-semibold text-slate-700 hover:text-blue-600 transition-colors">support@rmgtechnologies.com</a>
+        </div>
+
+        <div>
+          <h4 class="text-slate-900 text-sm font-bold mb-6 uppercase tracking-wider">Product</h4>
+          <ul class="space-y-2 text-sm text-slate-600">
+            <li><a href="/#solutions" class={lnk}>Solutions</a></li>
+            <li><a href="/pricing" class={lnk}>Pricing</a></li>
+            <li><a href="/security" class={lnk}>Security</a></li>
+            <li><a href="/signup" class={lnk}>Get Started</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-slate-900 text-sm font-bold mb-6 uppercase tracking-wider">Company</h4>
+          <ul class="space-y-2 text-sm text-slate-600">
+            <li><a href="/about" class={lnk}>About Us</a></li>
+            <li><a href="/contact" class={lnk}>Contact</a></li>
+            <li><a href="/reezgames" data-auth-gate="/reezgames" class={lnk}>ReezGames</a></li>
+            <li><a href="/clutchco" class={lnk}>ClutchCo</a></li>
+            <li><a href="/login" class={lnk}>Client Login</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-slate-900 text-sm font-bold mb-6 uppercase tracking-wider">Divisions</h4>
+          <ul class="space-y-2 text-sm text-slate-600">
+            <li><a href="/financial" class={lnk}>Financial</a></li>
+            <li><a href="/defense" class={lnk}>Defense</a></li>
+            <li><a href="/operations" class={lnk}>Operations</a></li>
+            <li><a href="/studios" class={lnk}>Studios</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-slate-900 text-sm font-bold mb-6 uppercase tracking-wider">Legal</h4>
+          <ul class="space-y-2 text-sm text-slate-600">
+            <li><a href="/privacy" class={lnk}>Privacy Policy</a></li>
+            <li><a href="/terms" class={lnk}>Terms of Service</a></li>
+            <li><a href="/cookies" class={lnk}>Cookie Policy</a></li>
+            <li><a href="/compliance" class={lnk}>Compliance</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500 font-medium">
+        <p>© {new Date().getFullYear()} RMG TECHNOLOGIES INC. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        const g = id => document.getElementById(id);
+
+        // Quick search across site routes
+        const searchItems = [
+          { label: 'Products', href: '/products', tag: 'Catalog' },
+          { label: 'Solutions', href: '/#solutions', tag: 'Systems' },
+          { label: 'Pricing', href: '/pricing', tag: 'Plans' },
+          { label: 'Security', href: '/security', tag: 'Defense' },
+          { label: 'About Us', href: '/about', tag: 'Company' },
+          { label: 'Contact', href: '/contact', tag: 'Support' },
+          { label: 'ReezGames', href: '/reezgames', tag: 'Gaming', gated: true },
+          { label: 'ClutchCo', href: '/clutchco', tag: 'Studio' },
+          { label: 'Client Portal', href: '/portal', tag: 'Account' },
+          { label: 'Sign Up', href: '/signup', tag: 'Onboarding' },
+          { label: 'Log In', href: '/login', tag: 'Auth' }
+        ];
+
+        function wireSearch(inputEl, resultsEl) {
+          if (!inputEl || !resultsEl) return;
+          const render = () => {
+            const q = inputEl.value.trim().toLowerCase();
+            if (!q) { resultsEl.classList.add('hidden'); resultsEl.innerHTML = ''; return; }
+            const matches = searchItems.filter(i => i.label.toLowerCase().includes(q) || i.tag.toLowerCase().includes(q));
+            if (!matches.length) {
+              resultsEl.innerHTML = '<div class="px-3 py-2 text-xs text-slate-500">No matching pages</div>';
+              resultsEl.classList.remove('hidden');
+              return;
+            }
+            resultsEl.innerHTML = matches.map(m =>
+              `<a href="${m.href}" ${m.gated ? `data-auth-gate="${m.href}"` : ''} class="flex items-center justify-between px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-lg mx-1">` +
+              `<span>${m.label}</span><span class="text-[10px] uppercase tracking-wider text-slate-400">${m.tag}</span></a>`
+            ).join('');
+            resultsEl.querySelectorAll('[data-auth-gate]').forEach(a => {
+              a.addEventListener('click', (e) => {
+                if (!localStorage.getItem('rmg_token')) {
+                  e.preventDefault();
+                  const target = a.getAttribute('data-auth-gate') || '/reezgames';
+                  localStorage.setItem('rmg_next', target);
+                  window.location.href = '/signup?next=' + encodeURIComponent(target);
+                }
+              });
+            });
+            resultsEl.classList.remove('hidden');
+          };
+          inputEl.addEventListener('input', render);
+          inputEl.addEventListener('focus', render);
+          inputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              const q = inputEl.value.trim().toLowerCase();
+              const match = searchItems.find(i => i.label.toLowerCase().includes(q) || i.tag.toLowerCase().includes(q));
+              if (match) {
+                e.preventDefault();
+                if (match.gated && !localStorage.getItem('rmg_token')) {
+                  localStorage.setItem('rmg_next', match.href);
+                  window.location.href = '/signup?next=' + encodeURIComponent(match.href);
+                } else {
+                  window.location.href = match.href;
+                }
+              }
+            } else if (e.key === 'Escape') {
+              resultsEl.classList.add('hidden');
+            }
+          });
+          document.addEventListener('click', (e) => {
+            if (!inputEl.contains(e.target) && !resultsEl.contains(e.target)) {
+              resultsEl.classList.add('hidden');
+            }
+          });
+        }
+
+        wireSearch(g('navSearch'), g('navSearchResults'));
+        wireSearch(g('mobileSearch'), g('mobileSearchResults'));
+
+        const btn = g('menuBtn'), menu = g('mobileMenu');
+        if (btn && menu) {
+          btn.addEventListener('click', () => { const open = menu.classList.toggle('hidden') === false; btn.setAttribute('aria-expanded', open); });
+        }
+        document.querySelectorAll('[data-nav]').forEach(a => {
+          const h = a.getAttribute('href');
+          if (h === location.pathname.replace(/\/$/, '') && h !== '/') a.classList.add('bg-slate-100', 'text-slate-900');
+        });
+      })();
+    </script>
+  </body>
+</html>
