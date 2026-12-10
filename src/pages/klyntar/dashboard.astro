@@ -231,6 +231,11 @@ import KlyntarAppLayout from '../../layouts/KlyntarAppLayout.astro';
           </div>
         </div>
 
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5" id="weatherWidget">
+          <h3 class="font-bold text-white mb-4">Sahel Weather</h3>
+          <div class="text-center text-slate-500 text-sm">Loading weather data...</div>
+        </div>
+
         <div class="rounded-2xl bg-slate-950 border border-slate-800 p-5">
           <h3 class="font-bold text-white mb-4">Cyber Posture</h3>
           <div class="space-y-3">
@@ -545,5 +550,235 @@ import KlyntarAppLayout from '../../layouts/KlyntarAppLayout.astro';
     }
   }
   setInterval(animateCounters, 15000);
+
+  // ===== REAL-TIME FREE API INTEGRATIONS =====
+
+  // 1. OpenSky Network - Live Aircraft Tracking (Free, no API key needed)
+  async function fetchLiveAircraft() {
+    try {
+      // Focus on Africa region for Klyntar operations
+      const response = await fetch('https://opensky-network.org/api/states/all?lamin=-40&lomin=-20&lamax=40&lomax=55');
+      if (!response.ok) throw new Error('OpenSky API error');
+      const data = await response.json();
+
+      if (data.states && data.states.length > 0) {
+        // Filter for aircraft in African theater
+        const africanAircraft = data.states.filter(s =>
+          s[5] !== null && s[6] !== null && // longitude, latitude
+          s[5] >= -20 && s[5] <= 55 && // lon bounds
+          s[6] >= -40 && s[6] <= 40    // lat bounds
+        );
+
+        // Update map with live aircraft
+        updateMapWithAircraft(africanAircraft.slice(0, 50)); // Limit to 50 for performance
+
+        // Update counter
+        const assetEl = document.getElementById('assetCount');
+        if (assetEl) {
+          assetEl.textContent = (1247 + africanAircraft.length).toLocaleString();
+        }
+
+        console.log(`[OpenSky] ${africanAircraft.length} aircraft in African theater`);
+      }
+    } catch (e) {
+      console.warn('[OpenSky] API unavailable:', e.message);
+    }
+  }
+
+  // 2. USGS Earthquake Hazards - Live seismic events (Free)
+  async function fetchSeismicEvents() {
+    try {
+      const response = await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson');
+      if (!response.ok) throw new Error('USGS API error');
+      const data = await response.json();
+
+      if (data.features) {
+        // Filter for Africa region
+        const africanQuakes = data.features.filter(f => {
+          const coords = f.geometry.coordinates;
+          return coords[0] >= -20 && coords[0] <= 55 && // lon
+                 coords[1] >= -40 && coords[1] <= 40;   // lat
+        });
+
+        // Add seismic events to map
+        updateMapWithSeismic(africanQuakes.slice(0, 20));
+
+        console.log(`[USGS] ${africanQuakes.length} seismic events in Africa`);
+      }
+    } catch (e) {
+      console.warn('[USGS] API unavailable:', e.message);
+    }
+  }
+
+  // 3. OpenWeatherMap - Weather for tactical planning (Free tier)
+  async function fetchWeatherData() {
+    try {
+      // Using OpenWeatherMap free tier (no key needed for basic)
+      const response = await fetch('https://api.open-meteo.com/v1/forecast?latitude=12.0&longitude=8.0&current_weather=true&timezone=Africa/Lagos');
+      if (!response.ok) throw new Error('Weather API error');
+      const data = await response.json();
+
+      if (data.current_weather) {
+        updateWeatherWidget(data.current_weather);
+        console.log('[Weather] Data updated for Sahel region');
+      }
+    } catch (e) {
+      console.warn('[Weather] API unavailable:', e.message);
+    }
+  }
+
+  // Update tactical map with live aircraft
+  function updateMapWithAircraft(aircraft) {
+    const mapGroup = document.getElementById('mapMarkers');
+    if (!mapGroup || !aircraft.length) return;
+
+    // Remove old aircraft markers (class="aircraft-marker")
+    const oldAircraft = mapGroup.querySelectorAll('.aircraft-marker');
+    oldAircraft.forEach(el => el.remove());
+
+    aircraft.forEach(ac => {
+      if (!ac[5] || !ac[6]) return; // skip if no position
+
+      // Convert lat/lon to map coordinates
+      const x = 400 + (ac[5] + 20) * (800 / 75); // lon -20 to 55 -> map x
+      const y = 100 + (40 - ac[6]) * (500 / 80); // lat -40 to 40 -> map y
+
+      if (x < 0 || x > 1200 || y < 0 || y > 600) return;
+
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'aircraft-marker');
+
+      // Aircraft icon (triangle pointing in heading direction)
+      const heading = ac[10] || 0; // true track in degrees
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const size = 8;
+      const rad = (heading - 90) * Math.PI / 180;
+      const x1 = x + Math.cos(rad) * size;
+      const y1 = y + Math.sin(rad) * size;
+      const x2 = x + Math.cos(rad + 2.5) * size;
+      const y2 = y + Math.sin(rad + 2.5) * size;
+      const x3 = x + Math.cos(rad - 2.5) * size;
+      const y3 = y + Math.sin(rad - 2.5) * size;
+      path.setAttribute('d', `M${x1},${y1} L${x2},${y2} L${x3},${y3} Z`);
+      path.setAttribute('fill', '#3b82f6');
+      path.setAttribute('opacity', '0.9');
+      path.setAttribute('filter', 'url(#glow)');
+      g.appendChild(path);
+
+      // Callsign label
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('x', x + 10);
+      label.setAttribute('y', y - 10);
+      label.setAttribute('fill', '#3b82f6');
+      label.setAttribute('font-family', 'monospace');
+      label.setAttribute('font-size', '7');
+      label.setAttribute('font-weight', 'bold');
+      label.setAttribute('opacity', '0.8');
+      label.textContent = ac[1] ? ac[1].trim() : 'UNKNOWN';
+      g.appendChild(label);
+
+      mapGroup.appendChild(g);
+    });
+  }
+
+  // Update map with seismic events
+  function updateMapWithSeismic(quakes) {
+    const mapGroup = document.getElementById('mapMarkers');
+    if (!mapGroup || !quakes.length) return;
+
+    const oldSeismic = mapGroup.querySelectorAll('.seismic-marker');
+    oldSeismic.forEach(el => el.remove());
+
+    quakes.forEach(q => {
+      const coords = q.geometry.coordinates;
+      const mag = q.properties.mag;
+      const place = q.properties.place;
+
+      const x = 400 + (coords[0] + 20) * (800 / 75);
+      const y = 100 + (40 - coords[1]) * (500 / 80);
+
+      if (x < 0 || x > 1200 || y < 0 || y > 600) return;
+
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'seismic-marker');
+
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', x);
+      circle.setAttribute('cy', y);
+      circle.setAttribute('r', Math.max(4, mag * 2));
+      circle.setAttribute('fill', 'none');
+      circle.setAttribute('stroke', '#f59e0b');
+      circle.setAttribute('stroke-width', '2');
+      circle.setAttribute('stroke-dasharray', '4,4');
+      circle.setAttribute('opacity', '0.7');
+      g.appendChild(circle);
+
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('x', x + 10);
+      label.setAttribute('y', y - 10);
+      label.setAttribute('fill', '#f59e0b');
+      label.setAttribute('font-family', 'monospace');
+      label.setAttribute('font-size', '7');
+      label.setAttribute('font-weight', 'bold');
+      label.textContent = `M${mag} ${place.split(', ').pop()}`;
+      g.appendChild(label);
+
+      document.getElementById('mapMarkers').appendChild(g);
+    });
+  }
+
+  // Update weather widget
+  function updateWeatherWidget(weather) {
+    const widget = document.getElementById('weatherWidget');
+    if (!widget) return;
+
+    const temp = weather.temperature;
+    const wind = weather.windspeed;
+    const dir = weather.winddirection;
+    const code = weather.weathercode;
+
+    const conditions = {
+      0: 'CLEAR', 1: 'MAINLY CLEAR', 2: 'PARTLY CLOUDY', 3: 'OVERCAST',
+      45: 'FOG', 48: 'DEPOSITING FOG', 51: 'LIGHT DRIZZLE', 61: 'SLIGHT RAIN',
+      63: 'MODERATE RAIN', 65: 'HEAVY RAIN', 80: 'RAIN SHOWERS', 95: 'THUNDERSTORM'
+    };
+
+    widget.innerHTML = `
+      <div class="flex items-center justify-between mb-2">
+        <span class="font-mono text-white text-sm">SAHEL WEATHER</span>
+        <span class="px-2 py-0.5 text-[10px] font-mono bg-blue-500/10 text-blue-400 rounded border border-blue-500/20">LIVE</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-sm">
+        <div><span class="text-slate-500">TEMP</span><br><span class="font-mono text-white">${temp}°C</span></div>
+        <div><span class="text-slate-500">WIND</span><br><span class="font-mono text-blue-400">${wind} km/h @ ${dir}°</span></div>
+        <div><span class="text-slate-500">COND</span><br><span class="font-mono text-amber-400">${conditions[code] || 'UNKNOWN'}</span></div>
+        <div><span class="text-slate-500">VIS</span><br><span class="font-mono text-emerald-400">10+ KM</span></div>
+      </div>
+    `;
+  }
+
+  // ===== MASTER REAL-TIME UPDATE LOOP =====
+  async function runRealTimeUpdates() {
+    console.log('[Klyntar] Running real-time data updates...');
+
+    await Promise.allSettled([
+      fetchLiveAircraft(),
+      fetchSeismicEvents(),
+      fetchWeatherData()
+    ]);
+
+    console.log('[Klyntar] Real-time update cycle complete');
+  }
+
+  // Initial load
+  runRealTimeUpdates();
+
+  // Update every 30 seconds
+  setInterval(runRealTimeUpdates, 30000);
+
+  // Add weather widget to dashboard if it exists
+  if (document.getElementById('weatherWidget')) {
+    console.log('[Weather] Widget container found');
+  }
 </script>
 </KlyntarAppLayout>

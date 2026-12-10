@@ -208,7 +208,7 @@ import KlyntarAppLayout from '../../layouts/KlyntarAppLayout.astro';
 
           <div class="flex flex-wrap justify-center gap-4 mb-10">
             <a href="/klyntar/dashboard" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white text-sm font-semibold font-mono shadow-[0_0_30px_rgba(16,185,129,0.4)] transition-all">
-              ENTER COMMAND CENTER
+              ENTER COMMAND CENTER &rarr;
             </a>
             <a href="/klyntar/vetting" class="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold font-mono transition-colors">
               VETTING &amp; CLEARANCE
@@ -216,6 +216,11 @@ import KlyntarAppLayout from '../../layouts/KlyntarAppLayout.astro';
             <a href="/klyntar/audit" class="px-6 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm font-semibold font-mono hover:border-emerald-500 transition-colors">
               SECURITY &amp; AUDIT
             </a>
+          </div>
+
+          <!-- Auto-redirect notice -->
+          <div class="text-center text-[11px] font-mono text-emerald-400/80 mb-6">
+            <span class="animate-pulse">●</span> AUTO-REDIRECTING TO COMMAND CENTER IN <span id="redirectCountdown">5</span>s...
           </div>
 
           <div class="grid md:grid-cols-3 gap-6 text-left">
@@ -461,5 +466,19 @@ import KlyntarAppLayout from '../../layouts/KlyntarAppLayout.astro';
   setTimeout(() => {
     checkMessages.forEach(m => typeWriter(m.el, m.texts));
   }, 500);
+
+  // Auto-redirect countdown for welcome hub
+  const countdownEl = document.getElementById('redirectCountdown');
+  if (countdownEl) {
+    let count = 5;
+    const countdownInterval = setInterval(() => {
+      count--;
+      countdownEl.textContent = count;
+      if (count <= 0) {
+        clearInterval(countdownInterval);
+        window.location.href = '/klyntar/dashboard';
+      }
+    }, 1000);
+  }
 </script>
 </KlyntarAppLayout>
