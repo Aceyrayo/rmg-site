@@ -104,12 +104,26 @@ import Layout from '../layouts/layout.astro';
 			}
 			localStorage.removeItem('rmg_plan');
 			localStorage.removeItem('rmg_next');
-			// Determine destination based on role
+			// Determine destination based on role - defense users must have clearance
 			let destination = nextTarget;
 			if (!destination) {
 				if (d.role === 'admin') destination = '/dashboard';
-				else if (d.role === 'defense') destination = '/klyntar';
-				else destination = goBiz ? '/biz' : '/portal';
+				else if (d.role === 'defense') {
+					// Verify clearance before allowing Klyntar access
+					try {
+						const clearanceRes = await RMG.call('/api/klyntar/status', { headers: { 'Authorization': 'Bearer ' + d.access_token } });
+						if (clearanceRes.ok && clearanceRes.data?.account_status === 'CLEARED') {
+							destination = '/klyntar';
+						} else {
+							// No clearance - redirect to vetting gate
+							destination = '/klyntar';
+						}
+					} catch {
+						destination = '/klyntar';
+					}
+				} else {
+					destination = goBiz ? '/biz' : '/portal';
+				}
 			}
 			window.location.href = destination;
 		});

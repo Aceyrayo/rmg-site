@@ -1,5 +1,5 @@
 ---
-import Layout from '../../layouts/layout.astro';
+import KlyntarLayout from '../../layouts/KlyntarLayout.astro';
 type Feature = [string, string, string, string];
 type FAQ = [string, string];
 
@@ -9,7 +9,7 @@ const features: Feature[] = [
   ['Predictive Threat Analytics', 'Forecasting models for insurgent activity, smuggling routes, border incursions, cyber campaigns. Bayesian networks with uncertainty quantification. Red-teaming against own predictions.', 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6', 'purple'],
   ['Automated Briefing Generation', 'AI-generated intelligence products: INTSUMs, SPOTREPs, threat assessments, pattern-of-life reports. Customizable templates, classification marking, releasability tagging.', 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', 'amber'],
   ['Cross-Domain Dissemination', 'MLS/CLS guards, tearline automation, TLP marking, coalition sharing (NATO, AU, ECOWAS, bilateral). Zero-trust data diodes. Audit trails for every dissemination.', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', 'rose'],
-  ['Sovereign Deployment', 'Air-gapped, classified (SIPR/JWICS/IC-GOV), coalition networks. No external dependencies. STIG-hardened. Source code escrow. Local data residency.', 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z', 'emerald'],
+  ['Sovereign Deployment', 'Air-gapped, classified (SIPR/JWICS/IC-GOV), coalition networks. No external dependencies. STIG-hardened. Source code escrow. Local data residency.', 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2-2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z', 'emerald'],
 ];
 
 const tone: Record<string, string> = {
@@ -48,7 +48,7 @@ const africaUseCases = [
 ];
 ---
 
-<Layout title="Klyntar INTEL | Intelligence Fusion & Analytics" icon="/brands/klyntar-icon.svg">
+<KlyntarLayout title="Klyntar INTEL | Intelligence Fusion & Analytics" icon="/brands/klyntar-icon.svg">
 <main class="min-h-screen bg-[#030712] text-white">
   <div class="max-w-7xl mx-auto px-6 md:px-8 pt-12 pb-24">
 
@@ -136,8 +136,8 @@ const africaUseCases = [
         <div class="text-center mb-16"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">Multi-INT fusion at the speed of decision.</h2><p class="text-slate-500 dark:text-slate-400">Ingest. Resolve. Predict. Disseminate. All classification levels.</p></div>
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {features.map(([t, d, p, c]) => (
-            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-              <div class={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${tone[c]}`}><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p}></path></svg></div>
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow group">
+              <div class={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${tone[c]} group-hover:scale-110 transition-transform`}><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p}></path></svg></div>
               <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{d}</p>
             </div>
           ))}
@@ -257,16 +257,4 @@ const africaUseCases = [
     document.head.appendChild(style);
   }
 </script>
-
-<script is:inline>
-  // Division access control - require authentication
-  (function() {
-    const token = localStorage.getItem('rmg_token');
-    if (!token) {
-      const currentPath = window.location.pathname;
-      localStorage.setItem('rmg_next', currentPath);
-      window.location.href = '/signup?next=' + encodeURIComponent(currentPath);
-    }
-  })();
-</script>
-</Layout>
+</KlyntarLayout>

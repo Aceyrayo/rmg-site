@@ -1,15 +1,15 @@
 ---
-import Layout from '../../layouts/layout.astro';
+import KlyntarLayout from '../../layouts/KlyntarLayout.astro';
 type Feature = [string, string, string, string];
 type FAQ = [string, string];
 
 const features: Feature[] = [
-  ['Air-gapped threat intel', 'STIX/TAXII, MISP, OpenCTI ingestion. Enrichment via sandbox, YARA, Sigma, MITRE ATT&CK. No external calls — fully offline capable.', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', 'rose'],
-  ['Incident response', 'Automated playbooks (SOAR), evidence collection, timeline reconstruction, chain of custody and regulator-ready reporting (NIST 800-61).', 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4', 'amber'],
-  ['Threat hunting', 'Hypothesis-driven queries across logs, EDR, netflow and intel. Jupyter notebooks, Sigma rule library and MITRE ATT&CK navigator.', 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0', 'purple'],
-  ['Vulnerability management', 'Agentless scanning (SSH, WinRM, API), SCAP/OVAL, CVE enrichment, exploitability prediction and risk-based prioritization (CVSS + EPSS + context).', 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z', 'blue'],
-  ['Deception & active defense', 'Honeypots, honeytokens, canary tokens, tarpits and adversary engagement. Campaign tracking and attribution support.', 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z', 'indigo'],
-  ['Compliance & audit', 'CMMC, NIST 800-53/171, ISO 27001, STIG mapping. Continuous control monitoring, evidence packages and assessment-ready reports.', 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', 'emerald'],
+  ['Air-Gapped Threat Intel', 'STIX/TAXII, MISP, OpenCTI ingestion. Enrichment via sandbox, YARA, Sigma, MITRE ATT&CK. No external calls — fully offline capable.', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', 'rose'],
+  ['Incident Response (SOAR)', 'Automated playbooks, evidence collection, timeline reconstruction, chain of custody and regulator-ready reporting (NIST 800-61).', 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4', 'amber'],
+  ['Threat Hunting', 'Hypothesis-driven queries across logs, EDR, netflow and intel. Jupyter notebooks, Sigma rule library and MITRE ATT&CK navigator.', 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0', 'purple'],
+  ['Vulnerability Management', 'Agentless scanning (SSH, WinRM, API), SCAP/OVAL, CVE enrichment, exploitability prediction and risk-based prioritization (CVSS + EPSS + context).', 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z', 'blue'],
+  ['Deception & Active Defense', 'Honeypots, honeytokens, canary tokens, tarpits and adversary engagement. Campaign tracking and attribution support.', 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z', 'indigo'],
+  ['Compliance & Audit', 'CMMC, NIST 800-53/171, ISO 27001, STIG mapping. Continuous control monitoring, evidence packages and assessment-ready reports.', 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', 'emerald'],
 ];
 
 const tone: Record<string, string> = {
@@ -39,129 +39,168 @@ const steps = [
 ];
 ---
 
-<Layout title="Klyntar CYBER" description="Air-gapped threat intelligence, incident response, threat hunting and vulnerability management for classified and critical networks.">
-<main class="bg-white dark:bg-[#030712] transition-colors duration-200">
+<KlyntarLayout title="Klyntar CYBER | Air-Gapped Cyber Defense" icon="/brands/klyntar-icon.svg">
+<main class="min-h-screen bg-[#030712] text-white">
+  <div class="max-w-7xl mx-auto px-6 md:px-8 pt-12 pb-24">
 
-<!-- Hero -->
-<section class="relative max-w-7xl mx-auto px-6 sm:px-8 pt-20 sm:pt-24 pb-16 text-center">
-  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-purple-500/10 blur-[100px] rounded-full -z-10"></div>
-  <a href="/products" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900 dark:hover:text-white mb-6">← All products</a><br/>
-  <div class="inline-flex items-center gap-2 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full px-4 py-1.5 mb-6">
-    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-    <span class="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">New Product</span>
-  </div>
-  <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tighter text-slate-900 dark:text-white mb-6">Cyber defense <br class="hidden sm:block"/><span class="text-purple-600 dark:text-purple-500">that works offline.</span></h1>
-  <p class="text-lg sm:text-xl text-slate-500 dark:text-slate-400 max-w-2xl mx-auto mb-10">Klyntar CYBER delivers threat intelligence, incident response, threat hunting and vulnerability management for air-gapped, classified and critical infrastructure networks. No cloud dependency. Full sovereignty.</p>
-  <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-    <a href="/contact?topic=Klyntar%20CYBER%20enquiry" class="w-full sm:w-auto bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-8 py-3 rounded-lg font-bold shadow-lg hover:scale-105 transition-transform">Request Early Access</a>
-    <a href="/products" class="w-full sm:w-auto bg-transparent border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white px-8 py-3 rounded-lg font-bold hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">View All Products →</a>
-  </div>
-  <p class="text-sm text-slate-500 mt-5">Air-gapped · CMMC ready · STIG hardened · Sovereign deployment</p>
-
-  <!-- Product preview -->
-  <div class="relative max-w-4xl mx-auto mt-16 text-left">
-    <div class="absolute -inset-4 bg-gradient-to-r from-purple-500/20 via-rose-500/20 to-amber-500/20 blur-2xl rounded-3xl -z-10"></div>
-    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shadow-2xl overflow-hidden">
-      <div class="flex items-center gap-2 px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
-        <span class="w-3 h-3 rounded-full bg-red-400"></span><span class="w-3 h-3 rounded-full bg-amber-400"></span><span class="w-3 h-3 rounded-full bg-emerald-400"></span>
-        <span class="ml-3 text-xs text-slate-400">CYBER · SOC Console</span>
-      </div>
-      <div class="p-5 sm:p-6">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-          {[['Active incidents', '3', 'text-rose-500'], ['Threats hunted (30d)', '47', 'text-purple-500'], ['Vulns remediated', '1,234', 'text-blue-500'], ['Compliance score', '94%', 'text-emerald-500']].map(([l, v, c]) => <div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3"><p class="text-[11px] text-slate-500">{l}</p><p class={`text-lg sm:text-xl font-bold ${c}`}>{v}</p></div>)}
+    <!-- HERO -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-[#1a0d15] to-slate-950 border border-purple-500/25 p-6 sm:p-10 shadow-2xl mb-16">
+      <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-purple-500/15 blur-3xl"></div>
+      <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-300 text-xs font-extrabold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
+            <span>KLYNTR-CYBER • SOVEREIGN DEFENSE</span>
+          </div>
+          <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-none uppercase">
+            Cyber Defense <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-violet-500 to-pink-500">That Works Offline.</span>
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+            Klyntar CYBER delivers threat intelligence, incident response, threat hunting and vulnerability management for air-gapped, classified and critical infrastructure networks. No cloud dependency. Full sovereignty.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="/contact?topic=Klyntar%20CYBER%20enquiry" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-purple-600 to-violet-700 hover:brightness-110 text-white font-black text-xs uppercase tracking-wider shadow-lg transition-all">
+              Request Early Access →
+            </a>
+            <a href="/products/klyntar" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs uppercase tracking-wider transition-all">
+              View All Klyntar Modules
+            </a>
+            <a href="/klyntar/cyber#africa" class="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs uppercase tracking-wider transition-all">
+              Africa Use Cases
+            </a>
+          </div>
         </div>
-        <div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4">
-          <p class="text-xs font-semibold text-slate-500 mb-3">MITRE ATT&CK coverage — enterprise</p>
-          <div class="grid grid-cols-4 gap-2 text-xs">
-            {[{tactic: 'Initial Access', cov: '92%', c: 'emerald'}, {tactic: 'Execution', cov: '88%', c: 'emerald'}, {tactic: 'Persistence', cov: '85%', c: 'blue'}, {tactic: 'Priv Esc', cov: '81%', c: 'blue'}, {tactic: 'Defense Evasion', cov: '79%', c: 'amber'}, {tactic: 'Cred Access', cov: '76%', c: 'amber'}, {tactic: 'Discovery', cov: '94%', c: 'emerald'}, {tactic: 'Lat Movement', cov: '72%', c: 'rose'}, {tactic: 'Collection', cov: '83%', c: 'blue'}, {tactic: 'C2', cov: '89%', c: 'emerald'}, {tactic: 'Exfiltration', cov: '68%', c: 'rose'}, {tactic: 'Impact', cov: '74%', c: 'amber'}].map(item => <div class="rounded-lg p-2 bg-slate-50 dark:bg-slate-800"><div class="font-semibold text-slate-900 dark:text-white">{item.tactic}</div><div class="flex items-center justify-between"><span class="text-xs text-slate-500">Coverage</span><span class={`text-xs font-bold ${item.c === 'emerald' ? 'text-emerald-600' : item.c === 'blue' ? 'text-blue-600' : item.c === 'amber' ? 'text-amber-600' : 'text-rose-600'}`}>{item.cov}</span></div></div>)}
+
+        <!-- SOC CONSOLE -->
+        <div class="lg:col-span-5 rounded-2xl bg-slate-950/90 border border-slate-800 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-purple-400">SOC Console</span>
+            <span class="text-[11px] font-mono text-emerald-400">3 ACTIVE INCIDENTS</span>
+          </div>
+          <div class="rounded-xl bg-slate-900 border border-slate-800 p-4 h-64">
+            <div class="grid grid-cols-4 gap-3 mb-5">
+              {[
+                ['Active Incidents', '3', 'text-rose-500'],
+                ['Threats Hunted (30d)', '47', 'text-purple-500'],
+                ['Vulns Remediated', '1,234', 'text-blue-500'],
+                ['Compliance Score', '94%', 'text-emerald-500']
+              ].map(([l, v, c]) => <div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3"><p class="text-[11px] text-slate-500">{l}</p><p class={`text-lg sm:text-xl font-bold ${c}`}>{v}</p></div>)}
+            </div>
+            <div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4">
+              <p class="text-xs font-semibold text-slate-500 mb-3">MITRE ATT&CK Coverage — Enterprise</p>
+              <div class="grid grid-cols-4 gap-2 text-xs">
+                {[{tactic: 'Initial Access', cov: '92%', c: 'emerald'}, {tactic: 'Execution', cov: '88%', c: 'emerald'}, {tactic: 'Persistence', cov: '85%', c: 'blue'}, {tactic: 'Priv Esc', cov: '81%', c: 'blue'}, {tactic: 'Defense Evasion', cov: '79%', c: 'amber'}, {tactic: 'Cred Access', cov: '76%', c: 'amber'}, {tactic: 'Discovery', cov: '94%', c: 'emerald'}, {tactic: 'Lat Movement', cov: '72%', c: 'rose'}, {tactic: 'Collection', cov: '83%', c: 'blue'}, {tactic: 'C2', cov: '89%', c: 'emerald'}, {tactic: 'Exfiltration', cov: '68%', c: 'rose'}, {tactic: 'Impact', cov: '74%', c: 'amber'}].map(item => <div class="rounded-lg p-2 bg-slate-50 dark:bg-slate-800"><div class="font-semibold text-slate-900 dark:text-white">{item.tactic}</div><div class="flex items-center justify-between"><span class="text-xs text-slate-500">Coverage</span><span class={`text-xs font-bold ${item.c === 'emerald' ? 'text-emerald-600' : item.c === 'blue' ? 'text-blue-600' : item.c === 'amber' ? 'text-amber-600' : 'text-rose-600'}`}>{item.cov}</span></div></div>)}
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-    <p class="text-center text-xs text-slate-400 mt-3">Illustration with sample coverage data</p>
-  </div>
-</section>
+    </section>
 
-<!-- Features -->
-<section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-24">
-  <div class="max-w-7xl mx-auto px-6 sm:px-8">
-    <div class="text-center mb-16"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">Sovereign cyber defense.</h2><p class="text-slate-500 dark:text-slate-400">Intel. Hunt. Respond. Comply. All offline.</p></div>
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-      {features.map(([t, d, p, c]) => (
-        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-          <div class={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${tone[c]}`}><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p}></path></svg></div>
-          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{d}</p>
+    <!-- AFRICA FOCUS -->
+    <section id="africa" class="mb-16">
+      <div class="flex items-center justify-between mb-8">
+        <h2 class="text-2xl font-bold tracking-tight">Africa Cyber Operations</h2>
+        <span class="text-xs font-mono px-3 py-1 rounded-full bg-purple-950/70 text-purple-300 border border-purple-800">
+          REGIONAL PRIORITY
+        </span>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {[
+          { region: 'Sahel Critical Infrastructure', threat: 'Ransomware on power/water, SATCOM hijacking', modules: ['CYBER', 'INTEL', 'COMMS'] },
+          { region: 'Gulf of Guinea Maritime', threat: 'Port cyber attacks, AIS spoofing, VMS intrusion', modules: ['CYBER', 'ISR', 'COMMS'] },
+          { region: 'Financial Sector (Nigeria/Kenya)', threat: 'Banking trojans, mobile money fraud, SWIFT attacks', modules: ['CYBER', 'INTEL', 'FINANCIAL'] },
+          { region: 'Government Networks', threat: 'APT campaigns, data exfiltration, election interference', modules: ['CYBER', 'INTEL', 'COMMS'] },
+          { region: 'Telecom Infrastructure', threat: 'SS7 exploits, SIM swap, core network intrusion', modules: ['CYBER', 'INTEL', 'COMMS'] },
+          { region: 'Election Integrity', threat: 'Disinformation, voter DB breaches, results manipulation', modules: ['CYBER', 'INTEL', 'COMMS'] },
+        ].map((uc) => (
+          <div class="group bg-slate-900 border border-slate-800 hover:border-purple-500/60 rounded-3xl p-6 transition-all">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">{uc.region}</span>
+              <span data-lock-badge class="text-xs font-mono font-bold text-purple-400">OPERATIONAL</span>
+            </div>
+            <h4 class="text-lg font-bold group-hover:text-purple-400 transition-colors">{uc.threat}</h4>
+            <div class="flex flex-wrap gap-2 mt-4">
+              {uc.modules.map(m => <span class="px-2 py-1 text-xs font-bold rounded-full bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400">{m}</span>)}
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-800">
+              <a href="/contact?topic=Klyntar%20CYBER%20{uc.region}" class="text-xs font-bold text-purple-400 hover:underline">Request Cyber Assessment →</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-24">
+      <div class="max-w-7xl mx-auto px-6 sm:px-8">
+        <div class="text-center mb-16"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">Sovereign cyber defense.</h2><p class="text-slate-500 dark:text-slate-400">Intel. Hunt. Respond. Comply. All offline.</p></div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          {features.map(([t, d, p, c]) => (
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow group">
+              <div class={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${tone[c]} group-hover:scale-110 transition-transform`}><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p}></path></svg></div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{d}</p>
+            </div>
+          ))}
         </div>
-      ))}
-    </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="max-w-7xl mx-auto px-6 sm:px-8 py-24">
+      <div class="text-center mb-14"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-3">Deployed in your environment in days</h2><p class="text-slate-500 dark:text-slate-400">Air-gapped install. Local intel. Immediate visibility.</p></div>
+      <div class="grid md:grid-cols-3 gap-10">
+        {steps.map(([n, t, d]) => <div class="text-center"><div class="w-12 h-12 mx-auto rounded-full bg-purple-600 text-white font-bold flex items-center justify-center mb-4">{n}</div><h3 class="font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400">{d}</p></div>)}
+      </div>
+    </section>
+
+    <!-- WHO IT'S FOR -->
+    <section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-20">
+      <div class="max-w-5xl mx-auto px-6 sm:px-8 text-center">
+        <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">Securing the most sensitive networks</h2>
+        <div class="flex flex-wrap justify-center gap-3">{who.map(w => <span class="px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-700 dark:text-slate-300">{w}</span>)}</div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing" class="py-24 max-w-7xl mx-auto px-6 sm:px-8 text-center">
+      <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-16">Per-deployment, predictable.</h2>
+      <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative">
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-purple-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">SOC</div>
+          <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">$15K<span class="text-lg text-slate-400 dark:text-slate-500 font-normal">/mo</span></div>
+          <p class="text-slate-400 dark:text-slate-500 mb-8">Up to 5,000 assets</p>
+          <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+            {['Threat intel (offline)', 'Incident response (SOAR)', 'Threat hunting (Jupyter)', 'Vuln management', 'Deception', 'CMMC/NIST evidence', 'Email support'].map(f => <li class="flex items-center gap-2"><span class="text-purple-500">✓</span> {f}</li>)}
+          </ul>
+          <a href="/contact?topic=Klyntar%20CYBER%20SOC" class="block w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 rounded-xl transition-colors">Request Demo</a>
+        </div>
+        <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative transform md:-translate-y-4">
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-rose-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Enterprise</div>
+          <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">Custom</div>
+          <p class="text-slate-400 dark:text-slate-500 mb-8">Unlimited assets + classified</p>
+          <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+            {['Classified network (SIPR/JWICS)', 'Cross-domain intel sharing', 'Custom playbook development', 'Red team / purple team', 'Dedicated threat analyst', '24/7 mission support', 'Source code escrow'].map(f => <li class="flex items-center gap-2"><span class="text-rose-500">✓</span> {f}</li>)}
+          </ul>
+          <a href="/contact?topic=Klyntar%20CYBER%20Enterprise" class="block w-full bg-rose-600 hover:bg-rose-500 text-white font-bold py-3 rounded-xl transition-colors">Contact Sales</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="max-w-3xl mx-auto px-6 sm:px-8 pb-24">
+      <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-10">Frequently asked questions</h2>
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
+        {faqs.map(([q, a]) => <details class="group p-6"><summary class="flex justify-between items-center cursor-pointer list-none font-semibold text-slate-900 dark:text-white">{q}<span class="text-slate-400 group-open:rotate-45 transition-transform text-xl leading-none">+</span></summary><p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mt-3">{a}</p></details>)}
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="px-6 sm:px-8 pb-24"><div class="max-w-5xl mx-auto bg-slate-900 rounded-3xl p-10 sm:p-14 text-center">
+      <h2 class="text-3xl font-bold text-white mb-3">Defend networks that can't afford downtime.</h2><p class="text-slate-400 mb-8">Join the defenders running Klyntar CYBER.</p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center"><a href="/contact?topic=Klyntar%20CYBER%20enquiry" class="bg-white text-slate-900 font-bold px-8 py-3 rounded-lg hover:bg-slate-100">Request Early Access</a><a href="/products/klyntar" class="border border-slate-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-slate-800">Browse All Klyntar Modules</a></div>
+    </div></section>
+
   </div>
-</section>
-
-<!-- How it works -->
-<section class="max-w-7xl mx-auto px-6 sm:px-8 py-24">
-  <div class="text-center mb-14"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-3">Deployed in your environment in days</h2><p class="text-slate-500 dark:text-slate-400">Air-gapped install. Local intel. Immediate visibility.</p></div>
-  <div class="grid md:grid-cols-3 gap-10">
-    {steps.map(([n, t, d]) => <div class="text-center"><div class="w-12 h-12 mx-auto rounded-full bg-purple-600 text-white font-bold flex items-center justify-center mb-4">{n}</div><h3 class="font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400">{d}</p></div>)}
-  </div>
-</section>
-
-<!-- Who it's for -->
-<section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-20">
-  <div class="max-w-5xl mx-auto px-6 sm:px-8 text-center">
-    <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">Securing the most sensitive networks</h2>
-    <div class="flex flex-wrap justify-center gap-3">{who.map(w => <span class="px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-700 dark:text-slate-300">{w}</span>)}</div>
-  </div>
-</section>
-
-<!-- Pricing -->
-<section id="pricing" class="py-24 max-w-7xl mx-auto px-6 sm:px-8 text-center">
-  <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-16">Per-deployment, predictable.</h2>
-  <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-    <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative">
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-purple-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">SOC</div>
-      <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">$15K<span class="text-lg text-slate-400 dark:text-slate-500 font-normal">/mo</span></div>
-      <p class="text-slate-400 dark:text-slate-500 mb-8">Up to 5,000 assets</p>
-      <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
-        {['Threat intel (offline)', 'Incident response (SOAR)', 'Threat hunting (Jupyter)', 'Vuln management', 'Deception', 'CMMC/NIST evidence', 'Email support'].map(f => <li class="flex items-center gap-2"><span class="text-purple-500">✓</span> {f}</li>)}
-      </ul>
-      <a href="/contact?topic=Klyntar%20CYBER%20SOC" class="block w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 rounded-xl transition-colors">Request Demo</a>
-    </div>
-    <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative transform md:-translate-y-4">
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-rose-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Enterprise</div>
-      <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">Custom</div>
-      <p class="text-slate-400 dark:text-slate-500 mb-8">Unlimited assets + classified</p>
-      <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
-        {['Classified network (SIPR/JWICS)', 'Cross-domain intel sharing', 'Custom playbook development', 'Red team / purple team', 'Dedicated threat analyst', '24/7 mission support', 'Source code escrow'].map(f => <li class="flex items-center gap-2"><span class="text-rose-500">✓</span> {f}</li>)}
-      </ul>
-      <a href="/contact?topic=Klyntar%20CYBER%20Enterprise" class="block w-full bg-rose-600 hover:bg-rose-500 text-white font-bold py-3 rounded-xl transition-colors">Contact Sales</a>
-    </div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section class="max-w-3xl mx-auto px-6 sm:px-8 pb-24">
-  <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-10">Frequently asked questions</h2>
-  <div class="rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
-    {faqs.map(([q, a]) => <details class="group p-6"><summary class="flex justify-between items-center cursor-pointer list-none font-semibold text-slate-900 dark:text-white">{q}<span class="text-slate-400 group-open:rotate-45 transition-transform text-xl leading-none">+</span></summary><p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mt-3">{a}</p></details>)}
-  </div>
-</section>
-
-<!-- Final CTA -->
-<section class="px-6 sm:px-8 pb-24"><div class="max-w-5xl mx-auto bg-slate-900 rounded-3xl p-10 sm:p-14 text-center">
-  <h2 class="text-3xl font-bold text-white mb-3">Defend networks that can't afford downtime.</h2><p class="text-slate-400 mb-8">Join the defenders running Klyntar CYBER.</p>
-  <div class="flex flex-col sm:flex-row gap-4 justify-center"><a href="/contact?topic=Klyntar%20CYBER%20enquiry" class="bg-white text-slate-900 font-bold px-8 py-3 rounded-lg hover:bg-slate-100">Request Early Access</a><a href="/products" class="border border-slate-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-slate-800">Browse All Products</a></div>
-</div></section>
-
-<script is:inline>
-  // Division access control - require authentication
-  (function() {
-    const token = localStorage.getItem('rmg_token');
-    if (!token) {
-      const currentPath = window.location.pathname;
-      localStorage.setItem('rmg_next', currentPath);
-      window.location.href = '/signup?next=' + encodeURIComponent(currentPath);
-    }
-  })();
-</script>
 </main>
-</Layout>
+</KlyntarLayout>

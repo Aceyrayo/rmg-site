@@ -116,9 +116,13 @@ const lnk = 'block px-3 py-1.5 -ml-3 rounded-md hover:bg-slate-800 hover:text-wh
             {divisionNav.map(([t, h]) => <a href={h} class="px-3 py-2 rounded-xl hover:bg-slate-100 transition-colors">{t}</a>)}
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5 pt-2">
-            <a href="/contact" class="text-center border border-slate-200 text-slate-900 font-semibold text-sm py-2 rounded-full">Contact Sales</a>
-            <a href="/signup" class="text-center bg-slate-900 text-white font-semibold text-sm py-2 rounded-full">Get Started</a>
+          <div class="pt-2 border-t border-slate-200/80">
+            <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Account</h4>
+            <div class="grid grid-cols-2 gap-2.5">
+              <a href="/contact" class="text-center border border-slate-200 text-slate-900 font-semibold text-sm py-2 rounded-full">Contact Sales</a>
+              <a href="/signup" class="text-center bg-slate-900 text-white font-semibold text-sm py-2 rounded-full">Get Started</a>
+              <a href="/login" class="col-span-2 text-center border border-slate-200 text-slate-900 font-semibold text-sm py-2 rounded-full">Log In</a>
+            </div>
           </div>
         </div>
       </nav>

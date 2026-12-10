@@ -1,5 +1,5 @@
 ---
-import Layout from '../../layouts/layout.astro';
+import KlyntarLayout from '../../layouts/KlyntarLayout.astro';
 type Feature = [string, string, string, string];
 type FAQ = [string, string];
 
@@ -48,7 +48,7 @@ const africaUseCases = [
 ];
 ---
 
-<Layout title="Klyntar C2 | Command & Control" icon="/brands/klyntar-icon.svg">
+<KlyntarLayout title="Klyntar C2 | Command & Control" icon="/brands/klyntar-icon.svg">
 <main class="min-h-screen bg-[#030712] text-white">
   <div class="max-w-7xl mx-auto px-6 md:px-8 pt-12 pb-24">
 
@@ -142,8 +142,8 @@ const africaUseCases = [
         <div class="text-center mb-16"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">Command at the speed of decision.</h2><p class="text-slate-500 dark:text-slate-400">Plan. Track. Strike. Sustain. All federated.</p></div>
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {features.map(([t, d, p, c]) => (
-            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-              <div class={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${tone[c]}`}><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p}></path></svg></div>
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow group">
+              <div class={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${tone[c]} group-hover:scale-110 transition-transform`}><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p}></path></svg></div>
               <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{d}</p>
             </div>
           ))}
@@ -298,16 +298,4 @@ const africaUseCases = [
     }
   }
 </script>
-
-<script is:inline>
-  // Division access control - require authentication
-  (function() {
-    const token = localStorage.getItem('rmg_token');
-    if (!token) {
-      const currentPath = window.location.pathname;
-      localStorage.setItem('rmg_next', currentPath);
-      window.location.href = '/signup?next=' + encodeURIComponent(currentPath);
-    }
-  })();
-</script>
-</Layout>
+</KlyntarLayout>

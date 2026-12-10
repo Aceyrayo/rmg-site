@@ -1,15 +1,15 @@
 ---
-import Layout from '../../layouts/layout.astro';
+import KlyntarLayout from '../../layouts/KlyntarLayout.astro';
 type Feature = [string, string, string, string];
 type FAQ = [string, string];
 
 const features: Feature[] = [
-  ['End-to-end encryption', 'Double Ratchet + X3DH. Forward secrecy, post-compromise security. Zero-trust: server cannot decrypt. Verified by Trail of Bits.', 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z', 'rose'],
-  ['Mesh networking', 'Bluetooth, Wi-Fi Direct, LoRa, SATCOM fallbacks. Automatic topology healing. Store-and-forward for disconnected ops. MANET routing.', 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0', 'amber'],
+  ['End-to-End Encryption', 'Double Ratchet + X3DH. Forward secrecy, post-compromise security. Zero-trust: server cannot decrypt. Verified by Trail of Bits.', 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z', 'rose'],
+  ['Mesh Networking', 'Bluetooth, Wi-Fi Direct, LoRa, SATCOM fallbacks. Automatic topology healing. Store-and-forward for disconnected ops. MANET routing.', 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0', 'amber'],
   ['Tactical UX', 'Glove-friendly, night-vision compatible, low-bandwidth UI. Push-to-talk, situational map, blue force tracking and mission overlay.', 'M15 12a3 3 0 11-6 0 3 3 0 016 0z', 'blue'],
-  ['Cross-domain guards', 'MLS/CLS enforcement. Data diodes, content filtering, classification marking and automated downgrade for coalition sharing.', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', 'purple'],
-  ['Device management', 'Remote provisioning, attestation, revocation and geo-fencing. Hardware root of trust (TPM/SE). Supply chain integrity.', 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z', 'indigo'],
-  ['Mission integration', 'ATAK, BFT, FalconView, CPOF plugins. REST/gRPC for C2 systems. SDK for custom tactical apps. NATO STANAG aligned.', 'M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1', 'emerald'],
+  ['Cross-Domain Guards', 'MLS/CLS enforcement. Data diodes, content filtering, classification marking and automated downgrade for coalition sharing.', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', 'purple'],
+  ['Device Management', 'Remote provisioning, attestation, revocation and geo-fencing. Hardware root of trust (TPM/SE). Supply chain integrity.', 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-3.31-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z', 'indigo'],
+  ['Mission Integration', 'ATAK, BFT, FalconView, CPOF plugins. REST/gRPC for C2 systems. SDK for custom tactical apps. NATO STANAG aligned.', 'M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1', 'emerald'],
 ];
 
 const tone: Record<string, string> = {
@@ -39,40 +39,45 @@ const steps = [
 ];
 ---
 
-<Layout title="Klyntar COMMS" description="End-to-end encrypted tactical communications with mesh networking, cross-domain guards and mission system integration.">
-<main class="bg-white dark:bg-[#030712] transition-colors duration-200">
+<KlyntarLayout title="Klyntar COMMS | Tactical Communications" icon="/brands/klyntar-icon.svg">
+<main class="min-h-screen bg-[#030712] text-white">
+  <div class="max-w-7xl mx-auto px-6 md:px-8 pt-12 pb-24">
 
-<!-- Hero -->
-<section class="relative max-w-7xl mx-auto px-6 sm:px-8 pt-20 sm:pt-24 pb-16 text-center">
-  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-rose-500/10 blur-[100px] rounded-full -z-10"></div>
-  <a href="/products" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900 dark:hover:text-white mb-6">← All products</a><br/>
-  <div class="inline-flex items-center gap-2 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full px-4 py-1.5 mb-6">
-    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-    <span class="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">New Product</span>
-  </div>
-  <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tighter text-slate-900 dark:text-white mb-6">Comms that <br class="hidden sm:block"/><span class="text-rose-600 dark:text-rose-500">survive contact.</span></h1>
-  <p class="text-lg sm:text-xl text-slate-500 dark:text-slate-400 max-w-2xl mx-auto mb-10">Klyntar COMMS delivers end-to-end encrypted tactical communications with mesh networking, cross-domain guards and mission system integration. Built for denied, degraded and disconnected environments.</p>
-  <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-    <a href="/contact?topic=Klyntar%20COMMS%20enquiry" class="w-full sm:w-auto bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-8 py-3 rounded-lg font-bold shadow-lg hover:scale-105 transition-transform">Request Early Access</a>
-    <a href="/products" class="w-full sm:w-auto bg-transparent border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white px-8 py-3 rounded-lg font-bold hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">View All Products →</a>
-  </div>
-  <p class="text-sm text-slate-500 mt-5">CSfC-aligned · Mesh networking · Cross-domain · ATAK/BFT integration</p>
-
-  <!-- Product preview -->
-  <div class="relative max-w-4xl mx-auto mt-16 text-left">
-    <div class="absolute -inset-4 bg-gradient-to-r from-rose-500/20 via-amber-500/20 to-blue-500/20 blur-2xl rounded-3xl -z-10"></div>
-    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shadow-2xl overflow-hidden">
-      <div class="flex items-center gap-2 px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
-        <span class="w-3 h-3 rounded-full bg-red-400"></span><span class="w-3 h-3 rounded-full bg-amber-400"></span><span class="w-3 h-3 rounded-full bg-emerald-400"></span>
-        <span class="ml-3 text-xs text-slate-400">COMMS · Tactical Console</span>
-      </div>
-      <div class="p-5 sm:p-6">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-          {[['Active nodes', '147', 'text-slate-900 dark:text-white'], ['Mesh hops (avg)', '2.3', 'text-rose-500'], ['Latency (p95)', '180ms', 'text-amber-500'], ['Uptime (30d)', '99.97%', 'text-emerald-500']].map(([l, v, c]) => <div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3"><p class="text-[11px] text-slate-500">{l}</p><p class={`text-lg sm:text-xl font-bold ${c}`}>{v}</p></div>)}
+    <!-- HERO -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-[#150d1a] to-slate-950 border border-rose-500/25 p-6 sm:p-10 shadow-2xl mb-16">
+      <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-rose-500/15 blur-3xl"></div>
+      <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-300 text-xs font-extrabold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+            <span>KLYNTR-COMMS • TACTICAL COMMUNICATIONS</span>
+          </div>
+          <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-none uppercase">
+            Comms That <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-orange-500 to-red-500">Survive Contact.</span>
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+            Klyntar COMMS delivers end-to-end encrypted tactical communications with mesh networking, cross-domain guards, and mission system integration. Built for denied, degraded and disconnected environments.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="/contact?topic=Klyntar%20COMMS%20enquiry" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-700 hover:brightness-110 text-white font-black text-xs uppercase tracking-wider shadow-lg transition-all">
+              Request Early Access →
+            </a>
+            <a href="/products/klyntar" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs uppercase tracking-wider transition-all">
+              View All Klyntar Modules
+            </a>
+            <a href="/klyntar/comms#africa" class="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs uppercase tracking-wider transition-all">
+              Africa Use Cases
+            </a>
+          </div>
         </div>
-        <div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4">
-          <p class="text-xs font-semibold text-slate-500 mb-3">Network topology — live</p>
-          <div class="flex items-center justify-center">
+
+        <!-- NETWORK TOPOLOGY -->
+        <div class="lg:col-span-5 rounded-2xl bg-slate-950/90 border border-slate-800 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-rose-400">Network Topology</span>
+            <span class="text-[11px] font-mono text-emerald-400">147 NODES • 2.3 HOP AVG</span>
+          </div>
+          <div class="relative h-64 rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
             <svg viewBox="0 0 200 100" class="w-full h-24">
               {[
                 {x: 100, y: 20, r: 8, c: 'emerald', label: 'HQ'},
@@ -91,93 +96,118 @@ const steps = [
               ))}
             </svg>
           </div>
+          <div class="grid grid-cols-4 text-center text-xs">
+            <div><p class="text-rose-400 font-bold">147</p><p class="text-slate-500">Active Nodes</p></div>
+            <div><p class="text-amber-400 font-bold">2.3</p><p class="text-slate-500">Mesh Hops (avg)</p></div>
+            <div><p class="text-blue-400 font-bold">180ms</p><p class="text-slate-500">Latency (p95)</p></div>
+            <div><p class="text-emerald-400 font-bold">99.97%</p><p class="text-slate-500">Uptime (30d)</p></div>
+          </div>
         </div>
       </div>
-    </div>
-    <p class="text-center text-xs text-slate-400 mt-3">Illustration with sample topology</p>
-  </div>
-</section>
+    </section>
 
-<!-- Features -->
-<section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-24">
-  <div class="max-w-7xl mx-auto px-6 sm:px-8">
-    <div class="text-center mb-16"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">Communications that don't quit.</h2><p class="text-slate-500 dark:text-slate-400">Encrypted. Mesh-enabled. Mission-integrated.</p></div>
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-      {features.map(([t, d, p, c]) => (
-        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-          <div class={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${tone[c]}`}><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p}></path></svg></div>
-          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{d}</p>
+    <!-- AFRICA FOCUS -->
+    <section id="africa" class="mb-16">
+      <div class="flex items-center justify-between mb-8">
+        <h2 class="text-2xl font-bold tracking-tight">Africa Tactical Comms</h2>
+        <span class="text-xs font-mono px-3 py-1 rounded-full bg-rose-950/70 text-rose-300 border border-rose-800">
+          REGIONAL PRIORITY
+        </span>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {[
+          { region: 'Sahel (G5 Sahel/FLIP)', challenge: 'Vast desert, limited infrastructure, SATCOM only', solution: 'Mesh over LoRa/SATCOM, store-and-forward, coalition BFT sharing' },
+          { region: 'AMISOM/ATMIS', challenge: 'Urban CQB, IED triggers, coalition partners', solution: 'Push-to-talk over mesh, blue force tracking, CASEVAC coordination' },
+          { region: 'Maritime Security (Gulf of Guinea)', challenge: 'Piracy, vessel tracking, coastal radar gaps', solution: 'SATCOM mesh on patrol vessels, AIS fusion, shore connectivity' },
+          { region: 'Horn of Africa', challenge: 'Al-Shabaab, cross-border, austere FOBs', solution: 'LoRa mesh at FOBs, SATCOM backhaul, coalition COMMS' },
+          { region: 'Southern Africa', challenge: 'Rhino poaching, border security, disaster response', solution: 'Thermal UAS comms relay, park ranger mesh network' },
+          { region: 'West Africa', challenge: 'Coups, election security, maritime domain', solution: 'Coalition comms, secure observer networks, crisis hotlines' },
+        ].map((uc) => (
+          <div class="group bg-slate-900 border border-slate-800 hover:border-rose-500/60 rounded-3xl p-6 transition-all">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">{uc.region}</span>
+              <span data-lock-badge class="text-xs font-mono font-bold text-rose-400">OPERATIONAL</span>
+            </div>
+            <h4 class="text-lg font-bold group-hover:text-rose-400 transition-colors">{uc.challenge}</h4>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">{uc.solution}</p>
+            <div class="mt-4 pt-4 border-t border-slate-800">
+              <a href="/contact?topic=Klyntar%20COMMS%20{uc.region}" class="text-xs font-bold text-rose-400 hover:underline">Request COMMS Assessment →</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-24">
+      <div class="max-w-7xl mx-auto px-6 sm:px-8">
+        <div class="text-center mb-16"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">Communications that don't quit.</h2><p class="text-slate-500 dark:text-slate-400">Encrypted. Mesh-enabled. Mission-integrated.</p></div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          {features.map(([t, d, p, c]) => (
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow group">
+              <div class={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${tone[c]} group-hover:scale-110 transition-transform`}><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p}></path></svg></div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{d}</p>
+            </div>
+          ))}
         </div>
-      ))}
-    </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="max-w-7xl mx-auto px-6 sm:px-8 py-24">
+      <div class="text-center mb-14"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-3">Deployed in hours, not months</h2><p class="text-slate-500 dark:text-slate-400">Air-gapped provisioning. COTS hardware. Immediate comms.</p></div>
+      <div class="grid md:grid-cols-3 gap-10">
+        {steps.map(([n, t, d]) => <div class="text-center"><div class="w-12 h-12 mx-auto rounded-full bg-rose-600 text-white font-bold flex items-center justify-center mb-4">{n}</div><h3 class="font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400">{d}</p></div>)}
+      </div>
+    </section>
+
+    <!-- WHO IT'S FOR -->
+    <section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-20">
+      <div class="max-w-5xl mx-auto px-6 sm:px-8 text-center">
+        <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">Trusted by forward-deployed teams</h2>
+        <div class="flex flex-wrap justify-center gap-3">{who.map(w => <span class="px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-700 dark:text-slate-300">{w}</span>)}</div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing" class="py-24 max-w-7xl mx-auto px-6 sm:px-8 text-center">
+      <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-16">Per-device, mission-flexible.</h2>
+      <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative">
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-rose-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Tactical</div>
+          <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">$49<span class="text-lg text-slate-400 dark:text-slate-500 font-normal">/device/mo</span></div>
+          <p class="text-slate-400 dark:text-slate-500 mb-8">Min 50 devices</p>
+          <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+            {['E2E encryption (Double Ratchet)', 'Mesh networking (BT/Wi-Fi/LoRa)', 'ATAK/BFT plugin', 'Push-to-talk + map', 'Device management', 'Email support'].map(f => <li class="flex items-center gap-2"><span class="text-rose-500">✓</span> {f}</li>)}
+          </ul>
+          <a href="/contact?topic=Klyntar%20COMMS%20Tactical" class="block w-full bg-rose-600 hover:bg-rose-500 text-white font-bold py-3 rounded-xl transition-colors">Start Evaluation</a>
+        </div>
+        <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative transform md:-translate-y-4">
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-amber-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Enterprise</div>
+          <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">Custom</div>
+          <p class="text-slate-400 dark:text-slate-500 mb-8">Unlimited scale + integration</p>
+          <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+            {['Cross-domain guards', 'SATCOM/HF integration', 'Coalition key management', 'C2 system integration', 'Air-gapped deployment', 'Dedicated COMSEC officer', '24/7 mission support'].map(f => <li class="flex items-center gap-2"><span class="text-amber-500">✓</span> {f}</li>)}
+          </ul>
+          <a href="/contact?topic=Klyntar%20COMMS%20Enterprise" class="block w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded-xl transition-colors">Contact Sales</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="max-w-3xl mx-auto px-6 sm:px-8 pb-24">
+      <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-10">Frequently asked questions</h2>
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
+        {faqs.map(([q, a]) => <details class="group p-6"><summary class="flex justify-between items-center cursor-pointer list-none font-semibold text-slate-900 dark:text-white">{q}<span class="text-slate-400 group-open:rotate-45 transition-transform text-xl leading-none">+</span></summary><p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mt-3">{a}</p></details>)}
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="px-6 sm:px-8 pb-24"><div class="max-w-5xl mx-auto bg-slate-900 rounded-3xl p-10 sm:p-14 text-center">
+      <h2 class="text-3xl font-bold text-white mb-3">Communicate when it matters most.</h2><p class="text-slate-400 mb-8">Join the units running Klyntar COMMS.</p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center"><a href="/contact?topic=Klyntar%20COMMS%20enquiry" class="bg-white text-slate-900 font-bold px-8 py-3 rounded-lg hover:bg-slate-100">Request Early Access</a><a href="/products/klyntar" class="border border-slate-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-slate-800">Browse All Klyntar Modules</a></div>
+    </div></section>
+
   </div>
-</section>
-
-<!-- How it works -->
-<section class="max-w-7xl mx-auto px-6 sm:px-8 py-24">
-  <div class="text-center mb-14"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-3">Deployed in hours, not months</h2><p class="text-slate-500 dark:text-slate-400">Air-gapped provisioning. COTS hardware. Immediate comms.</p></div>
-  <div class="grid md:grid-cols-3 gap-10">
-    {steps.map(([n, t, d]) => <div class="text-center"><div class="w-12 h-12 mx-auto rounded-full bg-rose-600 text-white font-bold flex items-center justify-center mb-4">{n}</div><h3 class="font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400">{d}</p></div>)}
-  </div>
-</section>
-
-<!-- Who it's for -->
-<section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-20">
-  <div class="max-w-5xl mx-auto px-6 sm:px-8 text-center">
-    <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">Trusted by forward-deployed teams</h2>
-    <div class="flex flex-wrap justify-center gap-3">{who.map(w => <span class="px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-700 dark:text-slate-300">{w}</span>)}</div>
-  </div>
-</section>
-
-<!-- Pricing -->
-<section id="pricing" class="py-24 max-w-7xl mx-auto px-6 sm:px-8 text-center">
-  <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-16">Per-device, mission-flexible.</h2>
-  <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-    <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative">
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-rose-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Tactical</div>
-      <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">$49<span class="text-lg text-slate-400 dark:text-slate-500 font-normal">/device/mo</span></div>
-      <p class="text-slate-400 dark:text-slate-500 mb-8">Min 50 devices</p>
-      <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
-        {['E2E encryption (Double Ratchet)', 'Mesh networking (BT/Wi-Fi/LoRa)', 'ATAK/BFT plugin', 'Push-to-talk + map', 'Device management', 'Email support'].map(f => <li class="flex items-center gap-2"><span class="text-rose-500">✓</span> {f}</li>)}
-      </ul>
-      <a href="/contact?topic=Klyntar%20COMMS%20Tactical" class="block w-full bg-rose-600 hover:bg-rose-500 text-white font-bold py-3 rounded-xl transition-colors">Start Evaluation</a>
-    </div>
-    <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative transform md:-translate-y-4">
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-amber-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Enterprise</div>
-      <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">Custom</div>
-      <p class="text-slate-400 dark:text-slate-500 mb-8">Unlimited scale + integration</p>
-      <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
-        {['Cross-domain guards', 'SATCOM/HF integration', 'Coalition key management', 'C2 system integration', 'Air-gapped deployment', 'Dedicated COMSEC officer', '24/7 mission support'].map(f => <li class="flex items-center gap-2"><span class="text-amber-500">✓</span> {f}</li>)}
-      </ul>
-      <a href="/contact?topic=Klyntar%20COMMS%20Enterprise" class="block w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded-xl transition-colors">Contact Sales</a>
-    </div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section class="max-w-3xl mx-auto px-6 sm:px-8 pb-24">
-  <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-10">Frequently asked questions</h2>
-  <div class="rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
-    {faqs.map(([q, a]) => <details class="group p-6"><summary class="flex justify-between items-center cursor-pointer list-none font-semibold text-slate-900 dark:text-white">{q}<span class="text-slate-400 group-open:rotate-45 transition-transform text-xl leading-none">+</span></summary><p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mt-3">{a}</p></details>)}
-  </div>
-</section>
-
-<!-- Final CTA -->
-<section class="px-6 sm:px-8 pb-24"><div class="max-w-5xl mx-auto bg-slate-900 rounded-3xl p-10 sm:p-14 text-center">
-  <h2 class="text-3xl font-bold text-white mb-3">Communicate when it matters most.</h2><p class="text-slate-400 mb-8">Join the units running Klyntar COMMS.</p>
-  <div class="flex flex-col sm:flex-row gap-4 justify-center"><a href="/contact?topic=Klyntar%20COMMS%20enquiry" class="bg-white text-slate-900 font-bold px-8 py-3 rounded-lg hover:bg-slate-100">Request Early Access</a><a href="/products" class="border border-slate-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-slate-800">Browse All Products</a></div>
-</div></section>
-
-<script is:inline>
-  // Division access control - require authentication
-  (function() {
-    const token = localStorage.getItem('rmg_token');
-    if (!token) {
-      const currentPath = window.location.pathname;
-      localStorage.setItem('rmg_next', currentPath);
-      window.location.href = '/signup?next=' + encodeURIComponent(currentPath);
-    }
-  })();
-</script>
 </main>
-</Layout>
+</KlyntarLayout>
