@@ -2,26 +2,205 @@
 import Layout from '../layouts/layout.astro';
 ---
 
-<Layout title="Terms of Service">
-	<main class="max-w-3xl mx-auto px-8 py-32 bg-slate-50">
-		<h1 class="text-4xl font-bold tracking-tight text-slate-900 mb-4">Terms of Service</h1>
-		<p class="text-slate-500 mb-12">Last updated: October 24, 2024</p>
+<Layout title="Terms of Service — RMG Technologies">
+<main class="max-w-4xl mx-auto px-6 sm:px-8 py-24 bg-white dark:bg-slate-950 transition-colors duration-200">
 
-		<div class="space-y-8 text-slate-700 leading-relaxed">
-			<section>
-				<h2 class="text-2xl font-bold text-slate-900 mb-4">1. Acceptance of Terms</h2>
-				<p>By accessing or using the RMG Technologies platform, you agree to be bound by these Terms. If you are entering into this agreement on behalf of a company or defense entity, you represent that you have the authority to bind such entity.</p>
-			</section>
+	<div class="prose prose-slate dark:prose-invert max-w-none">
+		<h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">Terms of Service</h1>
+		<p class="text-slate-500 dark:text-slate-400 mb-12">Last updated: December 11, 2026</p>
 
-			<section>
-				<h2 class="text-2xl font-bold text-slate-900 mb-4">2. Acceptable Use</h2>
-				<p>You agree not to use our APIs or software for any unlawful purpose, or to interfere with the operation of our trading and enterprise systems. Any attempt to bypass our security protocols or rate limits will result in immediate account termination.</p>
-			</section>
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">1. Acceptance of Terms</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				By accessing or using any RMG Technologies product or service — including SavannaBank, BizManager, Project Klyntar, Alpha Trade, ReezGames, ClutchCo, RiskEngine, PayOps, LedgerCore, and associated APIs — you agree to be bound by these Terms of Service ("Terms"). If you are entering into this agreement on behalf of a company, defense entity, government agency, or other organization, you represent that you have the authority to bind such entity to these Terms.
+			</p>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+				These Terms incorporate by reference our <a href="/privacy" class="text-emerald-600 dark:text-emerald-400 hover:underline">Privacy Policy</a>, <a href="/cookies" class="text-emerald-600 dark:text-emerald-400 hover:underline">Cookie Policy</a>, and any product-specific addenda (e.g., Financial Services Addendum, Defense Supplement, Gaming EULA).
+			</p>
+		</section>
 
-			<section>
-				<h2 class="text-2xl font-bold text-slate-900 mb-4">3. Limitation of Liability</h2>
-				<p>RMG Technologies shall not be liable for any indirect, incidental, special, consequential or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses, resulting from your access to or use of the service.</p>
-			</section>
-		</div>
-	</main>
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">2. Product-Specific Terms</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">Each RMG product division may have additional terms. By using a specific product, you also agree to its supplemental terms:</p>
+
+			<h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-3">2.1 Financial Products (SavannaBank, BizManager, Alpha Trade, PayOps, RiskEngine, LedgerCore, TreasuryOS)</h3>
+			<ul class="list-disc pl-6 space-y-2 text-slate-600 dark:text-slate-300 mb-6">
+				<li>You represent that you are authorized to conduct financial transactions on behalf of your organization.</li>
+				<li>You are responsible for KYC/AML compliance in your jurisdiction; RMG provides tools (RiskEngine) but does not assume regulatory liability.</li>
+				<li>Trading activities (Alpha Trade) carry substantial risk of loss; RMG provides infrastructure, not investment advice.</li>
+				<li>Payment processing (PayOps) is subject to processor terms and card network rules.</li>
+			</ul>
+
+			<h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-3">2.2 Defense Products (Project Klyntar)</h3>
+			<ul class="list-disc pl-6 space-y-2 text-slate-600 dark:text-slate-300 mb-6">
+				<li>Access requires valid clearance and vetting; unauthorized access attempts are logged and reported.</li>
+				<li>Classified deployments are governed by separate government contracts and security classification guides.</li>
+				<li>Export controls apply: you are responsible for compliance with ITAR, EAR, and national export regulations.</li>
+				<li>Operational data remains under customer sovereignty; RMG does not access mission data without explicit consent.</li>
+			</ul>
+
+			<h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-3">2.3 Gaming Products (ReezGames, ClutchCo)</h3>
+			<ul class="list-disc pl-6 space-y-2 text-slate-600 dark:text-slate-300 mb-6">
+				<li>End-User License Agreement (EULA) governs gameplay, virtual items, and marketplace transactions.</li>
+				<li>Anti-cheat measures may monitor client processes; violations result in permanent bans.</li>
+				<li>User-generated content grants RMG a license to host, distribute, and moderate.</li>
+				<li>Tournament participation (ClutchCo) requires adherence to competition rules and integrity policies.</li>
+			</ul>
+
+			<h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-3">2.4 Enterprise Products (All Divisions)</h3>
+			<ul class="list-disc pl-6 space-y-2 text-slate-600 dark:text-slate-300 mb-6">
+				<li>API usage is subject to rate limits and fair use policies defined in your plan.</li>
+				<li>You are responsible for securing your API keys and rotating them periodically.</li>
+				<li>White-label and on-premise deployments are governed by separate enterprise agreements.</li>
+			</ul>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">3. Acceptable Use</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">You agree not to use RMG products or services for:</p>
+			<ul class="list-disc pl-6 space-y-3 text-slate-600 dark:text-slate-300 leading-relaxed">
+				<li>Any unlawful purpose or in violation of applicable laws, regulations, or sanctions</li>
+				<li>Interfering with the operation, security, or integrity of RMG systems or other users' access</li>
+				<li>Attempting to bypass authentication, rate limits, rate limiting, or any security controls</li>
+				<li>Reverse engineering, decompiling, or extracting source code (except where permitted by law)</li>
+				<li>Transmitting malware, spam, or malicious code through our APIs or platforms</li>
+				<li>Reselling or redistributing RMG services without a written reseller agreement</li>
+				<li>Using gaming products for gambling, real-money trading, or unauthorized commercial exploitation</li>
+				<li>Using defense products for unauthorized surveillance, weapons targeting, or prohibited activities</li>
+			</ul>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mt-4">
+				Violations may result in immediate suspension or termination of access, without refund. RMG reserves the right to report illegal activity to law enforcement and regulatory authorities.
+			</p>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">4. Accounts & Security</h2>
+			<ul class="list-disc pl-6 space-y-3 text-slate-600 dark:text-slate-300 leading-relaxed">
+				<li>You must provide accurate registration information and keep it updated.</li>
+				<li>You are responsible for all activity under your credentials. Use strong passwords, enable MFA, and rotate API keys.</li>
+				<li>RMG may require identity verification (KYC) for financial products and clearance vetting for defense products.</li>
+				<li>Organizational accounts: the designated Admin is responsible for managing team access and permissions.</li>
+			</ul>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">5. Subscriptions, Billing & Payments</h2>
+			<ul class="list-disc pl-6 space-y-3 text-slate-600 dark:text-slate-300 leading-relaxed">
+				<li>Plans: Developer (free), Professional, Enterprise, and product-specific tiers (BizManager, SavannaBank, etc.).</li>
+				<li>Billing cycles are monthly or annual. Prices may change with 30 days' notice; existing annual commitments are honored.</li>
+				<li>Payment is due in advance. Late payments may result in service suspension after 15 days' notice.</li>
+				<li>Refunds: Developer plan is free. Paid plans may be refunded within 14 days if unused; enterprise contracts have custom terms.</li>
+				<li>Usage-based fees (API calls, transaction volume, compute) are billed in arrears monthly.</li>
+			</ul>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">6. Intellectual Property</h2>
+			<ul class="list-disc pl-6 space-y-3 text-slate-600 dark:text-slate-300 leading-relaxed">
+				<li>RMG retains all rights to its software, APIs, documentation, trademarks, and proprietary technology.</li>
+				<li>You retain ownership of your data, content, and configurations. You grant RMG a license to host, process, and transmit your data solely to provide the services.</li>
+				<li>Feedback you provide may be used by RMG without obligation.</li>
+				<li>Open-source components are licensed under their respective licenses (MIT, Apache 2.0, etc.).</li>
+			</ul>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">7. Confidentiality</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				Both parties agree to protect Confidential Information (non-public technical, financial, business, or defense information) using at least reasonable care. This obligation survives termination for 5 years (10 years for defense data).
+			</p>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">8. Limitation of Liability</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				To the maximum extent permitted by law:
+			</p>
+			<ul class="list-disc pl-6 space-y-3 text-slate-600 dark:text-slate-300 leading-relaxed">
+				<li>RMG's aggregate liability shall not exceed the fees paid by you in the 12 months preceding the claim (or $10,000 for free plans).</li>
+				<li>RMG shall not be liable for indirect, incidental, special, consequential, or punitive damages, including loss of profits, data, business opportunities, or goodwill.</li>
+				<li>This limitation applies regardless of legal theory (contract, tort, strict liability) and even if RMG was advised of the possibility.</li>
+				<li>Financial trading losses, gaming virtual item losses, and defense operational outcomes are expressly excluded from RMG liability.</li>
+			</ul>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mt-4">
+				Certain jurisdictions do not allow limitation of liability for gross negligence or willful misconduct; in such cases, RMG's liability is limited to the maximum extent permitted.
+			</p>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">9. Indemnification</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				You agree to indemnify and hold RMG harmless from claims arising from: your use of the services in violation of these Terms; your data or content infringing third-party rights; your negligence or willful misconduct; or your failure to comply with applicable laws.
+			</p>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">10. Term & Termination</h2>
+			<ul class="list-disc pl-6 space-y-3 text-slate-600 dark:text-slate-300 leading-relaxed">
+				<li>These Terms remain in effect while you use any RMG product.</li>
+				<li>You may terminate by closing your account; organization admins may terminate organizational accounts.</li>
+				<li>RMG may terminate for material breach (with 30 days' cure period for curable breaches), non-payment, or legal/regulatory requirement.</li>
+				<li>Upon termination: access ceases; data export is available for 30 days; financial/defense records are retained per legal requirements.</li>
+			</ul>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">11. Warranties & Disclaimers</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				RMG services are provided "as is" and "as available" without warranties of any kind, except:
+			</p>
+			<ul class="list-disc pl-6 space-y-3 text-slate-600 dark:text-slate-300 leading-relaxed">
+				<li>RMG warrants commercially reasonable efforts to maintain 99.99% uptime (SLA applies to paid plans).</li>
+				<li>RMG warrants that services will materially conform to documentation.</li>
+				<li>No warranty that services will be uninterrupted, error-free, or meet specific regulatory outcomes.</li>
+			</ul>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">12. Governing Law & Dispute Resolution</h2>
+			<ul class="list-disc pl-6 space-y-3 text-slate-600 dark:text-slate-300 leading-relaxed">
+				<li>Governing Law: State of California, USA (for commercial); applicable national law for defense contracts.</li>
+				<li>Disputes: Good-faith negotiation → mediation (JAMS/AAA) → binding arbitration (commercial) or designated court (defense/government).</li>
+				<li>Class action waiver: disputes resolved individually, not as a class or representative action.</li>
+			</ul>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">13. Export Controls & Sanctions</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				RMG products are subject to US export controls (EAR/ITAR) and sanctions laws. You represent you are not on any denied persons list, and you will not export, re-export, or transfer RMG technology to prohibited destinations, end-uses, or end-users. Defense products require separate export licenses.
+			</p>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">14. Force Majeure</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				Neither party is liable for failures caused by events beyond reasonable control: natural disasters, war, terrorism, cyberattacks on infrastructure, government actions, pandemics, or internet backbone failures.
+			</p>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">15. General Provisions</h2>
+			<ul class="list-disc pl-6 space-y-3 text-slate-600 dark:text-slate-300 leading-relaxed">
+				<li><strong>Entire Agreement:</strong> These Terms, referenced policies, and product addenda constitute the complete agreement.</li>
+				<li><strong>Severability:</strong> If any provision is unenforceable, the remainder continues in effect.</li>
+				<li><strong>Assignment:</strong> You may not assign without RMG's consent; RMG may assign to affiliates or in connection with a corporate transaction.</li>
+				<li><strong>Notices:</strong> Via email, in-product banner, or certified mail.</li>
+				<li><strong>Language:</strong> English is the controlling language; translations are for convenience.</li>
+			</ul>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">16. Contact Us</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				For questions about these Terms:
+			</p>
+			<ul class="list-disc pl-6 space-y-2 text-slate-600 dark:text-slate-300">
+				<li>Email: <a href="mailto:legal@rmgtechnologies.com" class="text-emerald-600 dark:text-emerald-400 hover:underline">legal@rmgtechnologies.com</a></li>
+				<li>Post: RMG Technologies Inc., Legal Department, 1000 Marina Blvd, Suite 400, Brisbane, CA 94005</li>
+				<li>In-product: Use the Support Center in any RMG product</li>
+			</ul>
+		</section>
+	</div>
+</main>
 </Layout>

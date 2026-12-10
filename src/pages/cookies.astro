@@ -2,26 +2,177 @@
 import Layout from '../layouts/layout.astro';
 ---
 
-<Layout title="Cookie Policy">
-	<main class="max-w-3xl mx-auto px-8 py-32 bg-slate-50">
-		<h1 class="text-4xl font-bold tracking-tight text-slate-900 mb-4">Cookie Policy</h1>
-		<p class="text-slate-500 mb-12">Last updated: October 24, 2024</p>
+<Layout title="Cookie Policy — RMG Technologies">
+<main class="max-w-4xl mx-auto px-6 sm:px-8 py-24 bg-white dark:bg-slate-950 transition-colors duration-200">
 
-		<div class="space-y-8 text-slate-700 leading-relaxed">
-			<section>
-				<h2 class="text-2xl font-bold text-slate-900 mb-4">1. What Are Cookies</h2>
-				<p>Cookies are small text files stored on your device that help us provide a secure and seamless experience. We use strictly necessary cookies to authenticate your session when you access the Admin Dashboard or Client Portal.</p>
-			</section>
+	<div class="prose prose-slate dark:prose-invert max-w-none">
+		<h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">Cookie Policy</h1>
+		<p class="text-slate-500 dark:text-slate-400 mb-12">Last updated: December 11, 2026</p>
 
-			<section>
-				<h2 class="text-2xl font-bold text-slate-900 mb-4">2. How We Use Cookies</h2>
-				<p>We use cookies for security and authentication purposes. When you log in, we issue a secure JWT token to ensure your API requests are encrypted and verified.</p>
-			</section>
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">1. What Are Cookies and Similar Technologies</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				Cookies are small text files stored on your device (computer, phone, tablet) when you visit our websites or use our products. We also use similar technologies including localStorage, sessionStorage, IndexedDB, and web beacons. This policy collectively refers to these as "cookies."
+			</p>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+				We use cookies to make our products work securely, remember your preferences, understand how you use our services, and improve your experience across all RMG divisions (Financial, Defense, Operations, Studios).
+			</p>
+		</section>
 
-			<section>
-				<h2 class="text-2xl font-bold text-slate-900 mb-4">3. Managing Cookies</h2>
-				<p>You can instruct your browser to refuse all cookies or to indicate when a cookie is being sent. However, if you do not accept cookies, you may not be able to log into the RMG portal or use our trading infrastructure.</p>
-			</section>
-		</div>
-	</main>
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">2. Categories of Cookies We Use</h2>
+
+			<h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-3">2.1 Strictly Necessary Cookies (Always Active)</h3>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+				These cookies are essential for our products to function. They cannot be disabled.
+			</p>
+			<ul class="list-disc pl-6 space-y-2 text-slate-600 dark:text-slate-300 mb-6">
+				<li><strong>Session Authentication (rmg_token):</strong> JWT token stored in localStorage/cookies to authenticate your session across Admin Dashboard, Client Portal, and all apps (/biz, /bank, /klyntar, /reezgames, /clutchco).</li>
+				<li><strong>CSRF Protection:</strong> Tokens to prevent cross-site request forgery on state-changing operations.</li>
+				<li><strong>Load Balancing & Routing:</strong> Cookies to route requests to the correct backend instance.</li>
+				<li><strong>Security Context:</strong> Flags indicating secure context, MFA status, and clearance level (for defense products).</li>
+			</ul>
+
+			<h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-3">2.2 Functional Cookies</h3>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+				These cookies enable enhanced functionality and personalization.
+			</p>
+			<ul class="list-disc pl-6 space-y-2 text-slate-600 dark:text-slate-300 mb-6">
+				<li><strong>Theme Preference (rmg_theme):</strong> Remembers your light/dark mode choice across all RMG products.</li>
+				<li><strong>Workspace Selection (biz_ws):</strong> Remembers your active BizManager workspace.</li>
+				<li><strong>Language & Locale:</strong> Stores your preferred language and regional settings.</li>
+				<li><strong>Sidebar State:</strong> Remembers collapsed/expanded navigation state.</li>
+				<li><strong>Gamer Tag (rmg_gamer_tag):</strong> For ReezGames/ClutchCo profile display.</li>
+			</ul>
+
+			<h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-3">2.3 Analytics & Performance Cookies</h3>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+				These help us understand how our products are used so we can improve them.
+			</p>
+			<ul class="list-disc pl-6 space-y-2 text-slate-600 dark:text-slate-300 mb-6">
+				<li><strong>Product Usage Telemetry:</strong> Feature adoption, workflow completion rates, error frequencies (anonymized).</li>
+				<li><strong>API Performance Metrics:</strong> Latency, throughput, error rates per endpoint.</li>
+				<li><strong>Page Load Performance:</strong> Core Web Vitals, resource timing, navigation timing.</li>
+			</ul>
+
+			<h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-3">2.4 Marketing Cookies (Opt-in Only)</h3>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+				Only used on marketing pages (not in authenticated apps) with your consent.
+			</p>
+			<ul class="list-disc pl-6 space-y-2 text-slate-600 dark:text-slate-300 mb-6">
+				<li><strong>Campaign Attribution:</strong> Tracks which marketing channel brought you to RMG.</li>
+				<li><strong>Product Interest Signals:</strong> Pages viewed, demo requests, waitlist signups.</li>
+			</ul>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">3. Product-Specific Cookie Usage</h2>
+
+			<h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-3">3.1 Financial Products (SavannaBank, BizManager, Alpha Trade, PayOps)</h3>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				In addition to necessary cookies, financial products use:
+			</p>
+			<ul class="list-disc pl-6 space-y-2 text-slate-600 dark:text-slate-300 mb-6">
+				<li>Transaction session cookies for multi-step payment flows</li>
+				<li>Device fingerprinting for fraud detection (RiskEngine integration)</li>
+				<li>PCI-DSS compliant session handling with automatic timeout</li>
+			</ul>
+
+			<h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-3">3.2 Defense Products (Project Klyntar)</h3>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				Defense deployments use hardened cookie policies:
+			</p>
+			<ul class="list-disc pl-6 space-y-2 text-slate-600 dark:text-slate-300 mb-6">
+				<li>HttpOnly, Secure, SameSite=Strict cookies only</li>
+				<li>Short TTL session tokens (15–60 minutes) with refresh rotation</li>
+				<li>Clearance-level cookies encrypted with per-session keys</li>
+				<li>No third-party or analytics cookies in classified environments</li>
+			</ul>
+
+			<h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-3">3.3 Gaming Products (ReezGames, ClutchCo)</h3>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				Gaming products use additional cookies for:
+			</p>
+			<ul class="list-disc pl-6 space-y-2 text-slate-600 dark:text-slate-300 mb-6">
+				<li>Matchmaking queue state and lobby persistence</li>
+				<li>Anti-cheat client integrity tokens</li>
+				<li>Replay and spectator session cookies</li>
+				<li>COPPA-compliant age-gate cookies for under-13 users</li>
+			</ul>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">4. Third-Party Cookies</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				We use the following third-party services that may set cookies:
+			</p>
+			<ul class="list-disc pl-6 space-y-3 text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+				<li><strong>Payment Processors (Stripe, Adyen, etc.):</strong> For secure payment flows on SavannaBank/BizManager — their cookies are governed by their own policies.</li>
+				<li><strong>Identity Verification (Onfido, Trulioo, etc.):</strong> For KYC on financial products — session cookies during verification.</li>
+				<li><strong>Email & Communication (SendGrid, Postmark):</strong> For transactional email tracking (open/click).</li>
+				<li><strong>Error Tracking (Sentry):</strong> Session cookies for error context (opt-out available in Security Center).</li>
+			</ul>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+				We do not use advertising networks, social media pixels, or cross-site tracking cookies on authenticated product pages.
+			</p>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">5. Managing Your Cookie Preferences</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				<strong>In-Product Controls:</strong> Authenticated users can manage functional and analytics cookies via <a href="/portal/security" class="text-emerald-600 dark:text-emerald-400 hover:underline">Security Center → Privacy Settings</a>.
+			</p>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				<strong>Browser Controls:</strong> You can configure your browser to block or delete cookies. Note: blocking strictly necessary cookies will prevent you from logging into any RMG product.
+			</p>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				<strong>Opt-Out Links:</strong>
+			</p>
+			<ul class="list-disc pl-6 space-y-2 text-slate-600 dark:text-slate-300">
+				<li><a href="https://sentry.io/opt-out/" target="_blank" class="text-emerald-600 dark:text-emerald-400 hover:underline">Sentry Error Tracking Opt-Out</a></li>
+				<li>Marketing cookies: Use the cookie banner on marketing pages or <a href="/privacy" class="text-emerald-600 dark:text-emerald-400 hover:underline">Privacy Policy</a> contact methods.</li>
+			</ul>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">6. Cookie Retention Periods</h2>
+			<table class="w-full text-left border-collapse mb-6">
+				<thead>
+					<tr class="border-b border-slate-200 dark:border-slate-700">
+						<th class="pb-3 font-bold text-slate-900 dark:text-white">Cookie / Storage</th>
+						<th class="pb-3 font-bold text-slate-900 dark:text-white">Purpose</th>
+						<th class="pb-3 font-bold text-slate-900 dark:text-white">Retention</th>
+					</tr>
+				</thead>
+				<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+					<tr><td class="py-3 font-mono text-sm">rmg_token</td><td class="py-3">Session authentication</td><td class="py-3">Session + 30 days (remember me)</td></tr>
+					<tr><td class="py-3 font-mono text-sm">rmg_theme</td><td class="py-3">Theme preference</td><td class="py-3">1 year</td></tr>
+					<tr><td class="py-3 font-mono text-sm">biz_ws</td><td class="py-3">Active workspace</td><td class="py-3">Session</td></tr>
+					<tr><td class="py-3 font-mono text-sm">rmg_gamer_tag</td><td class="py-3">Gaming profile</td><td class="py-3">1 year</td></tr>
+					<tr><td class="py-3 font-mono text-sm">Analytics events</td><td class="py-3">Product usage</td><td class="py-3">90 days (anonymized)</td></tr>
+					<tr><td class="py-3 font-mono text-sm">Marketing cookies</td><td class="py-3">Campaign attribution</td><td class="py-3">13 months (opt-in)</td></tr>
+				</tbody>
+			</table>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">7. Changes to This Policy</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				We may update this policy as our products evolve or regulations change. Material changes will be notified via in-product banner and email 30 days before taking effect.
+			</p>
+		</section>
+
+		<section class="mb-12">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">8. Contact Us</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				For questions about cookies or to exercise your choices:
+			</p>
+			<ul class="list-disc pl-6 space-y-2 text-slate-600 dark:text-slate-300">
+				<li>Email: <a href="mailto:privacy@rmgtechnologies.com" class="text-emerald-600 dark:text-emerald-400 hover:underline">privacy@rmgtechnologies.com</a></li>
+				<li>In-product: <a href="/portal/security" class="text-emerald-600 dark:text-emerald-400 hover:underline">Security Center → Privacy Settings</a></li>
+				<li>Post: RMG Technologies Inc., Privacy Office, 1000 Marina Blvd, Suite 400, Brisbane, CA 94005</li>
+			</ul>
+		</section>
+	</div>
+</main>
 </Layout>

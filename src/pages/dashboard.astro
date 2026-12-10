@@ -163,7 +163,7 @@ import AppLayout from '../layouts/AppLayout.astro';
 					<p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">API Calls (24h)</p>
 					<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-400">24h</span>
 				</div>
-				<p class="text-3xl font-black text-slate-900 dark:text-white mt-2">842.1k</p>
+				<p id="statApiCalls" class="text-3xl font-black text-slate-900 dark:text-white mt-2">...</p>
 				<p class="text-xs text-slate-500 mt-1">Gateway requests handled</p>
 			</div>
 
@@ -172,7 +172,7 @@ import AppLayout from '../layouts/AppLayout.astro';
 					<p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Open Tickets</p>
 					<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400">Queue</span>
 				</div>
-				<p class="text-3xl font-black text-slate-900 dark:text-white mt-2">3</p>
+				<p id="statTickets" class="text-3xl font-black text-slate-900 dark:text-white mt-2">...</p>
 				<p class="text-xs text-slate-500 mt-1">Awaiting operator review</p>
 			</div>
 
@@ -184,6 +184,61 @@ import AppLayout from '../layouts/AppLayout.astro';
 				<p class="text-3xl font-black text-emerald-500 mt-2">99.99%</p>
 				<p id="pingStatus" class="text-xs text-slate-500 mt-1 font-mono">Latency: ~14ms</p>
 			</div>
+		</section>
+
+		<!-- PRODUCT OVERVIEW GRID -->
+		<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+			<a href="/admin/bizmanager" class="group rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/60 p-5 shadow-sm hover:-translate-y-0.5 hover:border-emerald-500 hover:shadow-[0_12px_28px_rgba(16,185,129,0.14)] transition-all">
+				<div class="flex items-center justify-between mb-2">
+					<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">Operations</span>
+					<span class="text-emerald-500 font-bold group-hover:translate-x-0.5 transition-transform">→</span>
+				</div>
+				<h2 class="font-extrabold text-sm text-slate-900 dark:text-white">BizManager</h2>
+				<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">SME business management workspaces</p>
+				<div class="mt-3 flex items-center justify-between">
+					<p class="text-xs font-bold text-emerald-600 dark:text-emerald-400" id="bizWorkspacesCount">...</p>
+					<p class="text-xs text-slate-500" id="bizActiveCount">...</p>
+				</div>
+			</a>
+
+			<a href="/admin/bank" class="group rounded-2xl bg-white dark:bg-slate-900 border border-teal-200/80 dark:border-teal-900/60 p-5 shadow-sm hover:-translate-y-0.5 hover:border-teal-500 hover:shadow-[0_12px_28px_rgba(20,184,166,0.14)] transition-all">
+				<div class="flex items-center justify-between mb-2">
+					<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300">Financial</span>
+					<span class="text-teal-500 font-bold group-hover:translate-x-0.5 transition-transform">→</span>
+				</div>
+				<h2 class="font-extrabold text-sm text-slate-900 dark:text-white">SavannaBank</h2>
+				<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Multi-currency banking platform</p>
+				<div class="mt-3 flex items-center justify-between">
+					<p class="text-xs font-bold text-teal-600 dark:text-teal-400" id="bankAccountsCount">...</p>
+					<p class="text-xs text-slate-500" id="bankVolume">...</p>
+				</div>
+			</a>
+
+			<a href="/admin/gaming" class="group rounded-2xl bg-white dark:bg-slate-900 border border-fuchsia-200/80 dark:border-fuchsia-900/60 p-5 shadow-sm hover:-translate-y-0.5 hover:border-fuchsia-500 hover:shadow-[0_12px_28px_rgba(217,70,239,0.14)] transition-all">
+				<div class="flex items-center justify-between mb-2">
+					<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-fuchsia-100 dark:bg-fuchsia-950 text-fuchsia-700 dark:text-fuchsia-300">Studios</span>
+					<span class="text-fuchsia-500 font-bold group-hover:translate-x-0.5 transition-transform">→</span>
+				</div>
+				<h2 class="font-extrabold text-sm text-slate-900 dark:text-white">ReezGames &amp; ClutchCo</h2>
+				<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Gaming studio &amp; esports platforms</p>
+				<div class="mt-3 flex items-center justify-between">
+					<p class="text-xs font-bold text-fuchsia-600 dark:text-fuchsia-400" id="gamingUsersCount">...</p>
+					<p class="text-xs text-slate-500" id="gamingSessions">...</p>
+				</div>
+			</a>
+
+			<a href="/admin/defense" class="group rounded-2xl bg-white dark:bg-slate-900 border border-rose-200/80 dark:border-rose-900/60 p-5 shadow-sm hover:-translate-y-0.5 hover:border-rose-500 hover:shadow-[0_12px_28px_rgba(244,63,94,0.14)] transition-all">
+				<div class="flex items-center justify-between mb-2">
+					<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300">Defense</span>
+					<span class="text-rose-500 font-bold group-hover:translate-x-0.5 transition-transform">→</span>
+				</div>
+				<h2 class="font-extrabold text-sm text-slate-900 dark:text-white">Project Klyntar</h2>
+				<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Unified defence platform modules</p>
+				<div class="mt-3 flex items-center justify-between">
+					<p class="text-xs font-bold text-rose-600 dark:text-rose-400" id="defenseDeploymentsCount">...</p>
+					<p class="text-xs text-slate-500" id="defenseClearance">...</p>
+				</div>
+			</a>
 		</section>
 
 		<!-- BIZMANAGER WORKSPACES CONTROL PANEL -->
@@ -379,12 +434,78 @@ import AppLayout from '../layouts/AppLayout.astro';
 		// Fetch Stats
 		async function fetchStats() {
 			try {
-				const res = await fetch(`${API_URL}/api/stats`);
+				const res = await fetch(`${API_URL}/api/stats`, {
+					headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+				});
 				const data = await res.json();
-				statUsers.innerText = data.global_users;
+				statUsers.innerText = data.global_users || '—';
+				const apiCallsEl = document.getElementById('statApiCalls');
+				const ticketsEl = document.getElementById('statTickets');
+				if (apiCallsEl) apiCallsEl.innerText = data.api_calls_24h ? formatNumber(data.api_calls_24h) : '—';
+				if (ticketsEl) ticketsEl.innerText = data.open_tickets || '—';
 			} catch (e) {
 				statUsers.innerText = "Err";
+				const apiCallsEl = document.getElementById('statApiCalls');
+				const ticketsEl = document.getElementById('statTickets');
+				if (apiCallsEl) apiCallsEl.innerText = "Err";
+				if (ticketsEl) ticketsEl.innerText = "Err";
 			}
+		}
+
+		function formatNumber(n: number) {
+			if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+			if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
+			return String(n);
+		}
+
+		// Fetch Product Stats for Admin Overview
+		async function fetchProductStats() {
+			try {
+				const res = await fetch(`${API_URL}/api/admin/products/stats`, {
+					headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+				});
+				if (!res.ok) throw new Error('Failed to load product stats');
+				const data = await res.json();
+
+				// BizManager stats
+				const bizWorkspacesEl = document.getElementById('bizWorkspacesCount');
+				const bizActiveEl = document.getElementById('bizActiveCount');
+				if (bizWorkspacesEl) { bizWorkspacesEl.innerText = formatNumber(data.bizmanager?.workspaces || 0); }
+				if (bizActiveEl) { bizActiveEl.innerText = `${data.bizmanager?.active || 0} active`; }
+
+				// SavannaBank stats
+				const bankAccountsEl = document.getElementById('bankAccountsCount');
+				const bankVolumeEl = document.getElementById('bankVolume');
+				if (bankAccountsEl) { bankAccountsEl.innerText = formatNumber(data.savannabank?.accounts || 0); }
+				if (bankVolumeEl) { bankVolumeEl.innerText = data.savannabank?.volume ? formatCurrency(data.savannabank.volume) : '—'; }
+
+				// Gaming stats
+				const gamingUsersEl = document.getElementById('gamingUsersCount');
+				const gamingSessionsEl = document.getElementById('gamingSessions');
+				if (gamingUsersEl) { gamingUsersEl.innerText = formatNumber(data.gaming?.users || 0); }
+				if (gamingSessionsEl) { gamingSessionsEl.innerText = `${data.gaming?.sessions_24h || 0} sessions/24h`; }
+
+				// Defense stats
+				const defenseDeploymentsEl = document.getElementById('defenseDeploymentsCount');
+				const defenseClearanceEl = document.getElementById('defenseClearance');
+				if (defenseDeploymentsEl) { defenseDeploymentsEl.innerText = formatNumber(data.defense?.deployments || 0); }
+				if (defenseClearanceEl) { defenseClearanceEl.innerText = `${data.defense?.cleared || 0} cleared`; }
+
+			} catch (e) {
+				console.error('Product stats fetch error:', e);
+				const bizWs = document.getElementById('bizWorkspacesCount');
+				const bankAcc = document.getElementById('bankAccountsCount');
+				const gamingUsers = document.getElementById('gamingUsersCount');
+				const defenseDep = document.getElementById('defenseDeploymentsCount');
+				if (bizWs) bizWs.innerText = '—';
+				if (bankAcc) bankAcc.innerText = '—';
+				if (gamingUsers) gamingUsers.innerText = '—';
+				if (defenseDep) defenseDep.innerText = '—';
+			}
+		}
+
+		function formatCurrency(n: number) {
+			return '$' + (n >= 1000000 ? (n / 1000000).toFixed(1) + 'M' : n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n));
 		}
 
 		// Fetch Messages
@@ -732,6 +853,7 @@ import AppLayout from '../layouts/AppLayout.astro';
 		document.getElementById('bizRefresh').addEventListener('click', fetchWorkspaces);
 
 		fetchStats();
+		fetchProductStats();
 		fetchWaitlistCounts();
 		fetchMessages();
 		fetchWorkspaces();

@@ -125,6 +125,13 @@ import Layout from '../layouts/layout.astro';
 					destination = goBiz ? '/biz' : '/portal';
 				}
 			}
+
+			// If the destination is a specific app (/biz, /bank, /klyntar, /reezgames, /clutchco), go directly there
+			// The next parameter could be a specific product URL like /bank or /biz
+			if (nextTarget && (nextTarget.startsWith('/biz') || nextTarget.startsWith('/bank') || nextTarget.startsWith('/klyntar') || nextTarget.startsWith('/reezgames') || nextTarget.startsWith('/clutchco'))) {
+				destination = nextTarget;
+			}
+
 			window.location.href = destination;
 		});
 	</script>

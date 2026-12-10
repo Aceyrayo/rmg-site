@@ -6,7 +6,7 @@ type LinkItem = {
 	href: string;
 	desc: string;
 	badge?: string;
-	accent?: 'fuchsia' | 'amber' | 'emerald' | 'blue';
+	accent?: 'fuchsia' | 'amber' | 'emerald' | 'blue' | 'teal' | 'rose' | 'cyan';
 };
 
 type Group = {
@@ -15,55 +15,50 @@ type Group = {
 	items: LinkItem[];
 };
 
-const groups: Group[] = [
-	{
-		name: 'Gaming & Studios',
-		tag: 'Ecosystem',
-		items: [
-			{
-				title: 'ReezGames',
-				href: '/reezgames',
-				desc: 'Arcade library, leaderboards, Reez Engine & creator workspace',
-				badge: 'Studio',
-				accent: 'fuchsia'
-			},
-			{
-				title: 'ClutchCo',
-				href: '/clutchco',
-				desc: 'Competitive esports hub, ranked ladders & team events',
-				badge: 'Esports',
-				accent: 'amber'
-			}
-		]
+// Product definitions matching the new structure
+const products = [
+	{ id: 'bizmanager', name: 'BizManager', href: '/biz', desc: 'Complete business management: POS, inventory, invoicing, customers', badge: 'Operations', accent: 'emerald', division: 'operations' },
+	{ id: 'savannabank', name: 'SavannaBank', href: '/bank', desc: 'Multi-currency banking, mobile money, crypto & loans for Africa', badge: 'Financial', accent: 'teal', division: 'financial' },
+	{ id: 'reezgames', name: 'ReezGames', href: '/reezgames', desc: 'Mobile & web gaming studio: arcade, creation, community', badge: 'Studios', accent: 'fuchsia', division: 'studios' },
+	{ id: 'clutchco', name: 'ClutchCo', href: '/clutchco', desc: 'Competitive esports & tactical arena: 5v5, arena, commander modes', badge: 'Esports', accent: 'amber', division: 'studios' },
+	{ id: 'klyntar', name: 'Project Klyntar', href: '/klyntar', desc: 'Unified defence platform: Intel, Logistics, C2, ISR, Comms, SIM, Cyber', badge: 'Defense', accent: 'rose', division: 'defense' },
+	{ id: 'alpha-trade', name: 'Alpha Trade', href: '/portal/trading', desc: 'Ultra-low latency algorithmic trading for crypto & FX', badge: 'Trading', accent: 'blue', division: 'financial' },
+	{ id: 'risk-engine', name: 'RiskEngine', href: '/portal/risk', desc: 'Real-time fraud, AML & credit scoring with explainable AI', badge: 'Risk', accent: 'rose', division: 'financial' },
+	{ id: 'payops', name: 'PayOps', href: '/portal/payments', desc: 'Multi-rail payment orchestration across 100+ processors', badge: 'Payments', accent: 'cyan', division: 'financial' },
+];
+
+const accentMap: Record<string, { card: string; badge: string }> = {
+	fuchsia: {
+		card: 'hover:border-fuchsia-400 dark:hover:border-fuchsia-500 hover:shadow-[0_12px_28px_rgba(217,70,239,0.12)]',
+		badge: 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-950/70 dark:text-fuchsia-300'
 	},
-	{
-		name: 'Business & Trading',
-		tag: 'Core',
-		items: [
-			{
-				title: 'BizManager',
-				href: '/biz',
-				desc: 'Sales, inventory, invoices, customers and profit analytics',
-				badge: 'POS & ERP',
-				accent: 'emerald'
-			},
-			{
-				title: 'Trading Systems',
-				href: '/portal/trading',
-				desc: 'Execution engines and market overview at a glance'
-			},
-			{
-				title: 'Trading Bots',
-				href: '/portal/bots',
-				desc: 'Deploy, pause and monitor algorithmic trading engines'
-			},
-			{
-				title: 'Live Market Data',
-				href: '/portal/market-data',
-				desc: 'Real-time crypto prices and forex feeds'
-			}
-		]
+	amber: {
+		card: 'hover:border-amber-400 dark:hover:border-amber-500 hover:shadow-[0_12px_28px_rgba(245,158,11,0.12)]',
+		badge: 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300'
 	},
+	emerald: {
+		card: 'hover:border-emerald-400 dark:hover:border-emerald-500 hover:shadow-[0_12px_28px_rgba(16,185,129,0.12)]',
+		badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300'
+	},
+	blue: {
+		card: 'hover:border-blue-400 dark:hover:border-blue-500 hover:shadow-[0_12px_28px_rgba(37,99,235,0.08)]',
+		badge: 'bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300'
+	},
+	teal: {
+		card: 'hover:border-teal-400 dark:hover:border-teal-500 hover:shadow-[0_12px_28px_rgba(20,184,166,0.12)]',
+		badge: 'bg-teal-100 text-teal-700 dark:bg-teal-950/70 dark:text-teal-300'
+	},
+	rose: {
+		card: 'hover:border-rose-400 dark:hover:border-rose-500 hover:shadow-[0_12px_28px_rgba(244,63,94,0.12)]',
+		badge: 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
+	},
+	cyan: {
+		card: 'hover:border-cyan-400 dark:hover:border-cyan-500 hover:shadow-[0_12px_28px_rgba(6,182,212,0.12)]',
+		badge: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-950/70 dark:text-cyan-300'
+	}
+};
+
+const staticGroups: Group[] = [
 	{
 		name: 'Developers & Security',
 		tag: 'Infrastructure',
@@ -88,6 +83,7 @@ const groups: Group[] = [
 	}
 ];
 ---
+
 <PortalLayout title="Overview">
 <div class="max-w-7xl mx-auto px-2 sm:px-4 py-3 space-y-8">
 
@@ -109,30 +105,12 @@ const groups: Group[] = [
 				</h1>
 
 				<p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-					Switch between studios, business tools, live trading engines, and security controls from one place.
+					Launch your apps, manage API keys, and monitor activity from one place.
 				</p>
 			</div>
 
-			<div class="flex flex-wrap items-center gap-3 shrink-0">
-				<a
-					href="/reezgames"
-					class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-extrabold uppercase tracking-wider shadow-md hover:-translate-y-0.5 transition-all"
-				>
-					<span>ReezGames Studio</span>
-					<span>→</span>
-				</a>
-				<a
-					href="/biz"
-					class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all"
-				>
-					<span>BizManager</span>
-				</a>
-				<a
-					href="/portal/api-keys"
-					class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-bold transition-all"
-				>
-					<span>API Keys</span>
-				</a>
+			<div class="flex flex-wrap items-center gap-3 shrink-0" id="heroAppLaunchers">
+				<!-- Dynamic app launchers will be inserted here -->
 			</div>
 		</div>
 	</section>
@@ -141,12 +119,12 @@ const groups: Group[] = [
 	<section class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
 		<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm flex items-start justify-between gap-3">
 			<div>
-				<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Running Bots</p>
-				<p id="sBots" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">…</p>
-				<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Active trading engines</p>
+				<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Active Apps</p>
+				<p id="sApps" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">…</p>
+				<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Products you can launch</p>
 			</div>
-			<div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-sm shrink-0">
-				BOT
+			<div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-sm shrink-0">
+				APP
 			</div>
 		</div>
 
@@ -189,7 +167,7 @@ const groups: Group[] = [
 		<div class="flex items-center gap-2">
 			<span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Workspace Modules</span>
 			<span class="text-xs text-slate-400">·</span>
-			<span class="text-xs text-slate-500 dark:text-slate-400">Jump straight to any division</span>
+			<span class="text-xs text-slate-500 dark:text-slate-400">Filter by product, tool, or feature</span>
 		</div>
 		<div class="relative w-full sm:w-72">
 			<input
@@ -204,7 +182,20 @@ const groups: Group[] = [
 	<!-- DIRECTORY + ACTIVITY SIDEBAR -->
 	<div class="grid lg:grid-cols-3 gap-8 items-start">
 		<div id="directoryGrid" class="lg:col-span-2 space-y-9">
-			{groups.map((group) => (
+			<!-- Dynamic "Your Products" section -->
+			<section id="yourProductsSection" data-group class="space-y-3.5">
+				<div class="flex items-center justify-between px-1">
+					<div class="flex items-center gap-2.5">
+						<h2 class="text-base font-extrabold text-slate-900 dark:text-white tracking-tight">Your Products</h2>
+						<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+							Access
+						</span>
+					</div>
+				</div>
+				<div id="yourProductsGrid" class="grid sm:grid-cols-2 gap-4"></div>
+			</section>
+
+			{staticGroups.map((group) => (
 				<section data-group class="space-y-3.5">
 					<div class="flex items-center justify-between px-1">
 						<div class="flex items-center gap-2.5">
@@ -217,24 +208,6 @@ const groups: Group[] = [
 
 					<div class="grid sm:grid-cols-2 gap-4">
 						{group.items.map((item) => {
-							const accentMap = {
-								fuchsia: {
-									card: 'hover:border-fuchsia-400 dark:hover:border-fuchsia-500 hover:shadow-[0_12px_28px_rgba(217,70,239,0.12)]',
-									badge: 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-950/70 dark:text-fuchsia-300'
-								},
-								amber: {
-									card: 'hover:border-amber-400 dark:hover:border-amber-500 hover:shadow-[0_12px_28px_rgba(245,158,11,0.12)]',
-									badge: 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300'
-								},
-								emerald: {
-									card: 'hover:border-emerald-400 dark:hover:border-emerald-500 hover:shadow-[0_12px_28px_rgba(16,185,129,0.12)]',
-									badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300'
-								},
-								blue: {
-									card: 'hover:border-blue-400 dark:hover:border-blue-500 hover:shadow-[0_12px_28px_rgba(37,99,235,0.08)]',
-									badge: 'bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300'
-								}
-							};
 							const style = accentMap[item.accent || 'blue'];
 
 							return (
@@ -248,15 +221,9 @@ const groups: Group[] = [
 										<h3 class="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
 											{item.title}
 										</h3>
-										{item.badge ? (
-											<span class={`shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${style.badge}`}>
-												{item.badge}
-											</span>
-										) : (
-											<span class="text-slate-300 dark:text-slate-600 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all text-sm font-bold">
-												→
-											</span>
-										)}
+										<span class="text-slate-300 dark:text-slate-600 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all text-sm font-bold">
+											→
+										</span>
 									</div>
 									<p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
 										{item.desc}
@@ -329,12 +296,95 @@ const groups: Group[] = [
 			});
 		}
 
+		// Fetch user's product access and render dynamic sections
 		try {
-			const [o, act] = await Promise.all([api('/api/me/overview'), api('/api/me/activity?limit=7')]);
-			document.getElementById('sBots').textContent = o.bots.running;
-			document.getElementById('sKeys').textContent = o.keys.active;
-			document.getElementById('sTix').textContent = o.tickets.open;
+			const token = localStorage.getItem('rmg_token');
+			const apiBase = typeof API_URL !== 'undefined' ? API_URL : 'https://rmg-api-e46k.onrender.com';
+
+			// Fetch user's accessible products
+			const productsRes = await fetch(`${apiBase}/api/me/products`, {
+				headers: { Authorization: `Bearer ${token}` }
+			});
+
+			let accessibleProductIds: string[] = [];
+			if (productsRes.ok) {
+				const data = await productsRes.json();
+				accessibleProductIds = data.products || [];
+			} else {
+				// Fallback: assume user has access to all products based on role/plan
+				const role = localStorage.getItem('rmg_role');
+				if (role === 'admin') {
+					accessibleProductIds = products.map(p => p.id);
+				} else {
+					// Default to basic products for regular users
+					accessibleProductIds = ['bizmanager', 'savannabank', 'reezgames', 'clutchco'];
+				}
+			}
+
+			// Render "Your Products" section
+			const yourProductsGrid = document.getElementById('yourProductsGrid');
+			const yourProductsSection = document.getElementById('yourProductsSection');
+
+			const accessibleProducts = products.filter(p => accessibleProductIds.includes(p.id));
+
+			if (accessibleProducts.length > 0) {
+				yourProductsGrid.innerHTML = accessibleProducts.map((p) => {
+					const style = accentMap[p.accent];
+					return `
+						<a
+							data-module-card
+							data-search="${p.name} ${p.desc} ${p.division}".toLowerCase()
+							href="${p.href}"
+							class="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between gap-3 ${style.card}"
+						>
+							<div class="flex items-start justify-between gap-3">
+								<h3 class="font-bold text-slate-900 dark:text-white group-hover:text-${p.accent}-600 dark:group-hover:text-${p.accent}-400 transition-colors">
+									${p.name}
+								</h3>
+								<span class="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${style.badge}">
+									${p.badge}
+								</span>
+							</div>
+							<p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+								${p.desc}
+							</p>
+						</a>
+					`;
+				}).join('');
+
+				// Also populate hero app launchers
+				const heroLaunchers = document.getElementById('heroAppLaunchers');
+				const primaryApps = accessibleProducts.slice(0, 3);
+				heroLaunchers.innerHTML = primaryApps.map((p) => `
+					<a
+						href="${p.href}"
+						class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-${p.accent}-600 hover:bg-${p.accent}-500 text-white text-xs font-extrabold uppercase tracking-wider shadow-md hover:-translate-y-0.5 transition-all"
+					>
+						<span>${p.name}</span>
+						<span>→</span>
+					</a>
+				`).join('');
+
+				// Update active apps count
+				document.getElementById('sApps').textContent = String(accessibleProducts.length);
+			} else {
+				yourProductsSection.classList.add('hidden');
+				document.getElementById('sApps').textContent = '0';
+			}
+
+			// Fetch overview stats
+			const [o, act] = await Promise.all([
+				fetch(`${apiBase}/api/me/overview`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : {}),
+				fetch(`${apiBase}/api/me/activity?limit=7`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : [])
+			]);
+
+			document.getElementById('sKeys').textContent = o.keys?.active || 0;
+			document.getElementById('sTix').textContent = o.tickets?.open || 0;
 			if (o.last_login) document.getElementById('sLast').textContent = 'Last sign-in ' + o.last_login + ' UTC';
+
+			const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
+			const badge = (t: string, color: string) => `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-${color}-100 text-${color}-700 dark:bg-${color}-950 dark:text-${color}-300">${t}</span>`;
+
 			document.getElementById('recent').innerHTML = act.length
 				? act.map(a => `
 					<div class="px-5 py-3.5 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
@@ -346,8 +396,10 @@ const groups: Group[] = [
 					</div>
 				`).join('')
 				: '<div class="p-8 text-center text-xs text-slate-400">No activity yet.</div>';
+
 		} catch (e) {
-			document.getElementById('recent').innerHTML = '<div class="p-8 text-center text-xs text-red-500">Could not load activity.</div>';
+			console.error('Portal load error:', e);
+			document.getElementById('recent').innerHTML = '<div class="p-8 text-center text-xs text-red-500">Could not load data.</div>';
 		}
 	})();
 </script>

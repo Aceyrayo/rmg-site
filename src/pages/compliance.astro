@@ -2,26 +2,351 @@
 import Layout from '../layouts/layout.astro';
 ---
 
-<Layout title="Compliance">
-	<main class="max-w-3xl mx-auto px-8 py-32 bg-slate-50">
-		<h1 class="text-4xl font-bold tracking-tight text-slate-900 mb-4">Compliance & Certifications</h1>
-		<p class="text-slate-500 mb-12">Last updated: October 24, 2024</p>
+<Layout title="Compliance & Certifications — RMG Technologies">
+<main class="max-w-4xl mx-auto px-6 sm:px-8 py-24 bg-white dark:bg-slate-950 transition-colors duration-200">
 
-		<div class="space-y-8 text-slate-700 leading-relaxed">
-			<section>
-				<h2 class="text-2xl font-bold text-slate-900 mb-4">Financial & Data Standards</h2>
-				<p>RMG Technologies adheres to the highest standards of data protection and financial compliance. Our infrastructure is designed to meet the rigorous demands of international markets and defense sectors.</p>
-				<ul class="list-disc pl-5 mt-4 space-y-2 text-slate-600">
-					<li><strong>SOC 2 Type II:</strong> Independent audits of our security, availability, and confidentiality controls.</li>
-					<li><strong>GDPR Compliant:</strong> Strict data privacy protocols for our European clients.</li>
-					<li><strong>ISO/IEC 27001:</strong> Certified information security management systems.</li>
-				</ul>
-			</section>
+	<div class="prose prose-slate dark:prose-invert max-w-none">
+		<h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">Compliance & Certifications</h1>
+		<p class="text-slate-500 dark:text-slate-400 mb-12">Last updated: December 11, 2026</p>
 
-			<section>
-				<h2 class="text-2xl font-bold text-slate-900 mb-4">Defense & Export Controls</h2>
-				<p>Our military-grade software solutions are subject to strict export control regulations. Clients utilizing our Defense Division are required to provide verified entity documentation before API access is granted.</p>
-			</section>
-		</div>
-	</main>
+		<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-8">
+			RMG Technologies builds products across four divisions — Financial, Defense, Operations, and Studios. Each division operates under sector-specific regulatory frameworks while sharing a common security foundation. This page summarizes our compliance posture by division and standard.
+		</p>
+
+		<section class="mb-16">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">1. Company-Wide Certifications & Standards</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+				These certifications apply across all RMG products and infrastructure:
+			</p>
+			<div class="grid md:grid-cols-2 gap-6 mb-8">
+				<div class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 p-6">
+					<h3 class="font-bold text-emerald-800 dark:text-emerald-200 mb-2">SOC 2 Type II</h3>
+					<p class="text-sm text-slate-600 dark:text-slate-400">Annual independent audit of security, availability, processing integrity, confidentiality, and privacy controls. Latest report available under NDA.</p>
+				</div>
+				<div class="rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 p-6">
+					<h3 class="font-bold text-blue-800 dark:text-blue-200 mb-2">ISO/IEC 27001:2022</h3>
+					<p class="text-sm text-slate-600 dark:text-slate-400">Certified Information Security Management System (ISMS) covering all production infrastructure, development lifecycle, and support operations.</p>
+				</div>
+				<div class="rounded-2xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 p-6">
+					<h3 class="font-bold text-purple-800 dark:text-purple-200 mb-2">GDPR & UK GDPR</h3>
+					<p class="text-sm text-slate-600 dark:text-slate-400">Data Protection Officer appointed. DPIAs conducted for high-risk processing. Standard Contractual Clauses for international transfers.</p>
+				</div>
+				<div class="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 p-6">
+					<h3 class="font-bold text-amber-800 dark:text-amber-200 mb-2">CCPA / CPRA</h3>
+					<p class="text-sm text-slate-600 dark:text-slate-400">California Consumer Privacy Act compliance including opt-out mechanisms, data subject request workflows, and vendor management.</p>
+				</div>
+			</div>
+
+			<div class="grid md:grid-cols-2 gap-6">
+				<div class="rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 p-6">
+					<h3 class="font-bold text-rose-800 dark:text-rose-200 mb-2">PCI-DSS Level 1 (Financial Products)</h3>
+					<p class="text-sm text-slate-600 dark:text-slate-400">Applies to SavannaBank, BizManager payment flows, PayOps, and Alpha Trade infrastructure. Annual QSA assessment, quarterly ASV scans.</p>
+				</div>
+				<div class="rounded-2xl bg-cyan-50 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-800 p-6">
+					<h3 class="font-bold text-cyan-800 dark:text-cyan-200 mb-2">FedRAMP Moderate (In Progress)</h3>
+					<p class="text-sm text-slate-600 dark:text-slate-400">Targeting authorization for US federal agency use of defense and enterprise products. Sponsored by defense customer.</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="mb-16">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">2. Financial Division Compliance</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+				Products: SavannaBank, BizManager, Alpha Trade, PayOps, RiskEngine, LedgerCore, TreasuryOS
+			</p>
+			<div class="space-y-6">
+				<div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-6">
+					<h3 class="font-bold text-slate-900 dark:text-white mb-3">Banking & Payments Regulations</h3>
+					<div class="grid md:grid-cols-2 gap-4 text-sm text-slate-600 dark:text-slate-300">
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>PSD2 / Open Banking (EU/UK):</strong> SavannaBank APIs support regulated TPP access with Strong Customer Authentication (SCA).</li>
+							<li><strong>FCA / PRA (UK):</strong> Regulatory perimeter monitoring for EMI/SMI activities.</li>
+							<li><strong>CBN / BOG / SARB (Africa):</strong> SavannaBank engages with central banks in Nigeria, Ghana, South Africa for licensing.</li>
+						</ul>
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>PCI-DSS SAQ-D / ROC:</strong> All card data flows tokenized; no PAN storage on RMG systems.</li>
+							<li><strong>AML/KYC (Global):</strong> RiskEngine provides real-time screening (sanctions, PEP, adverse media) per FATF standards.</li>
+							<li><strong>PSR / Faster Payments / SEPA:</strong> PayOps orchestration supports scheme compliance.</li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-6">
+					<h3 class="font-bold text-slate-900 dark:text-white mb-3">Trading & Market Data</h3>
+					<div class="grid md:grid-cols-2 gap-4 text-sm text-slate-600 dark:text-slate-300">
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>MiFID II / RTS 27 (EU):</strong> Alpha Trade execution quality reporting capabilities.</li>
+							<li><strong>CFTC / NFA (US):</strong> Swap execution facility (SEF) readiness for institutional clients.</li>
+						</ul>
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>Market Data Licensing:</strong> Redistribution agreements with major exchanges and data vendors.</li>
+							<li><strong>Audit Trails:</strong> Immutable order-to-execution logs (LedgerCore) per MAR Art. 16.</li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-6">
+					<h3 class="font-bold text-slate-900 dark:text-white mb-3">Data Standards & Reporting</h3>
+					<div class="grid md:grid-cols-2 gap-4 text-sm text-slate-600 dark:text-slate-300">
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>ISO 20022:</strong> Native message format for PayOps, SavannaBank, LedgerCore.</li>
+							<li><strong>FIX / FpML:</strong> Alpha Trade connectivity standards.</li>
+						</ul>
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>Basel III / CRR II:</strong> TreasuryOS capital & liquidity reporting templates.</li>
+							<li><strong>IFRS 9 / CECL:</strong> RiskEngine provisioning models aligned.</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="mb-16">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">3. Defense Division Compliance</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+				Product: Project Klyntar (INTEL, LOG, C2, ISR, COMMS, SIM, CYBER)
+			</p>
+			<div class="space-y-6">
+				<div class="rounded-2xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 p-6">
+					<h3 class="font-bold text-rose-800 dark:text-rose-200 mb-3">Export Controls & Sanctions</h3>
+					<div class="grid md:grid-cols-2 gap-4 text-sm text-slate-600 dark:text-slate-300">
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>ITAR (US):</strong> Klyntar classified modules categorized under USML Category XI/XV; export licenses required.</li>
+							<li><strong>EAR (US):</strong> Dual-use components (SIM, CYBER) under ECCN 4A001/5A002; license exceptions evaluated per transaction.</li>
+						</ul>
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>EU Dual-Use Regulation:</strong> EU 2021/821 compliance for coalition deployments.</li>
+							<li><strong>UN / OFAC / EU Sanctions:</strong> Automated screening of end-users and destinations via RiskEngine integration.</li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="rounded-2xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 p-6">
+					<h3 class="font-bold text-rose-800 dark:text-rose-200 mb-3">Military & Coalition Standards</h3>
+					<div class="grid md:grid-cols-2 gap-4 text-sm text-slate-600 dark:text-slate-300">
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>STANAG 4586 / 4607:</strong> UAV/C2 interoperability (Klyntar C2, ISR).</li>
+							<li><strong>MIP / JC3IEDM:</strong> Coalition data exchange formats (Klyntar C2, INTEL).</li>
+							<li><strong>ADatP-3 / NIEM:</strong> Intelligence messaging standards (Klyntar INTEL).</li>
+						</ul>
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>HLA / DIS:</strong> Simulation interoperability (Klyntar SIM).</li>
+							<li><strong>Link-16 / EPLRS:</strong> Tactical data link integration (Klyntar COMMS).</li>
+							<li><strong>NATO SECRET / COSMIC TOP SECRET:</strong> Cross-domain guards (Klyntar COMMS).</li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="rounded-2xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 p-6">
+					<h3 class="font-bold text-rose-800 dark:text-rose-200 mb-3">Security & Assurance</h3>
+					<div class="grid md:grid-cols-2 gap-4 text-sm text-slate-600 dark:text-slate-300">
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>NIST SP 800-53 Rev. 5:</strong> Control baseline for Klyntar deployments.</li>
+							<li><strong>CNSSI 1253:</strong> National security system categorization.</li>
+						</ul>
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>STIG Hardening:</strong> DISA STIGs applied to OS, database, network layers.</li>
+							<li><strong>Air-Gap Certification:</strong> Validated deployment topology for classified networks.</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="mb-16">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">4. Operations Division Compliance</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+				Products: BizManager, School Manager, Gym & Spa, POS, FieldOps, FleetIQ, ComplianceHub, DocumentAI, AI Solutions
+			</p>
+			<div class="space-y-6">
+				<div class="rounded-2xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/30 p-6">
+					<h3 class="font-bold text-blue-800 dark:text-blue-200 mb-3">Industry-Specific Regulations</h3>
+					<div class="grid md:grid-cols-3 gap-4 text-sm text-slate-600 dark:text-slate-300">
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>Retail / POS:</strong> PCI-DSS PA-DSS (BizManager, POS); EMVCo certification.</li>
+							<li><strong>Education:</strong> FERPA / COPPA (School Manager); student data privacy.</li>
+						</ul>
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>Health / Fitness:</strong> HIPAA-ready (Gym & Spa); no PHI stored by default.</li>
+							<li><strong>Field Service:</strong> ISO 9001 / 55001 alignment (FieldOps, FleetIQ).</li>
+						</ul>
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>Document AI:</strong> SOC 2 for PII processing; model cards for transparency.</li>
+							<li><strong>ComplianceHub:</strong> NIST CSF / ISO 27001 / SOC 2 framework mappings.</li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="rounded-2xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/30 p-6">
+					<h3 class="font-bold text-blue-800 dark:text-blue-200 mb-3">AI & Data Governance</h3>
+					<p class="text-slate-600 dark:text-slate-300 mb-3">
+						AI Solutions and DocumentAI adhere to emerging AI regulations:
+					</p>
+					<div class="grid md:grid-cols-2 gap-4 text-sm text-slate-600 dark:text-slate-300">
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>EU AI Act (Prep):</strong> Risk classification, conformity assessment prep for high-risk AI.</li>
+							<li><strong>NIST AI RMF:</strong> Governance, map, measure, manage functions implemented.</li>
+						</ul>
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>Model Cards & Data Sheets:</strong> Published for all production ML models.</li>
+							<li><strong>Human-in-the-Loop:</strong> Mandatory for DocumentAI extraction; configurable for AI Solutions.</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="mb-16">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">5. Studios Division Compliance</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+				Products: ReezGames, ClutchCo, ReezEngine, ReezMarket, ClutchCo Academy, ClutchCo Arenas
+			</p>
+			<div class="space-y-6">
+				<div class="rounded-2xl border border-fuchsia-200 dark:border-fuchsia-800 bg-fuchsia-50 dark:bg-fuchsia-950/30 p-6">
+					<h3 class="font-bold text-fuchsia-800 dark:text-fuchsia-200 mb-3">Gaming Regulations</h3>
+					<div class="grid md:grid-cols-2 gap-4 text-sm text-slate-600 dark:text-slate-300">
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>COPPA / GDPR-K:</strong> Age-gating, parental consent for under-13, no behavioral ads to minors.</li>
+							<li><strong>ESRB / PEGI / IARC:</strong> Content rating compliance for published titles.</li>
+						</ul>
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>Gambling Laws:</strong> ReezMarket enforces no real-money gambling; virtual assets only.</li>
+							<li><strong>Loot Box Disclosure:</strong> Drop rates published per platform requirements (Apple, Google, EU).</li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="rounded-2xl border border-fuchsia-200 dark:border-fuchsia-800 bg-fuchsia-50 dark:bg-fuchsia-950/30 p-6">
+					<h3 class="font-bold text-fuchsia-800 dark:text-fuchsia-200 mb-3">Esports Integrity (ClutchCo)</h3>
+					<div class="grid md:grid-cols-2 gap-4 text-sm text-slate-600 dark:text-slate-300">
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>ESIC Alignment:</strong> Anti-corruption, match-fixing prevention policies.</li>
+							<li><strong>WADA / Anti-Doping:</strong> Policy framework for pro leagues (where applicable).</li>
+						</ul>
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>Player Contracts:</strong> Standardized templates per jurisdiction.</li>
+							<li><strong>Prize Pool Escrow:</strong> Held in regulated accounts until tournament completion.</li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="rounded-2xl border border-fuchsia-200 dark:border-fuchsia-800 bg-fuchsia-50 dark:bg-fuchsia-950/30 p-6">
+					<h3 class="font-bold text-fuchsia-800 dark:text-fuchsia-200 mb-3">Marketplace & Creator Economy (ReezMarket)</h3>
+					<p class="text-slate-600 dark:text-slate-300 mb-3">
+						In-game asset marketplace compliance:
+					</p>
+					<div class="grid md:grid-cols-2 gap-4 text-sm text-slate-600 dark:text-slate-300">
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>Royalties Enforcement:</strong> Smart contract-enforced creator royalties on secondary sales.</li>
+							<li><strong>KYC for Creators:</strong> Identity verification for payout eligibility (FinCEN / OFAC).</li>
+						</ul>
+						<ul class="list-disc pl-6 space-y-2">
+							<li><strong>Consumer Protection:</strong> Refund policies, item disclosure, no deceptive practices.</li>
+							<li><strong>Tax Reporting:</strong> 1099-K / DAC7 compliance for creator earnings.</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="mb-16">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">6. Sub-Processor Transparency</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+				We maintain a public sub-processor list. Key categories:
+			</p>
+			<div class="grid md:grid-cols-3 gap-6 text-sm text-slate-600 dark:text-slate-300">
+				<div class="rounded-xl bg-slate-50 dark:bg-slate-900 p-4 border border-slate-200 dark:border-slate-700">
+					<h4 class="font-bold text-slate-900 dark:text-white mb-2">Cloud Infrastructure</h4>
+					<ul class="list-disc pl-5 space-y-1">
+						<li>AWS (Primary: us-east-1, eu-west-1, af-south-1)</li>
+						<li>Azure (Defense: US Gov, EU Sovereign)</li>
+						<li>GCP (Analytics: BigQuery, Vertex AI)</li>
+					</ul>
+				</div>
+				<div class="rounded-xl bg-slate-50 dark:bg-slate-900 p-4 border border-slate-200 dark:border-slate-700">
+					<h4 class="font-bold text-slate-900 dark:text-white mb-2">Financial Services</h4>
+					<ul class="list-disc pl-5 space-y-1">
+						<li>Stripe, Adyen, Checkout.com (Payments)</li>
+						<li>Plaid, TrueLayer, Salt Edge (Open Banking)</li>
+						<li>Onfido, Trulioo, Jumio (KYC/AML)</li>
+					</ul>
+				</div>
+				<div class="rounded-xl bg-slate-50 dark:bg-slate-900 p-4 border border-slate-200 dark:border-slate-700">
+					<h4 class="font-bold text-slate-900 dark:text-white mb-2">Operations & Security</h4>
+					<ul class="list-disc pl-5 space-y-1">
+						<li>Sentry (Error Tracking — opt-out available)</li>
+						<li>SendGrid / Postmark (Transactional Email)</li>
+						<li>PagerDuty / Opsgenie (Incident Response)</li>
+					</ul>
+				</div>
+			</div>
+			<p class="text-slate-600 dark:text-slate-300 mt-6">
+				Full sub-processor register with DPA status and locations available at <a href="https://rmgtechnologies.com/subprocessors" class="text-emerald-600 dark:text-emerald-400 hover:underline" target="_blank">rmgtechnologies.com/subprocessors</a>.
+			</p>
+		</section>
+
+		<section class="mb-16">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">7. Incident Response & Breach Notification</h2>
+			<div class="grid md:grid-cols-2 gap-6 text-sm text-slate-600 dark:text-slate-300">
+				<div class="rounded-xl bg-slate-50 dark:bg-slate-900 p-4 border border-slate-200 dark:border-slate-700">
+					<h4 class="font-bold text-slate-900 dark:text-white mb-2">Security Incidents</h4>
+					<ul class="list-disc pl-5 space-y-1">
+						<li>24/7 SOC monitoring (internal + MDR partner)</li>
+						<li>Mean Time to Detect (MTTD): &lt; 15 minutes</li>
+						<li>Mean Time to Respond (MTTR): &lt; 1 hour (P1)</li>
+					</ul>
+				</div>
+				<div class="rounded-xl bg-slate-50 dark:bg-slate-900 p-4 border border-slate-200 dark:border-slate-700">
+					<h4 class="font-bold text-slate-900 dark:text-white mb-2">Breach Notification</h4>
+					<ul class="list-disc pl-5 space-y-1">
+						<li>GDPR: 72 hours to supervisory authority</li>
+						<li>Financial regulators: Per jurisdiction (typically 24–72h)</li>
+						<li>Defense customers: Per contract (typically 1–24h)</li>
+						<li>Affected users: Without undue delay</li>
+					</ul>
+				</div>
+			</div>
+		</section>
+
+		<section class="mb-16">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">8. Audit & Attestation Reports</h2>
+			<p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+				Available under NDA to customers and prospects:
+			</p>
+			<ul class="list-disc pl-6 space-y-3 text-slate-600 dark:text-slate-300">
+				<li>SOC 2 Type II Report (Annual, most recent: Q4 2025)</li>
+				<li>ISO 27001 Certificate & Surveillance Audit Reports</li>
+				<li>PCI-DSS Attestation of Compliance (AOC) & ROC</li>
+				<li>Penetration Test Summary (Annual, third-party)</li>
+				<li>Vulnerability Assessment Reports (Quarterly)</li>
+				<li>Defense Customer-Specific Audits (Per contract)</li>
+			</ul>
+			<p class="text-slate-600 dark:text-slate-300 mt-4">
+				To request reports, contact <a href="mailto:compliance@rmgtechnologies.com" class="text-emerald-600 dark:text-emerald-400 hover:underline">compliance@rmgtechnologies.com</a> with your organization details and intended use.
+			</p>
+		</section>
+
+		<section class="mb-16">
+			<h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">9. Contact Our Compliance Team</h2>
+			<div class="grid md:grid-cols-2 gap-6">
+				<div class="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 p-6">
+					<h3 class="font-bold text-emerald-800 dark:text-emerald-200 mb-3">General Compliance</h3>
+					<ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+						<li>Email: <a href="mailto:compliance@rmgtechnologies.com" class="text-emerald-600 dark:text-emerald-400 hover:underline">compliance@rmgtechnologies.com</a></li>
+						<li>Phone: +1 (650) 555-0199</li>
+						<li>PGP Key: <a href="/compliance.pgp" class="text-emerald-600 dark:text-emerald-400 hover:underline">Available</a></li>
+					</ul>
+				</div>
+				<div class="rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 p-6">
+					<h3 class="font-bold text-rose-800 dark:text-rose-200 mb-3">Defense & Export Compliance</h3>
+					<ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+						<li>Email: <a href="mailto:defense-compliance@rmgtechnologies.com" class="text-rose-600 dark:text-rose-400 hover:underline">defense-compliance@rmgtechnologies.com</a></li>
+						<li>CAGE Code: 8X9K2</li>
+						<li>DSB / DCSA Facility Clearance: SECRET</li>
+					</ul>
+				</div>
+			</div>
+		</section>
+	</div>
+</main>
 </Layout>
