@@ -1,0 +1,163 @@
+---
+import Layout from '../../../layouts/layout.astro';
+type Feature = [string, string, string, string];
+type FAQ = [string, string];
+
+const features: Feature[] = [
+  ['Document Intelligence', 'Extract, classify and validate data from invoices, contracts, KYC docs, statements — 99%+ accuracy on layout-rich PDFs.', 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', 'indigo'],
+  ['Support Agents', 'RAG-powered chat/email agents grounded in your knowledge base. Hallucination detection, escalation rules and CSAT optimization.', 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z', 'blue'],
+  ['Code & Config Gen', 'Generate Terraform, Kubernetes, SQL, GraphQL, REST clients and test suites from natural language specs with policy guardrails.', 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4', 'purple'],
+  ['Data Analyst', 'Ask questions in plain English → get SQL, charts, anomalies, forecasts and narrative summaries. Governed, auditable, shareable.', 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z', 'emerald'],
+  ['Workflow Automation', 'LLM-orchestrated pipelines: trigger → reason → act → verify. Human-in-the-loop gates, rollback, audit trail and cost controls.', 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15', 'amber'],
+  ['Model Gateway', 'Unified API for OpenAI, Anthropic, Gemini, Mistral, Llama (local). Routing, fallback, caching, PII redaction and spend quotas.', 'M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1', 'rose'],
+];
+
+const tone: Record<string, string> = {
+  indigo: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600',
+  blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600',
+  purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600',
+  emerald: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600',
+  amber: 'bg-amber-100 dark:bg-amber-900/30 text-amber-600',
+  rose: 'bg-rose-100 dark:bg-rose-900/30 text-rose-600',
+};
+
+const who = ['Financial services', 'Legal & professional services', 'Healthcare & life sciences', 'Manufacturing & logistics', 'Government & defense', 'Technology companies', 'Education & research'];
+
+const faqs: FAQ[] = [
+  ['Is my data used for training?', 'Never. Your data, prompts and completions stay in your tenant. Zero-retention option for regulated workloads.'],
+  ['Can I run models on-premise?', 'Yes. Enterprise tier deploys Llama, Mistral, Qwen on your GPU cluster (K8s/VMware) with the same gateway API.'],
+  ['How do you prevent hallucinations?', 'RAG with citation enforcement, confidence scoring, deterministic fact lookup tools and human review gates for high-stakes actions.'],
+  ['What about PII and compliance?', 'Auto-detection and redaction of PII/PHI/PCI. GDPR, HIPAA, SOC2, FedRAMP controls. Audit logs for every inference.'],
+  ['How is pricing structured?', 'Per-seat for agents/analyst, per-million-tokens for gateway, per-document for extraction. Volume discounts at scale.'],
+  ['Can I bring my own fine-tunes?', 'Yes. LoRA/PEFT adapters load into the gateway. Versioned, A/B testable and rollback-safe.'],
+];
+
+const steps = [
+  ['1', 'Connect your data', 'Ingest PDFs, databases, wikis, code repos, tickets. We handle chunking, embedding and indexing.'],
+  ['2', 'Configure agents', 'Define skills, tools, guardrails and escalation paths. Test in playground with your real data.'],
+  ['3', 'Deploy & govern', 'Roll out to teams via SSO. Monitor quality, cost and adoption. Iterate weekly.'],
+];
+---
+
+<Layout title="RMG AI Solutions" description="Enterprise AI platform: document intelligence, support agents, code generation, data analyst, workflow automation and model gateway.">
+<main class="bg-white dark:bg-[#030712] transition-colors duration-200">
+
+<!-- Hero -->
+<section class="relative max-w-7xl mx-auto px-6 sm:px-8 pt-20 sm:pt-24 pb-16 text-center">
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-purple-500/10 blur-[100px] rounded-full -z-10"></div>
+  <a href="/products" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900 dark:hover:text-white mb-6">← All products</a><br/>
+  <div class="inline-flex items-center gap-2 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full px-4 py-1.5 mb-6">
+    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+    <span class="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Planned</span>
+  </div>
+  <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tighter text-slate-900 dark:text-white mb-6">AI that <br class="hidden sm:block"/><span class="text-purple-600 dark:text-purple-500">works for you.</span></h1>
+  <p class="text-lg sm:text-xl text-slate-500 dark:text-slate-400 max-w-2xl mx-auto mb-10">RMG AI Solutions is the enterprise AI platform for regulated and serious teams. Document intelligence, support agents, code generation, data analysis and workflow automation — governed, auditable and cost-controlled.</p>
+  <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+    <a href="/contact?topic=AI%20Solutions%20enquiry" class="w-full sm:w-auto bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-8 py-3 rounded-lg font-bold shadow-lg hover:scale-105 transition-transform">Request Early Access</a>
+    <a href="/products" class="w-full sm:w-auto bg-transparent border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white px-8 py-3 rounded-lg font-bold hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">View All Products →</a>
+  </div>
+  <p class="text-sm text-slate-500 mt-5">SOC2 · HIPAA · GDPR · Zero-retention option · On-premise</p>
+
+  <!-- Product preview -->
+  <div class="relative max-w-4xl mx-auto mt-16 text-left">
+    <div class="absolute -inset-4 bg-gradient-to-r from-purple-500/20 via-indigo-500/20 to-blue-500/20 blur-2xl rounded-3xl -z-10"></div>
+    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+        <span class="w-3 h-3 rounded-full bg-red-400"></span><span class="w-3 h-3 rounded-full bg-amber-400"></span><span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+        <span class="ml-3 text-xs text-slate-400">AI Solutions · Control Plane</span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+          {[['Documents processed', '247K', 'text-slate-900 dark:text-white'], ['Agent conversations', '12.4K', 'text-purple-500'], ['Code files generated', '8,921', 'text-indigo-500'], ['Cost savings', '73%', 'text-emerald-500']].map(([l, v, c]) => <div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3"><p class="text-[11px] text-slate-500">{l}</p><p class={`text-lg sm:text-xl font-bold ${c}`}>{v}</p></div>)}
+        </div>
+        <div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4">
+          <p class="text-xs font-semibold text-slate-500 mb-3">Model gateway usage — last 7 days</p>
+          <div class="flex items-end gap-1.5 h-28">{[45, 67, 89, 102, 78, 134, 156, 123, 167, 145, 189, 201, 178, 190].map(h => <div class="flex-1 rounded-t bg-purple-500/80" style={`height:${h / 2}%`}></div>)}</div>
+        </div>
+      </div>
+    </div>
+    <p class="text-center text-xs text-slate-400 mt-3">Illustration with sample data</p>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-24">
+  <div class="max-w-7xl mx-auto px-6 sm:px-8">
+    <div class="text-center mb-16"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">AI capabilities that earn their keep.</h2><p class="text-slate-500 dark:text-slate-400">Not demos. Production workloads with governance built in.</p></div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      {features.map(([t, d, p, c]) => (
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+          <div class={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${tone[c]}`}><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p}></path></svg></div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{d}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="max-w-7xl mx-auto px-6 sm:px-8 py-24">
+  <div class="text-center mb-14"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-3">From pilot to production in weeks</h2><p class="text-slate-500 dark:text-slate-400">Your data. Your models. Your control.</p></div>
+  <div class="grid md:grid-cols-3 gap-10">
+    {steps.map(([n, t, d]) => <div class="text-center"><div class="w-12 h-12 mx-auto rounded-full bg-purple-600 text-white font-bold flex items-center justify-center mb-4">{n}</div><h3 class="font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400">{d}</p></div>)}
+  </div>
+</section>
+
+<!-- Who it's for -->
+<section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-20">
+  <div class="max-w-5xl mx-auto px-6 sm:px-8 text-center">
+    <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">Trusted by regulated industries</h2>
+    <div class="flex flex-wrap justify-center gap-3">{who.map(w => <span class="px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-700 dark:text-slate-300">{w}</span>)}</div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing" class="py-24 max-w-7xl mx-auto px-6 sm:px-8 text-center">
+  <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-16">Pay for value, not tokens.</h2>
+  <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+    <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative">
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-purple-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Starter</div>
+      <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">$299<span class="text-lg text-slate-400 dark:text-slate-500 font-normal">/mo</span></div>
+      <p class="text-slate-400 dark:text-slate-500 mb-8">Up to 5 seats</p>
+      <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+        {['Document extraction (10K pages)', 'Support agent (1 channel)', 'Data analyst (50 queries)', 'Model gateway (1M tokens)', 'SSO & audit logs', 'Email support'].map(f => <li class="flex items-center gap-2"><span class="text-purple-500">✓</span> {f}</li>)}
+      </ul>
+      <a href="/contact?topic=AI%20Solutions%20Starter" class="block w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 rounded-xl transition-colors">Start Trial</a>
+    </div>
+    <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative transform md:-translate-y-4">
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-indigo-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Professional</div>
+      <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">$1,499<span class="text-lg text-slate-400 dark:text-slate-500 font-normal">/mo</span></div>
+      <p class="text-slate-400 dark:text-slate-500 mb-8">Up to 25 seats</p>
+      <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+        {['Document extraction (100K pages)', 'Support agents (5 channels)', 'Code generation (unlimited)', 'Data analyst (unlimited)', 'Workflow automation (10 flows)', 'Model gateway (50M tokens)', 'Priority support'].map(f => <li class="flex items-center gap-2"><span class="text-indigo-500">✓</span> {f}</li>)}
+      </ul>
+      <a href="/contact?topic=AI%20Solutions%20Pro" class="block w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl transition-colors">Get Professional</a>
+    </div>
+    <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative">
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-rose-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Enterprise</div>
+      <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">Custom</div>
+      <p class="text-slate-400 dark:text-slate-500 mb-8">Unlimited scale</p>
+      <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+        {['On-premise / air-gapped', 'Custom fine-tunes', 'Dedicated GPU pool', 'Source escrow', 'FedRAMP / IL4', 'Dedicated success engineer', 'SLA with penalties'].map(f => <li class="flex items-center gap-2"><span class="text-rose-500">✓</span> {f}</li>)}
+      </ul>
+      <a href="/contact?topic=AI%20Solutions%20Enterprise" class="block w-full bg-rose-600 hover:bg-rose-500 text-white font-bold py-3 rounded-xl transition-colors">Contact Sales</a>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="max-w-3xl mx-auto px-6 sm:px-8 pb-24">
+  <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-10">Frequently asked questions</h2>
+  <div class="rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
+    {faqs.map(([q, a]) => <details class="group p-6"><summary class="flex justify-between items-center cursor-pointer list-none font-semibold text-slate-900 dark:text-white">{q}<span class="text-slate-400 group-open:rotate-45 transition-transform text-xl leading-none">+</span></summary><p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mt-3">{a}</p></details>)}
+  </div>
+</section>
+
+<!-- Final CTA -->
+<section class="px-6 sm:px-8 pb-24"><div class="max-w-5xl mx-auto bg-slate-900 rounded-3xl p-10 sm:p-14 text-center">
+  <h2 class="text-3xl font-bold text-white mb-3">Deploy AI that your compliance team approves.</h2><p class="text-slate-400 mb-8">Join the teams running governed AI on RMG AI Solutions.</p>
+  <div class="flex flex-col sm:flex-row gap-4 justify-center"><a href="/contact?topic=AI%20Solutions%20enquiry" class="bg-white text-slate-900 font-bold px-8 py-3 rounded-lg hover:bg-slate-100">Request Early Access</a><a href="/products" class="border border-slate-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-slate-800">Browse All Products</a></div>
+</div></section>
+
+</main>
+</Layout>

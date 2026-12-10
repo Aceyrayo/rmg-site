@@ -1,0 +1,156 @@
+---
+import Layout from '../../../layouts/layout.astro';
+type Feature = [string, string, string, string];
+type FAQ = [string, string];
+
+const features: Feature[] = [
+  ['Policy-as-code', 'Write policies in Rego/OPA. Version-controlled, testable, auto-enforced across cloud, K8s, SaaS and on-prem. Drift detection and auto-remediation.', 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', 'blue'],
+  ['Evidence automation', 'Continuous collection from AWS, Azure, GCP, GitHub, GitLab, Jira, Okta, CrowdStrike and 100+ sources. Mapped to controls. Always audit-ready.', 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z', 'indigo'],
+  ['Control mapping', 'Unified control framework: SOC2, ISO 27001, NIST 800-53, CMMC, FedRAMP, HIPAA, GDPR, PCI DSS. One evidence, many frameworks.', 'M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1', 'purple'],
+  ['Risk & vendor mgmt', 'Risk register, inherent/residual scoring, treatment plans, vendor assessments (SIG, CAIQ), continuous monitoring and 4th-party discovery.', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', 'rose'],
+  ['Audit workspace', 'Collaborative audit room: requests, evidence, workpapers, findings, remediation tracking and sign-off. External auditor portal.', 'M17 20h5v-2a3 3 0 00-5.4-1.9M17 20H7m10 0v-2m-10 2H2v-2a3 3 0 015.4-1.9M15 7a3 3 0 11-6 0 3 3 0 016 0z', 'amber'],
+  ['Continuous monitoring', 'Real-time compliance posture. Drift alerts, failed control tests, SLA breach notifications and trend dashboards for boards.', 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z', 'emerald'],
+];
+
+const tone: Record<string, string> = {
+  blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600',
+  indigo: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600',
+  purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600',
+  rose: 'bg-rose-100 dark:bg-rose-900/30 text-rose-600',
+  amber: 'bg-amber-100 dark:bg-amber-900/30 text-amber-600',
+  emerald: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600',
+};
+
+const who = ['SaaS companies (SOC2)', 'Fintechs (PCI, SOX)', 'Healthtech (HIPAA)', 'GovCon (CMMC, FedRAMP)', 'Crypto (Travel Rule)', 'AI/ML (EU AI Act)', 'Enterprises (multi-framework)', 'Auditors & MSPs'];
+
+const faqs: FAQ[] = [
+  ['How many frameworks supported?', '20+ out of the box: SOC2, ISO 27001, NIST CSF/800-53, CMMC, FedRAMP, HIPAA, GDPR, PCI DSS, SOX, CCPA, NYDFS, MAS TRM, EU AI Act and custom.'],
+  ['Can I map custom frameworks?', 'Yes. Build your own control hierarchy, map to existing evidence and generate custom reports.'],
+  ['How does evidence collection work?', 'API-based collectors run on schedule (configurable). Evidence auto-tagged to controls. Screenshots, configs, logs and attestations all captured.'],
+  ['What about vendor risk?', 'Send assessments (SIG Lite, CAIQ, custom). Track responses, documents, findings and remediation. Continuous monitoring via security ratings APIs.'],
+  ['Can auditors access directly?', 'Yes. Read-only auditor portal with scoped access. Workpaper review, evidence sampling and finding management. No license cost for auditors.'],
+  ['Is it air-gappable?', 'Yes. On-premise deployment with air-gapped evidence collection via secure transfer. Same features, your infrastructure.'],
+];
+
+const steps = [
+  ['1', 'Select frameworks', 'Choose from library or build custom. Auto-generates control library and evidence requests.'],
+  ['2', 'Connect sources', 'Cloud, code, identity, security, ticketing, HR. 100+ pre-built collectors.'],
+  ['3', 'Continuous compliance', 'Evidence flows automatically. Drift detected. Audit-ready at any moment.'],
+];
+---
+
+<Layout title="RMG ComplianceHub" description="Policy-as-code compliance platform: automated evidence, multi-framework mapping, risk management, vendor assessments and continuous monitoring.">
+<main class="bg-white dark:bg-[#030712] transition-colors duration-200">
+
+<!-- Hero -->
+<section class="relative max-w-7xl mx-auto px-6 sm:px-8 pt-20 sm:pt-24 pb-16 text-center">
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-purple-500/10 blur-[100px] rounded-full -z-10"></div>
+  <a href="/products" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900 dark:hover:text-white mb-6">← All products</a><br/>
+  <div class="inline-flex items-center gap-2 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full px-4 py-1.5 mb-6">
+    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+    <span class="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">New Product</span>
+  </div>
+  <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tighter text-slate-900 dark:text-white mb-6">Compliance <br class="hidden sm:block"/><span class="text-purple-600 dark:text-purple-500">that runs itself.</span></h1>
+  <p class="text-lg sm:text-xl text-slate-500 dark:text-slate-400 max-w-2xl mx-auto mb-10">RMG ComplianceHub automates evidence collection, maps controls across 20+ frameworks, manages risk and vendors, and keeps you audit-ready continuously. Policy-as-code. Evidence automation. Continuous monitoring.</p>
+  <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+    <a href="/contact?topic=ComplianceHub%20enquiry" class="w-full sm:w-auto bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-8 py-3 rounded-lg font-bold shadow-lg hover:scale-105 transition-transform">Request Early Access</a>
+    <a href="/products" class="w-full sm:w-auto bg-transparent border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white px-8 py-3 rounded-lg font-bold hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">View All Products →</a>
+  </div>
+  <p class="text-sm text-slate-500 mt-5">20+ frameworks · Policy-as-code · Continuous evidence · Auditor portal</p>
+
+  <!-- Product preview -->
+  <div class="relative max-w-4xl mx-auto mt-16 text-left">
+    <div class="absolute -inset-4 bg-gradient-to-r from-purple-500/20 via-blue-500/20 to-indigo-500/20 blur-2xl rounded-3xl -z-10"></div>
+    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+        <span class="w-3 h-3 rounded-full bg-red-400"></span><span class="w-3 h-3 rounded-full bg-amber-400"></span><span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+        <span class="ml-3 text-xs text-slate-400">ComplianceHub · Dashboard</span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+          {[['Frameworks', '4 active', 'text-slate-900 dark:text-white'], ['Controls passing', '94%', 'text-emerald-500'], ['Evidence fresh', '97%', 'text-blue-500'], ['Open findings', '3', 'text-amber-500']].map(([l, v, c]) => <div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3"><p class="text-[11px] text-slate-500">{l}</p><p class={`text-lg sm:text-xl font-bold ${c}`}>{v}</p></div>)}
+        </div>
+        <div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4">
+          <p class="text-xs font-semibold text-slate-500 mb-3">Framework readiness</p>
+          <div class="space-y-2">
+            {[{fw: 'SOC2 Type II', ready: '98%', c: 'emerald'}, {fw: 'ISO 27001', ready: '94%', c: 'emerald'}, {fw: 'HIPAA', ready: '91%', c: 'blue'}, {fw: 'PCI DSS', ready: '87%', c: 'amber'}, {fw: 'CMMC L2', ready: '76%', c: 'amber'}, {fw: 'EU AI Act', ready: '62%', c: 'rose'}].map(item => <div class="flex items-center justify-between text-sm"><span class="text-slate-700 dark:text-slate-300">{item.fw}</span><div class="flex items-center gap-3"><div class="w-32 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div class={item.c === 'emerald' ? 'bg-emerald-500' : item.c === 'blue' ? 'bg-blue-500' : item.c === 'amber' ? 'bg-amber-500' : 'bg-rose-500'} style={`width:${item.ready}`}></div></div><span class="text-xs font-bold text-slate-900 dark:text-white">{item.ready}</span></div></div>)}
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="text-center text-xs text-slate-400 mt-3">Illustration with sample data</p>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-24">
+  <div class="max-w-7xl mx-auto px-6 sm:px-8">
+    <div class="text-center mb-16"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">One platform. Every framework.</h2><p class="text-slate-500 dark:text-slate-400">Policy. Evidence. Risk. Vendors. Audit. Continuous.</p></div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      {features.map(([t, d, p, c]) => (
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+          <div class={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${tone[c]}`}><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p}></path></svg></div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{d}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="max-w-7xl mx-auto px-6 sm:px-8 py-24">
+  <div class="text-center mb-14"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-3">Audit-ready in weeks, not quarters</h2><p class="text-slate-500 dark:text-slate-400">Connect. Map. Monitor. Done.</p></div>
+  <div class="grid md:grid-cols-3 gap-10">
+    {steps.map(([n, t, d]) => <div class="text-center"><div class="w-12 h-12 mx-auto rounded-full bg-purple-600 text-white font-bold flex items-center justify-center mb-4">{n}</div><h3 class="font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400">{d}</p></div>)}
+  </div>
+</section>
+
+<!-- Who it's for -->
+<section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-20">
+  <div class="max-w-5xl mx-auto px-6 sm:px-8 text-center">
+    <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">Trusted by compliance teams</h2>
+    <div class="flex flex-wrap justify-center gap-3">{who.map(w => <span class="px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-700 dark:text-slate-300">{w}</span>)}</div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing" class="py-24 max-w-7xl mx-auto px-6 sm:px-8 text-center">
+  <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-16">Per-framework, predictable.</h2>
+  <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+    <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative">
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-purple-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Essential</div>
+      <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">$1,500<span class="text-lg text-slate-400 dark:text-slate-500 font-normal">/framework/mo</span></div>
+      <p class="text-slate-400 dark:text-slate-500 mb-8">Up to 500 employees</p>
+      <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+        {['Policy-as-code (OPA/Rego)', 'Automated evidence (20 sources)', 'Control mapping (1 framework)', 'Risk register', 'Vendor assessments (10)', 'Audit workspace', 'Email support'].map(f => <li class="flex items-center gap-2"><span class="text-purple-500">✓</span> {f}</li>)}
+      </ul>
+      <a href="/contact?topic=ComplianceHub%20Essential" class="block w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 rounded-xl transition-colors">Start Trial</a>
+    </div>
+    <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative transform md:-translate-y-4">
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-indigo-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Enterprise</div>
+      <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">Custom</div>
+      <p class="text-slate-400 dark:text-slate-500 mb-8">Unlimited frameworks & scale</p>
+      <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+        {['Unlimited frameworks', 'Custom framework builder', 'Advanced risk modeling', 'Unlimited vendors', 'External auditor portal', 'Air-gapped deployment', 'Dedicated compliance engineer', 'SLA 99.9%'].map(f => <li class="flex items-center gap-2"><span class="text-indigo-500">✓</span> {f}</li>)}
+      </ul>
+      <a href="/contact?topic=ComplianceHub%20Enterprise" class="block w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl transition-colors">Contact Sales</a>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="max-w-3xl mx-auto px-6 sm:px-8 pb-24">
+  <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-10">Frequently asked questions</h2>
+  <div class="rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
+    {faqs.map(([q, a]) => <details class="group p-6"><summary class="flex justify-between items-center cursor-pointer list-none font-semibold text-slate-900 dark:text-white">{q}<span class="text-slate-400 group-open:rotate-45 transition-transform text-xl leading-none">+</span></summary><p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mt-3">{a}</p></details>)}
+  </div>
+</section>
+
+<!-- Final CTA -->
+<section class="px-6 sm:px-8 pb-24"><div class="max-w-5xl mx-auto bg-slate-900 rounded-3xl p-10 sm:p-14 text-center">
+  <h2 class="text-3xl font-bold text-white mb-3">Be audit-ready every day.</h2><p class="text-slate-400 mb-8">Join the compliance teams running ComplianceHub.</p>
+  <div class="flex flex-col sm:flex-row gap-4 justify-center"><a href="/contact?topic=ComplianceHub%20enquiry" class="bg-white text-slate-900 font-bold px-8 py-3 rounded-lg hover:bg-slate-100">Request Early Access</a><a href="/products" class="border border-slate-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-slate-800">Browse All Products</a></div>
+</div></section>
+
+</main>
+</Layout>

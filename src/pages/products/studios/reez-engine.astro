@@ -1,0 +1,165 @@
+---
+import Layout from '../../layouts/layout.astro';
+type Feature = [string, string, string, string];
+type FAQ = [string, string];
+
+const features: Feature[] = [
+  ['Matchmaking & lobbies', 'Skill-based (Elo/Glicko-2), region-aware, party support, custom modes, backfill and queue simulation. Sub-100ms p99.', 'M17 20h5v-2a3 3 0 00-5.4-1.9M17 20H7m10 0v-2m-10 2H2v-2a3 3 0 015.4-1.9M15 7a3 3 0 11-6 0 3 3 0 016 0z', 'blue'],
+  ['Leaderboards & seasons', 'Global, regional, friends, guild. Rolling, seasonal, event-based. Tiers, divisions, promotion/relegation and decay.', 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z', 'indigo'],
+  ['Player economy', 'Virtual currencies, inventory, crafting, trading, market, loot boxes, battle passes and anti-fraud. GDPR/COPPA compliant.', 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1', 'purple'],
+  ['LiveOps & config', 'Remote config, A/B tests, feature flags, scheduled events, announcements and segmentation. No client update needed.', 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z', 'emerald'],
+  ['Anti-cheat & moderation', 'Server-authoritative, replay verification, ML anomaly detection, player reports, shadow bans and appeal workflow.', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', 'amber'],
+  ['Analytics & BI', 'Funnels, retention, LTV, ARPDAU, churn prediction, cohort analysis and custom dashboards. BigQuery/S3 export.', 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4', 'rose'],
+];
+
+const tone: Record<string, string> = {
+  blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600',
+  indigo: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600',
+  purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600',
+  emerald: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600',
+  amber: 'bg-amber-100 dark:bg-amber-900/30 text-amber-600',
+  rose: 'bg-rose-100 dark:bg-rose-900/30 text-rose-600',
+};
+
+const who = ['Indie studios (2-50)', 'Mid-size (50-200)', 'AAA live ops teams', 'Game jam / prototypes', 'Educational games', 'Branded experiences', 'Web3 games', 'Mod platforms'];
+
+const faqs: FAQ[] = [
+  ['What game engines supported?', 'Unity, Unreal, Godot, Cocos, Defold, custom C++/Rust/Go. REST + gRPC + WebSocket SDKs. Unity/Unreal packages on asset stores.'],
+  ['How many CCU can it handle?', '1M+ concurrent on managed cloud. Horizontal scaling via Kubernetes. Dedicated clusters for 5M+.'],
+  ['Can I self-host?', 'Yes. Helm charts for K8s. Docker Compose for single-node. Air-gapped option. Source available for Enterprise.'],
+  ['What about cross-platform?', 'Full cross-play: mobile, PC, console, web. Account linking, progression sync and platform-specific entitlements.'],
+  ['Is there a free tier?', 'Yes. 10K MAU free forever. Includes matchmaking, leaderboards, economy and analytics. No card required.'],
+  ['How does pricing scale?', 'Per-MAU above free tier. Volume discounts at 100K, 1M, 10M. Enterprise: flat fee + dedicated infrastructure.'],
+];
+
+const steps = [
+  ['1', 'Install SDK', 'Unity/Unreal/Godot package or npm/pip/cargo. 5-minute quickstart.'],
+  ['2', 'Configure backend', 'Matchmaking rules, economy items, leaderboards and LiveOps via web console.'],
+  ['3', 'Launch', 'Deploy to staging. Load test. Go live. Monitor from day one.'],
+];
+---
+
+<Layout title="ReezEngine" description="Low-code game backend: matchmaking, leaderboards, player economy, LiveOps, anti-cheat and analytics. 10K MAU free.">
+<main class="bg-white dark:bg-[#030712] transition-colors duration-200">
+
+<!-- Hero -->
+<section class="relative max-w-7xl mx-auto px-6 sm:px-8 pt-20 sm:pt-24 pb-16 text-center">
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-blue-500/10 blur-[100px] rounded-full -z-10"></div>
+  <a href="/products" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900 dark:hover:text-white mb-6">← All products</a><br/>
+  <div class="inline-flex items-center gap-2 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full px-4 py-1.5 mb-6">
+    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+    <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Available Now</span>
+  </div>
+  <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tighter text-slate-900 dark:text-white mb-6">Game backend <br class="hidden sm:block"/><span class="text-blue-600 dark:text-blue-500">without the backend work.</span></h1>
+  <p class="text-lg sm:text-xl text-slate-500 dark:text-slate-400 max-w-2xl mx-auto mb-10">ReezEngine gives indie and mid-size studios a complete game backend: matchmaking, leaderboards, economy, LiveOps, anti-cheat and analytics. 10K MAU free. Scales to millions.</p>
+  <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+    <a href="/contact?topic=ReezEngine%20enquiry" class="w-full sm:w-auto bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-8 py-3 rounded-lg font-bold shadow-lg hover:scale-105 transition-transform">Start Free</a>
+    <a href="/products" class="w-full sm:w-auto bg-transparent border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white px-8 py-3 rounded-lg font-bold hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">View All Products →</a>
+  </div>
+  <p class="text-sm text-slate-500 mt-5">10K MAU free · Unity/Unreal/Godot · Self-host option · GDPR/COPPA</p>
+
+  <!-- Product preview -->
+  <div class="relative max-w-4xl mx-auto mt-16 text-left">
+    <div class="absolute -inset-4 bg-gradient-to-r from-blue-500/20 via-indigo-500/20 to-purple-500/20 blur-2xl rounded-3xl -z-10"></div>
+    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+        <span class="w-3 h-3 rounded-full bg-red-400"></span><span class="w-3 h-3 rounded-full bg-amber-400"></span><span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+        <span class="ml-3 text-xs text-slate-400">ReezEngine · Dev Console</span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+          {[['MAU (30d)', '247K', 'text-slate-900 dark:text-white'], ['Matchmaking p99', '67ms', 'text-blue-500'], ['Economy txns/day', '1.2M', 'text-purple-500'], ['Retention D30', '42%', 'text-emerald-500']].map(([l, v, c]) => <div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3"><p class="text-[11px] text-slate-500">{l}</p><p class={`text-lg sm:text-xl font-bold ${c}`}>{v}</p></div>)}
+        </div>
+        <div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4">
+          <p class="text-xs font-semibold text-slate-500 mb-3">LiveOps experiments — active</p>
+          <div class="space-y-2">
+            {[{exp: 'Season 3 Battle Pass', var: 'B', lift: '+12%'}, {exp: 'Daily Login Bonus', var: 'A', lift: '+8%'}, {exp: 'Matchmaking Tightening', var: 'B', lift: '+5%'}, {exp: 'New Map Rotation', var: 'A', lift: '+3%'}].map(item => <div class="flex items-center justify-between text-sm"><span class="text-slate-700 dark:text-slate-300">{item.exp}</span><div class="flex items-center gap-3"><span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300">{item.var}</span><span class="text-xs text-emerald-600 font-bold">{item.lift}</span></div></div>)}
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="text-center text-xs text-slate-400 mt-3">Illustration with sample data</p>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-24">
+  <div class="max-w-7xl mx-auto px-6 sm:px-8">
+    <div class="text-center mb-16"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">Backend features that usually take years.</h2><p class="text-slate-500 dark:text-slate-400">Matchmaking. Economy. LiveOps. Anti-cheat. Analytics. Ready.</p></div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      {features.map(([t, d, p, c]) => (
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+          <div class={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${tone[c]}`}><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p}></path></svg></div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{d}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="max-w-7xl mx-auto px-6 sm:px-8 py-24">
+  <div class="text-center mb-14"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-3">From zero to live in hours</h2><p class="text-slate-500 dark:text-slate-400">SDK in. Configure. Ship.</p></div>
+  <div class="grid md:grid-cols-3 gap-10">
+    {steps.map(([n, t, d]) => <div class="text-center"><div class="w-12 h-12 mx-auto rounded-full bg-blue-600 text-white font-bold flex items-center justify-center mb-4">{n}</div><h3 class="font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400">{d}</p></div>)}
+  </div>
+</section>
+
+<!-- Who it's for -->
+<section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-20">
+  <div class="max-w-5xl mx-auto px-6 sm:px-8 text-center">
+    <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">Powering games of every size</h2>
+    <div class="flex flex-wrap justify-center gap-3">{who.map(w => <span class="px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-700 dark:text-slate-300">{w}</span>)}</div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing" class="py-24 max-w-7xl mx-auto px-6 sm:px-8 text-center">
+  <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-16">Free to start. Fair to scale.</h2>
+  <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+    <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative">
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-emerald-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Free</div>
+      <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">$0</div>
+      <p class="text-slate-400 dark:text-slate-500 mb-8">Up to 10K MAU</p>
+      <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+        {['All core features', 'Matchmaking & lobbies', 'Leaderboards & seasons', 'Player economy', 'LiveOps & config', 'Analytics', 'Community support'].map(f => <li class="flex items-center gap-2"><span class="text-emerald-500">✓</span> {f}</li>)}
+      </ul>
+      <a href="/contact?topic=ReezEngine%20Free" class="block w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition-colors">Start Free</a>
+    </div>
+    <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative transform md:-translate-y-4">
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-blue-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Pro</div>
+      <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">$499<span class="text-lg text-slate-400 dark:text-slate-500 font-normal">/mo</span></div>
+      <p class="text-slate-400 dark:text-slate-500 mb-8">Up to 100K MAU</p>
+      <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+        {['Everything in Free', 'Anti-cheat & moderation', 'Custom game modes', 'Priority support', 'SLA 99.9%', 'Dedicated Discord'].map(f => <li class="flex items-center gap-2"><span class="text-blue-500">✓</span> {f}</li>)}
+      </ul>
+      <a href="/contact?topic=ReezEngine%20Pro" class="block w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition-colors">Get Pro</a>
+    </div>
+    <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative">
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-purple-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Enterprise</div>
+      <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">Custom</div>
+      <p class="text-slate-400 dark:text-slate-500 mb-8">Unlimited scale</p>
+      <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+        {['Self-host / your cloud', 'Source available', 'Dedicated cluster', 'Custom SLA', '24/7 on-call', 'Compliance (SOC2, ISO)', 'Solutions architect'].map(f => <li class="flex items-center gap-2"><span class="text-purple-500">✓</span> {f}</li>)}
+      </ul>
+      <a href="/contact?topic=ReezEngine%20Enterprise" class="block w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 rounded-xl transition-colors">Contact Sales</a>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="max-w-3xl mx-auto px-6 sm:px-8 pb-24">
+  <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-10">Frequently asked questions</h2>
+  <div class="rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
+    {faqs.map(([q, a]) => <details class="group p-6"><summary class="flex justify-between items-center cursor-pointer list-none font-semibold text-slate-900 dark:text-white">{q}<span class="text-slate-400 group-open:rotate-45 transition-transform text-xl leading-none">+</span></summary><p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mt-3">{a}</p></details>)}
+  </div>
+</section>
+
+<!-- Final CTA -->
+<section class="px-6 sm:px-8 pb-24"><div class="max-w-5xl mx-auto bg-slate-900 rounded-3xl p-10 sm:p-14 text-center">
+  <h2 class="text-3xl font-bold text-white mb-3">Build your game. Not your backend.</h2><p class="text-slate-400 mb-8">Join the studios shipping on ReezEngine.</p>
+  <div class="flex flex-col sm:flex-row gap-4 justify-center"><a href="/contact?topic=ReezEngine%20enquiry" class="bg-white text-slate-900 font-bold px-8 py-3 rounded-lg hover:bg-slate-100">Start Free</a><a href="/products" class="border border-slate-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-slate-800">Browse All Products</a></div>
+</div></section>
+
+</main>
+</Layout>

@@ -1,0 +1,260 @@
+---
+import KlyntarLayout from '../../layouts/KlyntarLayout.astro';
+type Feature = [string, string, string, string];
+type FAQ = [string, string];
+
+const features: Feature[] = [
+  ['Multi-INT Fusion Engine', 'Ingest OSINT, HUMINT, SIGINT, GEOINT, MASINT, CYBINT. Automated normalization to STIX 2.1, NIEM, NATO ADatP-3. Real-time correlation across 50+ sources.', 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0', 'indigo'],
+  ['Entity Resolution & Link Analysis', 'Probabilistic entity resolution across disparate datasets. Graph-based link analysis with temporal, spatial, and social dimensions. Hidden network discovery via ML clustering.', 'M17 20h5v-2a3 3 0 00-5.4-1.9M17 20H7m10 0v-2m-10 2H2v-2a3 3 0 015.4-1.9M15 7a3 3 0 11-6 0 3 3 0 016 0z', 'blue'],
+  ['Predictive Threat Analytics', 'Forecasting models for insurgent activity, smuggling routes, border incursions, cyber campaigns. Bayesian networks with uncertainty quantification. Red-teaming against own predictions.', 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6', 'purple'],
+  ['Automated Briefing Generation', 'AI-generated intelligence products: INTSUMs, SPOTREPs, threat assessments, pattern-of-life reports. Customizable templates, classification marking, releasability tagging.', 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', 'amber'],
+  ['Cross-Domain Dissemination', 'MLS/CLS guards, tearline automation, TLP marking, coalition sharing (NATO, AU, ECOWAS, bilateral). Zero-trust data diodes. Audit trails for every dissemination.', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', 'rose'],
+  ['Sovereign Deployment', 'Air-gapped, classified (SIPR/JWICS/IC-GOV), coalition networks. No external dependencies. STIG-hardened. Source code escrow. Local data residency.', 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2-2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z', 'emerald'],
+];
+
+const tone: Record<string, string> = {
+  indigo: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600',
+  blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600',
+  purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600',
+  amber: 'bg-amber-100 dark:bg-amber-900/30 text-amber-600',
+  rose: 'bg-rose-100 dark:bg-rose-900/30 text-rose-600',
+  emerald: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600',
+};
+
+const who = ['National intelligence agencies', 'Defence ministries', 'Joint task forces', 'Peacekeeping missions', 'Border security', 'Maritime domain awareness', 'Counter-terrorism units', 'Allied coalition partners'];
+
+const faqs: FAQ[] = [
+  ['What intelligence sources integrate natively?', '100+ connectors: OSINT (news, social, dark web, AIS, ADS-B, satellite imagery), HUMINT (case management), SIGINT (COMINT/ELINT), GEOINT (EO/IR/SAR), CYBINT (threat feeds, honeypots), MASINT. Custom connectors via SDK.'],
+  ['How does entity resolution work?', 'Probabilistic matching using ML embeddings (name, biometric, digital, temporal, spatial). Configurable thresholds. Human-in-the-loop adjudication. Provenance tracking for every merge/split decision.'],
+  ['Can it operate on classified networks?', 'Yes. SIPR, JWICS, IC-GOV, coalition networks (NATO SECRET, AU CLASSIFIED). Air-gapped install via signed tarball. No external calls. STIG-hardened RHEL/Ubuntu.'],
+  ['What about coalition sharing?', 'Cross-domain guards via Klyntar COMMS. TLP/NOFORN/REL markings. Automated tearline generation. NATO ADatP-3, MIP, JC3IEDM export. Releasability workflows with human approval.'],
+  ['How is predictive accuracy measured?', 'Continuous backtesting against ground truth. Brier scores, ROC-AUC, precision-recall per model. Champion/challenger A/B testing. Drift detection with automated retraining triggers.'],
+  ['What African-specific capabilities exist?', 'Regional threat feeds (ACSS, ECOWAS, SADC, IGAD). Language models for Arabic, Swahili, Hausa, Amharic, French, Portuguese. AIS/ADS-B for Gulf of Guinea, Horn of Africa. Satellite imagery analysis for Sahel, Great Lakes.'],
+];
+
+const steps = [
+  ['1', 'Ingest sources', 'Connect OSINT, HUMINT, SIGINT, GEOINT feeds. Configure classification handling.'],
+  ['2', 'Fuse & resolve', 'Entity resolution across sources. Build knowledge graph. Validate with analysts.'],
+  ['3', 'Analyze & predict', 'Run models. Generate assessments. Disseminate via cross-domain guards.'],
+];
+
+const africaUseCases = [
+  { region: 'Sahel', threat: 'JNIM/IS-Sahel insurgency', capability: 'Predictive patrol routing, supply route interdiction, population sentiment analysis' },
+  { region: 'Gulf of Guinea', threat: 'Piracy, IUU fishing, smuggling', capability: 'AIS/ADS-B fusion, dark vessel detection, port state control integration' },
+  { region: 'Horn of Africa', threat: 'Al-Shabaab, clan conflicts, drought displacement', capability: 'Early warning for IDP movements, water point monitoring, clan network mapping' },
+  { region: 'Great Lakes', threat: 'Armed groups, mineral smuggling', capability: 'Supply chain tracking for 3TG minerals, border crossing analytics, refugee flow prediction' },
+  { region: 'Mozambique Channel', threat: 'Insurgency, cyclone response', capability: 'Maritime domain awareness, humanitarian logistics coordination, infrastructure damage assessment' },
+  { region: 'West Africa coastal', threat: 'Coups, maritime crime, election security', capability: 'Social media threat monitoring, critical infrastructure protection, secure comms for observers' },
+];
+---
+
+<KlyntarLayout title="Klyntar INTEL | Intelligence Fusion & Analytics" icon="/brands/klyntar-icon.svg">
+<main class="min-h-screen bg-[#030712] text-white">
+  <div class="max-w-7xl mx-auto px-6 md:px-8 pt-12 pb-24">
+
+    <!-- HERO -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-[#1a0d15] to-slate-950 border border-purple-500/25 p-6 sm:p-10 shadow-2xl mb-16">
+      <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-purple-500/15 blur-3xl"></div>
+      <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-300 text-xs font-extrabold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
+            <span>KLYNTR-INTEL • MULTI-INT FUSION</span>
+          </div>
+          <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-none uppercase">
+            Intelligence That <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-violet-500 to-blue-500">Outpaces Threats.</span>
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+            Klyntar INTEL fuses OSINT, HUMINT, SIGINT, GEOINT, CYBINT into a single sovereign intelligence picture.
+            AI-powered entity resolution, predictive threat analytics, and automated briefing generation — deployed from tactical edge to strategic headquarters across Africa and allied networks.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="/contact?topic=Klyntar%20INTEL%20enquiry" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-purple-600 to-violet-700 hover:brightness-110 text-white font-black text-xs uppercase tracking-wider shadow-lg transition-all">
+              Request Classification Brief →
+            </a>
+            <a href="/products/klyntar" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs uppercase tracking-wider transition-all">
+              View All Klyntar Modules
+            </a>
+            <a href="/klyntar/intelligence#africa" class="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs uppercase tracking-wider transition-all">
+              Africa Use Cases
+            </a>
+          </div>
+        </div>
+
+        <!-- LIVE THREAT MAP -->
+        <div class="lg:col-span-5 rounded-2xl bg-slate-950/90 border border-slate-800 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-purple-400">Live Intelligence Picture</span>
+            <span class="text-[11px] font-mono text-emerald-400">127 ACTIVE INDICATORS</span>
+          </div>
+          <div class="relative h-64 rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
+            <svg viewBox="0 0 400 256" class="w-full h-full" id="intel-map">
+              {/* Africa outline simplified */}
+              <path d="M80,120 Q120,80 160,80 Q200,80 240,100 Q280,120 290,160 Q290,200 250,220 Q200,240 150,230 Q100,220 80,180 Z" fill="rgba(139,92,246,0.1)" stroke="rgba(139,92,246,0.3)" strokeWidth="1.5"/>
+              {/* Threat indicators - simulated */}
+              <g id="threat-indicators"></g>
+              {/* Pulse animation for active threats */}
+            </svg>
+          </div>
+          <div class="grid grid-cols-3 text-center text-xs">
+            <div><p class="text-purple-400 font-bold">23</p><p class="text-slate-500">Active Threats</p></div>
+            <div><p class="text-amber-400 font-bold">7</p><p class="text-slate-500">High Confidence</p></div>
+            <div><p class="text-emerald-400 font-bold">94%</p><p class="text-slate-500">Fusion Accuracy</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AFRICA FOCUS -->
+    <section id="africa" class="mb-16">
+      <div class="flex items-center justify-between mb-8">
+        <h2 class="text-2xl font-bold tracking-tight">Africa-Focused Intelligence</h2>
+        <span class="text-xs font-mono px-3 py-1 rounded-full bg-purple-950/70 text-purple-300 border border-purple-800">
+          REGIONAL PRIORITY
+        </span>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {africaUseCases.map((uc) => (
+          <div class="group bg-slate-900 border border-slate-800 hover:border-purple-500/60 rounded-3xl p-6 transition-all">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">{uc.region}</span>
+              <span data-lock-badge class="text-xs font-mono font-bold text-purple-400">OPERATIONAL</span>
+            </div>
+            <h4 class="text-lg font-bold group-hover:text-purple-400 transition-colors">{uc.threat}</h4>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">{uc.capability}</p>
+            <div class="mt-4 pt-4 border-t border-slate-800">
+              <a href="/contact?topic=Klyntar%20INTEL%20{uc.region}" class="text-xs font-bold text-purple-400 hover:underline">Request Regional Assessment →</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-24">
+      <div class="max-w-7xl mx-auto px-6 sm:px-8">
+        <div class="text-center mb-16"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">Multi-INT fusion at the speed of decision.</h2><p class="text-slate-500 dark:text-slate-400">Ingest. Resolve. Predict. Disseminate. All classification levels.</p></div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          {features.map(([t, d, p, c]) => (
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow group">
+              <div class={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${tone[c]} group-hover:scale-110 transition-transform`}><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p}></path></svg></div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="max-w-7xl mx-auto px-6 sm:px-8 py-24">
+      <div class="text-center mb-14"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-3">From raw data to finished intelligence in minutes</h2><p class="text-slate-500 dark:text-slate-400">Automated ingestion → ML fusion → Human validation → Secure dissemination</p></div>
+      <div class="grid md:grid-cols-3 gap-10">
+        {steps.map(([n, t, d]) => <div class="text-center"><div class="w-12 h-12 mx-auto rounded-full bg-purple-600 text-white font-bold flex items-center justify-center mb-4">{n}</div><h3 class="font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400">{d}</p></div>)}
+      </div>
+    </section>
+
+    <!-- WHO IT'S FOR -->
+    <section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-20">
+      <div class="max-w-5xl mx-auto px-6 sm:px-8 text-center">
+        <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">Trusted by intelligence organizations</h2>
+        <div class="flex flex-wrap justify-center gap-3">{who.map(w => <span class="px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-700 dark:text-slate-300">{w}</span>)}</div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing" class="py-24 max-w-7xl mx-auto px-6 sm:px-8 text-center">
+      <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-16">Deployment-based, mission-aligned.</h2>
+      <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative">
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-purple-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Tactical Site</div>
+          <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">$35K<span class="text-lg text-slate-400 dark:text-slate-500 font-normal">/mo</span></div>
+          <p class="text-slate-400 dark:text-slate-500 mb-8">Up to 50 analysts</p>
+          <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+            {['Multi-INT ingestion (20 sources)', 'Entity resolution & link analysis', 'Predictive models (5)', 'Automated briefing templates', 'Cross-domain guards', 'Email support'].map(f => <li class="flex items-center gap-2"><span class="text-purple-500">✓</span> {f}</li>)}
+          </ul>
+          <a href="/contact?topic=Klyntar%20INTEL%20Tactical" class="block w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 rounded-xl transition-colors">Request Evaluation</a>
+        </div>
+        <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative transform md:-translate-y-4">
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-violet-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Enterprise</div>
+          <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">Custom</div>
+          <p class="text-slate-400 dark:text-slate-500 mb-8">Unlimited scale + classified</p>
+          <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+            {['Unlimited sources & analysts', 'Custom model development', 'Classified network (SIPR/JWICS)', 'Coalition sharing (NATO/AU)', 'Dedicated intel engineer', '24/7 mission support', 'Source code escrow'].map(f => <li class="flex items-center gap-2"><span class="text-violet-500">✓</span> {f}</li>)}
+          </ul>
+          <a href="/contact?topic=Klyntar%20INTEL%20Enterprise" class="block w-full bg-violet-600 hover:bg-violet-500 text-white font-bold py-3 rounded-xl transition-colors">Contact Sales</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="max-w-3xl mx-auto px-6 sm:px-8 pb-24">
+      <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-10">Frequently asked questions</h2>
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
+        {faqs.map(([q, a]) => <details class="group p-6"><summary class="flex justify-between items-center cursor-pointer list-none font-semibold text-slate-900 dark:text-white">{q}<span class="text-slate-400 group-open:rotate-45 transition-transform text-xl leading-none">+</span></summary><p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mt-3">{a}</p></details>)}
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="px-6 sm:px-8 pb-24"><div class="max-w-5xl mx-auto bg-slate-900 rounded-3xl p-10 sm:p-14 text-center">
+      <h2 class="text-3xl font-bold text-white mb-3">See the threat before it sees you.</h2><p class="text-slate-400 mb-8">Join the intelligence organizations running Klyntar INTEL.</p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center"><a href="/contact?topic=Klyntar%20INTEL%20enquiry" class="bg-white text-slate-900 font-bold px-8 py-3 rounded-lg hover:bg-slate-100">Request Classification Brief</a><a href="/products/klyntar" class="border border-slate-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-slate-800">Browse All Klyntar Modules</a></div>
+    </div></section>
+
+  </div>
+</main>
+
+<script is:inline>
+  // Animate threat indicators on the map
+  const threatData = [
+    {x: 140, y: 95, type: 'insurgent', label: 'JNIM cell'},
+    {x: 200, y: 110, type: 'piracy', label: 'Dark vessel'},
+    {x: 180, y: 70, type: 'terrorist', label: 'AS cell'},
+    {x: 120, y: 140, type: 'smuggling', label: 'Mineral route'},
+    {x: 240, y: 150, type: 'insurgent', label: 'Al-Shabaab'},
+    {x: 160, y: 180, type: 'displacement', label: 'IDP flow'},
+    {x: 220, y: 190, type: 'piracy', label: 'IUU fishing'},
+  ];
+
+  const colors = {
+    insurgent: '#f97316',
+    piracy: '#3b82f6',
+    terrorist: '#ef4444',
+    smuggling: '#a855f7',
+    displacement: '#22c55e',
+  };
+
+  const svg = document.getElementById('intel-map');
+  if (svg) {
+    const g = document.getElementById('threat-indicators');
+    if (g) {
+      threatData.forEach((t, i) => {
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', t.x);
+        circle.setAttribute('cy', t.y);
+        circle.setAttribute('r', '6');
+        circle.setAttribute('fill', colors[t.type] || '#8b5cf6');
+        circle.setAttribute('opacity', '0.9');
+        circle.setAttribute('class', 'pulse');
+        g.appendChild(circle);
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', t.x);
+        text.setAttribute('y', t.y - 10);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-size', '7');
+        text.setAttribute('fill', '#94a3b8');
+        text.textContent = t.label;
+        g.appendChild(text);
+      });
+    }
+
+    // Add pulse animation style
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes pulse { 0% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.3); } 100% { opacity: 0.6; transform: scale(1); } }
+      .pulse { animation: pulse 2s ease-in-out infinite; }
+    `;
+    document.head.appendChild(style);
+  }
+</script>
+</KlyntarLayout>

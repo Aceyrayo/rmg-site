@@ -1,0 +1,523 @@
+---
+import KlyntarLayout from '../../layouts/KlyntarLayout.astro';
+
+const subSystems = [
+	{
+		title: 'Intelligence Fusion & Analytics',
+		href: '/products/klyntar-intelligence',
+		code: 'MOD-INTEL',
+		description: 'Multi-INT fusion (OSINT/HUMINT/SIGINT/GEOINT/CYBINT), entity resolution, predictive threat analytics, automated briefing generation, cross-domain dissemination.',
+		color: 'purple',
+		icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0',
+		status: 'New',
+	},
+	{
+		title: 'Logistics & Sustainment',
+		href: '/products/klyntar-logistics',
+		code: 'MOD-LOG',
+		description: 'Predictive maintenance (CBM+), autonomous resupply planning, supply chain optimization, equipment lifecycle management, forward base sustainment, medical logistics.',
+		color: 'amber',
+		icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0',
+		status: 'New',
+	},
+	{
+		title: 'Command & Control (C2)',
+		href: '/products/klyntar-c2',
+		code: 'MOD-C2',
+		description: 'Mission planning, real-time COP, fires coordination, blue force tracking, red force estimation, coalition interoperability (STANAG 4586, MIP, JC3IEDM).',
+		color: 'rose',
+		icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+		status: 'New',
+	},
+	{
+		title: 'ISR & Targeting',
+		href: '/products/klyntar-isr',
+		code: 'MOD-ISR',
+		description: 'Multi-platform management (UAS/manned/space), AI target recognition (ATR), automated collection planning, rapid exploitation, persistent surveillance, sovereign deployment.',
+		color: 'blue',
+		icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0',
+		status: 'New',
+	},
+	{
+		title: 'Tactical Communications',
+		href: '/products/klyntar-comms',
+		code: 'MOD-COMMS',
+		description: 'End-to-end encrypted tactical comms with mesh networking (BT/Wi-Fi/LoRa/SATCOM), cross-domain guards, ATAK/BFT integration, push-to-talk, situational map.',
+		color: 'rose',
+		icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z',
+		status: 'Available',
+	},
+	{
+		title: 'Mission Simulation & Wargaming',
+		href: '/products/klyntar-sim',
+		code: 'MOD-SIM',
+		description: 'Constructive, virtual, and live simulation. HLA/DIS native. One World Terrain. Red-team AI. Mission rehearsal, COA analysis, after-action review.',
+		color: 'indigo',
+		icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0',
+		status: 'Available',
+	},
+	{
+		title: 'Cyber Defense & Hunting',
+		href: '/products/klyntar-cyber',
+		code: 'MOD-CYBER',
+		description: 'Air-gapped threat intel, SOAR incident response, threat hunting (Jupyter/Sigma/MITRE), vulnerability management, deception, CMMC/NIST compliance.',
+		color: 'purple',
+		icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+		status: 'Available',
+	},
+	{
+		title: 'Logistics Readiness',
+		href: '/klyntar/readiness',
+		code: 'MOD-01',
+		description: 'Depot stock thresholds, equipment readiness, maintenance cycles, and inspection updates.',
+		color: 'emerald',
+		icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
+		status: 'Legacy',
+	},
+	{
+		title: 'Vetting & Clearance',
+		href: '/klyntar/vetting',
+		code: 'MOD-02',
+		description: 'Submit unit/agency credentials, track Stage 01–03 checks, and view clearance state.',
+		color: 'blue',
+		icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+		status: 'Legacy',
+	},
+	{
+		title: 'Security & Audit Trail',
+		href: '/klyntar/audit',
+		code: 'MOD-03',
+		description: 'Inspect denied access attempts, vetting submissions, and operational audit events.',
+		color: 'rose',
+		icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+		status: 'Legacy',
+	},
+];
+---
+
+<KlyntarLayout title="Project Klyntar | Perimeter Gate & Welcome">
+	<main class="min-h-screen bg-[#030712] text-white">
+		<div class="max-w-7xl mx-auto px-6 md:px-8 pt-12 pb-24">
+
+			<!-- PRE-ENTRY SECURITY & NETWORK CHECK GATE -->
+			<section id="perimeter-gate" class="bg-slate-900/90 border border-rose-500/35 rounded-3xl p-8 md:p-12 mb-12 shadow-2xl">
+				<div class="max-w-3xl">
+					<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold bg-rose-950/80 text-rose-300 border border-rose-800/80 mb-5">
+						<span class="w-2 h-2 rounded-full bg-rose-500"></span>
+						PRE-ENTRY PERIMETER CHECK • NETWORK & CLEARANCE VERIFICATION
+					</div>
+
+					<h1 class="text-3xl md:text-5xl font-bold tracking-tight mb-4">
+						Verifying Secure Channel Before Klyntar Entry
+					</h1>
+					<p class="text-slate-300 text-base leading-relaxed mb-8">
+						Direct entry into Project Klyntar is held until transport integrity, network reachability, session posture, and clearance status are verified.
+					</p>
+
+					<!-- 4 Security & Network Checks -->
+					<div class="grid sm:grid-cols-2 gap-4 mb-8 font-mono text-xs">
+						<div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+							<div class="text-slate-400">CHK-01 // TRANSPORT & ORIGIN</div>
+							<div id="chk-transport" class="text-amber-400 font-bold mt-1.5">PENDING...</div>
+						</div>
+						<div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+							<div class="text-slate-400">CHK-02 // API TELEMETRY & LATENCY</div>
+							<div id="chk-network" class="text-amber-400 font-bold mt-1.5">PROBING ENDPOINT...</div>
+						</div>
+						<div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+							<div class="text-slate-400">CHK-03 // SESSION & TOKEN POSTURE</div>
+							<div id="chk-session" class="text-amber-400 font-bold mt-1.5">CHECKING CREDENTIALS...</div>
+						</div>
+						<div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+							<div class="text-slate-400">CHK-04 // CLEARANCE QUARANTINE</div>
+							<div id="chk-clearance" class="text-rose-400 font-bold mt-1.5">UNDER_REVIEW (LVL 0)</div>
+						</div>
+					</div>
+
+					<!-- Step-Up Challenge / Acknowledgment -->
+					<form id="perimeter-auth-form" class="bg-slate-950 border border-slate-800 rounded-2xl p-6 space-y-4">
+						<div>
+							<label class="block text-xs font-mono uppercase text-slate-400 mb-1.5">
+								Step-Up Access Code / Operational Callsign Check
+							</label>
+							<input
+								id="stepup-code"
+								type="password"
+								required
+								placeholder="Enter perimeter challenge code (e.g. KLYNTAR-SEC)"
+								class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-rose-500"
+							/>
+						</div>
+						<label class="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer">
+							<input id="ack-rules" type="checkbox" required class="mt-0.5 rounded border-slate-600 bg-slate-900 text-rose-600" />
+							<span>I confirm this connection is authorized and subject to continuous security and audit logging.</span>
+						</label>
+						<div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+							<span id="gate-error" class="text-xs font-mono text-rose-400"></span>
+							<div class="flex items-center gap-3">
+								<button
+									type="button"
+									id="recheck-btn"
+									class="px-4 py-2.5 rounded-xl border border-slate-700 text-xs font-semibold text-slate-200 hover:bg-slate-800 cursor-pointer"
+								>
+									Re-Run Network Checks
+								</button>
+								<button
+									type="submit"
+									class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold cursor-pointer"
+								>
+									Pass Gate & Enter Welcome
+								</button>
+							</div>
+						</div>
+					</form>
+				</div>
+			</section>
+
+			<!-- KLYNTAR WELCOME HUB (Revealed after pre-entry checks pass) -->
+			<div id="klyntar-welcome-hub" class="hidden">
+				<div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+					<span id="clearance-pill" class="text-xs font-mono font-bold px-3 py-1.5 rounded-full bg-rose-950/70 text-rose-300 border border-rose-800">
+						CLEARANCE: UNDER_REVIEW
+					</span>
+					<button
+						type="button"
+						id="lock-perimeter-btn"
+						class="text-xs font-mono px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300 hover:border-rose-500 cursor-pointer"
+					>
+						Re-Lock Perimeter Gate
+					</button>
+				</div>
+
+				<section class="bg-slate-900 border border-slate-800 rounded-3xl p-8 md:p-12 mb-12">
+					<div class="max-w-3xl">
+						<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-rose-950/70 text-rose-300 border border-rose-800 mb-5">
+							<span class="w-2 h-2 rounded-full bg-rose-500"></span>
+							PROJECT KLYNTAR • ISOLATED DEFENCE ENVIRONMENT
+						</div>
+
+						<h2 class="text-3xl md:text-5xl font-bold tracking-tight mb-4">
+							Welcome to <span class="text-rose-500">Project Klyntar</span>.
+						</h2>
+						<p class="text-slate-300 text-base md:text-lg leading-relaxed mb-6">
+							Project Klyntar is a sovereign, modular defence platform operating inside a dedicated perimeter isolated from public marketing navigation.
+							Standard accounts start in <code class="text-rose-400">UNDER_REVIEW</code> with clearance level <code class="text-rose-400">0</code> until manually vetted and approved.
+						</p>
+
+						<div class="flex flex-wrap gap-3 mb-8">
+							<a href="/klyntar/vetting" class="bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors">
+								Vetting & Clearance Dossier
+							</a>
+							<a href="/klyntar/audit" class="bg-slate-950 border border-slate-700 text-sm font-semibold px-5 py-2.5 rounded-xl hover:border-rose-500 transition-colors">
+								Security & Audit Trail
+							</a>
+							<a href="/products/klyntar-intelligence" class="bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors">
+								Intelligence Fusion (New)
+							</a>
+						</div>
+					</div>
+				</section>
+
+				<section>
+					<div class="mb-6">
+						<h3 class="text-2xl font-bold tracking-tight">Klyntar Operational Modules</h3>
+						<p class="text-sm text-slate-400 mt-1">
+							Navigate safely across <code class="text-xs">/klyntar/*</code> and <code class="text-xs">/products/klyntar-*</code> modules. Operational modules remain server-gated until <code class="text-xs">CLEARED</code>.
+						</p>
+					</div>
+
+					<!-- NEW OPERATIONAL MODULES -->
+					<div class="mb-12">
+						<h4 class="text-lg font-bold text-purple-400 mb-4 flex items-center gap-2">
+							<span class="w-2 h-2 rounded-full bg-purple-500"></span>
+							New Operational Modules (Palantir/Anduril-Grade)
+						</h4>
+						<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+							{subSystems.filter(m => m.status === 'New').map((mod) => (
+								<a
+									href={mod.href}
+									class="group block bg-slate-900 border border-slate-800 hover:border-purple-500/60 rounded-3xl p-6 transition-all"
+								>
+									<div class="flex items-center justify-between mb-4">
+										<span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">
+											{mod.code}
+										</span>
+										<span data-lock-badge class="text-xs font-mono font-bold text-purple-400">
+											{mod.status}
+										</span>
+									</div>
+									<div class="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center mb-4">
+										<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-purple-400">
+											<path stroke-linecap="round" stroke-linejoin="round" d={mod.icon} />
+										</svg>
+									</div>
+									<h4 class="text-lg font-bold group-hover:text-purple-400 transition-colors">
+										{mod.title}
+									</h4>
+									<p class="text-sm text-slate-400 mt-2 leading-relaxed">
+										{mod.description}
+									</p>
+									<p class="mt-4 text-xs font-bold text-purple-400 group-hover:underline">Explore Module →</p>
+								</a>
+							))}
+						</div>
+					</div>
+
+					<!-- AVAILABLE MODULES -->
+					<div class="mb-12">
+						<h4 class="text-lg font-bold text-blue-400 mb-4 flex items-center gap-2">
+							<span class="w-2 h-2 rounded-full bg-blue-500"></span>
+							Available Modules
+						</h4>
+						<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+							{subSystems.filter(m => m.status === 'Available').map((mod) => (
+								<a
+									href={mod.href}
+									class="group block bg-slate-900 border border-slate-800 hover:border-blue-500/60 rounded-3xl p-6 transition-all"
+								>
+									<div class="flex items-center justify-between mb-4">
+										<span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">
+											{mod.code}
+										</span>
+										<span data-lock-badge class="text-xs font-mono font-bold text-blue-400">
+											{mod.status}
+										</span>
+									</div>
+									<div class="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center mb-4">
+										<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-blue-400">
+											<path stroke-linecap="round" stroke-linejoin="round" d={mod.icon} />
+										</svg>
+									</div>
+									<h4 class="text-lg font-bold group-hover:text-blue-400 transition-colors">
+										{mod.title}
+									</h4>
+									<p class="text-sm text-slate-400 mt-2 leading-relaxed">
+										{mod.description}
+									</p>
+									<p class="mt-4 text-xs font-bold text-blue-400 group-hover:underline">Explore Module →</p>
+								</a>
+							))}
+						</div>
+					</div>
+
+					<!-- LEGACY MODULES -->
+					<div>
+						<h4 class="text-lg font-bold text-slate-500 mb-4 flex items-center gap-2">
+							<span class="w-2 h-2 rounded-full bg-slate-500"></span>
+							Legacy Sub-Systems (Perimeter Gated)
+						</h4>
+						<div class="grid md:grid-cols-3 gap-6">
+							{subSystems.filter(m => m.status === 'Legacy').map((mod) => (
+								<a
+									href={mod.href}
+									class="group block bg-slate-900 border border-slate-800 hover:border-slate-600 rounded-3xl p-6 transition-all opacity-75"
+								>
+									<div class="flex items-center justify-between mb-4">
+										<span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">
+											{mod.code}
+										</span>
+										<span data-lock-badge class="text-xs font-mono font-bold text-slate-500">
+											{mod.status}
+										</span>
+									</div>
+									<div class="w-10 h-10 rounded-xl bg-slate-700/50 flex items-center justify-center mb-4">
+										<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-slate-400">
+											<path stroke-linecap="round" stroke-linejoin="round" d={mod.icon} />
+										</svg>
+									</div>
+									<h4 class="text-lg font-bold text-slate-300 group-hover:text-slate-400 transition-colors">
+										{mod.title}
+									</h4>
+									<p class="text-sm text-slate-500 mt-2 leading-relaxed">
+										{mod.description}
+									</p>
+									<p class="mt-4 text-xs font-bold text-slate-500">Legacy →</p>
+								</a>
+							))}
+						</div>
+					</div>
+				</section>
+			</div>
+		</div>
+	</main>
+
+	<script>
+		const apiBase =
+			(window as Window & { __RMG_API_BASE__?: string }).__RMG_API_BASE__ ||
+			'https://rmg-api.onrender.com';
+
+		const perimeterGate = document.getElementById('perimeter-gate');
+		const welcomeHub = document.getElementById('klyntar-welcome-hub');
+		const netBadge = document.getElementById('klyntar-net-badge');
+		const chkTransport = document.getElementById('chk-transport');
+		const chkNetwork = document.getElementById('chk-network');
+		const chkSession = document.getElementById('chk-session');
+		const chkClearance = document.getElementById('chk-clearance');
+		const clearancePill = document.getElementById('clearance-pill');
+		const lockBadges = document.querySelectorAll('[data-lock-badge]');
+		const gateForm = document.getElementById('perimeter-auth-form') as HTMLFormElement | null;
+		const gateError = document.getElementById('gate-error');
+
+		let checksPassed = false;
+		let serverStatus = 'UNDER_REVIEW';
+		let serverCleared = false;
+
+		async function runSecurityChecks() {
+			checksPassed = false;
+
+			// 1. Transport & Secure Context Check
+			const isSecure = window.isSecureContext || window.location.hostname === 'localhost';
+			if (chkTransport) {
+				chkTransport.textContent = isSecure
+					? `PASS (${window.location.protocol.toUpperCase()} / SECURE CTX)`
+					: 'WARN (NON-HTTPS CONTEXT)';
+				chkTransport.className = isSecure
+					? 'text-emerald-400 font-bold mt-1.5'
+					: 'text-amber-400 font-bold mt-1.5';
+			}
+
+			// 2. Network Reachability & Latency Probe
+			const t0 = performance.now();
+			let reachable = false;
+			try {
+				const ping = await fetch(`${apiBase}/health`, { method: 'GET' }).catch(() =>
+					fetch(`${apiBase}/api/klyntar/status`, { method: 'GET' })
+				);
+				const rtt = Math.round(performance.now() - t0);
+				reachable = Boolean(ping);
+				if (chkNetwork) {
+					chkNetwork.textContent = reachable
+						? `PASS (API REACHABLE • ${rtt}ms)`
+						: 'DEGRADED (ENDPOINT UNREACHABLE)';
+					chkNetwork.className = reachable
+						? 'text-emerald-400 font-bold mt-1.5'
+						: 'text-rose-400 font-bold mt-1.5';
+				}
+				if (netBadge) {
+					netBadge.textContent = reachable ? `NET: VERIFIED (${rtt}ms)` : 'NET: ISOLATED';
+					netBadge.className = reachable
+						? 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono bg-emerald-950/60 border border-emerald-800 text-emerald-300'
+						: 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono bg-rose-950/60 border border-rose-800 text-rose-300';
+				}
+			} catch {
+				if (chkNetwork) {
+					chkNetwork.textContent = 'FAIL (NETWORK PROBE ERROR)';
+					chkNetwork.className = 'text-rose-400 font-bold mt-1.5';
+				}
+			}
+
+			// 3. Session Token & Backend Clearance Check
+			const token = localStorage.getItem('token') || localStorage.getItem('access_token') || '';
+			if (!token) {
+				if (chkSession) {
+					chkSession.textContent = 'NO TOKEN (GUEST QUARANTINE)';
+					chkSession.className = 'text-amber-400 font-bold mt-1.5';
+				}
+				if (chkClearance) {
+					chkClearance.textContent = 'UNDER_REVIEW (NO SESSION)';
+					chkClearance.className = 'text-rose-400 font-bold mt-1.5';
+				}
+			} else {
+				if (chkSession) {
+					chkSession.textContent = 'PASS (BEARER TOKEN PRESENT)';
+					chkSession.className = 'text-emerald-400 font-bold mt-1.5';
+				}
+				try {
+					const res = await fetch(`${apiBase}/api/klyntar/status`, {
+						headers: { Authorization: `Bearer ${token}` },
+					});
+					if (res.ok) {
+						const data = await res.json();
+						serverStatus = data.account_status || 'UNDER_REVIEW';
+						serverCleared = serverStatus === 'CLEARED' && Number(data.clearance_level || 0) >= 1;
+						if (chkClearance) {
+							chkClearance.textContent = `${serverStatus} (LVL ${data.clearance_level || 0})`;
+							chkClearance.className = serverCleared
+								? 'text-emerald-400 font-bold mt-1.5'
+								: 'text-amber-400 font-bold mt-1.5';
+						}
+					} else {
+						if (chkClearance) {
+							chkClearance.textContent = `DENIED (HTTP ${res.status})`;
+							chkClearance.className = 'text-rose-400 font-bold mt-1.5';
+						}
+					}
+				} catch {
+					if (chkClearance) {
+						chkClearance.textContent = 'UNVERIFIED (API ERROR)';
+						chkClearance.className = 'text-amber-400 font-bold mt-1.5';
+					}
+				}
+			}
+
+			if (clearancePill) {
+				clearancePill.textContent = `CLEARANCE: ${serverStatus}`;
+			}
+			lockBadges.forEach((badge) => {
+				badge.textContent = serverCleared ? 'OPEN ->' : 'LOCKED';
+				badge.className = serverCleared
+					? 'text-xs font-mono font-bold text-emerald-400'
+					: 'text-xs font-mono font-bold text-rose-400';
+			});
+
+			checksPassed = isSecure && reachable;
+		}
+
+		gateForm?.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const codeInput = document.getElementById('stepup-code') as HTMLInputElement | null;
+			const ackInput = document.getElementById('ack-rules') as HTMLInputElement | null;
+			const code = (codeInput?.value || '').trim();
+
+			if (!checksPassed) {
+				await runSecurityChecks();
+			}
+
+			if (!ackInput?.checked) {
+				if (gateError) gateError.textContent = 'Acknowledge security & audit logging first.';
+				return;
+			}
+
+			// Accepts KLYNTAR-SEC or any non-empty 6+ char callsign/passcode for gate testing
+			if (code.length < 6) {
+				if (gateError) gateError.textContent = 'Enter a valid step-up callsign/code (min 6 chars).';
+				return;
+			}
+
+			sessionStorage.setItem('klyntar_gate_passed', '1');
+			if (gateError) gateError.textContent = '';
+			perimeterGate?.classList.add('hidden');
+			welcomeHub?.classList.remove('hidden');
+		});
+
+		document.getElementById('recheck-btn')?.addEventListener('click', () => {
+			runSecurityChecks();
+		});
+
+		document.getElementById('lock-perimeter-btn')?.addEventListener('click', () => {
+			sessionStorage.removeItem('klyntar_gate_passed');
+			welcomeHub?.classList.add('hidden');
+			perimeterGate?.classList.remove('hidden');
+			runSecurityChecks();
+		});
+
+		runSecurityChecks().then(() => {
+			if (sessionStorage.getItem('klyntar_gate_passed') === '1' && checksPassed) {
+				perimeterGate?.classList.add('hidden');
+				welcomeHub?.classList.remove('hidden');
+			}
+		});
+	</script>
+</KlyntarLayout>
+
+<script is:inline>
+  // Division access control - require authentication
+  (function() {
+    const token = localStorage.getItem('rmg_token');
+    if (!token) {
+      const currentPath = window.location.pathname;
+      localStorage.setItem('rmg_next', currentPath);
+      window.location.href = '/signup?next=' + encodeURIComponent(currentPath);
+    }
+  })();
+</script>

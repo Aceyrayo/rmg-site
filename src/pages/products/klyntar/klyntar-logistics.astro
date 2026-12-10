@@ -1,0 +1,239 @@
+---
+import KlyntarLayout from '../../../layouts/KlyntarLayout.astro';
+type Feature = [string, string, string, string];
+type FAQ = [string, string];
+
+const features: Feature[] = [
+  ['Predictive Maintenance (CBM+)', 'Physics-based degradation models for vehicles, generators, aircraft, naval vessels. Condition-based maintenance via IoT sensors. Reduce downtime 30-50%.', 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z', 'amber'],
+  ['Autonomous Resupply Planning', 'AI-generated convoy/airlift plans. Route optimization (threat, weather, infrastructure). Multi-modal: ground, rotary, fixed-wing, UAS. Contested logistics modeling.', 'M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z', 'blue'],
+  ['Supply Chain Optimization', 'Multi-echelon inventory optimization. Demand forecasting with causal ML (weather, ops tempo, seasonality). Autonomous safety stock calculation. Reduce inventory 20% while improving fill rates.', 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0', 'indigo'],
+  ['Equipment Lifecycle Management', 'Cradle-to-grave tracking: procurement, fielding, modifications, maintenance, disposal. Digital twin for each platform. Configuration management (CMDB). Obsolescence forecasting.', 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10', 'purple'],
+  ['Forward Base Sustainment', 'FOB/COP logistics: power (solar/generator hybrid), water purification, waste management, cold chain, ammunition, POL. Self-sustaining 30+ days. Modular logistics packages.', 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2h2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18.5a2.5 2.5 0 01-2.5-2.5h-.5a2 2 0 00-2 2 2 2 0 01-2 2 2 2 0 00-4 0 2 2 0 01-2-2H7', 'emerald'],
+  ['Medical Logistics & CASEVAC', 'Blood product tracking, cold chain monitoring, pharmaceutical supply, CASEVAC/MEDEVAC coordination, role 1-3 medical planning, telemedicine integration. NATO STANAG 2087/2122.', 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z', 'rose'],
+];
+
+const tone: Record<string, string> = {
+  amber: 'bg-amber-100 dark:bg-amber-900/30 text-amber-600',
+  blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600',
+  indigo: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600',
+  purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600',
+  emerald: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600',
+  rose: 'bg-rose-100 dark:bg-rose-900/30 text-rose-600',
+};
+
+const who = ['National defence forces', 'Peacekeeping contingents', 'Special operations', 'Logistics commands', 'Medical commands', 'Defence contractors', 'Humanitarian missions', 'Allied coalition partners'];
+
+const faqs: FAQ[] = [
+  ['Does it integrate with existing ERPs?', 'Yes. SAP, Oracle, Infor, custom ERPs via OData, REST, message queues. Bi-directional sync for work orders, inventory, financials.'],
+  ['What sensors/IoT for predictive maintenance?', 'Vibration, temperature, oil analysis, voltage/current, GPS/telematics, acoustic, thermal imaging. Protocol-agnostic: MQTT, OPC-UA, Modbus, CAN bus, 1553.'],
+  ['Can it plan resupply in contested environments?', 'Yes. Threat-informed routing (SIGINT/IMINT overlay), electronic warfare considerations, decoy convoys, distributed logistics, attrition modeling.'],
+  ['How does it handle African infrastructure gaps?', 'Offline-first architecture. Low-bandwidth sync (LoRa, SATCOM burst). Terrain-aware routing (road quality, seasonal). Local supplier network integration.'],
+  ['What medical standards supported?', 'NATO STANAG 2087 (blood), 2122 (medevac), 2467 (pharmacy), 2512 (dental). WHO essential medicines list. Cold chain IoT (WHO PQS).'],
+  ['Is it interoperable with allies?', 'NATO ADatP-4774 (logistics), JC3IEDM, MIP, LOGFAS. US Army GCSS-A, UK Defence Logistics Framework. Custom EDI/API for bilateral.'],
+];
+
+const steps = [
+  ['1', 'Instrument assets', 'Deploy IoT sensors on platforms. Connect maintenance systems. Ingest historical data.'],
+  ['2', 'Model & optimize', 'Train predictive models. Configure supply chain parameters. Validate against exercises.'],
+  ['3', 'Operate & sustain', 'Autonomous planning. Continuous learning. Human-on-the-loop for critical decisions.'],
+];
+
+const africaUseCases = [
+  { region: 'Sahel Operations (Barkhane/FLIP)', challenge: 'Vast distances, limited infrastructure, austere FOBs', solution: 'Autonomous convoy planning, solar-hybrid power, water purification, predictive maintenance for 4x4 fleets' },
+  { region: 'AMISOM/ATMIS (Somalia)', challenge: 'Complex supply lines, IED threats, port/airfield logistics', solution: 'Route optimization with threat overlay, CASEVAC coordination, cold chain for vaccines' },
+  { region: 'SADC Mission (DRC/Mozambique)', challenge: 'Multi-national force, diverse equipment, jungle/maritime', solution: 'Interoperable logistics, amphibious resupply, medical evacuation, equipment commonality analysis' },
+  { region: 'ECOWAS Standby Force', challenge: 'Rapid deployment, limited strategic lift, austere reception', solution: 'Pre-positioned kits, modular FOB packages, autonomous sustainment 30+ days' },
+  { region: 'Maritime Security (Gulf of Guinea)', challenge: 'Piracy, IUU fishing, oil theft, vast EEZ, limited patrol assets', solution: 'Shipboard predictive maintenance, at-sea replenishment planning, fuel optimization' },
+  { region: 'Humanitarian/Disaster Relief (Cyclones, Floods)', challenge: 'Surge logistics, damaged infrastructure, multi-agency', solution: 'Rapid needs assessment, air/ground/sea modal optimization, NGO coordination' },
+];
+---
+
+<KlyntarLayout title="Klyntar LOG | Logistics & Sustainment" icon="/brands/klyntar-icon.svg">
+<main class="min-h-screen bg-[#030712] text-white">
+  <div class="max-w-7xl mx-auto px-6 md:px-8 pt-12 pb-24">
+
+    <!-- HERO -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-[#1a150d] to-slate-950 border border-amber-500/25 p-6 sm:p-10 shadow-2xl mb-16">
+      <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-amber-500/15 blur-3xl"></div>
+      <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span>KLYNTR-LOG • AUTONOMOUS SUSTAINMENT</span>
+          </div>
+          <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-none uppercase">
+            Logistics That <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-500 to-lime-500">Never Fails.</span>
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+            Klyntar LOG delivers predictive maintenance, autonomous resupply, equipment lifecycle management, and forward base sustainment.
+            AI-powered, offline-capable, built for contested and austere environments across Africa and allied operations.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="/contact?topic=Klyntar%20LOG%20enquiry" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-600 to-yellow-700 hover:brightness-110 text-zinc-950 font-black text-xs uppercase tracking-wider shadow-lg transition-all">
+              Request Capability Brief →
+            </a>
+            <a href="/products/klyntar" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs uppercase tracking-wider transition-all">
+              View All Klyntar Modules
+            </a>
+            <a href="/klyntar/logistics#africa" class="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs uppercase tracking-wider transition-all">
+              Africa Use Cases
+            </a>
+          </div>
+        </div>
+
+        <!-- LOGISTICS HEALTH DASHBOARD -->
+        <div class="lg:col-span-5 rounded-2xl bg-slate-950/90 border border-slate-800 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-amber-400">Force Sustainment Status</span>
+            <span class="text-[11px] font-mono text-emerald-400">94.2% OPERATIONAL READINESS</span>
+          </div>
+          <div class="grid grid-cols-3 text-center text-xs mb-4">
+            <div><p class="text-amber-400 font-bold">87%</p><p class="text-slate-500">Fleet Mission Capable</p></div>
+            <div><p class="text-blue-400 font-bold">92%</p><p class="text-slate-500">Supply Fill Rate</p></div>
+            <div><p class="text-emerald-400 font-bold">78%</p><p class="text-slate-500">Predictive Accuracy</p></div>
+          </div>
+          <div class="rounded-xl bg-slate-900 border border-slate-800 p-4 h-40 relative">
+            <svg viewBox="0 0 400 160" class="w-full h-full" id="logistics-chart">
+              <defs>
+                <linearGradient id="readiness-gradient" x1="0%" y1="100%" x2="0%" y2="0%">
+                  <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.3"/>
+                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path id="readiness-path" fill="url(#readiness-gradient)" stroke="#f59e0b" stroke-width="2" d="M0,160 L400,160"/>
+              <text x="200" y="20" text-anchor="middle" font-size="10" fill="#64748b">30-Day Readiness Trend</text>
+            </svg>
+          </div>
+          <div class="grid grid-cols-3 text-center text-xs">
+            <div><p class="text-amber-400 font-bold">147</p><p class="text-slate-500">Platforms Tracked</p></div>
+            <div><p class="text-blue-400 font-bold">23</p><p class="text-slate-500">Active Convoys</p></div>
+            <div><p class="text-emerald-400 font-bold">30+</p><p class="text-slate-500">Days Self-Sustain</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AFRICA FOCUS -->
+    <section id="africa" class="mb-16">
+      <div class="flex items-center justify-between mb-8">
+        <h2 class="text-2xl font-bold tracking-tight">Africa Sustainment Operations</h2>
+        <span class="text-xs font-mono px-3 py-1 rounded-full bg-amber-950/70 text-amber-300 border border-amber-800">
+          REGIONAL PRIORITY
+        </span>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {africaUseCases.map((uc) => (
+          <div class="group bg-slate-900 border border-slate-800 hover:border-amber-500/60 rounded-3xl p-6 transition-all">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">{uc.region}</span>
+              <span data-lock-badge class="text-xs font-mono font-bold text-amber-400">OPERATIONAL</span>
+            </div>
+            <h4 class="text-lg font-bold group-hover:text-amber-400 transition-colors">{uc.challenge}</h4>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">{uc.solution}</p>
+            <div class="mt-4 pt-4 border-t border-slate-800">
+              <a href="/contact?topic=Klyntar%20LOG%20{uc.region}" class="text-xs font-bold text-amber-400 hover:underline">Request Sustainment Assessment →</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-24">
+      <div class="max-w-7xl mx-auto px-6 sm:px-8">
+        <div class="text-center mb-16"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">Sustainment at the speed of operations.</h2><p class="text-slate-500 dark:text-slate-400">Predict. Optimize. Sustain. All offline-capable.</p></div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          {features.map(([t, d, p, c]) => (
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow group">
+              <div class={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${tone[c]} group-hover:scale-110 transition-transform`}><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p}></path></svg></div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="max-w-7xl mx-auto px-6 sm:px-8 py-24">
+      <div class="text-center mb-14"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-3">From sensor to sustainment in hours</h2><p class="text-slate-500 dark:text-slate-400">Instrument → Model → Autonomously Sustain</p></div>
+      <div class="grid md:grid-cols-3 gap-10">
+        {steps.map(([n, t, d]) => <div class="text-center"><div class="w-12 h-12 mx-auto rounded-full bg-amber-600 text-white font-bold flex items-center justify-center mb-4">{n}</div><h3 class="font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400">{d}</p></div>)}
+      </div>
+    </section>
+
+    <!-- WHO IT'S FOR -->
+    <section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-20">
+      <div class="max-w-5xl mx-auto px-6 sm:px-8 text-center">
+        <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">Sustaining forces across the continent</h2>
+        <div class="flex flex-wrap justify-center gap-3">{who.map(w => <span class="px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-700 dark:text-slate-300">{w}</span>)}</div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing" class="py-24 max-w-7xl mx-auto px-6 sm:px-8 text-center">
+      <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-16">Per-platform, mission-scalable.</h2>
+      <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative">
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-amber-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Tactical Unit</div>
+          <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">$12K<span class="text-lg text-slate-400 dark:text-slate-500 font-normal">/mo</span></div>
+          <p class="text-slate-400 dark:text-slate-500 mb-8">Up to 200 platforms</p>
+          <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+            {['Predictive maintenance (CBM+)', 'Supply chain optimization', 'Autonomous resupply planning', 'Equipment lifecycle (CMDB)', 'FOB sustainment packages', 'Email support'].map(f => <li class="flex items-center gap-2"><span class="text-amber-500">✓</span> {f}</li>)}
+          </ul>
+          <a href="/contact?topic=Klyntar%20LOG%20Tactical" class="block w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded-xl transition-colors">Request Evaluation</a>
+        </div>
+        <div class="bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative transform md:-translate-y-4">
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-yellow-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Enterprise</div>
+          <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">Custom</div>
+          <p class="text-slate-400 dark:text-slate-500 mb-8">Unlimited scale + classified</p>
+          <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+            {['Medical logistics & CASEVAC', 'Classified network deployment', 'Custom model development', 'Multi-national interop', 'Dedicated logistics engineer', '24/7 mission support', 'Source code escrow'].map(f => <li class="flex items-center gap-2"><span class="text-yellow-500">✓</span> {f}</li>)}
+          </ul>
+          <a href="/contact?topic=Klyntar%20LOG%20Enterprise" class="block w-full bg-yellow-600 hover:bg-yellow-500 text-white font-bold py-3 rounded-xl transition-colors">Contact Sales</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="max-w-3xl mx-auto px-6 sm:px-8 pb-24">
+      <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-10">Frequently asked questions</h2>
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
+        {faqs.map(([q, a]) => <details class="group p-6"><summary class="flex justify-between items-center cursor-pointer list-none font-semibold text-slate-900 dark:text-white">{q}<span class="text-slate-400 group-open:rotate-45 transition-transform text-xl leading-none">+</span></summary><p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mt-3">{a}</p></details>)}
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="px-6 sm:px-8 pb-24"><div class="max-w-5xl mx-auto bg-slate-900 rounded-3xl p-10 sm:p-14 text-center">
+      <h2 class="text-3xl font-bold text-white mb-3">Sustain the force. Secure the mission.</h2><p class="text-slate-400 mb-8">Join the logistics commands running Klyntar LOG.</p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center"><a href="/contact?topic=Klyntar%20LOG%20enquiry" class="bg-white text-slate-900 font-bold px-8 py-3 rounded-lg hover:bg-slate-100">Request Capability Brief</a><a href="/products/klyntar" class="border border-slate-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-slate-800">Browse All Klyntar Modules</a></div>
+    </div></section>
+
+  </div>
+</main>
+
+<script is:inline>
+  // Draw readiness trend chart
+  const svg = document.getElementById('logistics-chart');
+  if (svg) {
+    // Simulated 30-day readiness data
+    const data = [82, 84, 83, 86, 88, 87, 89, 90, 89, 91, 92, 90, 91, 93, 92, 93, 94, 93, 94, 95, 94, 95, 96, 95, 96, 97, 96, 97, 98, 97];
+    const width = 400, height = 160;
+    const padding = 20;
+    const xScale = (width - 2*padding) / (data.length - 1);
+    const yScale = (height - 2*padding) / (100 - 70); // 70-100% range
+
+    let path = `M${padding},${height - padding - (data[0]-70)*yScale}`;
+    data.forEach((d, i) => {
+      const x = padding + i * xScale;
+      const y = height - padding - (d - 70) * yScale;
+      if (i === 0) path = `M${x},${y}`;
+      else path += ` L${x},${y}`;
+    });
+    // Add area under curve
+    path += ` L${padding + (data.length-1)*xScale},${height-padding} L${padding},${height-padding} Z`;
+
+    const pathEl = document.getElementById('readiness-path');
+    if (pathEl) pathEl.setAttribute('d', path);
+  }
+</script>
+</KlyntarLayout>

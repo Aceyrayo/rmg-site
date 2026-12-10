@@ -1,0 +1,146 @@
+---
+import Layout from '../../../layouts/layout.astro';
+type Feature = [string, string, string, string];
+type FAQ = [string, string];
+
+const features: Feature[] = [
+  ['Real-time tracking', 'GPS, GLONASS, Galileo, BeiDou. 10s updates. Geofencing, landmarking, route deviation alerts and replay.', 'M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z', 'blue'],
+  ['Maintenance intelligence', 'OBD-II/CAN bus, telematics gateway. Predictive alerts (oil, brakes, tires, battery), DTC decoding and shop scheduling.', 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z', 'indigo'],
+  ['Driver safety', 'Harsh event detection (brake, accel, corner), distraction scoring, fatigue alerts, coaching workflows and scorecards.', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', 'purple'],
+  ['Compliance & ELD', 'FMCSA ELD, DVIR, IFTA, IRP, HOS. Canadian ELD, EU tachograph. Auto-logs, violation alerts and audit-ready exports.', 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4', 'emerald'],
+  ['Fuel & EV management', 'Fuel card integration, tank monitoring, theft detection, EV state-of-charge, charging optimization and carbon reporting.', 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1', 'amber'],
+  ['Routing & dispatch', 'Multi-stop optimization, traffic-aware ETAs, load planning, driver hours compliance and customer notifications.', 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0', 'rose'],
+];
+
+const tone: Record<string, string> = {
+  blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600',
+  indigo: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600',
+  purple: 'bg-purple-100 dark:bg-purple-900/30 text-purple-600',
+  emerald: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600',
+  amber: 'bg-amber-100 dark:bg-amber-900/30 text-amber-600',
+  rose: 'bg-rose-100 dark:bg-rose-900/30 text-rose-600',
+};
+
+const who = ['Last-mile delivery', 'Long-haul trucking', 'Field service fleets', 'Construction & vocational', 'Public transit', 'Government fleets', 'Rental & leasing', 'Cold chain'];
+
+const faqs: FAQ[] = [
+  ['What hardware do I need?', 'Plug-and-play OBD-II dongles, hardwired gateways (Samsara, Geotab, Azuga, Verizon Connect) or BYO-device via API.'],
+  ['Does it work for mixed fleets?', 'Yes. Light duty, heavy duty, EV, refrigerated, specialty equipment — unified dashboard with type-specific views.'],
+  ['How does predictive maintenance work?', 'Engine hours, mileage, OBD codes, oil life, brake wear models and tire tread estimation. Shop integration for auto-scheduling.'],
+  ['Is it ELD compliant?', 'FMCSA registered. Canada ELD certified. EU tachograph (DTCO) supported. Automatic HOS/DVIR/IFTA/IRP reporting.'],
+  ['Can drivers use their phones?', 'Yes. Driver app (iOS/Android) for logs, inspections, messaging, navigation and coaching. Dedicated tablet option.'],
+  ['What about data ownership?', 'Your data. Export anytime. No lock-in. API access included. SOC2 Type II.'],
+];
+
+const steps = [
+  ['1', 'Install devices', 'OBD-II plug-in (5 min) or hardwire (30 min). Self-install or professional.'],
+  ['2', 'Configure policies', 'Geofences, maintenance schedules, HOS rules, scorecard weights and alerts.'],
+  ['3', 'Roll out to drivers', 'App download, 15-min training. Live visibility from first trip.'],
+];
+---
+
+<Layout title="RMG FleetIQ" description="Fleet telematics and intelligence: real-time tracking, predictive maintenance, driver safety, ELD compliance, fuel/EV management and routing.">
+<main class="bg-white dark:bg-[#030712] transition-colors duration-200">
+
+<!-- Hero -->
+<section class="relative max-w-7xl mx-auto px-6 sm:px-8 pt-20 sm:pt-24 pb-16 text-center">
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-indigo-500/10 blur-[100px] rounded-full -z-10"></div>
+  <a href="/products" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900 dark:hover:text-white mb-6">← All products</a><br/>
+  <div class="inline-flex items-center gap-2 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full px-4 py-1.5 mb-6">
+    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+    <span class="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">New Product</span>
+  </div>
+  <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tighter text-slate-900 dark:text-white mb-6">Fleet intelligence <br class="hidden sm:block"/><span class="text-indigo-600 dark:text-indigo-500">that pays for itself.</span></h1>
+  <p class="text-lg sm:text-xl text-slate-500 dark:text-slate-400 max-w-2xl mx-auto mb-10">RMG FleetIQ combines real-time tracking, predictive maintenance, driver safety, ELD compliance and fuel/EV management. Reduce costs. Improve safety. Stay compliant.</p>
+  <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+    <a href="/contact?topic=FleetIQ%20enquiry" class="w-full sm:w-auto bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-8 py-3 rounded-lg font-bold shadow-lg hover:scale-105 transition-transform">Request Early Access</a>
+    <a href="/products" class="w-full sm:w-auto bg-transparent border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white px-8 py-3 rounded-lg font-bold hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">View All Products →</a>
+  </div>
+  <p class="text-sm text-slate-500 mt-5">ELD compliant · Predictive maintenance · EV ready · 10s GPS</p>
+
+  <!-- Product preview -->
+  <div class="relative max-w-4xl mx-auto mt-16 text-left">
+    <div class="absolute -inset-4 bg-gradient-to-r from-indigo-500/20 via-purple-500/20 to-emerald-500/20 blur-2xl rounded-3xl -z-10"></div>
+    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+        <span class="w-3 h-3 rounded-full bg-red-400"></span><span class="w-3 h-3 rounded-full bg-amber-400"></span><span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+        <span class="ml-3 text-xs text-slate-400">FleetIQ · Live Map</span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+          {[['Active vehicles', '147/152', 'text-slate-900 dark:text-white'], ['Avg fuel economy', '7.2 MPG', 'text-emerald-500'], ['Safety score', '94/100', 'text-blue-500'], ['Maintenance due', '8', 'text-amber-500']].map(([l, v, c]) => <div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3"><p class="text-[11px] text-slate-500">{l}</p><p class={`text-lg sm:text-xl font-bold ${c}`}>{v}</p></div>)}
+        </div>
+        <div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4">
+          <p class="text-xs font-semibold text-slate-500 mb-3">Fleet health — last 30 days</p>
+          <div class="space-y-2">
+            {[{metric: 'Utilization', val: '87%', trend: '+3%'}, {metric: 'Idle time', val: '12%', trend: '-2%'}, {metric: 'Harsh events', val: '23', trend: '-8'}, {metric: 'MPG', val: '7.2', trend: '+0.4'}].map(item => <div class="flex items-center justify-between text-sm"><span class="text-slate-700 dark:text-slate-300">{item.metric}</span><div class="flex items-center gap-3"><span class="font-bold text-slate-900 dark:text-white">{item.val}</span><span class="text-xs text-emerald-600">{item.trend}</span></div></div>)}
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="text-center text-xs text-slate-400 mt-3">Illustration with sample data</p>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-24">
+  <div class="max-w-7xl mx-auto px-6 sm:px-8">
+    <div class="text-center mb-16"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">Every vehicle. Every insight.</h2><p class="text-slate-500 dark:text-slate-400">Tracking. Maintenance. Safety. Compliance. Fuel. Routing.</p></div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      {features.map(([t, d, p, c]) => (
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+          <div class={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${tone[c]}`}><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={p}></path></svg></div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{d}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="max-w-7xl mx-auto px-6 sm:px-8 py-24">
+  <div class="text-center mb-14"><h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-3">Deployed across the fleet in days</h2><p class="text-slate-500 dark:text-slate-400">Plug in. Configure. Save money.</p></div>
+  <div class="grid md:grid-cols-3 gap-10">
+    {steps.map(([n, t, d]) => <div class="text-center"><div class="w-12 h-12 mx-auto rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center mb-4">{n}</div><h3 class="font-bold text-slate-900 dark:text-white mb-2">{t}</h3><p class="text-sm text-slate-500 dark:text-slate-400">{d}</p></div>)}
+  </div>
+</section>
+
+<!-- Who it's for -->
+<section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-20">
+  <div class="max-w-5xl mx-auto px-6 sm:px-8 text-center">
+    <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-8">Optimizing fleets of every size</h2>
+    <div class="flex flex-wrap justify-center gap-3">{who.map(w => <span class="px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-700 dark:text-slate-300">{w}</span>)}</div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing" class="py-24 max-w-7xl mx-auto px-6 sm:px-8 text-center">
+  <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-16">Per-vehicle, ROI-positive.</h2>
+  <div class="max-w-md mx-auto bg-slate-900 dark:bg-white rounded-3xl p-8 shadow-2xl relative">
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-indigo-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Standard</div>
+    <div class="text-5xl font-bold text-white dark:text-slate-900 mt-4 mb-2">$18<span class="text-lg text-slate-400 dark:text-slate-500 font-normal">/vehicle/mo</span></div>
+    <p class="text-slate-400 dark:text-slate-500 mb-8">Min 10 vehicles</p>
+    <ul class="text-left space-y-4 mb-8 text-sm text-slate-300 dark:text-slate-600">
+      {['Real-time GPS (10s)', 'Predictive maintenance', 'Driver safety scoring', 'ELD/DVIR/IFTA', 'Fuel/EV tracking', 'Routing & dispatch', 'Email support'].map(f => <li class="flex items-center gap-2"><span class="text-indigo-500">✓</span> {f}</li>)}
+    </ul>
+    <a href="/contact?topic=FleetIQ%20Standard" class="block w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl transition-colors">Start Trial</a>
+    <p class="text-xs text-slate-500 mt-3">Enterprise: API, custom integrations, dedicated CSM — <a href="/contact?topic=FleetIQ%20Enterprise" class="text-indigo-600 hover:underline">talk to us</a></p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="max-w-3xl mx-auto px-6 sm:px-8 pb-24">
+  <h2 class="text-3xl font-bold text-slate-900 dark:text-white text-center mb-10">Frequently asked questions</h2>
+  <div class="rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
+    {faqs.map(([q, a]) => <details class="group p-6"><summary class="flex justify-between items-center cursor-pointer list-none font-semibold text-slate-900 dark:text-white">{q}<span class="text-slate-400 group-open:rotate-45 transition-transform text-xl leading-none">+</span></summary><p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mt-3">{a}</p></details>)}
+  </div>
+</section>
+
+<!-- Final CTA -->
+<section class="px-6 sm:px-8 pb-24"><div class="max-w-5xl mx-auto bg-slate-900 rounded-3xl p-10 sm:p-14 text-center">
+  <h2 class="text-3xl font-bold text-white mb-3">Know where. Know when. Know how.</h2><p class="text-slate-400 mb-8">Join the fleets running FleetIQ.</p>
+  <div class="flex flex-col sm:flex-row gap-4 justify-center"><a href="/contact?topic=FleetIQ%20enquiry" class="bg-white text-slate-900 font-bold px-8 py-3 rounded-lg hover:bg-slate-100">Request Early Access</a><a href="/products" class="border border-slate-600 text-white font-bold px-8 py-3 rounded-lg hover:bg-slate-800">Browse All Products</a></div>
+</div></section>
+
+</main>
+</Layout>

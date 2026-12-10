@@ -1,0 +1,61 @@
+---
+import Layout from '../../../layouts/layout.astro';
+const features = [
+	['Multi-currency accounts', 'Open current, savings and goal accounts in KES, USD, EUR, GBP, NGN, ZAR, UGX and TZS — each with its own account number.', '🏦'],
+	['Send money anywhere', 'Pay SavannaBank users instantly, or send to M-Pesa, Airtel Money, banks, PayPal and cards, with fees shown before you confirm.', '📤'],
+	['Crypto wallets', 'Buy, sell, swap and send Bitcoin, Ethereum, USDT, USDC, Solana and BNB from the same login as your money.', '₿'],
+	['Fair, transparent loans', 'Micro, business and asset loans with a clear credit score, live repayment calculator and no hidden charges.', '💳'],
+	['Financial insights', 'See where your money goes with spending breakdowns, budgets, net-worth history and smart tips.', '📊'],
+	['Bank-grade protection', 'Transaction PIN, anti-phishing phrase, spending limits, trusted-payee mode and an instant emergency freeze.', '🛡️']
+];
+const steps = [['1', 'Open your account', 'Choose your currency and set a PIN. It takes under a minute.'], ['2', 'Add money', 'Fund by mobile money, bank, card or PayPal.'], ['3', 'Bank your way', 'Send, save, trade crypto, borrow and track your money.']];
+const faqs = [
+	['Is this a licensed bank?', 'SavannaBank is a core-banking platform built by RMG Technologies. In sandbox mode (the default) it runs with demo funds so you can explore every feature. Holding real customer money requires the appropriate banking or payment licence and regulated partners in your country — we can help you plan that integration.'],
+	['How do crypto wallets work?', 'Crypto balances are held on SavannaBank\'s internal ledger. Transfers between SavannaBank wallets are instant. Withdrawals to outside blockchain addresses are processed through custody integration (simulated in sandbox).'],
+	['How are loan decisions made?', 'Your credit score is calculated from your own account history: account age, regular income, balances, repayment record and verification level. Eligible requests are approved instantly; larger ones go to our credit team.'],
+	['Is every transaction recorded accurately?', 'Yes. SavannaBank uses a double-entry ledger: every movement is recorded in balanced entries, and a reconciliation check confirms the books always balance.'],
+	['Can my institution use this?', 'Yes — talk to us about running SavannaBank for your SACCO, microfinance institution or fintech, with your branding and your payment partners.']
+];
+---
+<Layout title="SavannaBank" description="Multi-currency accounts, mobile-money transfers, crypto wallets, loans and financial insights in one secure banking platform.">
+<main class="bg-white">
+	<section class="relative overflow-hidden" style="background:linear-gradient(135deg,#052e2b 0%,#0b3b45 55%,#0b1f2a 100%)">
+		<div class="absolute -top-24 -right-24 w-[26rem] h-[26rem] rounded-full bg-emerald-400/20 blur-[90px]"></div><div class="absolute -bottom-32 -left-16 w-[22rem] h-[22rem] rounded-full bg-cyan-400/20 blur-[90px]"></div>
+		<div class="relative max-w-6xl mx-auto px-6 sm:px-8 py-20 sm:py-28 grid lg:grid-cols-2 gap-12 items-center">
+			<div>
+				<a href="/products" class="text-sm text-emerald-200/70 hover:text-white">← All products</a>
+				<div class="inline-flex items-center gap-2 bg-white/10 border border-white/15 rounded-full px-4 py-1.5 mt-5 mb-6"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span class="text-xs font-bold text-emerald-100 uppercase tracking-wider">Now in sandbox</span></div>
+				<h1 class="text-4xl sm:text-6xl font-bold tracking-tighter text-white leading-[1.05]">Banking built for <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-cyan-300">Africa's next billion.</span></h1>
+				<p class="text-lg text-emerald-50/75 mt-6 max-w-xl">Accounts, mobile-money transfers, crypto, loans and money insights — in one beautiful, secure platform.</p>
+				<div class="flex flex-col sm:flex-row gap-4 mt-9"><a data-cta href="/signup" class="text-center bg-white text-slate-900 font-bold px-8 py-3 rounded-lg hover:scale-105 transition-transform">Open a demo account</a><a href="/contact?topic=Sales%20enquiry" class="text-center border border-white/30 text-white font-bold px-8 py-3 rounded-lg hover:bg-white/10 transition-colors">Talk to us</a></div>
+				<p class="text-sm text-emerald-100/60 mt-5">Free to try · Demo funds · No card needed</p>
+			</div>
+			<div class="relative max-w-sm mx-auto w-full">
+				<div class="rounded-3xl p-6 text-white shadow-2xl" style="background:linear-gradient(135deg,#047857,#0e7490);box-shadow:0 30px 60px -20px rgba(16,185,129,.5)"><div class="flex justify-between"><span class="text-2xl">🇰🇪</span><span class="text-[10px] font-bold tracking-wider uppercase bg-white/20 px-2 py-0.5 rounded-full">Current</span></div><p class="text-white/80 text-sm mt-8">KES Main Account</p><p class="text-3xl font-extrabold tracking-tight">KES 248,500.00</p><p class="text-[11px] text-white/60 font-mono mt-4">SB4829175038</p></div>
+				<div class="bg-white rounded-2xl p-4 shadow-xl -mt-4 mx-4 relative"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">📱</div><div class="flex-1 text-sm"><p class="font-bold text-slate-900">Sent via M-Pesa</p><p class="text-xs text-slate-500">Today · Family & Friends</p></div><b class="text-sm text-slate-900">−5,000.00</b></div></div>
+				<p class="text-center text-xs text-emerald-100/50 mt-3">Illustration with sample data</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="max-w-6xl mx-auto px-6 sm:px-8 py-24">
+		<div class="text-center mb-14"><h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">Everything a modern bank does.</h2><p class="text-slate-500 mt-3 max-w-2xl mx-auto">One platform for your accounts, payments, crypto, credit and financial health.</p></div>
+		<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">{features.map(([t, d, i]) => <div class="p-6 rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md hover:-translate-y-1 transition-all"><div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-2xl mb-4">{i}</div><h3 class="font-bold text-slate-900 mb-2">{t}</h3><p class="text-sm text-slate-500 leading-relaxed">{d}</p></div>)}</div>
+	</section>
+
+	<section class="bg-slate-50 border-y border-slate-200 py-20"><div class="max-w-5xl mx-auto px-6 sm:px-8"><div class="text-center mb-12"><h2 class="text-3xl font-bold text-slate-900">Start in minutes</h2></div>
+		<div class="grid md:grid-cols-3 gap-10">{steps.map(([n, t, d]) => <div class="text-center"><div class="w-12 h-12 mx-auto rounded-full text-white font-bold flex items-center justify-center mb-4" style="background:linear-gradient(135deg,#059669,#0e7490)">{n}</div><h3 class="font-bold text-slate-900 mb-2">{t}</h3><p class="text-sm text-slate-500">{d}</p></div>)}</div></div></section>
+
+	<section class="max-w-5xl mx-auto px-6 sm:px-8 py-24"><div class="grid md:grid-cols-2 gap-10 items-center"><div><h2 class="text-3xl font-bold text-slate-900 mb-4">Trust is built on accurate books.</h2><p class="text-slate-500 mb-5">Every movement of money is recorded in a double-entry ledger, so balances are always provable. Customer accounts, fees, loans and crypto all reconcile — checked automatically in the back office.</p>
+		<ul class="space-y-3 text-sm text-slate-700">{['Double-entry ledger with live reconciliation', 'PIN-approved payments and instant emergency freeze', 'Verification levels with sensible limits', 'Full statements as PDF, CSV or print', 'Staff back office for approvals, loans and customers'].map(x => <li class="flex gap-2"><span class="text-emerald-500 font-bold">✓</span>{x}</li>)}</ul></div>
+		<div class="rounded-3xl p-8 text-white" style="background:linear-gradient(135deg,#052e2b,#0b3b45)"><p class="text-xs font-bold uppercase tracking-wider text-emerald-300/70 mb-4">Ledger check</p><div class="space-y-2 font-mono text-sm"><div class="flex justify-between"><span class="text-emerald-100/60">KES</span><span>0.00 ✓</span></div><div class="flex justify-between"><span class="text-emerald-100/60">USD</span><span>0.00 ✓</span></div><div class="flex justify-between"><span class="text-emerald-100/60">BTC</span><span>0.00000000 ✓</span></div></div><p class="text-xs text-emerald-100/50 mt-4">All accounts match their transactions.</p></div></div></section>
+
+	<section class="max-w-3xl mx-auto px-6 sm:px-8 pb-24"><h2 class="text-3xl font-bold text-slate-900 text-center mb-10">Questions</h2>
+		<div class="rounded-2xl border border-slate-200 divide-y divide-slate-200 bg-white">{faqs.map(([q, a]) => <details class="group p-6"><summary class="flex justify-between items-center cursor-pointer list-none font-semibold text-slate-900">{q}<span class="text-slate-400 group-open:rotate-45 transition-transform text-xl leading-none">+</span></summary><p class="text-slate-500 text-sm leading-relaxed mt-3">{a}</p></details>)}</div></section>
+
+	<section class="px-6 sm:px-8 pb-24"><div class="max-w-5xl mx-auto rounded-3xl p-10 sm:p-14 text-center" style="background:linear-gradient(135deg,#047857,#0e7490)"><h2 class="text-3xl font-bold text-white mb-3">Bank smarter with SavannaBank.</h2><p class="text-emerald-50/80 mb-8">Try every feature in the sandbox today.</p><div class="flex flex-col sm:flex-row gap-4 justify-center"><a data-cta href="/signup" class="bg-white text-slate-900 font-bold px-8 py-3 rounded-lg hover:bg-slate-100">Open a demo account</a><a href="/contact?topic=Sales%20enquiry" class="border border-white/40 text-white font-bold px-8 py-3 rounded-lg hover:bg-white/10">Talk to us</a></div></div></section>
+</main>
+<script is:inline>
+	if (localStorage.getItem('rmg_token')) document.querySelectorAll('[data-cta]').forEach(a => { a.href = '/bank'; a.textContent = 'Open SavannaBank'; });
+</script>
+</Layout>
