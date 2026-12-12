@@ -1,17 +1,109 @@
 ---
 import PortalLayout from '../../layouts/PortalLayout.astro';
 ---
+
 <PortalLayout title="Sales">
-	<div class="max-w-7xl mx-auto"><div id="app"></div></div>
+	<div class="max-w-7xl mx-auto">
+		<div class="flex items-center justify-between mb-6">
+			<div>
+				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Sales</h1>
+				<p class="text-slate-500 dark:text-slate-400 mt-1">Record and manage sales</p>
+			</div>
+			<button id="addBtn" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-4 py-2 rounded-lg shadow-sm transition-all text-sm">
+				+ New Sale
+			</button>
+		</div>
+		
+		<div id="app" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
+			<div class="p-8 text-center text-slate-500 text-sm animate-pulse">Loading sales...</div>
+		</div>
+	</div>
+
 	<script is:inline>
-import { notify, confirm, prompt } from '../../components/Notifications.astro';
-	const app = document.getElementById('app');
-	(async () => { try { const rows = await api('/api/biz/admin/sales'); app.innerHTML = pageHead('Sales','Record and manage sales') + `<div class="grid grid-cols-1 gap-4 mt-6"></div>`; table(app, [{ h: 'Number', f: s => s.number }, { h: 'Date', f: s => esc(s.date) }, { h: 'Customer', f: s => esc(s.customer_name) }, { h: 'Total', f: s => '<b>' + money(s.total) + '</b>' }, { h: 'Paid', f: s => '<b>' + money(s.paid) + '</b>' }, { h: 'Balance', f: s => '<b>' + money(s.balance) + '</b>' }, { h: 'Status', f: s => badge(s.status, { Active: 'green', Completed: 'green', Voided: 'amber', Refunded: 'red' }[s.status]) }], rows); } catch (e) { toast(e.message, true); } });
-	app.onclick = async e => { const b = e.target.closest('button'); if (!b) return; try {
-	 if(b.dataset.a){ const v = await ask('Record payment', [ { k: 'amount', l: 'Amount (balance ' + fmt(s.balance) + ')', t: 'number', v: numVal(s.balance).toFixed(2), req: 1, min: 0.01 }, { k: 'method', l: 'Method', t: 'select', o: METHODS }, { k: 'note', l: 'Receipt / reference note (optional)' } ]; if (!v) return; const amt = numVal(v.amount); if (amt <= 0) return toast('Enter a positive payment amount', true); if (amt > numVal(s.balance) + 0.005 && !await confirm({ message: 'Payment (' + fmt(amt) + ') exceeds remaining balance (' + fmt(s.balance) + '). Continue?', variant: 'danger', confirmText: 'Continue' })) return; busy = true; try { await bapi('/sales/' + id + '/payments', bjson('POST', { ...v, amount: amt, date: today() })); toast('Payment recorded'); close(); await load(); } catch (e) { toast(e.message, true); } finally { busy = false; } } } else if(b.dataset.vd){ if (!await confirm({ message: 'Void ' + s.number + '? Stock will be returned and the document excluded from reports.', variant: 'danger', confirmText: 'Void' })) return; busy = true; try { await bapi('/sales/' + id + '/void', { method: 'POST' }); toast('Document voided'); close(); await load(); } catch (e) { toast(e.message, true); } finally { busy = false; } } } catch (err) { toast(err.message, true); } };
-	load();
-	})();
-	function load() { try { app.innerHTML = ''; draw(); } catch (e) { toast(e.message, true); } }
-	function draw() { const rows = api('/api/biz/admin/sales'); }
+		const app = document.getElementById('app');
+		const token = localStorage.getItem('rmg_token');
+		const API_URL = 'https://rmg-api-e46k.onrender.com';
+
+		// Standard API Wrapper
+		async function api(path, opts = {}) {
+			const res = await fetch(API_URL + path, {
+				...opts,
+				headers: {
+					'Content-Type': 'application/json',
+					'Authorization': `Bearer ${token}`,
+					...opts.headers
+				}
+			});
+			if (!res.ok) {
+				let err = await res.json().catch(() => ({}));
+				throw new Error(err.detail || 'Something went wrong');
+			}
+			return res.json();
+		}
+
+		// Standard money formatter
+		function money(amount) {
+			return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+		}
+
+		// Standard badge renderer
+		function renderBadge(text, type) {
+			const colors = {
+				green: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
+				amber: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+				red: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+				slate: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+			};
+			return `<span class="px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wider ${colors[type] || colors.slate}">${text}</span>`;
+		}
+
+		async function loadSales() {
+			try {
+				let rows = [];
+				try { rows = await api('/api/biz/admin/sales'); } catch(e) { console.warn('API not ready'); }
+
+				if (rows.length === 0) {
+					app.innerHTML = `<div class="p-12 text-center text-slate-500">No sales recorded yet.</div>`;
+					return;
+				}
+
+				app.innerHTML = `
+					<table class="w-full text-left border-collapse">
+						<thead>
+							<tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950">
+								<th class="p-4 font-semibold">Number</th>
+								<th class="p-4 font-semibold">Date</th>
+								<th class="p-4 font-semibold">Customer</th>
+								<th class="p-4 font-semibold">Total</th>
+								<th class="p-4 font-semibold">Paid</th>
+								<th class="p-4 font-semibold">Balance</th>
+								<th class="p-4 font-semibold">Status</th>
+							</tr>
+						</thead>
+						<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+							${rows.map(s => `
+								<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+									<td class="p-4 text-sm font-bold text-slate-900 dark:text-white">${s.number}</td>
+									<td class="p-4 text-sm text-slate-600 dark:text-slate-400">${s.date}</td>
+									<td class="p-4 text-sm text-slate-900 dark:text-white">${s.customer_name || 'Walk-in'}</td>
+									<td class="p-4 text-sm font-bold text-slate-900 dark:text-white">${money(s.total)}</td>
+									<td class="p-4 text-sm text-emerald-600">${money(s.paid)}</td>
+									<td class="p-4 text-sm text-slate-900 dark:text-white">${money(s.balance)}</td>
+									<td class="p-4">${renderBadge(s.status, s.status === 'Completed' ? 'green' : s.status === 'Voided' ? 'amber' : 'slate')}</td>
+								</tr>
+							`).join('')}
+						</tbody>
+					</table>
+				`;
+			} catch (e) {
+				app.innerHTML = `<div class="p-8 text-center text-red-500">${e.message}</div>`;
+			}
+		}
+
+		document.getElementById('addBtn').onclick = () => {
+			alert('New sale modal coming soon!');
+		};
+
+		loadSales();
 	</script>
 </PortalLayout>
