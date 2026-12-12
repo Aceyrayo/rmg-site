@@ -599,17 +599,18 @@ const renderDivisionSection = (divisionKey, data) => {
   const tone = getTone(data.color);
   const divisionColor = `var(--${data.color}-600)`;
   const badgeClasses = 'inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold uppercase tracking-wider mb-6 ' + tone.badge;
-  const badgeDotStyle = { backgroundColor: `var(--${data.color}-500)` };
-  const badgeStyle = { borderColor: `var(--${data.color}-200)`, backgroundColor: `var(--${data.color}-50)` };
   const ctaButtonClasses = 'inline-flex items-center gap-2 ' + tone.button + ' text-white px-8 py-3 rounded-xl font-semibold hover:scale-105 transition-transform shadow-lg';
 
+  const badgeStyle = `border-color: var(--${data.color}-200); background-color: var(--${data.color}-50);`;
+  const dotStyle = `background-color: var(--${data.color}-500);`;
+
   return (
-    <section id={divisionKey} class="py-24 sm:py-32 relative" style={{ '--division-color': divisionColor }}>
+    <section id={divisionKey} class="py-24 sm:py-32 relative">
       <div class="max-w-7xl mx-auto px-6 sm:px-8">
         <!-- Division Header -->
         <div class="text-center mb-16 relative">
           <div class={badgeClasses} style={badgeStyle}>
-            <span class="w-2 h-2 rounded-full" style={badgeDotStyle}></span>
+            <span class="w-2 h-2 rounded-full" style={dotStyle}></span>
             {data.name} Division
           </div>
           <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
