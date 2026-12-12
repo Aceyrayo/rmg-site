@@ -1,79 +1,17 @@
 ---
-import BizLayout from '../../layouts/BizLayout.astro';
+import PortalLayout from '../../layouts/PortalLayout.astro';
 ---
-<BizLayout title="Team">
-	<div id="app" class="max-w-6xl mx-auto"></div>
+<PortalLayout title="Team">
+	<div class="max-w-7xl mx-auto"><div id="app"></div></div>
 	<script is:inline>
-BIZ.ready.then(async () => {
- const app = document.getElementById('app'), g = id => document.getElementById(id);
- const Y = '<span class="text-emerald-500 font-bold">✓</span>', N = '<span class="text-slate-300 dark:text-slate-600">—</span>';
- if (!BIZ.can('team')) { app.innerHTML = '<div class="card p-8 text-center text-slate-500">Only the business owner can manage the team.</div>'; return; }
-
- let busy = false;
- const MX = [
-  ['Make sales & take payments', 1, 1, 1, 0],
-  ['Add customers', 1, 1, 1, 0],
-  ['Manage products & stock', 1, 1, 0, 0],
-  ['Void sales / delete customers', 1, 1, 0, 0],
-  ['View expenses & reports', 1, 1, 0, 1],
-  ['Manage team & settings', 1, 0, 0, 0]
- ];
-
- app.innerHTML = pageHead(
-  'Team',
-  'Invite staff — unlimited accounts, with the right access for each role',
-  '<button type="button" id="inv" class="btn btn-p">+ Invite team member</button>'
- ) + '<div class="card mt-6 overflow-hidden"><div id="tb" class="overflow-x-auto"></div></div><div class="card mt-6 overflow-hidden"><div class="p-5 font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800">What each role can do</div><div id="mx" class="overflow-x-auto"></div></div><p class="text-xs text-slate-500 mt-4">Invited people sign in with the same email address (or create an RMG account with it), open BizManager and accept the invitation.</p>';
-
- table(g('mx'), [
-  { h: 'Capability', f: r => esc(r[0]) },
-  { h: 'Owner', f: r => Y },
-  { h: 'Manager', f: r => r[2] ? Y : N },
-  { h: 'Cashier', f: r => r[3] ? Y : N },
-  { h: 'Accountant', f: r => r[4] ? Y : N }
- ], MX);
-
- const load = async () => {
-  const m = await bapi('/members');
-  table(g('tb'), [
-   { h: 'Member', f: x => '<b>' + esc(x.name || x.email) + '</b><div class="text-xs text-slate-500">' + esc(x.email) + '</div>' },
-   { h: 'Role', f: x => x.id ? `<select class="inp !py-1 !w-auto" data-id="${x.id}">${['Manager', 'Cashier', 'Accountant'].map(r => `<option ${r === x.role ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>` : badge('Owner', 'red') },
-   { h: 'Status', f: x => badge(x.status, x.status === 'Active' ? 'green' : 'amber') },
-   { h: '', f: x => x.id ? `<div class="text-right"><button type="button" class="btn btn-d" data-rm="${x.id}">Remove</button></div>` : '' }
-  ], m);
- };
-
- g('inv').onclick = async () => {
-  if (busy) return;
-  const v = await ask('Invite a team member', [
-   { k: 'email', l: 'Email address', t: 'email', req: 1 },
-   { k: 'role', l: 'Role', t: 'select', o: ['Cashier', 'Manager', 'Accountant'] }
-  ]);
-  if (!v) return;
-  busy = true;
-  try { await bapi('/members', bjson('POST', v)); toast('Invitation sent'); await load(); }
-  catch (e) { toast(e.message, true); }
-  finally { busy = false; }
- };
-
- g('tb').onchange = async e => {
-  if (!e.target.dataset.id || busy) return;
-  busy = true;
-  try { await bapi('/members/' + e.target.dataset.id, bjson('PATCH', { role: e.target.value })); toast('Role updated'); }
-  catch (err) { toast(err.message, true); await load(); }
-  finally { busy = false; }
- };
-
- g('tb').onclick = async e => {
-  const b = e.target.closest('[data-rm]');
-  if (!b || busy || !confirm("Remove this person's access?")) return;
-  busy = true;
-  try { await bapi('/members/' + b.dataset.rm, { method: 'DELETE' }); toast('Removed'); await load(); }
-  catch (err) { toast(err.message, true); }
-  finally { busy = false; }
- };
-
- load().catch(e => toast(e.message, true));
-});
+import { notify, confirm, prompt } from '../../components/Notifications.astro';
+	const app = document.getElementById('app');
+	(async () => { try { const rows = await api('/api/biz/admin/members'); app.innerHTML = pageHead('Team','Manage team members and access') + `<div class="grid grid-cols-1 gap-4 mt-6"></div>`; table(app, [{ h: 'Name', f: r => '<b>' + esc(r.name) + '</b>' }, { h: 'Email', f: r => esc(r.email) }, { h: 'Role', f: r => badge(r.role, r.role === 'admin' ? 'red' : 'slate') }, { h: '', f: r => `<div class="text-right"><button class="btn" data-rm="${r.id}">Remove</button></div>` }], rows); } catch (e) { toast(e.message, true); } });
+	app.onclick = async e => { const b = e.target.closest('button'); if (!b) return; try {
+	 if(b.dataset.rm){ if(!await confirm({ message: 'Remove this person's access?', variant: 'danger', confirmText: 'Remove' })) return; busy = true; try { await bapi('/members/' + b.dataset.rm, { method: 'DELETE' }); toast('Removed'); await load(); } catch (e) { toast(err.message, true); } finally { busy = false; } } } catch (err) { toast(err.message, true); } };
+	load();
+	})();
+	function load() { try { app.innerHTML = ''; draw(); } catch (e) { toast(e.message, true); } }
+	function draw() { const rows = api('/api/biz/admin/members'); }
 	</script>
-</BizLayout>
+</PortalLayout>
