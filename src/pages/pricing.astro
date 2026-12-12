@@ -1,102 +1,926 @@
 ---
 import Layout from '../layouts/layout.astro';
-const rows = [
-	['API calls per month', '1,000', '100,000', 'Unlimited'],
-	['Live market data', 'Standard', 'Ultra-low latency', 'Ultra-low latency'],
-	['API keys & webhooks', 'Basic', 'Custom webhooks', 'Custom webhooks'],
-	['Encrypted vault', true, true, true],
-	['Team members & roles', false, true, true],
-	['Priority 24/7 support', false, true, true],
-	['Dedicated account manager', false, false, true],
-	['On-premise deployment', false, false, true],
-	['Custom SLA', false, false, true]
-];
+
+// ============================================
+// PRICING DATA STRUCTURE
+// ============================================
+
+// Division-specific pricing tiers
+const divisionPricing = {
+  financial: {
+    name: 'Financial',
+    tagline: 'Banking, trading, payments, risk & treasury infrastructure',
+    gradient: 'from-emerald-500 to-teal-500',
+    color: 'emerald',
+    icon: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z',
+    tiers: [
+      {
+        id: 'fin-starter',
+        name: 'Starter',
+        tagline: 'For fintechs & startups launching first product',
+        price: '$299',
+        period: '/mo',
+        cta: 'Start Building',
+        href: '/signup?plan=fin-starter',
+        features: [
+          'SavannaBank Sandbox Access',
+          'LedgerCore (10k txns/mo)',
+          'PayOps (3 processors)',
+          'RiskEngine Basic Rules',
+          '5 Team Members',
+          'Community Support',
+          'API Rate: 10k req/min',
+        ],
+        limits: { apiCalls: '100k/mo', ledgerTxns: '10k/mo', team: 5 },
+        popular: false,
+      },
+      {
+        id: 'fin-growth',
+        name: 'Growth',
+        tagline: 'For scaling fintechs with live traffic',
+        price: '$1,499',
+        period: '/mo',
+        cta: 'Get Growth',
+        href: '/signup?plan=fin-growth',
+        popular: true,
+        features: [
+          'SavannaBank Production',
+          'Alpha Trade Paper Trading',
+          'LedgerCore (1M txns/mo)',
+          'PayOps (25 processors)',
+          'RiskEngine ML Scoring',
+          'TreasuryOS Core',
+          '25 Team Members',
+          'Priority 24/7 Support',
+          'API Rate: 100k req/min',
+          'Custom Webhooks',
+          'SLA: 99.9%',
+        ],
+        limits: { apiCalls: '1M/mo', ledgerTxns: '1M/mo', team: 25 },
+      },
+      {
+        id: 'fin-scale',
+        name: 'Scale',
+        tagline: 'For established institutions & high-volume trading',
+        price: '$7,999',
+        period: '/mo',
+        cta: 'Contact Sales',
+        href: '/contact?topic=Financial%20Scale',
+        features: [
+          'Everything in Growth',
+          'Alpha Trade Live Trading',
+          'LedgerCore Unlimited',
+          'PayOps (100+ processors)',
+          'RiskEngine Full AI Suite',
+          'TreasuryOS Full Suite',
+          'VaultBank Access',
+          'Unlimited Team',
+          'Dedicated Account Manager',
+          'Custom SLA (99.99%)',
+          'On-Premise Option',
+          'API Rate: 1M+ req/min',
+          'Private Cloud / VPC',
+          'Compliance Reporting',
+        ],
+        limits: { apiCalls: 'Unlimited', ledgerTxns: 'Unlimited', team: 'Unlimited' },
+        popular: false,
+      },
+    ],
+    addOns: [
+      { name: 'Alpha Trade Live Engine', price: '$4,999/mo', description: 'Ultra-low latency matching engine for live crypto/FX markets' },
+      { name: 'VaultBank Core Banking', price: 'Custom', description: 'Full core banking platform with regulatory reporting' },
+      { name: 'PayOps Enterprise', price: '$2,999/mo', description: '100+ processors, smart routing, fallback orchestration' },
+      { name: 'RiskEngine AI Suite', price: '$1,999/mo', description: 'Explainable AI for fraud, AML, credit with model governance' },
+      { name: 'TreasuryOS Advanced', price: '$1,499/mo', description: 'Cash forecasting, FX hedging automation, multi-entity' },
+    ],
+  },
+
+  defense: {
+    name: 'Defense',
+    tagline: 'Unified defence platform: Intel, Logistics, C2, ISR, Comms, SIM, Cyber',
+    gradient: 'from-rose-500 to-purple-500',
+    color: 'rose',
+    icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
+    tiers: [
+      {
+        id: 'def-eval',
+        name: 'Evaluation',
+        tagline: 'For qualified defence organisations evaluating Klyntar',
+        price: 'Custom',
+        period: '/mo',
+        cta: 'Request Access',
+        href: '/contact?topic=Defense%20Evaluation',
+        features: [
+          'Klyntar Platform Access (Air-gapped)',
+          'Klyntar COMMS (5 nodes)',
+          'Klyntar SIM (Training only)',
+          'Klyntar CYBER (Read-only)',
+          '5 Named Users',
+          'Government Support Channel',
+          'STIG-hardened Deployment',
+          '90-day Evaluation Period',
+        ],
+        limits: { users: 5, nodes: 5, period: '90 days' },
+        popular: false,
+      },
+      {
+        id: 'def-unit',
+        name: 'Unit',
+        tagline: 'For operational units & battalions',
+        price: 'Custom',
+        period: '/mo',
+        cta: 'Contact Defence Sales',
+        href: '/contact?topic=Defense%20Unit',
+        popular: true,
+        features: [
+          'Klyntar Platform (Full Suite)',
+          'Klyntar INTEL (Multi-INT Fusion)',
+          'Klyntar LOG (Predictive Sustainment)',
+          'Klyntar C2 (Mission Planning + COP)',
+          'Klyntar ISR (Collection Management)',
+          'Klyntar COMMS (Mesh Network, 100 nodes)',
+          'Klyntar SIM (Mission Rehearsal)',
+          'Klyntar CYBER (Threat Intel + IR)',
+          '100 Named Users',
+          'Coalition Interop (HLA/DIS)',
+          'Classified Network Ready',
+          '24/7 Mission Support',
+          'SLA: 99.99% (Operational)',
+          'On-Premise / Air-gapped',
+        ],
+        limits: { users: 100, nodes: 100, classification: 'Secret' },
+      },
+      {
+        id: 'def-enterprise',
+        name: 'Enterprise',
+        tagline: 'For ministry-level & joint force deployments',
+        price: 'Custom',
+        period: '/mo',
+        cta: 'Contact Defence Sales',
+        href: '/contact?topic=Defense%20Enterprise',
+        features: [
+          'Everything in Unit',
+          'Unlimited Users & Nodes',
+          'Multi-Domain Operations',
+          'Strategic HQ / JTF Support',
+          'Custom Module Development',
+          'Source Code Escrow',
+          'Sovereign Cloud Option',
+          'Top Secret / SCI Ready',
+          'Dedicated Defence Team',
+          'Custom SLA & Penalties',
+          'Continuous ATO Support',
+          'Red Team / Blue Team Exercises',
+        ],
+        limits: { users: 'Unlimited', nodes: 'Unlimited', classification: 'Top Secret' },
+        popular: false,
+      },
+    ],
+    addOns: [
+      { name: 'Klyntar INTEL Advanced', price: 'Custom', description: 'Entity resolution, predictive analytics, automated briefings' },
+      { name: 'Klyntar LOG Sustainment', price: 'Custom', description: 'Autonomous resupply, FOB sustainment, equipment lifecycle' },
+      { name: 'Klyntar C2 Fires', price: 'Custom', description: 'Fires coordination, BFT, coalition interoperability' },
+      { name: 'Klyntar ISR AI/ML', price: 'Custom', description: 'AI target recognition, rapid exploitation, collection planning' },
+      { name: 'Klyntar CYBER Hunting', price: 'Custom', description: 'Air-gapped threat hunting, IR, classified network monitoring' },
+      { name: 'HLA/DIS Gateway', price: 'Custom', description: 'High-fidelity simulation interoperability' },
+    ],
+  },
+
+  operations: {
+    name: 'Operations',
+    tagline: 'Business management, education, fitness, retail, field service & fleet',
+    gradient: 'from-blue-500 to-indigo-500',
+    color: 'blue',
+    icon: 'M21 13.255A23.931 23.423 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
+    tiers: [
+      {
+        id: 'ops-starter',
+        name: 'Starter',
+        tagline: 'For small businesses & single locations',
+        price: '$49',
+        period: '/mo per location',
+        cta: 'Start Free Trial',
+        href: '/signup?plan=ops-starter',
+        features: [
+          'BizManager Core (POS, Inventory, Invoicing)',
+          'Up to 3 Staff Accounts',
+          '1,000 Transactions/mo',
+          'Basic Reporting',
+          'Email Support',
+          'Mobile App Access',
+          'Cloud Hosted',
+        ],
+        limits: { locations: 1, staff: 3, txns: '1k/mo' },
+        popular: false,
+      },
+      {
+        id: 'ops-pro',
+        name: 'Professional',
+        tagline: 'For growing businesses with multiple locations',
+        price: '$199',
+        period: '/mo per location',
+        cta: 'Get Professional',
+        href: '/signup?plan=ops-pro',
+        popular: true,
+        features: [
+          'Everything in Starter',
+          'BizManager Full Suite',
+          'FieldOps (Dispatch, Scheduling)',
+          'FleetIQ (Up to 25 vehicles)',
+          'ComplianceHub Basic',
+          'DocumentAI (500 docs/mo)',
+          '25 Staff Accounts',
+          '100k Transactions/mo',
+          'Advanced Analytics',
+          'Priority Support (Business Hours)',
+          'Custom Integrations (3)',
+          'API Access',
+          'Multi-location Management',
+        ],
+        limits: { locations: 10, staff: 25, txns: '100k/mo', vehicles: 25 },
+      },
+      {
+        id: 'ops-enterprise',
+        name: 'Enterprise',
+        tagline: 'For large organisations & franchises',
+        price: '$799',
+        period: '/mo per location',
+        cta: 'Contact Sales',
+        href: '/contact?topic=Operations%20Enterprise',
+        features: [
+          'Everything in Professional',
+          'School Manager (Full)',
+          'Gym & Spa (Full)',
+          'POS Enterprise (Offline-first)',
+          'AI Solutions Suite',
+          'FieldOps Advanced',
+          'FleetIQ Unlimited',
+          'ComplianceHub Full (Policy-as-Code)',
+          'DocumentAI Unlimited',
+          'Unlimited Staff & Locations',
+          'Unlimited Transactions',
+          '24/7 Phone + Chat Support',
+          'Dedicated CSM',
+          'Custom SLA',
+          'SSO / SAML / SCIM',
+          'On-Premise / Private Cloud',
+          'Custom Development Hours',
+        ],
+        limits: { locations: 'Unlimited', staff: 'Unlimited', txns: 'Unlimited', vehicles: 'Unlimited' },
+        popular: false,
+      },
+    ],
+    addOns: [
+      { name: 'School Manager', price: '$99/mo per campus', description: 'Complete school administration: students, attendance, exams, fees' },
+      { name: 'Gym & Spa', price: '$79/mo per location', description: 'Membership, bookings, access control, retail, retention' },
+      { name: 'AI Solutions Suite', price: '$299/mo', description: 'Document intelligence, support agents, code gen, data analyst' },
+      { name: 'ComplianceHub Enterprise', price: '$499/mo', description: 'Policy-as-code, evidence, frameworks, risk, vendors, audit' },
+      { name: 'DocumentAI Volume', price: '$0.10/doc', description: 'Intelligent processing: invoices, contracts, KYC, statements' },
+      { name: 'White-label Mobile Apps', price: '$499/mo', description: 'Custom branded iOS/Android apps for your customers' },
+    ],
+  },
+
+  studios: {
+    name: 'Studios',
+    tagline: 'Competitive esports, creator platforms, game backend & asset marketplace',
+    gradient: 'from-fuchsia-500 to-purple-500',
+    color: 'fuchsia',
+    icon: 'M15 12a3 3 0 11-6 0 3 3 0 016 0z',
+    tiers: [
+      {
+        id: 'stu-indie',
+        name: 'Indie',
+        tagline: 'For indie developers & small studios',
+        price: '$99',
+        period: '/mo',
+        cta: 'Start Building',
+        href: '/signup?plan=stu-indie',
+        features: [
+          'ReezEngine (1 game title)',
+          'ReezMarket (1,000 MAU)',
+          'ClutchCo Academy (5 seats)',
+          'Matchmaking & Leaderboards',
+          'Player Economy (Virtual Currency)',
+          '5 Team Members',
+          'Community Support',
+          'API Rate: 10k req/min',
+          'Analytics Dashboard',
+        ],
+        limits: { titles: 1, mau: '1k', team: 5 },
+        popular: false,
+      },
+      {
+        id: 'stu-pro',
+        name: 'Professional',
+        tagline: 'For growing studios with live games',
+        price: '$999',
+        period: '/mo',
+        cta: 'Get Professional',
+        href: '/signup?plan=stu-pro',
+        popular: true,
+        features: [
+          'Everything in Indie',
+          'ReezEngine (5 game titles)',
+          'ReezMarket (100k MAU)',
+          'ClutchCo Academy (50 seats)',
+          'ClutchCo Arenas (Tournaments)',
+          'LiveOps & Remote Config',
+          'Advanced Anti-Cheat',
+          '50 Team Members',
+          '100k API req/min',
+          'Priority 24/7 Support',
+          'Custom Webhooks',
+          'SLA: 99.9%',
+          'Dedicated Game Engineer (10h/mo)',
+        ],
+        limits: { titles: 5, mau: '100k', team: 50 },
+      },
+      {
+        id: 'stu-enterprise',
+        name: 'Enterprise',
+        tagline: 'For publishers & AAA-scale operations',
+        price: 'Custom',
+        period: '/mo',
+        cta: 'Contact Studios Sales',
+        href: '/contact?topic=Studios%20Enterprise',
+        features: [
+          'Everything in Professional',
+          'ReezEngine Unlimited Titles',
+          'ReezMarket Unlimited MAU',
+          'ClutchCo Platform (Full Esports)',
+          'ClutchCo Academy Unlimited',
+          'ClutchCo Arenas (Global)',
+          'White-label Platform',
+          'Unlimited Team',
+          'Unlimited API Rate',
+          'Dedicated Account Team',
+          'Custom SLA (99.99%)',
+          'On-Premise / Private Cloud',
+          'Source Code Access',
+          'Co-Marketing Support',
+          'Revenue Share Options',
+        ],
+        limits: { titles: 'Unlimited', mau: 'Unlimited', team: 'Unlimited' },
+        popular: false,
+      },
+    ],
+    addOns: [
+      { name: 'ClutchCo Platform', price: '$4,999/mo', description: 'Full competitive esports: 5v5, arena, commander, anti-cheat' },
+      { name: 'ReezMarket Enterprise', price: '$2,999/mo', description: 'Multi-chain, enforced royalties, cross-game assets' },
+      { name: 'ClutchCo Arenas Global', price: '$1,999/mo', description: 'Tournament infra: brackets, streaming, prizes, anti-cheat' },
+      { name: 'ClutchCo Academy Pro', price: '$999/mo', description: 'AI replay analysis, pro curriculum, team tools' },
+      { name: 'Custom Game Backend', price: 'Custom', description: 'Dedicated engineering for custom game systems' },
+      { name: 'Co-Marketing Package', price: 'Rev Share', description: 'Joint go-to-market, influencer network, PR support' },
+    ],
+  },
+};
+
+// Cross-division platform pricing (for customers using multiple divisions)
+const platformPricing = {
+  name: 'RMG Platform',
+  tagline: 'Unified pricing for organizations spanning multiple divisions',
+  gradient: 'from-slate-900 via-emerald-600 to-rose-600',
+  color: 'slate',
+  tiers: [
+    {
+      id: 'platform-team',
+      name: 'Team',
+      tagline: 'For cross-functional teams using 2+ divisions',
+      price: '$499',
+      period: '/mo',
+      cta: 'Get Started',
+      href: '/signup?plan=platform-team',
+      features: [
+        'Access to 2 Divisions (Choice)',
+        '10 Team Members',
+        'Unified Billing & SSO',
+        'Cross-Division APIs',
+        'Shared Audit Logs',
+        'Priority Support',
+        'API Rate: 100k req/min',
+      ],
+      popular: false,
+    },
+    {
+      id: 'platform-org',
+      name: 'Organization',
+      tagline: 'For companies standardizing on RMG Platform',
+      price: '$2,499',
+      period: '/mo',
+      cta: 'Contact Sales',
+      href: '/contact?topic=Platform%20Organization',
+      popular: true,
+      features: [
+        'Access to All 4 Divisions',
+        '100 Team Members',
+        'Unified Identity & Access',
+        'Cross-Division Workflows',
+        'Platform Admin Console',
+        'Custom Integrations (10)',
+        'Dedicated Solutions Engineer',
+        '24/7 Support + SLA',
+        'API Rate: 1M req/min',
+        'Private Network Option',
+      ],
+    },
+    {
+      id: 'platform-enterprise',
+      name: 'Enterprise',
+      tagline: 'For global enterprises & sovereign deployments',
+      price: 'Custom',
+      period: '/mo',
+      cta: 'Contact Enterprise',
+      href: '/contact?topic=Platform%20Enterprise',
+      features: [
+        'Everything in Organization',
+        'Unlimited Team Members',
+        'All Divisions Unlimited',
+        'Source Code Escrow',
+        'On-Premise / Air-gapped',
+        'Sovereign Cloud (Per Region)',
+        'Custom Module Development',
+        'Dedicated Account Team',
+        'Custom SLA with Penalties',
+        'Red Team Exercises',
+        'Compliance Certifications',
+        'Executive Business Reviews',
+      ],
+      popular: false,
+    },
+  ],
+};
+
+// FAQ data
 const faqs = [
-	['Can I change plans later?', 'Yes. Request a change from Billing & Plans in your portal and our team confirms it, usually the same business day.'],
-	['What happens if I exceed my API calls?', 'We will contact you before limiting anything. You can upgrade at any time to raise your limit.'],
-	['Do you offer refunds?', 'Contact our team within your first billing period and we will review your situation fairly.'],
-	['How does Enterprise pricing work?', 'Enterprise is scoped to your needs — deployment model, volume and SLA. Talk to sales and we will send a proposal.']
+  ['How does division pricing work?', 'Each division (Financial, Defense, Operations, Studios) has its own pricing tiers tailored to that industry. You can buy a single division, multiple divisions, or the full Platform plan which includes all four.'],
+  ['Can I mix and match products across divisions?', 'Yes. The Platform plans give you access to all divisions. For individual divisions, you get the full product suite within that division at your tier level.'],
+  ['What\'s included in "Custom" pricing?', 'Custom tiers (Scale, Enterprise, Unit, Enterprise Defense, Enterprise Operations, Enterprise Studios, Platform Enterprise) are scoped to your deployment model, volume, compliance requirements, and SLA needs. Contact sales for a detailed proposal.'],
+  ['Do you offer discounts for annual commitments?', 'Yes — 20% off for annual pre-payment on all Starter, Growth, Pro, Professional, Indie, Professional, Team, and Organization tiers. Custom/Enterprise tiers have negotiated terms.'],
+  ['Can I start with one division and add others later?', 'Absolutely. You can add divisions at any time. Platform plans make this seamless with unified billing. If you\'re on individual division plans, we\'ll prorate and consolidate at renewal.'],
+  ['What support levels are available?', 'Community (Starter/Indie/Evaluation), Business Hours (Growth/Pro/Professional), 24/7 Priority (Scale/Unit/Enterprise/Professional Studios/Organization), and Dedicated Team (Enterprise tiers).'],
+  ['Are there setup fees?', 'No setup fees on any tier. Enterprise custom deployments may have professional services fees for implementation, migration, and training — scoped in the proposal.'],
+  ['How do API rate limits work?', 'Limits are per tier and pooled across your team. Exceeding limits triggers a notification, not a hard cutoff. You can upgrade or purchase additional capacity instantly from your dashboard.'],
+  ['Do you support on-premise / air-gapped deployments?', 'Yes — available on Scale (Financial), Unit/Enterprise (Defense), Enterprise (Operations), Enterprise (Studios), and all Platform Enterprise tiers. Requires custom agreement.'],
+  ['What compliance standards do you meet?', 'SOC 2 Type II, ISO 27001, GDPR, PCI DSS (Financial), NIST 800-53/800-171 (Defense), FedRAMP Moderate (in progress). Enterprise tiers include compliance reporting and evidence packages.'],
+  ['Can I try before I buy?', 'Yes. Starter, Indie, and Evaluation tiers include free trials (14-90 days depending on division). Platform Team has a 30-day trial. No credit card required to start.'],
+  ['How does billing work for usage-based add-ons?', 'Add-ons like DocumentAI ($0.10/doc), PayOps Enterprise (per processor), and ReezMarket (per MAU) are billed monthly in arrears based on actual usage. You set budgets and alerts in the dashboard.'],
 ];
+
+// ============================================
+// HELPER FUNCTIONS
+// ============================================
+
+const getTone = (color) => {
+  const tones = {
+    emerald: { bg: 'bg-emerald-500/10', text: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-500/20', glow: 'bg-emerald-500/20', badge: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400', button: 'bg-emerald-600 hover:bg-emerald-500', buttonOutline: 'border-emerald-500 text-emerald-600 hover:bg-emerald-50' },
+    teal: { bg: 'bg-teal-500/10', text: 'text-teal-600 dark:text-teal-400', border: 'border-teal-500/20', glow: 'bg-teal-500/20', badge: 'bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400', button: 'bg-teal-600 hover:bg-teal-500', buttonOutline: 'border-teal-500 text-teal-600 hover:bg-teal-50' },
+    rose: { bg: 'bg-rose-500/10', text: 'text-rose-600 dark:text-rose-400', border: 'border-rose-500/20', glow: 'bg-rose-500/20', badge: 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400', button: 'bg-rose-600 hover:bg-rose-500', buttonOutline: 'border-rose-500 text-rose-600 hover:bg-rose-50' },
+    purple: { bg: 'bg-purple-500/10', text: 'text-purple-600 dark:text-purple-400', border: 'border-purple-500/20', glow: 'bg-purple-500/20', badge: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400', button: 'bg-purple-600 hover:bg-purple-500', buttonOutline: 'border-purple-500 text-purple-600 hover:bg-purple-50' },
+    blue: { bg: 'bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400', border: 'border-blue-500/20', glow: 'bg-blue-500/20', badge: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400', button: 'bg-blue-600 hover:bg-blue-500', buttonOutline: 'border-blue-500 text-blue-600 hover:bg-blue-50' },
+    indigo: { bg: 'bg-indigo-500/10', text: 'text-indigo-600 dark:text-indigo-400', border: 'border-indigo-500/20', glow: 'bg-indigo-500/20', badge: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400', button: 'bg-indigo-600 hover:bg-indigo-500', buttonOutline: 'border-indigo-500 text-indigo-600 hover:bg-indigo-50' },
+    fuchsia: { bg: 'bg-fuchsia-500/10', text: 'text-fuchsia-600 dark:text-fuchsia-400', border: 'border-fuchsia-500/20', glow: 'bg-fuchsia-500/20', badge: 'bg-fuchsia-100 dark:bg-fuchsia-900/30 text-fuchsia-700 dark:text-fuchsia-400', button: 'bg-fuchsia-600 hover:bg-fuchsia-500', buttonOutline: 'border-fuchsia-500 text-fuchsia-600 hover:bg-fuchsia-50' },
+    orange: { bg: 'bg-orange-500/10', text: 'text-orange-600 dark:text-orange-400', border: 'border-orange-500/20', glow: 'bg-orange-500/20', badge: 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400', button: 'bg-orange-600 hover:bg-orange-500', buttonOutline: 'border-orange-500 text-orange-600 hover:bg-orange-50' },
+    amber: { bg: 'bg-amber-500/10', text: 'text-amber-600 dark:text-amber-400', border: 'border-amber-500/20', glow: 'bg-amber-500/20', badge: 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400', button: 'bg-amber-600 hover:bg-amber-500', buttonOutline: 'border-amber-500 text-amber-600 hover:bg-amber-50' },
+    slate: { bg: 'bg-slate-500/10', text: 'text-slate-600 dark:text-slate-400', border: 'border-slate-500/20', glow: 'bg-slate-500/20', badge: 'bg-slate-100 dark:bg-slate-900/30 text-slate-700 dark:text-slate-400', button: 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 dark:text-white', buttonOutline: 'border-slate-500 text-slate-600 hover:bg-slate-50' },
+  };
+  return tones[color] || tones.slate;
+};
+
+const renderTierCard = (tier, tone, divisionColor, isPlatform = false) => {
+  const isPopular = tier.popular;
+  const isCustom = tier.price === 'Custom';
+
+  // Simplified card classes - avoid complex arbitrary values
+  const baseCardClasses = 'group relative p-8 rounded-3xl transition-all duration-500';
+  const popularCardClasses = baseCardClasses + ' border-2 ' + tone.border + ' bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl shadow-xl shadow-current/10 transform md:-translate-y-4 z-10';
+  const regularCardClasses = baseCardClasses + ' border border-slate-200/60 dark:border-slate-700/60 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl hover:border-current/30 hover:shadow-2xl';
+  const cardClasses = isPopular ? popularCardClasses : regularCardClasses;
+
+  const popularBadgeClasses = tone.badge + ' px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-lg';
+  const glowClasses = tone.glow + ' absolute top-0 right-0 w-72 h-72 blur-3xl rounded-full -mr-24 -mt-24 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500';
+  const checkmarkClasses = 'flex-shrink-0 w-5 h-5 mt-0.5 ' + tone.text;
+
+  let ctaClasses = 'block text-center w-full font-semibold py-3 rounded-xl transition-all';
+  if (isPopular) {
+    ctaClasses += ' ' + tone.button + ' text-white shadow-lg shadow-current/25 hover:scale-[1.02]';
+  } else if (isCustom) {
+    ctaClasses += ' border-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800';
+  } else {
+    ctaClasses += ' ' + tone.buttonOutline + ' border-2 hover:bg-current/10';
+  }
+
+  const customLinkColor = `var(--${tone.text.replace('text-', '').replace('dark:text-', '')}-600)`;
+
+  return (
+    <article class={cardClasses} style={{ '--current': divisionColor }}>
+      {isPopular && (
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
+          <span class={popularBadgeClasses}>Most Popular</span>
+        </div>
+      )}
+
+      {/* Glow Effect */}
+      <div class={glowClasses}></div>
+
+      <div class="relative z-10">
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-1">{tier.name}</h3>
+        <p class="text-slate-500 dark:text-slate-400 text-sm mb-6">{tier.tagline}</p>
+
+        <div class="mb-6">
+          {isCustom ? (
+            <div class="text-4xl font-bold text-slate-900 dark:text-white">{tier.price}</div>
+          ) : (
+            <div class="flex items-baseline gap-1">
+              <span class="text-4xl font-bold text-slate-900 dark:text-white">{tier.price}</span>
+              <span class="text-lg text-slate-500 dark:text-slate-400 font-normal">{tier.period}</span>
+            </div>
+          )}
+        </div>
+
+        <ul class="space-y-3 mb-8 text-sm text-slate-600 dark:text-slate-400">
+          {tier.features.map((feature, i) => (
+            <li class="flex items-start gap-3 group-hover:text-slate-700 dark:group-hover:text-slate-300 transition-colors">
+              <span class={checkmarkClasses}>{isCustom ? '◆' : '✓'}</span>
+              <span>{feature}</span>
+            </li>
+          ))}
+        </ul>
+
+        <a data-plan={tier.id} href={tier.href} class={ctaClasses}>{tier.cta}</a>
+
+        {isCustom && (
+          <p class="text-center text-xs text-slate-500 dark:text-slate-400 mt-3">
+            Need a custom quote?{' '}
+            <a href="/contact" class="font-semibold hover:underline" style={{ color: customLinkColor }}>
+              Talk to sales
+            </a>
+          </p>
+        )}
+      </div>
+    </article>
+  );
+};
+
+const renderAddOns = (addOns, tone, divisionColor) => {
+  const iconClasses = 'w-8 h-8 rounded-xl ' + tone.bg + ' ' + tone.border + ' flex items-center justify-center';
+  const iconSvgClasses = 'w-5 h-5 ' + tone.text;
+  const addonCardClasses = 'group p-6 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/60 dark:border-slate-700/60 rounded-2xl hover:border-current/30 hover:shadow-xl transition-all duration-300';
+  const priceClasses = 'flex-shrink-0 font-bold text-slate-900 dark:text-white whitespace-nowrap ' + tone.text;
+
+  return (
+    <div class="mt-16">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-8 flex items-center gap-2">
+        <span class={iconClasses}>
+          <svg class={iconSvgClasses} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+        </span>
+        Add-ons & Modules
+      </h3>
+      <p class="text-slate-500 dark:text-slate-400 mb-8 max-w-2xl">
+        Extend your plan with specialized modules. Add-ons are billed monthly and can be added/removed anytime.
+      </p>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {addOns.map((addon, i) => (
+          <div key={i} class={addonCardClasses} style={{ '--current': divisionColor }}>
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex-1">
+                <h4 class="font-bold text-slate-900 dark:text-white mb-1 group-hover:text-current transition-colors">{addon.name}</h4>
+                <p class="text-sm text-slate-500 dark:text-slate-400">{addon.description}</p>
+              </div>
+              <span class={priceClasses}>{addon.price}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const renderDivisionSection = (divisionKey, data) => {
+  const tone = getTone(data.color);
+  const divisionColor = `var(--${data.color}-600)`;
+  const badgeClasses = 'inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold uppercase tracking-wider mb-6 ' + tone.badge;
+  const badgeDotStyle = { backgroundColor: `var(--${data.color}-500)` };
+  const badgeStyle = { borderColor: `var(--${data.color}-200)`, backgroundColor: `var(--${data.color}-50)` };
+  const ctaButtonClasses = 'inline-flex items-center gap-2 ' + tone.button + ' text-white px-8 py-3 rounded-xl font-semibold hover:scale-105 transition-transform shadow-lg';
+
+  return (
+    <section id={divisionKey} class="py-24 sm:py-32 relative" style={{ '--division-color': divisionColor }}>
+      <div class="max-w-7xl mx-auto px-6 sm:px-8">
+        <!-- Division Header -->
+        <div class="text-center mb-16 relative">
+          <div class={badgeClasses} style={badgeStyle}>
+            <span class="w-2 h-2 rounded-full" style={badgeDotStyle}></span>
+            {data.name} Division
+          </div>
+          <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
+            {data.name} Pricing
+          </h2>
+          <p class="text-xl text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">{data.tagline}</p>
+        </div>
+
+        <!-- Tier Cards -->
+        <div class="grid md:grid-cols-3 gap-8 items-start mb-16">
+          {data.tiers.map(tier => renderTierCard(tier, tone, divisionColor))}
+        </div>
+
+        <!-- Add-ons -->
+        {data.addOns && data.addOns.length > 0 && renderAddOns(data.addOns, tone, divisionColor)}
+
+        <!-- Division CTA -->
+        <div class="text-center pt-8 border-t border-slate-200/50 dark:border-slate-700/50">
+          <p class="text-slate-500 dark:text-slate-400 mb-4">Need a custom deployment for {data.name.toLowerCase()}?</p>
+          <a href="/contact" class={ctaButtonClasses}>
+            Contact {data.name} Sales
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const renderPlatformSection = () => {
+  const tone = getTone(platformPricing.color);
+  const divisionColor = 'var(--slate-600)';
+  const platformBadgeClasses = 'inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold uppercase tracking-wider mb-6 bg-gradient-to-r from-slate-900 to-slate-700 text-white';
+  const ctaButtonClasses = 'inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 dark:text-slate-900 text-white px-8 py-3 rounded-xl font-semibold hover:scale-105 transition-transform shadow-lg';
+
+  return (
+    <section id="platform" class="py-24 sm:py-32 relative bg-gradient-to-b from-slate-50/50 to-transparent dark:from-slate-900/30 dark:to-transparent">
+      <div class="max-w-7xl mx-auto px-6 sm:px-8">
+        <div class="text-center mb-16">
+          <div class={platformBadgeClasses}>
+            <span class="w-2 h-2 rounded-full bg-white"></span>
+            RMG Platform
+          </div>
+          <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
+            Unified Platform Pricing
+          </h2>
+          <p class="text-xl text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">For organizations spanning multiple divisions — one contract, one bill, unified identity.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8 items-start mb-16">
+          {platformPricing.tiers.map(tier => renderTierCard(tier, tone, divisionColor, true))}
+        </div>
+
+        <div class="text-center pt-8 border-t border-slate-200/50 dark:border-slate-700/50">
+          <p class="text-slate-500 dark:text-slate-400 mb-4">Want to discuss a platform agreement?</p>
+          <a href="/contact" class={ctaButtonClasses}>
+            Contact Platform Sales
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const renderComparisonTable = () => {
+  // Build a comprehensive comparison across all divisions
+  const features = [
+    { category: 'Core Platform', features: [
+      { name: 'API Access', financial: true, defense: true, operations: true, studios: true },
+      { name: 'Team Collaboration', financial: true, defense: true, operations: true, studios: true },
+      { name: 'Audit Logging', financial: true, defense: true, operations: true, studios: true },
+      { name: 'Role-Based Access', financial: true, defense: true, operations: true, studios: true },
+      { name: 'SSO / SAML', financial: 'Enterprise', defense: 'Unit+', operations: 'Enterprise', studios: 'Enterprise' },
+      { name: 'Private Cloud / VPC', financial: 'Scale', defense: 'Unit+', operations: 'Enterprise', studios: 'Enterprise' },
+      { name: 'On-Premise / Air-gapped', financial: 'Scale', defense: 'Unit+', operations: 'Enterprise', studios: 'Enterprise' },
+      { name: 'Source Code Escrow', financial: 'Scale', defense: 'Enterprise', operations: 'Enterprise', studios: 'Enterprise' },
+    ]},
+    { category: 'Support & SLA', features: [
+      { name: 'Community Support', financial: 'Starter', defense: 'Evaluation', operations: 'Starter', studios: 'Indie' },
+      { name: 'Business Hours Support', financial: 'Growth', defense: '-', operations: 'Pro', studios: 'Pro' },
+      { name: '24/7 Priority Support', financial: 'Scale', defense: 'Unit', operations: 'Enterprise', studios: 'Pro+' },
+      { name: 'Dedicated Account Manager', financial: 'Scale', defense: 'Enterprise', operations: 'Enterprise', studios: 'Enterprise' },
+      { name: 'Custom SLA', financial: 'Scale', defense: 'Enterprise', operations: 'Enterprise', studios: 'Enterprise' },
+      { name: 'SLA: 99.9%', financial: 'Growth+', defense: '-', operations: 'Pro+', studios: 'Pro+' },
+      { name: 'SLA: 99.99%', financial: 'Scale', defense: 'Unit+', operations: 'Enterprise', studios: 'Enterprise' },
+    ]},
+    { category: 'Compliance & Security', features: [
+      { name: 'SOC 2 Type II', financial: true, defense: true, operations: true, studios: true },
+      { name: 'ISO 27001', financial: true, defense: true, operations: true, studios: true },
+      { name: 'GDPR', financial: true, defense: true, operations: true, studios: true },
+      { name: 'PCI DSS', financial: 'All Tiers', defense: '-', operations: '-', studios: '-' },
+      { name: 'NIST 800-53/171', financial: '-', defense: 'All Tiers', operations: '-', studios: '-' },
+      { name: 'FedRAMP (In Progress)', financial: 'Enterprise', defense: 'Enterprise', operations: 'Enterprise', studios: 'Enterprise' },
+      { name: 'Classified Ready (Secret+)', financial: '-', defense: 'Unit+', operations: '-', studios: '-' },
+    ]},
+  ];
+
+  return (
+    <section class="py-24 sm:py-32 bg-slate-50 dark:bg-slate-900/30 border-y border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-6 sm:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">Compare All Divisions</h2>
+          <p class="text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">Feature availability across tiers. Checkmarks = included in all tiers. Tier names = minimum tier required.</p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left min-w-[800px]">
+            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs uppercase">
+              <tr>
+                <th class="px-6 py-4 font-semibold sticky left-0 bg-slate-100 dark:bg-slate-800 z-10">Feature</th>
+                <th class="px-6 py-4 font-semibold text-emerald-600 dark:text-emerald-400">Financial</th>
+                <th class="px-6 py-4 font-semibold text-rose-600 dark:text-rose-400">Defense</th>
+                <th class="px-6 py-4 font-semibold text-blue-600 dark:text-blue-400">Operations</th>
+                <th class="px-6 py-4 font-semibold text-fuchsia-600 dark:text-fuchsia-400">Studios</th>
+                <th class="px-6 py-4 font-semibold text-slate-600 dark:text-slate-400">Platform</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900">
+              {features.map((cat, ci) => (
+                <>
+                  <tr class="bg-slate-50/50 dark:bg-slate-800/50">
+                    <td class="px-6 py-3 font-semibold text-slate-900 dark:text-white uppercase tracking-wider text-xs" colspan="6">{cat.category}</td>
+                  </tr>
+                  {cat.features.map((f, fi) => (
+                    <tr class={`${fi === cat.features.length - 1 ? 'border-b border-slate-100 dark:border-slate-800' : ''}`}>
+                      <td class="px-6 py-3.5 font-medium text-slate-900 dark:text-white">{f.name}</td>
+                      <td class="px-6 py-3.5 text-slate-600 dark:text-slate-400 text-center">{typeof f.financial === 'boolean' ? (f.financial ? '✓' : '—') : f.financial}</td>
+                      <td class="px-6 py-3.5 text-slate-600 dark:text-slate-400 text-center">{typeof f.defense === 'boolean' ? (f.defense ? '✓' : '—') : f.defense}</td>
+                      <td class="px-6 py-3.5 text-slate-600 dark:text-slate-400 text-center">{typeof f.operations === 'boolean' ? (f.operations ? '✓' : '—') : f.operations}</td>
+                      <td class="px-6 py-3.5 text-slate-600 dark:text-slate-400 text-center">{typeof f.studios === 'boolean' ? (f.studios ? '✓' : '—') : f.studios}</td>
+                      <td class="px-6 py-3.5 text-slate-600 dark:text-slate-400 text-center font-medium">All Tiers</td>
+                    </tr>
+                  ))}
+                </>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const renderFAQ = () => (
+  <section class="max-w-4xl mx-auto px-6 sm:px-8 py-24">
+    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white text-center mb-12">Pricing Questions</h2>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl divide-y divide-slate-200 dark:divide-slate-800 shadow-sm">
+      {faqs.map(([q, a], i) => (
+        <details key={i} class="group p-6">
+          <summary class="flex justify-between items-center cursor-pointer list-none font-semibold text-slate-900 dark:text-white">
+            {q}
+            <span class="text-slate-400 group-open:rotate-45 transition-transform text-xl leading-none">+</span>
+          </summary>
+          <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mt-3">{a}</p>
+        </details>
+      ))}
+    </div>
+    <p class="text-center text-sm text-slate-500 dark:text-slate-400 mt-8">
+      Still have questions? <a href="/contact" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">Talk to our team</a>
+    </p>
+  </section>
+);
+
+const renderFinalCTA = () => (
+  <section class="px-6 sm:px-8 pb-24">
+    <div class="max-w-5xl mx-auto relative overflow-hidden rounded-4xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-10 sm:p-16 text-center border border-slate-800">
+      <div class="absolute -top-24 -right-24 w-72 h-72 bg-gradient-to-br from-emerald-500/20 to-blue-500/20 blur-[90px] rounded-full pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-gradient-to-br from-rose-500/20 to-purple-500/20 blur-[90px] rounded-full pointer-events-none"></div>
+      <div class="relative z-10">
+        <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight mb-6">
+          Ready to build on infrastructure that doesn't fail?
+        </h2>
+        <p class="text-slate-300 mb-10 max-w-2xl mx-auto text-lg">
+          Choose your division, start free, or talk to our team about a custom deployment.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+          <a href="/signup" class="w-full sm:w-auto bg-white text-slate-900 font-bold px-8 py-4 rounded-xl hover:bg-slate-100 transition-all shadow-lg shadow-white/10">Create Free Account</a>
+          <a href="/contact" class="w-full sm:w-auto border-2 border-slate-600 text-white font-bold px-8 py-4 rounded-xl hover:bg-slate-800 hover:border-slate-500 transition-all">Contact Sales</a>
+        </div>
+      </div>
+    </div>
+  </section>
+);
+
+// ============================================
+// MAIN RENDER
+// ============================================
+
+const currentDivision = Astro.url.searchParams.get('division') || 'all';
+const showAll = currentDivision === 'all';
 ---
-<Layout title="Pricing">
-<main class="max-w-7xl mx-auto px-6 sm:px-8 py-28 sm:py-32 relative bg-slate-50">
-	<div class="text-center mb-16">
-		<h1 class="text-4xl sm:text-5xl font-bold tracking-tighter text-slate-900 mb-6">Plans for every scale.</h1>
-		<p class="text-xl text-slate-500 max-w-2xl mx-auto">Start small, or deploy military-grade infrastructure globally. No hidden fees.</p>
-	</div>
 
-	<div class="grid md:grid-cols-3 gap-8 items-start">
-		<div class="p-8 border border-slate-200 rounded-3xl bg-white shadow-sm hover:border-slate-300 transition-all duration-300">
-			<h3 class="text-xl font-bold text-slate-900 mb-2">Developer</h3>
-			<p class="text-slate-500 text-sm mb-6">For individual testing and side projects.</p>
-			<div class="text-4xl font-bold text-slate-900 mb-8">$0<span class="text-lg text-slate-500 font-normal">/mo</span></div>
-			<ul class="space-y-4 mb-8 text-sm text-slate-600">
-				<li class="flex items-center gap-3"><span class="text-blue-500 font-bold">✓</span> 1,000 API calls/mo</li>
-				<li class="flex items-center gap-3"><span class="text-blue-500 font-bold">✓</span> Community Support</li>
-				<li class="flex items-center gap-3"><span class="text-blue-500 font-bold">✓</span> Standard Market Data</li>
-			</ul>
-			<a data-plan="developer" href="/signup?plan=developer" class="block text-center w-full border border-slate-200 text-slate-900 font-semibold py-3 rounded-xl hover:bg-slate-50 transition-colors">Start for free</a>
-		</div>
+<Layout title="Pricing — RMG Technologies">
+<main class="w-full relative overflow-hidden bg-white dark:bg-slate-950 transition-colors duration-200">
 
-		<div class="p-8 border border-slate-900 rounded-3xl bg-slate-900 text-white shadow-xl relative transform md:-translate-y-4">
-			<div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-blue-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Most Popular</div>
-			<h3 class="text-xl font-bold mb-2">Professional</h3>
-			<p class="text-slate-400 text-sm mb-6">For active traders and startups.</p>
-			<div class="text-4xl font-bold mb-8">$99<span class="text-lg text-slate-400 font-normal">/mo</span></div>
-			<ul class="space-y-4 mb-8 text-sm text-slate-300">
-				<li class="flex items-center gap-3"><span class="text-blue-400 font-bold">✓</span> 100,000 API calls/mo</li>
-				<li class="flex items-center gap-3"><span class="text-blue-400 font-bold">✓</span> Priority 24/7 Support</li>
-				<li class="flex items-center gap-3"><span class="text-blue-400 font-bold">✓</span> Ultra-Low Latency Data</li>
-				<li class="flex items-center gap-3"><span class="text-blue-400 font-bold">✓</span> Custom Webhooks</li>
-			</ul>
-			<a data-plan="professional" href="/signup?plan=professional" class="block text-center w-full bg-blue-600 text-white font-semibold py-3 rounded-xl hover:bg-blue-500 transition-colors">Get Professional</a>
-		</div>
+  <!-- Animated Background Blobs -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full bg-gradient-to-br from-emerald-500/10 to-transparent blur-3xl animate-blob-slow"></div>
+    <div class="absolute top-1/2 right-1/4 w-[500px] h-[500px] rounded-full bg-gradient-to-br from-rose-500/10 to-transparent blur-3xl animate-blob-slow animation-delay-2000"></div>
+    <div class="absolute bottom-1/4 left-1/2 w-[400px] h-[400px] rounded-full bg-gradient-to-br from-blue-500/10 to-transparent blur-3xl animate-blob-slow animation-delay-4000"></div>
+    <div class="absolute top-1/3 right-1/3 w-[300px] h-[300px] rounded-full bg-gradient-to-br from-fuchsia-500/10 to-transparent blur-3xl animate-blob-slow" style="animation-delay: -10s;"></div>
+  </div>
 
-		<div class="p-8 border border-slate-200 rounded-3xl bg-white shadow-sm hover:border-slate-300 transition-all duration-300">
-			<h3 class="text-xl font-bold text-slate-900 mb-2">Enterprise</h3>
-			<p class="text-slate-500 text-sm mb-6">For defense systems and institutions.</p>
-			<div class="text-4xl font-bold text-slate-900 mb-8">Custom</div>
-			<ul class="space-y-4 mb-8 text-sm text-slate-600">
-				<li class="flex items-center gap-3"><span class="text-blue-500 font-bold">✓</span> Unlimited API calls</li>
-				<li class="flex items-center gap-3"><span class="text-blue-500 font-bold">✓</span> Dedicated Account Manager</li>
-				<li class="flex items-center gap-3"><span class="text-blue-500 font-bold">✓</span> On-Premise Deployment</li>
-				<li class="flex items-center gap-3"><span class="text-blue-500 font-bold">✓</span> Custom SLA</li>
-			</ul>
-			<a data-plan="enterprise" href="/signup?plan=enterprise" class="block text-center w-full border border-slate-200 text-slate-900 font-semibold py-3 rounded-xl hover:bg-slate-50 transition-colors">Get Enterprise</a>
-			<p class="text-center text-xs text-slate-500 mt-3">Need a custom quote? <a href="/contact?topic=Enterprise%20quote" class="text-blue-600 hover:underline">Talk to sales</a></p>
-		</div>
-	</div>
+  <!-- HERO -->
+  <section class="relative max-w-7xl mx-auto px-6 sm:px-8 pt-20 sm:pt-28 pb-16 flex flex-col items-center text-center">
+    <div class="inline-flex items-center gap-2 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/60 dark:border-slate-700/60 rounded-full px-4 py-1.5 mb-8 shadow-lg shadow-slate-900/5">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 tracking-widest uppercase">30+ Products • 4 Divisions • One Platform</span>
+    </div>
 
-	<!-- COMPARISON -->
-	<div class="mt-24">
-		<h2 class="text-2xl font-bold text-slate-900 text-center mb-8">Compare plans</h2>
-		<div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-x-auto">
-			<table class="w-full text-sm text-left min-w-[560px]">
-				<thead class="bg-slate-50 text-slate-500 text-xs uppercase"><tr><th class="px-6 py-4 font-semibold">Feature</th><th class="px-6 py-4 font-semibold">Developer</th><th class="px-6 py-4 font-semibold text-blue-600">Professional</th><th class="px-6 py-4 font-semibold">Enterprise</th></tr></thead>
-				<tbody class="divide-y divide-slate-100">
-					{rows.map(r => (
-						<tr>{r.map((c, i) => <td class={`px-6 py-3.5 ${i === 0 ? 'font-medium text-slate-900' : 'text-slate-600'}`}>{c === true ? <span class="text-emerald-500 font-bold">✓</span> : c === false ? <span class="text-slate-300">—</span> : c}</td>)}</tr>
-					))}
-				</tbody>
-			</table>
-		</div>
-	</div>
+    <h1 class="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold tracking-tighter text-slate-900 dark:text-white mb-8 leading-[1.05] max-w-5xl">
+      Pricing for <br class="hidden md:block" /><span class="bg-gradient-to-r from-emerald-500 via-blue-500 to-rose-500 bg-clip-text text-transparent">every scale.</span>
+    </h1>
+    <p class="text-lg sm:text-xl text-slate-500 dark:text-slate-400 max-w-3xl mx-auto mb-12 leading-relaxed">
+      From indie developers to sovereign defence ministries. Transparent pricing, no hidden fees, cancel anytime.
+    </p>
 
-	<!-- FAQ -->
-	<div class="max-w-3xl mx-auto mt-24">
-		<h2 class="text-2xl font-bold text-slate-900 text-center mb-8">Pricing questions</h2>
-		<div class="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-200 shadow-sm">
-			{faqs.map(([q, a]) => (
-				<details class="group p-6"><summary class="flex justify-between items-center cursor-pointer list-none font-semibold text-slate-900">{q}<span class="text-slate-400 group-open:rotate-45 transition-transform text-xl leading-none">+</span></summary><p class="text-slate-500 text-sm leading-relaxed mt-3">{a}</p></details>
-			))}
-		</div>
-		<p class="text-center text-sm text-slate-500 mt-8">Still unsure? <a href="/contact" class="text-blue-600 font-semibold hover:underline">Talk to our team</a></p>
-	</div>
+    <!-- Division Quick Nav -->
+    <nav class="flex flex-wrap items-center justify-center gap-2 mb-10 w-full max-w-4xl" aria-label="Pricing sections">
+      <a href="/pricing?division=all" class={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${showAll ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-emerald-500/50'`}>
+        All Divisions
+      </a>
+      {Object.entries(divisionPricing).map(([key, div]) => {
+        const tone = getTone(div.color);
+        return (
+          <a key={key} href={`/pricing?division=${key}`} class={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${currentDivision === key ? 'text-white shadow-lg' : 'bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-current/50'}`} style={{ backgroundColor: currentDivision === key ? `var(--${div.color}-600)` : undefined, borderColor: currentDivision === key ? `var(--${div.color}-600)` : undefined }}>
+            {div.name}
+          </a>
+        );
+      })}
+      <a href="/pricing?division=platform" class={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${currentDivision === 'platform' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-500/50'`}>
+        Platform
+      </a>
+    </nav>
+
+    <p class="text-sm text-slate-500 dark:text-slate-400 mb-8">No credit card required · <a href="/signup" class="text-emerald-600 dark:text-emerald-400 hover:underline">Start free</a> · <a href="/contact" class="text-emerald-600 dark:text-emerald-400 hover:underline">Custom quote</a></p>
+  </section>
+
+  <!-- PLATFORM SECTION (shown first when 'all' or 'platform') -->
+  {showAll && renderPlatformSection()}
+
+  <!-- DIVISION SECTIONS -->
+  <div id="divisions" class="max-w-7xl mx-auto px-6 sm:px-8 pb-16">
+    {showAll ? (
+      Object.entries(divisionPricing).map(([key, data]) => renderDivisionSection(key, data))
+    ) : currentDivision !== 'platform' ? (
+      renderDivisionSection(currentDivision, divisionPricing[currentDivision])
+    ) : null}
+  </div>
+
+  <!-- COMPARISON TABLE (only on 'all' view) -->
+  {showAll && renderComparisonTable()}
+
+  <!-- FAQ -->
+  {renderFAQ()}
+
+  <!-- FINAL CTA -->
+  {renderFinalCTA()}
+
 </main>
+
+<style>
+  @keyframes blob-slow {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -50px) scale(1.1); }
+    66% { transform: translate(-20px, 30px) scale(0.9); }
+  }
+  .animate-blob-slow { animation: blob-slow 20s ease-in-out infinite; }
+  .animation-delay-2000 { animation-delay: -7s; }
+  .animation-delay-4000 { animation-delay: -14s; }
+</style>
+
 <script is:inline>
-	// Already signed in? Plan buttons take you straight to Billing & Plans instead of the sign-up page.
-	if (localStorage.getItem('rmg_token') && localStorage.getItem('rmg_role') !== 'admin') {
-		document.querySelectorAll('[data-plan]').forEach(a => { a.setAttribute('href', '/portal/billing'); if (a.dataset.plan !== 'developer') a.textContent = 'Manage plan'; });
-	}
+  // Already signed in? Plan buttons take you straight to Billing & Plans instead of the sign-up page.
+  if (localStorage.getItem('rmg_token') && localStorage.getItem('rmg_role') !== 'admin') {
+    document.querySelectorAll('[data-plan]').forEach(a => {
+      a.setAttribute('href', '/portal/billing');
+      if (a.dataset.plan !== 'fin-starter' && a.dataset.plan !== 'ops-starter' && a.dataset.plan !== 'stu-indie' && a.dataset.plan !== 'platform-team') {
+        a.textContent = 'Manage plan';
+      }
+    });
+  }
+
+  // Smooth scroll for division nav
+  document.querySelectorAll('nav a[href^="/pricing?division="]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href');
+      const division = href.split('division=')[1];
+      if (division === 'all' || division === 'platform') return; // Let normal navigation happen
+
+      e.preventDefault();
+      const target = document.getElementById(division);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // Update URL without reload
+        history.pushState(null, '', href);
+        // Update active states
+        document.querySelectorAll('nav a[href^="/pricing?division="]').forEach(l => {
+          const isActive = l.getAttribute('href') === href;
+          l.classList.toggle('bg-slate-900', isActive);
+          l.classList.toggle('text-white', isActive);
+          l.classList.toggle('dark:bg-white', isActive);
+          l.classList.toggle('dark:text-slate-900', isActive);
+          l.classList.toggle('bg-white/80', !isActive);
+          l.classList.toggle('dark:bg-slate-800/80', !isActive);
+          l.classList.toggle('text-slate-700', !isActive);
+          l.classList.toggle('dark:text-slate-300', !isActive);
+        });
+      }
+    });
+  });
 </script>
 </Layout>
