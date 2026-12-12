@@ -318,6 +318,7 @@ import AppLayout from '../layouts/AppLayout.astro';
 	</dialog>
 
 	<script is:inline>
+		import { notify, confirm, prompt } from '../components/Notifications.astro';
 		const token = localStorage.getItem('rmg_token');
 		const API_URL = 'https://rmg-api-e46k.onrender.com';
 		const messagesList = document.getElementById('messagesList');
@@ -518,7 +519,7 @@ import AppLayout from '../layouts/AppLayout.astro';
 				});
 
 				if (res.status === 401 || res.status === 403) {
-					alert("Admin access required.");
+					notify({ message: 'Admin access required.', type: 'error', title: 'Access Denied' });
 					window.location.href = '/login';
 					return;
 				}
@@ -770,7 +771,7 @@ import AppLayout from '../layouts/AppLayout.astro';
 			try {
 				await patchWorkspace(sel.dataset.planId, { plan: sel.value });
 			} catch (err) {
-				alert(err.message);
+				notify({ message: err.message, type: 'error' });
 				fetchWorkspaces();
 			}
 		});
@@ -781,7 +782,7 @@ import AppLayout from '../layouts/AppLayout.astro';
 				try {
 					await patchWorkspace(ext.dataset.extend, { extend_days: Number(ext.dataset.days) });
 				} catch (err) {
-					alert(err.message);
+					notify({ message: err.message, type: 'error' });
 				}
 				return;
 			}
@@ -806,17 +807,17 @@ import AppLayout from '../layouts/AppLayout.astro';
 					headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
 					body: JSON.stringify({ status: 'Active' })
 				});
-				if (!res.ok) return alert((await res.json().catch(() => ({}))).detail || 'Activation failed');
+				if (!res.ok) return notify({ message: (await res.json().catch(() => ({}))).detail || 'Activation failed', type: 'error' });
 				await openWorkspaceInspector(activeWsId, 'members');
 				return;
 			}
 			const delBtn = e.target.closest('[data-mem-del]');
-			if (delBtn && confirm('Remove this member from the workspace?')) {
+			if (delBtn && await confirm({ message: 'Remove this member from the workspace?', variant: 'danger', confirmText: 'Remove' })) {
 				const res = await fetch(`${API_URL}/api/biz/admin/workspaces/${activeWsId}/members/${delBtn.dataset.memDel}`, {
 					method: 'DELETE',
 					headers: { 'Authorization': `Bearer ${token}` }
 				});
-				if (!res.ok) return alert((await res.json().catch(() => ({}))).detail || 'Remove failed');
+				if (!res.ok) return notify({ message: (await res.json().catch(() => ({}))).detail || 'Remove failed', type: 'error' });
 				await openWorkspaceInspector(activeWsId, 'members');
 				fetchWorkspaces();
 			}
@@ -830,7 +831,7 @@ import AppLayout from '../layouts/AppLayout.astro';
 				headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
 				body: JSON.stringify({ role: sel.value })
 			});
-			if (!res.ok) alert((await res.json().catch(() => ({}))).detail || 'Role update failed');
+			if (!res.ok) notify({ message: (await res.json().catch(() => ({}))).detail || 'Role update failed', type: 'error' });
 			await openWorkspaceInspector(activeWsId, 'members');
 		});
 
@@ -843,7 +844,7 @@ import AppLayout from '../layouts/AppLayout.astro';
 				headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
 				body: JSON.stringify({ email: fd.get('email'), role: fd.get('role'), activate_if_registered: true })
 			});
-			if (!res.ok) return alert((await res.json().catch(() => ({}))).detail || 'Failed to add member');
+			if (!res.ok) return notify({ message: (await res.json().catch(() => ({}))).detail || 'Failed to add member', type: 'error' });
 			await openWorkspaceInspector(activeWsId, 'members');
 			fetchWorkspaces();
 		});

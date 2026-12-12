@@ -607,7 +607,7 @@ const renderDivisionSection = (divisionKey, data) => {
   return (
     <section id={divisionKey} class="py-24 sm:py-32 relative">
       <div class="max-w-7xl mx-auto px-6 sm:px-8">
-        <!-- Division Header -->
+        {/* Division Header */}
         <div class="text-center mb-16 relative">
           <div class={badgeClasses} style={badgeStyle}>
             <span class="w-2 h-2 rounded-full" style={dotStyle}></span>
@@ -619,15 +619,15 @@ const renderDivisionSection = (divisionKey, data) => {
           <p class="text-xl text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">{data.tagline}</p>
         </div>
 
-        <!-- Tier Cards -->
+        {/* Tier Cards */}
         <div class="grid md:grid-cols-3 gap-8 items-start mb-16">
           {data.tiers.map(tier => renderTierCard(tier, tone, divisionColor))}
         </div>
 
-        <!-- Add-ons -->
+        {/* Add-ons */}
         {data.addOns && data.addOns.length > 0 && renderAddOns(data.addOns, tone, divisionColor)}
 
-        <!-- Division CTA -->
+        {/* Division CTA */}
         <div class="text-center pt-8 border-t border-slate-200/50 dark:border-slate-700/50">
           <p class="text-slate-500 dark:text-slate-400 mb-4">Need a custom deployment for {data.name.toLowerCase()}?</p>
           <a href="/contact" class={ctaButtonClasses}>
@@ -836,8 +836,12 @@ const showAll = currentDivision === 'all';
       </a>
       {Object.entries(divisionPricing).map(([key, div]) => {
         const tone = getTone(div.color);
+        const isActive = currentDivision === key;
+        const bgColor = isActive ? `var(--${div.color}-600)` : 'transparent';
+        const borderColor = isActive ? `var(--${div.color}-600)` : undefined;
+        const style = isActive ? { backgroundColor: bgColor, borderColor } : {};
         return (
-          <a key={key} href={`/pricing?division=${key}`} class={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${currentDivision === key ? 'text-white shadow-lg' : 'bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-current/50'}`} style={{ backgroundColor: currentDivision === key ? `var(--${div.color}-600)` : undefined, borderColor: currentDivision === key ? `var(--${div.color}-600)` : undefined }}>
+          <a key={key} href={`/pricing?division=${key}`} class={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${isActive ? 'text-white shadow-lg' : 'bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-current/50'}`} style={style}>
             {div.name}
           </a>
         );

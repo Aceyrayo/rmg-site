@@ -15,8 +15,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 			</div>
 			<div id="tbl" class="overflow-x-auto"><div class="p-10 text-center text-sm text-slate-500 animate-pulse">Loading…</div></div>
 		</div>
-	</div>
-	<script is:inline>
+		<script is:inline>
+import { notify, confirm, prompt } from '../../components/Notifications.astro';
 		const $ = id => document.getElementById(id); let all = [], view = [];
 		async function load() { try { all = await api('/api/admin/users'); draw(); } catch (e) { toast(e.message, true); } }
 		function draw() {
@@ -36,8 +36,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 			const u = all.find(x => x.id == b.dataset.id), a = b.dataset.a, url = '/api/admin/users/' + u.id;
 			try {
 				if (a === 'verify') await api(url, { method: 'PATCH', body: JSON.stringify({ is_verified: !u.is_verified }) });
-				if (a === 'role') { if (!confirm(`Change role for ${u.email}?`)) return; await api(url, { method: 'PATCH', body: JSON.stringify({ role: u.role === 'admin' ? 'client' : 'admin' }) }); }
-				if (a === 'del') { if (!confirm(`Permanently delete ${u.email}?`)) return; await api(url, { method: 'DELETE' }); }
+				if (a === 'role') { if (!await confirm({ message: `Change role for ${u.email}?`, variant: 'danger', confirmText: 'Change' })) return; await api(url, { method: 'PATCH', body: JSON.stringify({ role: u.role === 'admin' ? 'client' : 'admin' }) }); }
+				if (a === 'del') { if (!await confirm({ message: `Permanently delete ${u.email}?`, variant: 'danger', confirmText: 'Delete' })) return; await api(url, { method: 'DELETE' }); }
 				toast('Done'); load();
 			} catch (err) { toast(err.message, true); }
 		});

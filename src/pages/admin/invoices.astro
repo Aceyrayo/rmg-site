@@ -17,6 +17,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 		<div class="card"><div class="p-4 border-b border-slate-200 dark:border-slate-800"><input id="q" class="inp sm:max-w-xs" placeholder="Search invoices…" /></div><div id="tbl" class="overflow-x-auto"></div></div>
 	</div>
 	<script is:inline>
+		import { notify, confirm, prompt } from '../../components/Notifications.astro';
 		const $ = id => document.getElementById(id); let all = [], view = [];
 		const fmtDate = d => new Date(d + 'T00:00').toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
 		async function load() {
@@ -33,7 +34,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 			table($('tbl'), [
 				{ h: 'Invoice', f: i => `<span class="font-mono font-semibold">${esc(i.invoice_number)}</span>` },
 				{ h: 'Client', f: i => esc(i.user_email) }, { h: 'Amount', f: i => `<span class="font-semibold">${esc(i.amount)}</span>` },
-				{ h: 'Date', f: i => esc(i.date) }, { h: '', f: i => `<div class="text-right"><button class="btn btn-d" data-id="${i.id}">Delete</button></div>` }
+				{ h: 'Date', f: i => esc(i.date) }, { h: '', f: i => `<div class="text-right"><button class="btn btn-d" data-id="${i.id}">${esc(i.invoice_number)}</button></div>` }
 			], view);
 		}
 		$('form').addEventListener('submit', async e => {
@@ -44,7 +45,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 			} catch (err) { toast(err.message, true); }
 		});
 		$('tbl').addEventListener('click', async e => {
-			const b = e.target.closest('button[data-id]'); if (!b || !confirm('Delete this invoice?')) return;
+			const b = e.target.closest('button[data-id]'); if (!b || !await confirm({ message: 'Delete this invoice?', variant: 'danger', confirmText: 'Delete' })) return;
 			try { await api('/api/admin/invoices/' + b.dataset.id, { method: 'DELETE' }); toast('Invoice deleted'); load(); } catch (err) { toast(err.message, true); }
 		});
 		$('q').addEventListener('input', draw); $('exportBtn').addEventListener('click', () => downloadCsv('invoices.csv', view));

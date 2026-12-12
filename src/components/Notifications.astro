@@ -1,0 +1,665 @@
+---
+// Modern notification system to replace native alert/confirm/prompt
+// Usage: import { notify, confirm, prompt } from './Notifications.astro'
+// All functions return promises for async/await usage
+---
+<style is:global>
+/* Toast Container */
+.rmg-toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.rmg-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15), 0 2px 8px rgba(0, 0, 0, 0.1);
+  min-width: 280px;
+  max-width: 420px;
+  animation: rmg-toast-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+@keyframes rmg-toast-in {
+  from { opacity: 0; transform: translateX(100%) scale(0.95); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+.rmg-toast.removing {
+  animation: rmg-toast-out 0.2s ease-in forwards;
+}
+
+@keyframes rmg-toast-out {
+  to { opacity: 0; transform: translateX(120%) scale(0.95); }
+}
+
+.rmg-toast-icon {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+}
+
+.rmg-toast-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.rmg-toast-title {
+  font-weight: 600;
+  margin-bottom: 0.125rem;
+}
+
+.rmg-toast-message {
+  font-size: 0.8125rem;
+  opacity: 0.9;
+  word-break: break-word;
+}
+
+.rmg-toast-close {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  background: rgba(0, 0, 0, 0.08);
+  border: none;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.15s, background 0.15s;
+}
+
+.rmg-toast-close:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.dark .rmg-toast-close {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.dark .rmg-toast-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Toast Variants */
+.rmg-toast-success {
+  background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+  color: #d1fae5;
+  border: 1px solid #10b981;
+}
+
+.rmg-toast-success .rmg-toast-close { background: rgba(255, 255, 255, 0.15); }
+
+.rmg-toast-error {
+  background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
+  color: #fecaca;
+  border: 1px solid #ef4444;
+}
+
+.rmg-toast-error .rmg-toast-close { background: rgba(255, 255, 255, 0.15); }
+
+.rmg-toast-warning {
+  background: linear-gradient(135deg, #78350f 0%, #92400e 100%);
+  color: #fef3c7;
+  border: 1px solid #f59e0b;
+}
+
+.rmg-toast-warning .rmg-toast-close { background: rgba(255, 255, 255, 0.15); }
+
+.rmg-toast-info {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+  color: #dbeafe;
+  border: 1px solid #3b82f6;
+}
+
+.rmg-toast-info .rmg-toast-close { background: rgba(255, 255, 255, 0.15); }
+
+/* Modal Overlay */
+.rmg-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: rmg-modal-fade-in 0.2s ease-out;
+}
+
+@keyframes rmg-modal-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.rmg-modal {
+  background: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.25), 0 4px 16px rgba(0, 0, 0, 0.1);
+  max-width: 420px;
+  width: 100%;
+  animation: rmg-modal-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.dark .rmg-modal {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+}
+
+@keyframes rmg-modal-slide-up {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.rmg-modal.removing {
+  animation: rmg-modal-slide-down 0.15s ease-in forwards;
+}
+
+@keyframes rmg-modal-slide-down {
+  to { opacity: 0; transform: translateY(10px) scale(0.98); }
+}
+
+.rmg-modal-header {
+  padding: 1.25rem 1.5rem 0.75rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.rmg-modal-icon {
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rmg-modal-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.4;
+}
+
+.dark .rmg-modal-title {
+  color: #f8fafc;
+}
+
+.rmg-modal-body {
+  padding: 0 1.5rem 1rem;
+  color: #475569;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.dark .rmg-modal-body {
+  color: #cbd5e1;
+}
+
+.rmg-modal-footer {
+  padding: 0.75rem 1.5rem 1.25rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  border-top: 1px solid #e2e8f0;
+  margin-top: 0.5rem;
+}
+
+.dark .rmg-modal-footer {
+  border-color: #1e293b;
+}
+
+.rmg-modal-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  font-size: 0.9375rem;
+  background: #fff;
+  color: #0f172a;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  margin-top: 0.5rem;
+  box-sizing: border-box;
+}
+
+.dark .rmg-modal-input {
+  background: #020617;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+.rmg-modal-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.rmg-modal-error {
+  color: #dc2626;
+  font-size: 0.8125rem;
+  margin-top: 0.5rem;
+  min-height: 1.25rem;
+}
+
+.dark .rmg-modal-error {
+  color: #f87171;
+}
+
+/* Buttons */
+.rmg-btn {
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.rmg-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rmg-btn-primary {
+  background: #3b82f6;
+  color: #fff;
+}
+
+.rmg-btn-primary:hover:not(:disabled) {
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.rmg-btn-danger {
+  background: #dc2626;
+  color: #fff;
+}
+
+.rmg-btn-danger:hover:not(:disabled) {
+  background: #b91c1c;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+}
+
+.rmg-btn-secondary {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+}
+
+.rmg-btn-secondary:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+
+.dark .rmg-btn-secondary {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+.dark .rmg-btn-secondary:hover:not(:disabled) {
+  background: #334155;
+}
+
+.rmg-btn-ghost {
+  background: transparent;
+  color: #64748b;
+}
+
+.rmg-btn-ghost:hover:not(:disabled) {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.dark .rmg-btn-ghost:hover:not(:disabled) {
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+/* Modal Variants */
+.rmg-modal-confirm .rmg-modal-icon {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.rmg-modal-danger .rmg-modal-icon {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.rmg-modal-warning .rmg-modal-icon {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.rmg-modal-info .rmg-modal-icon {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.dark .rmg-modal-confirm .rmg-modal-icon { background: #1e3a8a; color: #60a5fa; }
+.dark .rmg-modal-danger .rmg-modal-icon { background: #7f1d1d; color: #f87171; }
+.dark .rmg-modal-warning .rmg-modal-icon { background: #78350f; color: #fbbf24; }
+.dark .rmg-modal-info .rmg-modal-icon { background: #1e3a8a; color: #60a5fa; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .rmg-toast, .rmg-modal, .rmg-modal-overlay {
+    animation: none !important;
+  }
+}
+</style>
+
+<script is:inline>
+// ============================================
+// RMG Notification System
+// Replaces native alert(), confirm(), prompt()
+// ============================================
+
+// Global toast container
+let toastContainer = null;
+
+function ensureToastContainer() {
+  if (!toastContainer) {
+    toastContainer = document.createElement('div');
+    toastContainer.className = 'rmg-toast-container';
+    document.body.appendChild(toastContainer);
+  }
+  return toastContainer;
+}
+
+/**
+ * Show a toast notification
+ * @param {Object} options - Toast options
+ * @param {string} options.message - Main message
+ * @param {string} [options.title] - Optional title
+ * @param {'success'|'error'|'warning'|'info'} [options.type='info'] - Toast type
+ * @param {number} [options.duration=4000] - Auto-dismiss duration in ms (0 = no auto-dismiss)
+ * @returns {HTMLElement} The toast element
+ */
+function notify({ message, title, type = 'info', duration = 4000 }) {
+  const container = ensureToastContainer();
+
+  const toast = document.createElement('div');
+  toast.className = `rmg-toast rmg-toast-${type}`;
+
+  const icons = {
+    success: `<svg class="rmg-toast-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`,
+    error: `<svg class="rmg-toast-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`,
+    warning: `<svg class="rmg-toast-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`,
+    info: `<svg class="rmg-toast-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
+  };
+
+  toast.innerHTML = `
+    ${icons[type]}
+    <div class="rmg-toast-content">
+      ${title ? `<div class="rmg-toast-title">${escapeHtml(title)}</div>` : ''}
+      <div class="rmg-toast-message">${escapeHtml(message)}</div>
+    </div>
+    <button class="rmg-toast-close" aria-label="Dismiss">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+    </button>
+  `;
+
+  const closeBtn = toast.querySelector('.rmg-toast-close');
+  closeBtn.addEventListener('click', () => removeToast(toast));
+
+  container.appendChild(toast);
+
+  if (duration > 0) {
+    setTimeout(() => removeToast(toast), duration);
+  }
+
+  return toast;
+}
+
+function removeToast(toast) {
+  if (toast.classList.contains('removing')) return;
+  toast.classList.add('removing');
+  setTimeout(() => toast.remove(), 200);
+}
+
+// Escape HTML to prevent XSS
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+/**
+ * Show a confirmation dialog (replaces native confirm())
+ * @param {Object} options - Dialog options
+ * @param {string} options.message - Confirmation message
+ * @param {string} [options.title='Confirm'] - Dialog title
+ * @param {'confirm'|'danger'|'warning'|'info'} [options.variant='confirm'] - Visual variant
+ * @param {string} [options.confirmText='Confirm'] - Confirm button text
+ * @param {string} [options.cancelText='Cancel'] - Cancel button text
+ * @returns {Promise<boolean>} Resolves true if confirmed, false if cancelled
+ */
+function confirm({ message, title = 'Confirm', variant = 'confirm', confirmText = 'Confirm', cancelText = 'Cancel' }) {
+  return new Promise((resolve) => {
+    const overlay = createModalOverlay();
+    const modal = createConfirmModal({ message, title, variant, confirmText, cancelText, resolve });
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+
+    // Focus management
+    const confirmBtn = modal.querySelector('[data-action="confirm"]');
+    const cancelBtn = modal.querySelector('[data-action="cancel"]');
+    confirmBtn.focus();
+
+    // Keyboard handling
+    const handleKeydown = (e) => {
+      if (e.key === 'Escape') {
+        cleanup();
+        resolve(false);
+      } else if (e.key === 'Enter' && e.target === confirmBtn) {
+        cleanup();
+        resolve(true);
+      } else if (e.key === 'Tab') {
+        // Trap focus
+        if (e.shiftKey && document.activeElement === confirmBtn) {
+          e.preventDefault();
+          cancelBtn.focus();
+        } else if (!e.shiftKey && document.activeElement === cancelBtn) {
+          e.preventDefault();
+          confirmBtn.focus();
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleKeydown);
+
+    function cleanup() {
+      document.removeEventListener('keydown', handleKeydown);
+      overlay.classList.add('removing');
+      modal.classList.add('removing');
+      setTimeout(() => overlay.remove(), 200);
+    }
+
+    confirmBtn.addEventListener('click', () => { cleanup(); resolve(true); });
+    cancelBtn.addEventListener('click', () => { cleanup(); resolve(false); });
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) { cleanup(); resolve(false); } });
+  });
+}
+
+/**
+ * Show a prompt dialog (replaces native prompt())
+ * @param {Object} options - Dialog options
+ * @param {string} options.message - Prompt message
+ * @param {string} [options.title='Enter Value'] - Dialog title
+ * @param {string} [options.placeholder=''] - Input placeholder
+ * @param {string} [options.defaultValue=''] - Default input value
+ * @param {string} [options.inputType='text'] - Input type (text, password, email, etc.)
+ * @param {Function} [options.validate] - Optional validation function (value) => errorMessage or null
+ * @param {string} [options.confirmText='OK'] - Confirm button text
+ * @param {string} [options.cancelText='Cancel'] - Cancel button text
+ * @returns {Promise<string|null>} Resolves with input value if confirmed, null if cancelled
+ */
+function prompt({ message, title = 'Enter Value', placeholder = '', defaultValue = '', inputType = 'text', validate, confirmText = 'OK', cancelText = 'Cancel' }) {
+  return new Promise((resolve) => {
+    const overlay = createModalOverlay();
+    const modal = createPromptModal({ message, title, placeholder, defaultValue, inputType, validate, confirmText, cancelText, resolve });
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+
+    const input = modal.querySelector('input');
+    const confirmBtn = modal.querySelector('[data-action="confirm"]');
+    const cancelBtn = modal.querySelector('[data-action="cancel"]');
+    const errorEl = modal.querySelector('[data-error]');
+
+    input.value = defaultValue;
+    input.focus();
+    input.select();
+
+    const handleKeydown = (e) => {
+      if (e.key === 'Escape') {
+        cleanup();
+        resolve(null);
+      } else if (e.key === 'Enter' && e.target === input) {
+        handleConfirm();
+      } else if (e.key === 'Tab') {
+        if (e.shiftKey && document.activeElement === confirmBtn) {
+          e.preventDefault();
+          cancelBtn.focus();
+        } else if (!e.shiftKey && document.activeElement === cancelBtn) {
+          e.preventDefault();
+          confirmBtn.focus();
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleKeydown);
+
+    function validateInput() {
+      if (validate) {
+        const error = validate(input.value);
+        if (error) {
+          errorEl.textContent = error;
+          errorEl.style.display = 'block';
+          input.style.borderColor = '#dc2626';
+          confirmBtn.disabled = true;
+          return false;
+        }
+      }
+      errorEl.style.display = 'none';
+      input.style.borderColor = '';
+      confirmBtn.disabled = false;
+      return true;
+    }
+
+    input.addEventListener('input', validateInput);
+    validateInput(); // Initial validation
+
+    function handleConfirm() {
+      if (!validateInput()) return;
+      cleanup();
+      resolve(input.value);
+    }
+
+    function cleanup() {
+      document.removeEventListener('keydown', handleKeydown);
+      overlay.classList.add('removing');
+      modal.classList.add('removing');
+      setTimeout(() => overlay.remove(), 200);
+    }
+
+    confirmBtn.addEventListener('click', handleConfirm);
+    cancelBtn.addEventListener('click', () => { cleanup(); resolve(null); });
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) { cleanup(); resolve(null); } });
+  });
+}
+
+function createModalOverlay() {
+  const overlay = document.createElement('div');
+  overlay.className = 'rmg-modal-overlay';
+  return overlay;
+}
+
+function createConfirmModal({ message, title, variant, confirmText, cancelText, resolve }) {
+  const modal = document.createElement('div');
+  modal.className = `rmg-modal rmg-modal-${variant}`;
+
+  const icons = {
+    confirm: `<svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`,
+    danger: `<svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`,
+    warning: `<svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`,
+    info: `<svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
+  };
+
+  const btnClass = variant === 'danger' ? 'rmg-btn-danger' : 'rmg-btn-primary';
+
+  modal.innerHTML = `
+    <div class="rmg-modal-header">
+      <div class="rmg-modal-icon">${icons[variant]}</div>
+      <h3 class="rmg-modal-title">${escapeHtml(title)}</h3>
+    </div>
+    <div class="rmg-modal-body">${escapeHtml(message)}</div>
+    <div class="rmg-modal-footer">
+      <button type="button" class="rmg-btn rmg-btn-secondary" data-action="cancel">${escapeHtml(cancelText)}</button>
+      <button type="button" class="rmg-btn ${btnClass}" data-action="confirm">${escapeHtml(confirmText)}</button>
+    </div>
+  `;
+
+  return modal;
+}
+
+function createPromptModal({ message, title, placeholder, defaultValue, inputType, validate, confirmText, cancelText, resolve }) {
+  const modal = document.createElement('div');
+  modal.className = 'rmg-modal rmg-modal-confirm';
+
+  const icons = {
+    confirm: `<svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
+  };
+
+  modal.innerHTML = `
+    <div class="rmg-modal-header">
+      <div class="rmg-modal-icon">${icons.confirm}</div>
+      <h3 class="rmg-modal-title">${escapeHtml(title)}</h3>
+    </div>
+    <div class="rmg-modal-body">
+      ${escapeHtml(message)}
+      <input type="${escapeHtml(inputType)}" class="rmg-modal-input" placeholder="${escapeHtml(placeholder)}" autocomplete="off">
+      <div class="rmg-modal-error" data-error style="display: none;"></div>
+    </div>
+    <div class="rmg-modal-footer">
+      <button type="button" class="rmg-btn rmg-btn-secondary" data-action="cancel">${escapeHtml(cancelText)}</button>
+      <button type="button" class="rmg-btn rmg-btn-primary" data-action="confirm">${escapeHtml(confirmText)}</button>
+    </div>
+  `;
+
+  return modal;
+}
+
+// Export to window for global access (for inline scripts that don't use modules)
+window.rmgNotify = notify;
+window.rmgConfirm = confirm;
+window.rmgPrompt = prompt;
+
+// Also export as ES module for import usage
+export { notify, confirm, prompt };
+</script>

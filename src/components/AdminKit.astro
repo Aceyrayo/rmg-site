@@ -1,5 +1,6 @@
 ---
 // Shared admin helpers (api, esc, toast, table, badge, downloadCsv) + small UI styles.
+// Uses the new Notifications component for modern toast/confirm/prompt
 ---
 <style is:global>
 	.card{background:#fff;border:1px solid #e2e8f0;border-radius:.75rem;box-shadow:0 1px 2px #0000000d;overflow:hidden}
@@ -13,6 +14,7 @@
 	.btn-d{color:#dc2626}.btn:disabled{opacity:.5;cursor:not-allowed}
 </style>
 <script is:inline>
+	import { notify, confirm } from './Notifications.astro';
 	const API_URL = 'https://rmg-api-e46k.onrender.com';
 	const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 	async function api(path, opts = {}) {
@@ -24,10 +26,7 @@
 		return data;
 	}
 	function toast(msg, isErr) {
-		const t = document.createElement('div');
-		t.textContent = msg;
-		t.className = 'fixed bottom-6 right-6 z-[100] px-4 py-3 rounded-lg shadow-xl text-sm font-semibold text-white ' + (isErr ? 'bg-red-600' : 'bg-emerald-600');
-		document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+		notify({ message: msg, type: isErr ? 'error' : 'success', duration: 3000 });
 	}
 	const BADGES = { red:'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400', green:'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400', amber:'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400', blue:'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400', slate:'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' };
 	const badge = (text, color = 'slate') => `<span class="text-xs font-bold px-2 py-0.5 rounded-full ${BADGES[color]}">${esc(text)}</span>`;
@@ -82,7 +81,7 @@
 				g('dlg').close(); toast('Saved'); load(); } catch (err) { toast(err.message, true); } };
 		g('tbl').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return;
 			try { if (b.dataset.e) open(all.find(r => r.id == b.dataset.e));
-				else if (b.dataset.d) { if (!confirm('Delete this record?')) return; await api(`${B}/${c.kind}/${b.dataset.d}`, { method: 'DELETE' }); toast('Deleted'); load(); }
+				else if (b.dataset.d) { if (!await confirm({ message: 'Delete this record?', variant: 'danger', confirmText: 'Delete' })) return; await api(`${B}/${c.kind}/${b.dataset.d}`, { method: 'DELETE' }); toast('Deleted'); load(); }
 				else if (b.dataset.act) { await c.actions[b.dataset.act].run(all.find(r => r.id == b.dataset.id)); toast('Done'); load(); } } catch (err) { toast(err.message, true); } });
 		g('tbl').addEventListener('change', async e => { if (!e.target.dataset.s) return;
 			try { await patchRec(c.kind, e.target.dataset.s, { [c.status]: e.target.value }, B); toast('Status updated'); load(); } catch (err) { toast(err.message, true); } });

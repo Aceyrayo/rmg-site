@@ -11,6 +11,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 		<div id="list" class="space-y-3"></div>
 	</div>
 	<script is:inline>
+	import { notify, confirm, prompt } from '../../components/Notifications.astro';
 		const $ = id => document.getElementById(id); let all = [], view = [];
 		async function load() { try { all = await api('/api/messages'); draw(); } catch (e) { toast(e.message, true); } }
 		function draw() {
@@ -31,7 +32,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 				</div>`).join('') : '<div class="card p-10 text-center text-sm text-slate-500">No messages found.</div>';
 		}
 		$('list').addEventListener('click', async e => {
-			const b = e.target.closest('button[data-id]'); if (!b || !confirm('Delete this message?')) return;
+			const b = e.target.closest('button[data-id]'); if (!b || !await confirm({ message: 'Delete this message?', variant: 'danger', confirmText: 'Delete' })) return;
 			try { await api('/api/messages/' + b.dataset.id, { method: 'DELETE' }); toast('Message deleted'); load(); } catch (err) { toast(err.message, true); }
 		});
 		$('q').addEventListener('input', draw); $('refresh').addEventListener('click', load);

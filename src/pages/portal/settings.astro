@@ -168,6 +168,7 @@ import AppLayout from '../../layouts/AppLayout.astro';
 	</div>
 
 	<script is:inline>
+		import { notify, confirm, prompt } from '../../components/Notifications.astro';
 		const token = localStorage.getItem('rmg_token');
 		const inputs = document.querySelectorAll('.profile-input');
 		const toggleEditBtn = document.getElementById('toggleEditBtn');
@@ -245,7 +246,7 @@ import AppLayout from '../../layouts/AppLayout.astro';
 					toggleEditBtn.click(); // Lock inputs again
 				}
 			} catch (error) {
-				alert("Failed to update profile.");
+				notify({ message: 'Failed to update profile.', type: 'error' });
 			} finally {
 				saveBtn.innerText = "Save Changes";
 			}
@@ -279,7 +280,7 @@ import AppLayout from '../../layouts/AppLayout.astro';
 				const data = await response.json();
 				
 				if (response.ok) {
-					alert("Password updated successfully!");
+					notify({ message: 'Password updated successfully!', type: 'success', title: 'Success' });
 					closePwd();
 					document.getElementById('oldPassword').value = '';
 					document.getElementById('newPassword').value = '';

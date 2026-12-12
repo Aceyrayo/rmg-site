@@ -13,10 +13,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 		</form>
 	</div>
 	<script is:inline>
+		import { notify, confirm, prompt } from '../../components/Notifications.astro';
 		const $ = id => document.getElementById(id);
 		$('form').addEventListener('submit', async e => {
 			e.preventDefault();
-			if (!confirm('Send this email to ' + $('aud').selectedOptions[0].text.toLowerCase() + '? This cannot be undone.')) return;
+			if (!await confirm({ message: 'Send this email to ' + $('aud').selectedOptions[0].text.toLowerCase() + '? This cannot be undone.', variant: 'warning', confirmText: 'Send' })) return;
 			$('send').disabled = true; $('send').textContent = 'Sending…';
 			try { const r = await api('/api/admin/broadcast', { method: 'POST', body: JSON.stringify({ subject: $('subj').value, body: $('body').value, audience: $('aud').value }) }); toast(r.message); e.target.reset(); }
 			catch (err) { toast(err.message, true); }

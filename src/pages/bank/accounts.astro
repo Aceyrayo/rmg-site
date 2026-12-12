@@ -37,7 +37,7 @@ BANK.ready.then(async () => {
   el.querySelector('[data-c]').onclick = () => B.copy(a.account_number); el.querySelector('[data-k]').onclick = m.close;
   el.querySelector('[data-r]').onclick = async () => { m.close(); const v = await B.form('Rename account', [{ k: 'label', l: 'Name', v: a.label, req: 1 }], { submit: 'Save' }); if (v) { try { await B.patch('/accounts/' + id, v); B.toast('Saved'); load(); } catch (x) { B.toast(x.message, true); } } };
   el.querySelector('[data-f]').onclick = async () => { try { await B.patch('/accounts/' + id, { status: a.status === 'Active' ? 'Frozen' : 'Active' }); B.toast('Updated'); done(); } catch (x) { B.toast(x.message, true); } };
-  el.querySelector('[data-x]').onclick = async () => { if (!confirm('Close this account? Its balance must be zero.')) return; try { await B.patch('/accounts/' + id, { status: 'Closed' }); B.toast('Account closed'); done(); } catch (x) { B.toast(x.message, true); } }; };
+  el.querySelector('[data-x]').onclick = async () => { if (!await confirm({ message: 'Close this account? Its balance must be zero.', variant: 'danger', confirmText: 'Close' })) return; try { await B.patch('/accounts/' + id, { status: 'Closed' }); B.toast('Account closed'); done(); } catch (x) { B.toast(x.message, true); } }; };
  app.addEventListener('click', ev => { const c = ev.target.closest('[data-copy]'), mg = ev.target.closest('[data-manage]'), f = ev.target.closest('[data-fund]'); if (c) B.copy(c.dataset.copy); else if (mg) manage(mg.dataset.manage); else if (f) fund(f.dataset.fund); });
  const load = async () => { try { accts = await B.get('/accounts'); draw(); } catch (x) { app.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${e(x.message)}</div>`; } };
  load();
