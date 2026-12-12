@@ -37,20 +37,90 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		</div>
 	</div>
 
-	<!-- CUSTOM MODALS -->
-	<div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm items-center justify-center p-4">
-		<div class="bg-white dark:bg-slate-900 rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-slate-200 dark:border-slate-800">
-			<h3 id="confirmTitle" class="text-xl font-bold text-slate-900 dark:text-white mb-2">Confirm</h3>
-			<p id="confirmMessage" class="text-slate-500 dark:text-slate-400 mb-6">Are you sure?</p>
-			<div class="flex justify-end gap-3">
-				<button id="confirmCancel" class="px-4 py-2 text-slate-600 font-medium rounded-lg hover:bg-slate-100 transition-colors">Cancel</button>
-				<button id="confirmOk" class="px-4 py-2 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-500 shadow-sm transition-colors">Confirm</button>
+	<!-- CHECKOUT MODAL -->
+	<div id="checkoutModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
+		<div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-md shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden transform scale-95 transition-transform duration-300" id="checkoutCard">
+			
+			<!-- Header -->
+			<div class="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-900/50">
+				<div>
+					<h3 class="text-lg font-bold text-slate-900 dark:text-white">Checkout</h3>
+					<p id="checkoutPlanName" class="text-sm text-slate-500">Professional Plan</p>
+				</div>
+				<button id="closeCheckout" class="text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors">
+					<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+				</button>
+			</div>
+
+			<!-- Body -->
+			<div class="p-6">
+				<div class="flex justify-between items-center mb-6">
+					<span class="text-slate-500">Total to pay</span>
+					<span id="checkoutAmount" class="text-2xl font-bold text-slate-900 dark:text-white">$99.00</span>
+				</div>
+
+				<!-- Payment Methods -->
+				<div class="flex gap-2 mb-6">
+					<button class="flex-1 py-2 border-2 border-slate-900 dark:border-white rounded-lg text-xs font-bold flex items-center justify-center gap-1" onclick="selectMethod('card')">
+						💳 Card
+					</button>
+					<button class="flex-1 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-500 flex items-center justify-center gap-1" onclick="selectMethod('mpesa')">
+						📱 M-Pesa
+					</button>
+					<button class="flex-1 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-500 flex items-center justify-center gap-1" onclick="selectMethod('paypal')">
+						🅿️ PayPal
+					</button>
+				</div>
+
+				<!-- Card Form -->
+				<div id="form-card" class="space-y-3">
+					<div>
+						<label class="text-xs font-bold text-slate-500">Card Number</label>
+						<input type="text" placeholder="0000 0000 0000 0000" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-blue-500">
+					</div>
+					<div class="flex gap-3">
+						<div class="flex-1">
+							<label class="text-xs font-bold text-slate-500">Expiry</label>
+							<input type="text" placeholder="MM/YY" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-blue-500">
+						</div>
+						<div class="flex-1">
+							<label class="text-xs font-bold text-slate-500">CVC</label>
+							<input type="text" placeholder="123" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-blue-500">
+						</div>
+					</div>
+				</div>
+
+				<!-- M-Pesa Form (Hidden by default) -->
+				<div id="form-mpesa" class="space-y-3 hidden">
+					<div>
+						<label class="text-xs font-bold text-slate-500">Phone Number</label>
+						<input type="text" placeholder="+254 700 000 000" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-emerald-500">
+					</div>
+					<p class="text-xs text-slate-500 mt-2">You will receive an STK push on your phone to enter your M-Pesa PIN.</p>
+				</div>
+
+				<!-- PayPal Form (Hidden by default) -->
+				<div id="form-paypal" class="space-y-3 hidden">
+					<div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-xl text-center border border-slate-200 dark:border-slate-700">
+						<p class="text-sm text-slate-600 dark:text-slate-300">You will be redirected to PayPal to complete your payment securely.</p>
+					</div>
+				</div>
+
+				<button id="payBtn" class="w-full mt-6 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center">
+					Pay <span id="payBtnAmount" class="ml-1">$99.00</span>
+				</button>
+				
+				<p class="text-center text-xs text-slate-400 mt-4 flex items-center justify-center gap-1">
+					<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+					Payments are encrypted and secure
+				</p>
 			</div>
 		</div>
 	</div>
 
+	<!-- TOAST NOTIFICATION -->
 	<div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300">
-		<div class="bg-slate-900 text-white px-6 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+		<div class="bg-slate-900 text-white px-6 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-slate-700">
 			<svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
 			<span id="toastMsg" class="font-medium">Success</span>
 		</div>
@@ -60,7 +130,6 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		const token = localStorage.getItem('rmg_token');
 		const API_URL = 'https://rmg-api-e46k.onrender.com';
 		
-		// --- UPDATED PLANS LIST ---
 		const PLANS = [
 			{ n: 'Financial Starter', p: 299, d: 'SavannaBank Sandbox, LedgerCore, PayOps' },
 			{ n: 'Operations Pro', p: 199, d: 'BizManager, FieldOps, FleetIQ' },
@@ -70,8 +139,9 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		
 		let invoices = [];
 		let currentSub = null;
+		let selectedPlan = null;
 
-		// --- UI HELPERS ---
+		// UI Helpers
 		function showToast(msg) {
 			const toast = document.getElementById('toast');
 			document.getElementById('toastMsg').innerText = msg;
@@ -79,20 +149,21 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
 		}
 
-		function showConfirm(title, message) {
-			return new Promise(resolve => {
-				const modal = document.getElementById('confirmModal');
-				document.getElementById('confirmTitle').innerText = title;
-				document.getElementById('confirmMessage').innerText = message;
-				modal.classList.remove('hidden');
-				modal.classList.add('flex');
-
-				document.getElementById('confirmOk').onclick = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); resolve(true); };
-				document.getElementById('confirmCancel').onclick = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); resolve(false); };
+		function selectMethod(method) {
+			['card', 'mpesa', 'paypal'].forEach(m => {
+				const btn = document.querySelector(`button[onclick="selectMethod('${m}')"]`);
+				const form = document.getElementById('form-' + m);
+				if (m === method) {
+					btn.className = 'flex-1 py-2 border-2 border-slate-900 dark:border-white rounded-lg text-xs font-bold flex items-center justify-center gap-1';
+					form.classList.remove('hidden');
+				} else {
+					btn.className = 'flex-1 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-500 flex items-center justify-center gap-1';
+					form.classList.add('hidden');
+				}
 			});
 		}
 
-		// --- API WRAPPER ---
+		// API Wrapper
 		async function api(path, opts = {}) {
 			const res = await fetch(API_URL + path, {
 				...opts,
@@ -102,11 +173,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			return res.json();
 		}
 
-		function money(amount) {
-			return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
-		}
-
-		// --- MAIN LOGIC ---
+		// Init Billing
 		async function loadBilling() {
 			try {
 				try {
@@ -124,15 +191,14 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 									<h2 class="text-xl font-bold text-slate-900 dark:text-white">${currentSub.plan}</h2>
 									<span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wider">Active</span>
 								</div>
-								<p class="text-sm text-slate-500">${(PLANS.find(p => p.n === currentSub.plan) || {}).d || ''}</p>
 							</div>
 							<div class="md:text-right">
-								<p class="text-3xl font-bold text-slate-900 dark:text-white">${typeof currentSub.price === 'number' ? money(currentSub.price).replace('.00','') : 'Custom'}<span class="text-sm text-slate-500 font-normal">${typeof currentSub.price === 'number' ? '/mo' : ''}</span></p>
+								<p class="text-3xl font-bold text-slate-900 dark:text-white">${typeof currentSub.price === 'number' ? '$'+currentSub.price : 'Custom'}<span class="text-sm text-slate-500 font-normal">${typeof currentSub.price === 'number' ? '/mo' : ''}</span></p>
 							</div>
 						</div>
 					`;
 				} else {
-					planCard.innerHTML = `<div class="text-sm text-slate-500">No active subscription on file yet. Choose a plan below and our team will activate it.</div>`;
+					planCard.innerHTML = `<div class="text-sm text-slate-500">No active subscription on file yet. Choose a plan below to get started.</div>`;
 				}
 
 				document.getElementById('plansGrid').innerHTML = PLANS.map(p => `
@@ -142,17 +208,16 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 						<p class="text-xs text-slate-500 mb-6 h-8">${p.d}</p>
 						${currentSub && currentSub.plan === p.n 
 							? '<div class="text-center text-xs font-bold text-blue-500 py-2">Current plan</div>' 
-							: `<button class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg transition-colors text-sm" onclick="requestPlan('${p.n}')">${currentSub ? 'Request change' : 'Request plan'}</button>`}
+							: `<button class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2 rounded-lg transition-colors text-sm" onclick="openCheckout('${p.n}', ${p.p})">Upgrade Plan</button>`}
 					</div>
 				`).join('');
 
+				// Invoices Table...
 				document.getElementById('invoiceCount').innerText = `${invoices.length} invoices`;
-				
 				if (invoices.length === 0) {
 					document.getElementById('invoicesTable').innerHTML = `<div class="p-8 text-center text-slate-500 text-sm">No invoices found.</div>`;
 					return;
 				}
-
 				document.getElementById('invoicesTable').innerHTML = `
 					<table class="w-full text-left border-collapse">
 						<thead>
@@ -169,47 +234,68 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 									<td class="p-4 text-sm font-mono font-bold text-slate-900 dark:text-white">#${i.invoice_number}</td>
 									<td class="p-4 text-sm text-slate-600 dark:text-slate-400">${i.date}</td>
 									<td class="p-4 text-sm font-bold text-slate-900 dark:text-white">${i.amount}</td>
-									<td class="p-4 text-right">
-										<button onclick="showToast('PDF download coming soon')" class="text-blue-600 hover:underline text-sm font-medium">Download PDF</button>
-									</td>
+									<td class="p-4 text-right"><button onclick="showToast('PDF download coming soon')" class="text-blue-600 hover:underline text-sm font-medium">Download PDF</button></td>
 								</tr>
 							`).join('')}
 						</tbody>
 					</table>
 				`;
-
-			} catch (e) {
-				console.error(e);
-			}
+			} catch (e) { console.error(e); }
 		}
 
-		window.requestPlan = async (planName) => {
-			const confirmed = await showConfirm('Switch Plan', `Send a request to switch to the ${planName} plan?`);
-			if (!confirmed) return;
+		// Checkout Logic
+		window.openCheckout = (planName, amount) => {
+			if (amount === 'Custom') return showToast('Please contact sales for custom enterprise pricing.');
 			
-			try {
-				await api('/api/tickets', {
-					method: 'POST',
-					body: JSON.stringify({
-						subject: 'Plan change request: ' + planName,
-						category: 'Billing Question',
-						description: 'Please move my account to the ' + planName + ' plan.'
-					})
-				});
-				showToast('Request sent — our billing team will confirm shortly.');
-			} catch (err) {
-				showToast('Could not send request.');
-			}
+			selectedPlan = planName;
+			document.getElementById('checkoutPlanName').innerText = planName;
+			document.getElementById('checkoutAmount').innerText = '$' + amount + '.00';
+			document.getElementById('payBtnAmount').innerText = '$' + amount + '.00';
+			
+			const modal = document.getElementById('checkoutModal');
+			const card = document.getElementById('checkoutCard');
+			
+			modal.classList.remove('hidden');
+			modal.classList.add('flex');
+			setTimeout(() => {
+				card.classList.remove('scale-95');
+				card.classList.add('scale-100');
+			}, 10);
 		};
 
-		document.getElementById('exportBtn').onclick = () => {
-			if (invoices.length === 0) return showToast('No invoices to export');
-			const csv = ['Invoice,Date,Amount', ...invoices.map(i => `"${i.invoice_number}","${i.date}","${i.amount}"`)].join('\n');
-			const blob = new Blob([csv], { type: 'text/csv' });
-			const a = document.createElement('a');
-			a.href = URL.createObjectURL(blob);
-			a.download = 'invoices.csv';
-			a.click();
+		document.getElementById('closeCheckout').onclick = () => {
+			const modal = document.getElementById('checkoutModal');
+			const card = document.getElementById('checkoutCard');
+			card.classList.remove('scale-100');
+			card.classList.add('scale-95');
+			setTimeout(() => {
+				modal.classList.add('hidden');
+				modal.classList.remove('flex');
+			}, 300);
+		};
+
+		document.getElementById('payBtn').onclick = async () => {
+			const btn = document.getElementById('payBtn');
+			btn.innerHTML = 'Processing...';
+			btn.disabled = true;
+
+			// Simulate API delay
+			setTimeout(() => {
+				btn.innerHTML = 'Payment Successful ✓';
+				btn.classList.replace('bg-blue-600', 'bg-emerald-600');
+				
+				setTimeout(() => {
+					document.getElementById('closeCheckout').click();
+					showToast('Welcome to the ' + selectedPlan + ' plan!');
+					currentSub = { plan: selectedPlan, price: 99 }; // Mock update
+					loadBilling();
+					
+					// Reset button
+					btn.innerHTML = 'Pay <span id="payBtnAmount" class="ml-1">$99.00</span>';
+					btn.classList.replace('bg-emerald-600', 'bg-blue-600');
+					btn.disabled = false;
+				}, 1500);
+			}, 1000);
 		};
 
 		loadBilling();
