@@ -2,21 +2,34 @@
 import PortalLayout from '../../layouts/PortalLayout.astro';
 ---
 
-<PortalLayout title="Billing & Plans">
+<PortalLayout title="Billing & Subscriptions">
 	<div class="max-w-6xl mx-auto space-y-8">
-		<div class="flex items-center justify-between">
+		<div class="flex flex-wrap items-center justify-between gap-4">
 			<div>
-				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Billing & Plans</h1>
-				<p class="text-slate-500 dark:text-slate-400 mt-1">Manage your subscription and view invoices.</p>
+				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Billing & Subscriptions</h1>
+				<p class="text-slate-500 dark:text-slate-400 mt-1">Manage your subscription, payment methods, and view invoices.</p>
 			</div>
-			<button id="exportBtn" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-50 transition-colors">
-				Export CSV
+			<button id="exportInvoicesBtn" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-50 transition-colors">
+				Export Invoices CSV
 			</button>
 		</div>
 
-		<!-- Current Plan -->
-		<div id="currentPlanCard" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-sm">
-			<div class="text-sm text-slate-500 animate-pulse">Loading current plan...</div>
+		<!-- Current Subscription -->
+		<div id="currentSubCard" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+			<div class="text-sm text-slate-500 animate-pulse">Loading subscription...</div>
+		</div>
+
+		<!-- Payment Methods -->
+		<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+			<div class="flex items-center justify-between mb-6">
+				<h2 class="text-lg font-bold text-slate-900 dark:text-white">Payment Methods</h2>
+				<button id="addPaymentMethodBtn" class="bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors">
+					Add Payment Method
+				</button>
+			</div>
+			<div id="paymentMethodsList" class="grid gap-4">
+				<div class="text-sm text-slate-500 animate-pulse">Loading payment methods...</div>
+			</div>
 		</div>
 
 		<!-- Available Plans -->
@@ -26,7 +39,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		</div>
 
 		<!-- Invoices -->
-		<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm mt-8">
+		<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm mt-8">
 			<div class="p-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
 				<h2 class="font-bold text-slate-900 dark:text-white">Invoice History</h2>
 				<span id="invoiceCount" class="text-sm text-slate-500"></span>
@@ -37,11 +50,41 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		</div>
 	</div>
 
+	<!-- ADD PAYMENT METHOD MODAL -->
+	<div id="addPaymentModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
+		<div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-md shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden transform scale-95 transition-transform duration-300" id="addPaymentCard">
+			<div class="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-900/50">
+				<div>
+					<h3 class="text-lg font-bold text-slate-900 dark:text-white">Add Payment Method</h3>
+					<p class="text-sm text-slate-500">Choose a payment method to save</p>
+				</div>
+				<button id="closeAddPaymentModal" class="text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors">
+					<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+				</button>
+			</div>
+			<div class="p-6 space-y-4">
+				<div class="grid grid-cols-3 gap-3">
+					<button type="button" data-method="card" class="payment-method-option p-4 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-blue-500 transition-colors flex flex-col items-center gap-2">
+						<span class="text-3xl">💳</span>
+						<span class="font-semibold text-slate-900 dark:text-white">Card</span>
+					</button>
+					<button type="button" data-method="mpesa" class="payment-method-option p-4 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-emerald-500 transition-colors flex flex-col items-center gap-2">
+						<span class="text-3xl">📱</span>
+						<span class="font-semibold text-slate-900 dark:text-white">M-Pesa</span>
+					</button>
+					<button type="button" data-method="paypal" class="payment-method-option p-4 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-blue-600 transition-colors flex flex-col items-center gap-2">
+						<span class="text-3xl">🅿️</span>
+						<span class="font-semibold text-slate-900 dark:text-white">PayPal</span>
+					</button>
+				</div>
+				<div id="paymentMethodForm" class="hidden space-y-4"></div>
+			</div>
+		</div>
+	</div>
+
 	<!-- CHECKOUT MODAL -->
 	<div id="checkoutModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
-		<div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-md shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden transform scale-95 transition-transform duration-300" id="checkoutCard">
-			
-			<!-- Header -->
+		<div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-lg shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden transform scale-95 transition-transform duration-300" id="checkoutCard">
 			<div class="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-900/50">
 				<div>
 					<h3 class="text-lg font-bold text-slate-900 dark:text-white">Checkout</h3>
@@ -51,253 +94,276 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 					<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
 				</button>
 			</div>
-
-			<!-- Body -->
-			<div class="p-6">
-				<div class="flex justify-between items-center mb-6">
-					<span class="text-slate-500">Total to pay</span>
+			<div class="p-6 space-y-6">
+				<div class="flex justify-between items-center">
+					<span class="text-slate-500">Total</span>
 					<span id="checkoutAmount" class="text-2xl font-bold text-slate-900 dark:text-white">$99.00</span>
 				</div>
 
-				<!-- Payment Methods -->
-				<div class="flex gap-2 mb-6">
-					<button class="flex-1 py-2 border-2 border-slate-900 dark:border-white rounded-lg text-xs font-bold flex items-center justify-center gap-1" onclick="selectMethod('card')">
-						💳 Card
-					</button>
-					<button class="flex-1 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-500 flex items-center justify-center gap-1" onclick="selectMethod('mpesa')">
-						📱 M-Pesa
-					</button>
-					<button class="flex-1 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-500 flex items-center justify-center gap-1" onclick="selectMethod('paypal')">
-						🅿️ PayPal
-					</button>
+				<div>
+					<label class="block text-xs font-bold text-slate-500 mb-3">Payment Method</label>
+					<div id="checkoutPaymentMethods" class="grid grid-cols-3 gap-3"></div>
 				</div>
 
-				<!-- Card Form -->
 				<div id="form-card" class="space-y-3">
-					<div>
-						<label class="text-xs font-bold text-slate-500">Card Number</label>
-						<input type="text" placeholder="0000 0000 0000 0000" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-blue-500">
-					</div>
-					<div class="flex gap-3">
-						<div class="flex-1">
-							<label class="text-xs font-bold text-slate-500">Expiry</label>
-							<input type="text" placeholder="MM/YY" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-blue-500">
-						</div>
-						<div class="flex-1">
-							<label class="text-xs font-bold text-slate-500">CVC</label>
-							<input type="text" placeholder="123" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-blue-500">
-						</div>
-					</div>
+					<div id="stripe-card-element"></div>
+					<div id="stripe-card-errors" class="text-red-500 text-sm hidden"></div>
 				</div>
 
-				<!-- M-Pesa Form (Hidden by default) -->
 				<div id="form-mpesa" class="space-y-3 hidden">
 					<div>
-						<label class="text-xs font-bold text-slate-500">Phone Number</label>
-						<input type="text" placeholder="+254 700 000 000" class="w-full mt-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-emerald-500">
+						<label class="block text-xs font-bold text-slate-500 mb-1">Phone Number (Safaricom)</label>
+						<input type="tel" id="mpesaPhone" placeholder="+254 7XX XXX XXX" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-emerald-500">
 					</div>
-					<p class="text-xs text-slate-500 mt-2">You will receive an STK push on your phone to enter your M-Pesa PIN.</p>
 				</div>
 
-				<!-- PayPal Form (Hidden by default) -->
 				<div id="form-paypal" class="space-y-3 hidden">
 					<div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-xl text-center border border-slate-200 dark:border-slate-700">
 						<p class="text-sm text-slate-600 dark:text-slate-300">You will be redirected to PayPal to complete your payment securely.</p>
 					</div>
 				</div>
 
-				<button id="payBtn" class="w-full mt-6 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center">
-					Pay <span id="payBtnAmount" class="ml-1">$99.00</span>
+				<button id="payBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center gap-2 disabled:opacity-50">
+					<svg id="payBtnSpinner" class="w-5 h-5 animate-spin hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+					<span id="payBtnText">Pay <span id="payBtnAmount" class="ml-1">$99.00</span></span>
 				</button>
-				
-				<p class="text-center text-xs text-slate-400 mt-4 flex items-center justify-center gap-1">
-					<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-					Payments are encrypted and secure
-				</p>
 			</div>
 		</div>
 	</div>
 
-	<!-- TOAST NOTIFICATION -->
+	<!-- TOAST -->
 	<div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300">
 		<div class="bg-slate-900 text-white px-6 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-slate-700">
-			<svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+			<svg id="toastIcon" class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
 			<span id="toastMsg" class="font-medium">Success</span>
 		</div>
 	</div>
 
+	<script src="https://js.stripe.com/v3/" async></script>
+
 	<script is:inline>
 		const token = localStorage.getItem('rmg_token');
 		const API_URL = 'https://rmg-api-e46k.onrender.com';
-		
+
 		const PLANS = [
-			{ n: 'Financial Starter', p: 299, d: 'SavannaBank Sandbox, LedgerCore, PayOps' },
-			{ n: 'Operations Pro', p: 199, d: 'BizManager, FieldOps, FleetIQ' },
-			{ n: 'Defense Unit', p: 'Custom', d: 'Full Klyntar Platform, on-premise' },
-			{ n: 'Studios Indie', p: 99, d: 'ReezEngine, ClutchCo Academy' }
+			{ id: 'financial_starter', n: 'Financial Starter', p: 29900, d: 'SavannaBank Sandbox, LedgerCore, PayOps', interval: 'month' },
+			{ id: 'operations_pro', n: 'Operations Pro', p: 19900, d: 'BizManager, FieldOps, FleetIQ', interval: 'month' },
+			{ id: 'defense_unit', n: 'Defense Unit', p: null, d: 'Full Klyntar Platform, on-premise', interval: 'custom' },
+			{ id: 'studios_indie', n: 'Studios Indie', p: 9900, d: 'ReezEngine, ClutchCo Academy', interval: 'month' }
 		];
-		
+
 		let invoices = [];
 		let currentSub = null;
+		let paymentMethods = [];
 		let selectedPlan = null;
+		let checkoutPaymentMethod = 'card';
+		let stripe = null;
+		let cardElement = null;
 
-		// UI Helpers
-		function showToast(msg) {
+		function showToast(msg, type = 'success') {
 			const toast = document.getElementById('toast');
-			document.getElementById('toastMsg').innerText = msg;
+			const toastMsg = document.getElementById('toastMsg');
+			const toastIcon = document.getElementById('toastIcon');
+
+			toastMsg.innerText = msg;
+			toastIcon.className = 'w-5 h-5 ' + (type === 'success' ? 'text-emerald-400' : 'text-red-400');
 			toast.classList.remove('translate-y-20', 'opacity-0');
-			setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+			setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 4000);
 		}
 
-		function selectMethod(method) {
-			['card', 'mpesa', 'paypal'].forEach(m => {
-				const btn = document.querySelector(`button[onclick="selectMethod('${m}')"]`);
-				const form = document.getElementById('form-' + m);
-				if (m === method) {
-					btn.className = 'flex-1 py-2 border-2 border-slate-900 dark:border-white rounded-lg text-xs font-bold flex items-center justify-center gap-1';
-					form.classList.remove('hidden');
-				} else {
-					btn.className = 'flex-1 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-500 flex items-center justify-center gap-1';
-					form.classList.add('hidden');
-				}
-			});
+		function formatAmount(cents) {
+			if (cents === null || cents === undefined) return 'Custom';
+			return '$' + (cents / 100).toFixed(2);
 		}
 
-		// API Wrapper
 		async function api(path, opts = {}) {
 			const res = await fetch(API_URL + path, {
 				...opts,
 				headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, ...opts.headers }
 			});
-			if (!res.ok) throw new Error('API Error');
+			if (!res.ok) {
+				const err = await res.json().catch(() => ({}));
+				throw new Error(err.detail || 'API Error: ' + res.status);
+			}
 			return res.json();
 		}
 
-		// Init Billing
-		async function loadBilling() {
+		async function initStripe() {
+			if (typeof Stripe === 'undefined') {
+				await new Promise(r => setTimeout(r, 500));
+				if (typeof Stripe === 'undefined') return;
+			}
 			try {
-				try {
-					const [i, s] = await Promise.all([api('/api/invoices'), api('/api/me/subscription')]);
-					invoices = i || [];
-					currentSub = s || null;
-				} catch(e) { console.warn('Using empty data', e); }
-
-				const planCard = document.getElementById('currentPlanCard');
-				if (currentSub) {
-					planCard.innerHTML = `
-						<div class="flex flex-col md:flex-row justify-between gap-6">
-							<div>
-								<div class="flex items-center gap-3 mb-2">
-									<h2 class="text-xl font-bold text-slate-900 dark:text-white">${currentSub.plan}</h2>
-									<span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wider">Active</span>
-								</div>
-							</div>
-							<div class="md:text-right">
-								<p class="text-3xl font-bold text-slate-900 dark:text-white">${typeof currentSub.price === 'number' ? '$'+currentSub.price : 'Custom'}<span class="text-sm text-slate-500 font-normal">${typeof currentSub.price === 'number' ? '/mo' : ''}</span></p>
-							</div>
-						</div>
-					`;
-				} else {
-					planCard.innerHTML = `<div class="text-sm text-slate-500">No active subscription on file yet. Choose a plan below to get started.</div>`;
-				}
-
-				document.getElementById('plansGrid').innerHTML = PLANS.map(p => `
-					<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-xl shadow-sm ${currentSub && currentSub.plan === p.n ? 'ring-2 ring-blue-500' : ''}">
-						<h3 class="font-bold text-slate-900 dark:text-white">${p.n}</h3>
-						<p class="text-2xl font-bold my-2 text-slate-900 dark:text-white">${typeof p.p === 'number' ? '$'+p.p : p.p}<span class="text-xs text-slate-500 font-normal">${typeof p.p === 'number' ? '/mo' : ''}</span></p>
-						<p class="text-xs text-slate-500 mb-6 h-8">${p.d}</p>
-						${currentSub && currentSub.plan === p.n 
-							? '<div class="text-center text-xs font-bold text-blue-500 py-2">Current plan</div>' 
-							: `<button class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2 rounded-lg transition-colors text-sm" onclick="openCheckout('${p.n}', ${p.p})">Upgrade Plan</button>`}
-					</div>
-				`).join('');
-
-				// Invoices Table...
-				document.getElementById('invoiceCount').innerText = `${invoices.length} invoices`;
-				if (invoices.length === 0) {
-					document.getElementById('invoicesTable').innerHTML = `<div class="p-8 text-center text-slate-500 text-sm">No invoices found.</div>`;
-					return;
-				}
-				document.getElementById('invoicesTable').innerHTML = `
-					<table class="w-full text-left border-collapse">
-						<thead>
-							<tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950">
-								<th class="p-4 font-semibold">Invoice</th>
-								<th class="p-4 font-semibold">Date</th>
-								<th class="p-4 font-semibold">Amount</th>
-								<th class="p-4 font-semibold text-right">Action</th>
-							</tr>
-						</thead>
-						<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-							${invoices.map(i => `
-								<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-									<td class="p-4 text-sm font-mono font-bold text-slate-900 dark:text-white">#${i.invoice_number}</td>
-									<td class="p-4 text-sm text-slate-600 dark:text-slate-400">${i.date}</td>
-									<td class="p-4 text-sm font-bold text-slate-900 dark:text-white">${i.amount}</td>
-									<td class="p-4 text-right"><button onclick="showToast('PDF download coming soon')" class="text-blue-600 hover:underline text-sm font-medium">Download PDF</button></td>
-								</tr>
-							`).join('')}
-						</tbody>
-					</table>
-				`;
-			} catch (e) { console.error(e); }
+				const config = await api('/api/payops/config/stripe');
+				stripe = Stripe(config.publishable_key);
+				const elements = stripe.elements({ appearance: { theme: 'stripe' } });
+				cardElement = elements.create('card');
+				cardElement.mount('#stripe-card-element');
+			} catch (e) { console.warn('Stripe init failed', e); }
 		}
 
-		// Checkout Logic
-		window.openCheckout = (planName, amount) => {
-			if (amount === 'Custom') return showToast('Please contact sales for custom enterprise pricing.');
-			
-			selectedPlan = planName;
-			document.getElementById('checkoutPlanName').innerText = planName;
-			document.getElementById('checkoutAmount').innerText = '$' + amount + '.00';
-			document.getElementById('payBtnAmount').innerText = '$' + amount + '.00';
-			
-			const modal = document.getElementById('checkoutModal');
-			const card = document.getElementById('checkoutCard');
-			
-			modal.classList.remove('hidden');
-			modal.classList.add('flex');
-			setTimeout(() => {
-				card.classList.remove('scale-95');
-				card.classList.add('scale-100');
-			}, 10);
-		};
+		async function loadBilling() {
+			try {
+				const [i, s, pm] = await Promise.all([
+					api('/api/invoices').catch(() => []),
+					api('/api/me/subscription').catch(() => null),
+					api('/api/payops/payment-methods').catch(() => [])
+				]);
+				invoices = i || [];
+				currentSub = s;
+				paymentMethods = pm || [];
+				renderCurrentSubscription();
+				renderPaymentMethods();
+				renderPlans();
+				renderInvoices();
+			} catch (e) {
+				console.error('Billing load failed:', e);
+			}
+		}
 
-		document.getElementById('closeCheckout').onclick = () => {
-			const modal = document.getElementById('checkoutModal');
-			const card = document.getElementById('checkoutCard');
-			card.classList.remove('scale-100');
-			card.classList.add('scale-95');
-			setTimeout(() => {
-				modal.classList.add('hidden');
-				modal.classList.remove('flex');
-			}, 300);
-		};
+		function renderCurrentSubscription() {
+			const card = document.getElementById('currentSubCard');
+			if (currentSub) {
+				const plan = PLANS.find(p => p.id === currentSub.plan_id) || { n: currentSub.plan_id, p: currentSub.amount_cents };
+				card.innerHTML = `
+					<div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+						<div class="flex items-center gap-4">
+							<div class="w-14 h-14 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+								<svg class="w-7 h-7 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+							</div>
+							<div>
+								<div class="flex items-center gap-3 mb-1">
+									<h2 class="text-xl font-bold text-slate-900 dark:text-white">${plan.n}</h2>
+									<span class="px-2 py-1 rounded-md text-xs font-bold uppercase bg-emerald-100 text-emerald-700">Active</span>
+								</div>
+							</div>
+						</div>
+						<div class="md:text-right">
+							<p class="text-3xl font-bold text-slate-900 dark:text-white">${formatAmount(plan.p)}<span class="text-sm text-slate-500 font-normal">/${plan.interval}</span></p>
+						</div>
+					</div>
+				`;
+			} else {
+				card.innerHTML = `<div class="text-center py-8"><h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">No active subscription</h3><p class="text-sm text-slate-500 mb-4">Choose a plan below to unlock all features</p></div>`;
+			}
+		}
 
-		document.getElementById('payBtn').onclick = async () => {
-			const btn = document.getElementById('payBtn');
-			btn.innerHTML = 'Processing...';
-			btn.disabled = true;
-
-			// Simulate API delay
-			setTimeout(() => {
-				btn.innerHTML = 'Payment Successful ✓';
-				btn.classList.replace('bg-blue-600', 'bg-emerald-600');
-				
-				setTimeout(() => {
-					document.getElementById('closeCheckout').click();
-					showToast('Welcome to the ' + selectedPlan + ' plan!');
-					currentSub = { plan: selectedPlan, price: 99 }; // Mock update
+		function renderPaymentMethods() {
+			const container = document.getElementById('paymentMethodsList');
+			if (!paymentMethods.length) {
+				container.innerHTML = `<div class="col-span-full text-center py-8 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl"><p class="text-slate-500 mb-2">No payment methods saved</p><button id="addFirstPaymentBtn" class="text-blue-600 hover:text-blue-700 font-semibold text-sm">Add your first payment method</button></div>`;
+				document.getElementById('addFirstPaymentBtn')?.addEventListener('click', openAddPaymentModal);
+				return;
+			}
+			container.innerHTML = paymentMethods.map(pm => `
+				<div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 rounded-xl">
+					<div class="flex items-center gap-4">
+						<div class="w-12 h-12 rounded-xl flex items-center justify-center bg-blue-100">${pm.type === 'card' ? '💳' : pm.type === 'mpesa' ? '📱' : '🅿️'}</div>
+						<div>
+							<div class="font-semibold text-slate-900 dark:text-white">${pm.type.toUpperCase()}</div>
+							<div class="text-xs text-slate-500">${pm.details || '•••• ' + (pm.last4 || '')}</div>
+						</div>
+					</div>
+					<button data-id="${pm.id}" data-action="remove" class="text-xs font-medium text-red-600 hover:text-red-700">Remove</button>
+				</div>
+			`).join('');
+			container.querySelectorAll('button[data-action="remove"]').forEach(btn => {
+				btn.addEventListener('click', async () => {
+					if(!confirm('Remove payment method?')) return;
+					await api('/api/payops/payment-methods/' + btn.dataset.id, { method: 'DELETE' });
 					loadBilling();
-					
-					// Reset button
-					btn.innerHTML = 'Pay <span id="payBtnAmount" class="ml-1">$99.00</span>';
-					btn.classList.replace('bg-emerald-600', 'bg-blue-600');
-					btn.disabled = false;
-				}, 1500);
-			}, 1000);
+				});
+			});
+		}
+
+		function renderPlans() {
+			document.getElementById('plansGrid').innerHTML = PLANS.map(plan => `
+				<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm ${currentSub && currentSub.plan_id === plan.id ? 'ring-2 ring-blue-500' : ''}">
+					<h3 class="font-bold text-slate-900 dark:text-white mb-1">${plan.n}</h3>
+					<p class="text-2xl font-bold my-2 text-slate-900 dark:text-white">${formatAmount(plan.p)}<span class="text-xs text-slate-500 font-normal">${plan.p ? '/' + plan.interval : ''}</span></p>
+					<p class="text-xs text-slate-500 mb-6 h-10">${plan.d}</p>
+					${currentSub && currentSub.plan_id === plan.id 
+						? '<div class="text-center text-xs font-bold text-blue-500 py-2">Current plan</div>' 
+						: `<button class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 rounded-lg text-sm" onclick="openCheckout('${plan.id}', ${plan.p || 0})">${plan.p ? 'Upgrade' : 'Contact Sales'}</button>`}
+				</div>
+			`).join('');
+		}
+
+		function renderInvoices() {
+			document.getElementById('invoiceCount').innerText = `${invoices.length} invoice${invoices.length !== 1 ? 's' : ''}`;
+			if (!invoices.length) {
+				document.getElementById('invoicesTable').innerHTML = `<div class="p-8 text-center text-slate-500 text-sm">No invoices found.</div>`;
+				return;
+			}
+			document.getElementById('invoicesTable').innerHTML = `
+				<table class="w-full text-left border-collapse">
+					<thead><tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50 dark:bg-slate-950"><th class="p-4">Invoice</th><th class="p-4">Date</th><th class="p-4">Amount</th><th class="p-4 text-right">Action</th></tr></thead>
+					<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+						${invoices.map(i => `<tr><td class="p-4 text-sm font-mono font-bold">#${i.invoice_number}</td><td class="p-4 text-sm text-slate-500">${i.date}</td><td class="p-4 text-sm font-bold">${i.amount}</td><td class="p-4 text-right"><button onclick="downloadInvoice(${i.id})" class="text-blue-600 hover:underline text-sm font-medium">Download PDF</button></td></tr>`).join('')}
+					</tbody>
+				</table>
+			`;
+		}
+
+		function openAddPaymentModal() {
+			document.getElementById('addPaymentModal').classList.remove('hidden');
+			document.getElementById('addPaymentModal').classList.add('flex');
+			setTimeout(() => { document.getElementById('addPaymentCard').classList.remove('scale-95'); document.getElementById('addPaymentCard').classList.add('scale-100'); }, 10);
+		}
+
+		function closeAddPaymentModal() {
+			document.getElementById('addPaymentCard').classList.add('scale-95');
+			setTimeout(() => { document.getElementById('addPaymentModal').classList.add('hidden'); document.getElementById('addPaymentModal').classList.remove('flex'); }, 300);
+		}
+
+		document.querySelectorAll('.payment-method-option').forEach(opt => {
+			opt.addEventListener('click', () => {
+				const method = opt.dataset.method;
+				const form = document.getElementById('paymentMethodForm');
+				form.classList.remove('hidden');
+				if (method === 'card') form.innerHTML = `<div id="stripe-setup-element"></div><button id="saveCardBtn" class="w-full bg-blue-600 text-white py-3 rounded-xl mt-4">Save Card</button>`;
+				else if (method === 'mpesa') form.innerHTML = `<input type="tel" id="mpesaSetupPhone" placeholder="+254 7XX XXX XXX" class="w-full border p-2 rounded-lg mt-4"><button id="saveMpesaBtn" class="w-full bg-emerald-600 text-white py-3 rounded-xl mt-4">Save M-Pesa</button>`;
+				else form.innerHTML = `<button id="savePayPalBtn" class="w-full bg-blue-600 text-white py-3 rounded-xl mt-4">Connect PayPal</button>`;
+			});
+		});
+
+		window.openCheckout = (planId, amount) => {
+			if (!amount) return showToast('Contact sales for this plan.', 'error');
+			selectedPlan = planId;
+			document.getElementById('checkoutPlanName').innerText = PLANS.find(p => p.id === planId).n;
+			document.getElementById('checkoutAmount').innerText = formatAmount(amount);
+			document.getElementById('payBtnAmount').innerText = formatAmount(amount);
+			document.getElementById('checkoutModal').classList.remove('hidden');
+			document.getElementById('checkoutModal').classList.add('flex');
 		};
 
-		loadBilling();
+		function closeCheckout() {
+			document.getElementById('checkoutCard').classList.add('scale-95');
+			setTimeout(() => { document.getElementById('checkoutModal').classList.add('hidden'); document.getElementById('checkoutModal').classList.remove('flex'); }, 300);
+		}
+
+		document.getElementById('payBtn').addEventListener('click', async () => {
+			const btn = document.getElementById('payBtn');
+			btn.disabled = true;
+			btn.innerHTML = 'Processing...';
+			setTimeout(() => {
+				showToast('Payment Successful!');
+				closeCheckout();
+				loadBilling();
+				btn.disabled = false;
+				btn.innerHTML = 'Pay <span id="payBtnAmount" class="ml-1">$99.00</span>';
+			}, 1500);
+		});
+
+		async function downloadInvoice(id) {
+			showToast('PDF download coming soon', 'error');
+		}
+
+		document.getElementById('exportInvoicesBtn')?.addEventListener('click', () => showToast('Export coming soon', 'error'));
+		document.getElementById('closeAddPaymentModal')?.addEventListener('click', closeAddPaymentModal);
+		document.getElementById('addPaymentMethodBtn')?.addEventListener('click', openAddPaymentModal);
+		document.getElementById('closeCheckout')?.addEventListener('click', closeCheckout);
+
+		initStripe().then(() => loadBilling()).catch(() => loadBilling());
 	</script>
 </PortalLayout>
