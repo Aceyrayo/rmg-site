@@ -1,7 +1,6 @@
 ---
 import PortalLayout from '../../layouts/PortalLayout.astro';
 ---
-
 <PortalLayout title="Billing & Subscriptions">
 	<div class="max-w-6xl mx-auto space-y-8">
 		<div class="flex flex-wrap items-center justify-between gap-4">
@@ -102,14 +101,22 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 					<span class="text-slate-500">Total</span>
 					<span id="checkoutAmount" class="text-2xl font-bold text-slate-900 dark:text-white">$99.00</span>
 				</div>
+
+				<!-- Payment Method Selection -->
 				<div>
 					<label class="block text-xs font-bold text-slate-500 mb-3">Payment Method</label>
-					<div id="checkoutPaymentMethods" class="grid grid-cols-3 gap-3"></div>
+					<div id="checkoutPaymentMethods" class="grid grid-cols-3 gap-3">
+						<!-- Rendered dynamically -->
+					</div>
 				</div>
+
+				<!-- Card Form (Stripe Elements) -->
 				<div id="form-card" class="space-y-3">
 					<div id="stripe-card-element"></div>
 					<div id="stripe-card-errors" class="text-red-500 text-sm hidden"></div>
 				</div>
+
+				<!-- M-Pesa Form -->
 				<div id="form-mpesa" class="space-y-3 hidden">
 					<div>
 						<label class="block text-xs font-bold text-slate-500 mb-1">Phone Number (Safaricom)</label>
@@ -117,15 +124,19 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 					</div>
 					<p class="text-xs text-slate-500">You will receive an STK push on your phone. Enter your M-Pesa PIN to authorize.</p>
 				</div>
+
+				<!-- PayPal Form -->
 				<div id="form-paypal" class="space-y-3 hidden">
 					<div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-xl text-center border border-slate-200 dark:border-slate-700">
 						<p class="text-sm text-slate-600 dark:text-slate-300">You will be redirected to PayPal to complete your payment securely.</p>
 					</div>
 				</div>
+
 				<button id="payBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
 					<svg id="payBtnSpinner" class="w-5 h-5 animate-spin hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
 					<span id="payBtnText">Pay <span id="payBtnAmount" class="ml-1">$99.00</span></span>
 				</button>
+
 				<p class="text-center text-xs text-slate-400 flex items-center justify-center gap-1">
 					<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
 					Payments are encrypted and secure. PCI DSS Level 1 compliant.
@@ -149,6 +160,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		const token = localStorage.getItem('rmg_token');
 		const API_URL = 'https://rmg-api-e46k.onrender.com';
 
+		// Plan definitions (matching backend)
 		const PLANS = [
 			{ id: 'financial_starter', n: 'Financial Starter', p: 29900, d: 'SavannaBank Sandbox, LedgerCore, PayOps', interval: 'month' },
 			{ id: 'operations_pro', n: 'Operations Pro', p: 19900, d: 'BizManager, FieldOps, FleetIQ', interval: 'month' },
@@ -160,17 +172,27 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		let currentSub = null;
 		let paymentMethods = [];
 		let selectedPlan = null;
+		let selectedPaymentMethod = null;
 		let checkoutPaymentMethod = 'card';
 
+		// Stripe Elements
 		let stripe = null;
 		let cardElement = null;
 
+		// UI Helpers
 		function showToast(msg, type = 'success') {
 			const toast = document.getElementById('toast');
 			const toastMsg = document.getElementById('toastMsg');
 			const toastIcon = document.getElementById('toastIcon');
+
 			toastMsg.innerText = msg;
 			toastIcon.className = 'w-5 h-5 ' + (type === 'success' ? 'text-emerald-400' : type === 'error' ? 'text-red-400' : 'text-amber-400');
+			toastIcon.innerHTML = type === 'success'
+				? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>'
+				: type === 'error'
+				? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>'
+				: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>';
+
 			toast.classList.remove('translate-y-20', 'opacity-0');
 			setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 4000);
 		}
@@ -180,6 +202,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			return '$' + (cents / 100).toFixed(2);
 		}
 
+		// API Wrapper
 		async function api(path, opts = {}) {
 			const res = await fetch(API_URL + path, {
 				...opts,
@@ -192,25 +215,54 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			return res.json();
 		}
 
+		// Initialize Stripe
 		async function initStripe() {
 			if (typeof Stripe === 'undefined') {
+				// Wait for Stripe.js to load
 				await new Promise(r => setTimeout(r, 500));
 				if (typeof Stripe === 'undefined') throw new Error('Stripe.js failed to load');
 			}
+
+			// Get publishable key from backend
 			try {
 				const config = await api('/api/payops/config/stripe');
 				stripe = Stripe(config.publishable_key);
-				const elements = stripe.elements({ appearance: { theme: 'stripe', variables: { colorPrimary: '#2563eb' } } });
-				cardElement = elements.create('card');
-				cardElement.mount(document.getElementById('stripe-card-element'));
+
+				const elements = stripe.elements({ appearance: {
+					theme: 'stripe',
+					variables: {
+						colorPrimary: '#2563eb',
+						colorBackground: '#ffffff',
+						colorText: '#0f172a',
+						borderRadius: '8px'
+					},
+					rules: {
+						'.Input': { border: '1px solid #cbd5e1', boxShadow: 'none' },
+						'.Input:focus': { border: '1px solid #2563eb', boxShadow: '0 0 0 3px #2563eb22' },
+						'.Label': { fontWeight: '600', fontSize: '12px', color: '#475569' }
+					}
+				}});
+
+				cardElement = elements.create('card', {
+					style: { base: { fontSize: '14px', color: '#0f172a' } }
+				});
+				cardElement.mount('#stripe-card-element');
+
 				cardElement.on('change', (event) => {
 					const errors = document.getElementById('stripe-card-errors');
-					if (event.error) { errors.textContent = event.error.message; errors.classList.remove('hidden'); }
-					else { errors.classList.add('hidden'); }
+					if (event.error) {
+						errors.textContent = event.error.message;
+						errors.classList.remove('hidden');
+					} else {
+						errors.classList.add('hidden');
+					}
 				});
-			} catch (e) { console.warn('Stripe init failed:', e); }
+			} catch (e) {
+				console.warn('Stripe initialization failed:', e);
+			}
 		}
 
+		// Load all billing data
 		async function loadBilling() {
 			try {
 				const [i, s, pm] = await Promise.all([
@@ -218,161 +270,637 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 					api('/api/me/subscription').catch(() => null),
 					api('/api/payops/payment-methods').catch(() => [])
 				]);
+
 				invoices = i || [];
 				currentSub = s;
 				paymentMethods = pm || [];
+
 				renderCurrentSubscription();
 				renderPaymentMethods();
 				renderPlans();
 				renderInvoices();
-			} catch (e) { console.error('Billing load failed:', e); showToast('Failed to load billing data', 'error'); }
+			} catch (e) {
+				console.error('Billing load failed:', e);
+				showToast('Failed to load billing data', 'error');
+			}
 		}
 
+		// Render Current Subscription
 		function renderCurrentSubscription() {
 			const card = document.getElementById('currentSubCard');
+
 			if (currentSub) {
 				const plan = PLANS.find(p => p.id === currentSub.plan_id) || { n: currentSub.plan_id, p: currentSub.amount_cents };
-				const statusColor = currentSub.status === 'active' ? 'bg-emerald-100 text-emerald-700' : currentSub.status === 'past_due' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700';
+				const statusColor = currentSub.status === 'active' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+					: currentSub.status === 'past_due' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+					: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
+
 				card.innerHTML = `
 					<div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
 						<div class="flex items-center gap-4">
-							<div class="w-14 h-14 rounded-2xl bg-blue-100 flex items-center justify-center">
-								<svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+							<div class="w-14 h-14 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+								<svg class="w-7 h-7 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
 							</div>
 							<div>
 								<div class="flex items-center gap-3 mb-1">
 									<h2 class="text-xl font-bold text-slate-900 dark:text-white">${plan.n}</h2>
-									<span class="px-2 py-1 rounded-md text-xs font-bold uppercase ${statusColor}">${currentSub.status}</span>
+									<span class="px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wider ${statusColor}">${currentSub.status}</span>
 								</div>
 								<p class="text-sm text-slate-500">${currentSub.cancel_at_period_end ? 'Cancels at period end' : 'Active subscription'}</p>
+								${currentSub.current_period_end ? `<p class="text-xs text-slate-400 mt-1">Renews: ${new Date(currentSub.current_period_end * 1000).toLocaleDateString()}</p>` : ''}
 							</div>
 						</div>
-						<div class="md:text-right">
-							<p class="text-3xl font-bold text-slate-900 dark:text-white">${formatAmount(plan.p)}<span class="text-sm text-slate-500 font-normal">/${plan.interval}</span></p>
+						<div class="md:text-right flex flex-col items-end gap-2">
+							<p class="text-3xl font-bold text-slate-900 dark:text-white">${formatAmount(plan.p)}<span class="text-sm text-slate-500 font-normal">/${plan.interval === 'month' ? 'mo' : plan.interval}</span></p>
+							<div class="flex gap-2">
+								<button id="manageSubBtn" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+									Manage
+								</button>
+								${!currentSub.cancel_at_period_end ?
+									`<button id="cancelSubBtn" class="bg-red-50 text-red-600 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-red-100 transition-colors">
+										Cancel Plan
+									</button>` :
+									`<button id="resumeSubBtn" class="bg-emerald-50 text-emerald-600 border border-emerald-200 text-emerald-700 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-emerald-100 transition-colors">
+										Resume Plan
+									</button>`
+								}
+							</div>
 						</div>
 					</div>
 				`;
+
+				document.getElementById('manageSubBtn')?.addEventListener('click', () => window.open('https://billing.stripe.com/p/login/...', '_blank'));
+				document.getElementById('cancelSubBtn')?.addEventListener('click', () => cancelSubscription());
+				document.getElementById('resumeSubBtn')?.addEventListener('click', () => resumeSubscription());
 			} else {
-				card.innerHTML = `<div class="text-center py-8"><h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">No active subscription</h3><p class="text-sm text-slate-500 mb-4">Choose a plan below to unlock all features</p></div>`;
+				card.innerHTML = `
+					<div class="text-center py-8">
+						<div class="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+							<svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+						</div>
+						<h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">No active subscription</h3>
+						<p class="text-sm text-slate-500 mb-4">Choose a plan below to unlock all features</p>
+					</div>
+				`;
 			}
 		}
 
+		// Render Payment Methods
 		function renderPaymentMethods() {
 			const container = document.getElementById('paymentMethodsList');
+
 			if (!paymentMethods.length) {
-				container.innerHTML = `<div class="col-span-full text-center py-8 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl"><p class="text-slate-500 mb-2">No payment methods saved</p><button id="addFirstPaymentBtn" class="text-blue-600 hover:text-blue-700 font-semibold text-sm">Add your first payment method</button></div>`;
+				container.innerHTML = `
+					<div class="col-span-full text-center py-8 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl">
+						<svg class="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+						<p class="text-slate-500 mb-2">No payment methods saved</p>
+						<button id="addFirstPaymentBtn" class="text-blue-600 hover:text-blue-700 font-semibold text-sm">Add your first payment method</button>
+					</div>
+				`;
 				document.getElementById('addFirstPaymentBtn')?.addEventListener('click', openAddPaymentModal);
 				return;
 			}
+
 			container.innerHTML = paymentMethods.map(pm => `
-				<div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 rounded-xl">
+				<div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 rounded-xl ${pm.is_default ? 'ring-2 ring-blue-500' : ''}">
 					<div class="flex items-center gap-4">
-						<div class="w-12 h-12 rounded-xl flex items-center justify-center bg-blue-100">
-							${pm.type === 'card' ? '💳' : pm.type === 'mpesa' ? '📱' : '🅿️'}
+						<div class="w-12 h-12 rounded-xl flex items-center justify-center ${pm.type === 'card' ? 'bg-blue-100 dark:bg-blue-900/30' : pm.type === 'mpesa' ? 'bg-emerald-100 dark:bg-emerald-900/30' : 'bg-blue-100 dark:bg-blue-900/30'}">
+							${pm.type === 'card' ? '<svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>' :
+							 pm.type === 'mpesa' ? '<span class="text-2xl">📱</span>' :
+							 '<span class="text-2xl">🅿️</span>'}
 						</div>
 						<div>
-							<div class="font-semibold text-slate-900 dark:text-white">${pm.type.toUpperCase()}</div>
-							<div class="text-xs text-slate-500">${pm.details || '•••• ' + (pm.last4 || '')}</div>
+							<div class="font-semibold text-slate-900 dark:text-white">${pm.type === 'card' ? 'Card' : pm.type === 'mpesa' ? 'M-Pesa' : 'PayPal'}</div>
+							<div class="text-xs text-slate-500">${pm.details || '•••• •••• •••• ' + (pm.last4 || '')}</div>
 						</div>
 					</div>
-					<button data-id="${pm.id}" data-action="remove" class="text-xs font-medium text-red-600 hover:text-red-700">Remove</button>
+					<div class="flex items-center gap-3">
+						${pm.is_default ? '<span class="px-2 py-1 bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 text-xs font-bold rounded">Default</span>' : ''}
+						<button data-id="${pm.id}" data-action="set-default" class="text-xs font-medium text-blue-600 hover:text-blue-700">${pm.is_default ? 'Default' : 'Set as default'}</button>
+						<button data-id="${pm.id}" data-action="remove" class="text-xs font-medium text-red-600 hover:text-red-700">Remove</button>
+					</div>
 				</div>
 			`).join('');
-			container.querySelectorAll('button[data-action="remove"]').forEach(btn => btn.addEventListener('click', async () => {
-				if(!confirm('Remove payment method?')) return;
-				await api('/api/payops/payment-methods/' + btn.dataset.id, { method: 'DELETE' });
-				loadBilling();
-			}));
+
+			container.querySelectorAll('button[data-action="set-default"]').forEach(btn => {
+				btn.addEventListener('click', () => setDefaultPaymentMethod(btn.dataset.id));
+			});
+			container.querySelectorAll('button[data-action="remove"]').forEach(btn => {
+				btn.addEventListener('click', () => removePaymentMethod(btn.dataset.id));
+			});
 		}
 
+		// Render Plans
 		function renderPlans() {
-			document.getElementById('plansGrid').innerHTML = PLANS.map(plan => `
-				<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm ${currentSub && currentSub.plan_id === plan.id ? 'ring-2 ring-blue-500' : ''}">
+			const container = document.getElementById('plansGrid');
+			container.innerHTML = PLANS.map(plan => `
+				<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm ${currentSub && currentSub.plan_id === plan.id ? 'ring-2 ring-blue-500 relative' : ''} transition-all hover:shadow-md">
+					${currentSub && currentSub.plan_id === plan.id ? '<div class="absolute -top-2 -right-2 bg-blue-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">Current</div>' : ''}
 					<h3 class="font-bold text-slate-900 dark:text-white mb-1">${plan.n}</h3>
 					<p class="text-2xl font-bold my-2 text-slate-900 dark:text-white">${formatAmount(plan.p)}<span class="text-xs text-slate-500 font-normal">${plan.p ? '/' + plan.interval : ''}</span></p>
 					<p class="text-xs text-slate-500 mb-6 h-10">${plan.d}</p>
-					${currentSub && currentSub.plan_id === plan.id 
-						? '<div class="text-center text-xs font-bold text-blue-500 py-2">Current plan</div>' 
-						: `<button class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 rounded-lg text-sm" onclick="openCheckout('${plan.id}', ${plan.p || 0})">${plan.p ? 'Upgrade' : 'Contact Sales'}</button>`}
+					${currentSub && currentSub.plan_id === plan.id
+						? '<div class="text-center text-xs font-bold text-blue-500 py-2">Current plan</div>'
+						: `<button class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 rounded-lg transition-colors text-sm" onclick="openCheckout('${plan.id}', ${plan.p || 0})">${plan.p ? 'Upgrade' : 'Contact Sales'}</button>`}
 				</div>
 			`).join('');
 		}
 
+		// Render Invoices
 		function renderInvoices() {
-			document.getElementById('invoiceCount').innerText = `${invoices.length} invoice${invoices.length !== 1 ? 's' : ''}`;
+			const countEl = document.getElementById('invoiceCount');
+			const tableEl = document.getElementById('invoicesTable');
+
+			countEl.innerText = `${invoices.length} invoice${invoices.length !== 1 ? 's' : ''}`;
+
 			if (!invoices.length) {
-				document.getElementById('invoicesTable').innerHTML = `<div class="p-8 text-center text-slate-500 text-sm">No invoices found.</div>`;
+				tableEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-sm">No invoices found.</div>`;
 				return;
 			}
-			document.getElementById('invoicesTable').innerHTML = `
+
+			tableEl.innerHTML = `
 				<table class="w-full text-left border-collapse">
-					<thead><tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 bg-slate-50 dark:bg-slate-950"><th class="p-4">Invoice</th><th class="p-4">Date</th><th class="p-4">Amount</th><th class="p-4 text-right">Action</th></tr></thead>
+					<thead>
+						<tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950">
+							<th class="p-4 font-semibold">Invoice</th>
+							<th class="p-4 font-semibold">Date</th>
+							<th class="p-4 font-semibold">Amount</th>
+							<th class="p-4 font-semibold">Status</th>
+							<th class="p-4 font-semibold text-right">Action</th>
+						</tr>
+					</thead>
 					<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-						${invoices.map(i => `<tr><td class="p-4 text-sm font-mono font-bold">#${i.invoice_number}</td><td class="p-4 text-sm text-slate-500">${i.date}</td><td class="p-4 text-sm font-bold">${i.amount}</td><td class="p-4 text-right"><button onclick="downloadInvoice(${i.id})" class="text-blue-600 hover:underline text-sm font-medium">Download PDF</button></td></tr>`).join('')}
+						${invoices.map(i => `
+							<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+								<td class="p-4 text-sm font-mono font-bold text-slate-900 dark:text-white">#${i.invoice_number}</td>
+								<td class="p-4 text-sm text-slate-600 dark:text-slate-400">${i.date}</td>
+								<td class="p-4 text-sm font-bold text-slate-900 dark:text-white">${i.amount}</td>
+								<td class="p-4">${i.status === 'paid' ? '<span class="px-2 py-1 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 text-xs font-bold rounded">Paid</span>' : '<span class="px-2 py-1 bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 text-xs font-bold rounded">Pending</span>'}</td>
+								<td class="p-4 text-right"><button onclick="downloadInvoice(${i.id})" class="text-blue-600 hover:underline text-sm font-medium">Download PDF</button></td>
+							</tr>
+						`).join('')}
 					</tbody>
 				</table>
 			`;
 		}
 
+		// --- Payment Method Management ---
 		function openAddPaymentModal() {
-			document.getElementById('addPaymentModal').classList.remove('hidden');
-			document.getElementById('addPaymentModal').classList.add('flex');
-			setTimeout(() => { document.getElementById('addPaymentCard').classList.remove('scale-95'); document.getElementById('addPaymentCard').classList.add('scale-100'); }, 10);
+			const modal = document.getElementById('addPaymentModal');
+			const card = document.getElementById('addPaymentCard');
+			const form = document.getElementById('paymentMethodForm');
+			form.classList.add('hidden');
+			form.innerHTML = '';
+			document.querySelectorAll('.payment-method-option').forEach(opt => opt.classList.remove('border-blue-500', 'border-emerald-500', 'border-blue-600', 'bg-blue-50', 'bg-emerald-50', 'bg-blue-50'));
+
+			modal.classList.remove('hidden');
+			modal.classList.add('flex');
+			setTimeout(() => { card.classList.remove('scale-95'); card.classList.add('scale-100'); }, 10);
 		}
 
 		function closeAddPaymentModal() {
-			document.getElementById('addPaymentCard').classList.add('scale-95');
-			setTimeout(() => { document.getElementById('addPaymentModal').classList.add('hidden'); document.getElementById('addPaymentModal').classList.remove('flex'); }, 300);
+			const modal = document.getElementById('addPaymentModal');
+			const card = document.getElementById('addPaymentCard');
+			card.classList.remove('scale-100');
+			card.classList.add('scale-95');
+			setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 300);
 		}
 
+		// Payment method selection
 		document.querySelectorAll('.payment-method-option').forEach(opt => {
 			opt.addEventListener('click', () => {
 				const method = opt.dataset.method;
-				const form = document.getElementById('paymentMethodForm');
-				form.classList.remove('hidden');
-				if (method === 'card') form.innerHTML = `<div id="stripe-setup-element"></div><button id="saveCardBtn" class="w-full bg-blue-600 text-white py-3 rounded-xl mt-4">Save Card</button>`;
-				else if (method === 'mpesa') form.innerHTML = `<input type="tel" id="mpesaSetupPhone" placeholder="+254 7XX XXX XXX" class="w-full border p-2 rounded-lg mt-4"><button id="saveMpesaBtn" class="w-full bg-emerald-600 text-white py-3 rounded-xl mt-4">Save M-Pesa</button>`;
-				else form.innerHTML = `<button id="savePayPalBtn" class="w-full bg-blue-600 text-white py-3 rounded-xl mt-4">Connect PayPal</button>`;
+				document.querySelectorAll('.payment-method-option').forEach(o => {
+					o.classList.remove('border-blue-500', 'border-emerald-500', 'border-blue-600', 'bg-blue-50', 'bg-emerald-50', 'bg-blue-50');
+				});
+				if (method === 'card') opt.classList.add('border-blue-500', 'bg-blue-50');
+				if (method === 'mpesa') opt.classList.add('border-emerald-500', 'bg-emerald-50');
+				if (method === 'paypal') opt.classList.add('border-blue-600', 'bg-blue-50');
+
+				renderPaymentMethodForm(method);
 			});
 		});
 
-		window.openCheckout = (planId, amount) => {
-			if (!amount) return showToast('Contact sales for this plan.', 'error');
+		function renderPaymentMethodForm(method) {
+			const form = document.getElementById('paymentMethodForm');
+			form.classList.remove('hidden');
+
+			if (method === 'card') {
+				form.innerHTML = `
+					<div id="stripe-setup-element"></div>
+					<div id="stripe-setup-errors" class="text-red-500 text-sm hidden"></div>
+					<button id="saveCardBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center">
+						Save Card
+					</button>
+				`;
+				setTimeout(() => mountStripeSetup(), 50);
+				document.getElementById('saveCardBtn')?.addEventListener('click', saveCard);
+			} else if (method === 'mpesa') {
+				form.innerHTML = `
+					<div>
+						<label class="block text-xs font-bold text-slate-500 mb-1">Phone Number (Safaricom)</label>
+						<input type="tel" id="mpesaSetupPhone" placeholder="+254 7XX XXX XXX" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-emerald-500" autocomplete="tel">
+					</div>
+					<p class="text-xs text-slate-500">We'll send a verification STK push to confirm this number.</p>
+					<button id="saveMpesaBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center">
+						Save M-Pesa Number
+					</button>
+				`;
+				document.getElementById('saveMpesaBtn')?.addEventListener('click', saveMpesa);
+			} else if (method === 'paypal') {
+				form.innerHTML = `
+					<div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-xl text-center border border-slate-200 dark:border-slate-700">
+						<p class="text-sm text-slate-600 dark:text-slate-300 mb-4">You will be redirected to PayPal to authorize this payment method.</p>
+					</div>
+					<button id="savePayPalBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center">
+						Connect PayPal
+					</button>
+				`;
+				document.getElementById('savePayPalBtn')?.addEventListener('click', connectPayPal);
+			}
+		}
+
+		async function mountStripeSetup() {
+			if (!stripe) await initStripe();
+			if (!stripe) return;
+
+			try {
+				const setup = await api('/api/payops/setup-intent', { method: 'POST' });
+				const elements = stripe.elements({ clientSecret: setup.client_secret, appearance: {
+					theme: 'stripe',
+					variables: { colorPrimary: '#2563eb', borderRadius: '8px' }
+				}});
+				const cardSetup = elements.create('card', { style: { base: { fontSize: '14px' } } });
+				cardSetup.mount('#stripe-setup-element');
+
+				cardSetup.on('change', (event) => {
+					const errors = document.getElementById('stripe-setup-errors');
+					if (event.error) { errors.textContent = event.error.message; errors.classList.remove('hidden'); }
+					else { errors.classList.add('hidden'); }
+				});
+
+				window.__stripeSetupElement = cardSetup;
+			} catch (e) {
+				console.error('Setup intent failed:', e);
+			}
+		}
+
+		async function saveCard() {
+			const btn = document.getElementById('saveCardBtn');
+			btn.disabled = true;
+			btn.innerHTML = 'Saving...';
+
+			try {
+				const { error, setupIntent } = await stripe.confirmCardSetup(
+					window.__stripeSetupElement,
+					{ payment_method_data: { billing_details: { name: 'User' } } }
+				);
+
+				if (error) {
+					showToast(error.message, 'error');
+					btn.disabled = false;
+					btn.innerHTML = 'Save Card';
+					return;
+				}
+
+				await api('/api/payops/payment-methods', {
+					method: 'POST',
+					body: JSON.stringify({
+						type: 'card',
+						stripe_payment_method_id: setupIntent.payment_method,
+						set_as_default: paymentMethods.length === 0
+					})
+				});
+
+				showToast('Card saved successfully');
+				closeAddPaymentModal();
+				loadBilling();
+			} catch (e) {
+				showToast('Failed to save card: ' + e.message, 'error');
+			} finally {
+				btn.disabled = false;
+				btn.innerHTML = 'Save Card';
+			}
+		}
+
+		async function saveMpesa() {
+			const phone = document.getElementById('mpesaSetupPhone').value.trim();
+			if (!phone.match(/^\+?254[17]\d{8}$/)) {
+				showToast('Enter a valid Safaricom number (+254 7XX XXX XXX)', 'error');
+				return;
+			}
+
+			const btn = document.getElementById('saveMpesaBtn');
+			btn.disabled = true;
+			btn.innerHTML = 'Verifying...';
+
+			try {
+				await api('/api/payops/payment-methods/mpesa/verify', {
+					method: 'POST',
+					body: JSON.stringify({ phone_number: phone })
+				});
+
+				await api('/api/payops/payment-methods', {
+					method: 'POST',
+					body: JSON.stringify({
+						type: 'mpesa',
+						details: phone,
+						set_as_default: paymentMethods.length === 0
+					})
+				});
+
+				showToast('M-Pesa number verified and saved');
+				closeAddPaymentModal();
+				loadBilling();
+			} catch (e) {
+				showToast('Failed to verify M-Pesa: ' + e.message, 'error');
+			} finally {
+				btn.disabled = false;
+				btn.innerHTML = 'Save M-Pesa Number';
+			}
+		}
+
+		async function connectPayPal() {
+			try {
+				const { approval_url } = await api('/api/payops/payment-methods/paypal/connect', { method: 'POST' });
+				window.location.href = approval_url;
+			} catch (e) {
+				showToast('Failed to connect PayPal: ' + e.message, 'error');
+			}
+		}
+
+		async function setDefaultPaymentMethod(id) {
+			try {
+				await api('/api/payops/payment-methods/' + id + '/default', { method: 'POST' });
+				showToast('Default payment method updated');
+				loadBilling();
+			} catch (e) {
+				showToast('Failed to update: ' + e.message, 'error');
+			}
+		}
+
+		async function removePaymentMethod(id) {
+			if (!confirm('Remove this payment method?')) return;
+			try {
+				await api('/api/payops/payment-methods/' + id, { method: 'DELETE' });
+				showToast('Payment method removed');
+				loadBilling();
+			} catch (e) {
+				showToast('Failed to remove: ' + e.message, 'error');
+			}
+		}
+
+		// --- Subscription Management ---
+		async function cancelSubscription() {
+			if (!confirm('Cancel your subscription? You\'ll retain access until the end of the billing period.')) return;
+			try {
+				await api('/api/me/subscription/cancel', { method: 'POST' });
+				showToast('Subscription cancelled');
+				loadBilling();
+			} catch (e) {
+				showToast('Failed to cancel: ' + e.message, 'error');
+			}
+		}
+
+		async function resumeSubscription() {
+			try {
+				await api('/api/me/subscription/resume', { method: 'POST' });
+				showToast('Subscription resumed');
+				loadBilling();
+			} catch (e) {
+				showToast('Failed to resume: ' + e.message, 'error');
+			}
+		}
+
+		// --- Checkout / Upgrade Flow ---
+		window.openCheckout = async (planId, amount) => {
+			if (!amount) return showToast('Please contact sales for custom enterprise pricing.');
+
 			selectedPlan = planId;
-			document.getElementById('checkoutPlanName').innerText = PLANS.find(p => p.id === planId).n;
+			const plan = PLANS.find(p => p.id === planId);
+
+			document.getElementById('checkoutPlanName').innerText = plan.n;
 			document.getElementById('checkoutAmount').innerText = formatAmount(amount);
 			document.getElementById('payBtnAmount').innerText = formatAmount(amount);
-			document.getElementById('checkoutModal').classList.remove('hidden');
-			document.getElementById('checkoutModal').classList.add('flex');
+			document.getElementById('payBtnText').innerHTML = 'Pay <span id="payBtnAmount" class="ml-1">' + formatAmount(amount) + '</span>';
+
+			// Render payment methods for checkout
+			renderCheckoutPaymentMethods();
+
+			const modal = document.getElementById('checkoutModal');
+			const card = document.getElementById('checkoutCard');
+
+			modal.classList.remove('hidden');
+			modal.classList.add('flex');
+			setTimeout(() => { card.classList.remove('scale-95'); card.classList.add('scale-100'); }, 10);
 		};
 
-		function closeCheckout() {
-			document.getElementById('checkoutCard').classList.add('scale-95');
-			setTimeout(() => { document.getElementById('checkoutModal').classList.add('hidden'); document.getElementById('checkoutModal').classList.remove('flex'); }, 300);
+		function renderCheckoutPaymentMethods() {
+			const container = document.getElementById('checkoutPaymentMethods');
+
+			if (!paymentMethods.length) {
+				container.innerHTML = `
+					<div class="col-span-full p-4 bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 rounded-lg text-center text-sm text-amber-700 dark:text-amber-400">
+						No saved payment methods. Add one below.
+					</div>
+					${['card', 'mpesa', 'paypal'].map(m => `
+						<button type="button" data-method="${m}" class="payment-method-option p-4 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-blue-500 transition-colors flex flex-col items-center gap-2" style="cursor:pointer">
+							${m === 'card' ? '<span class="text-3xl">💳</span><span class="font-semibold">Card</span>' : m === 'mpesa' ? '<span class="text-3xl">📱</span><span class="font-semibold">M-Pesa</span>' : '<span class="text-3xl">🅿️</span><span class="font-semibold">PayPal</span>'}
+						</button>
+					`).join('')}
+				`;
+				container.querySelectorAll('.payment-method-option').forEach(opt => {
+					opt.addEventListener('click', () => selectCheckoutMethod(opt.dataset.method));
+				});
+				return;
+			}
+
+			container.innerHTML = paymentMethods.map((pm, i) => `
+				<button type="button" data-index="${i}" class="checkout-payment-option p-4 border-2 rounded-xl text-left flex items-center gap-3 transition-all ${i === 0 ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-700 hover:border-slate-300'}" style="cursor:pointer">
+					<input type="radio" name="checkout_payment" value="${i}" class="hidden" ${i === 0 ? 'checked' : ''}>
+					<div class="w-10 h-10 rounded-lg flex items-center justify-center ${pm.type === 'card' ? 'bg-blue-100' : pm.type === 'mpesa' ? 'bg-emerald-100' : 'bg-blue-100'}">
+						${pm.type === 'card' ? '<svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>' : pm.type === 'mpesa' ? '<span class="text-xl">📱</span>' : '<span class="text-xl">🅿️</span>'}
+					</div>
+					<div class="flex-1">
+						<div class="font-semibold text-slate-900 dark:text-white">${pm.type === 'card' ? 'Card ending in ' + pm.last4 : pm.type === 'mpesa' ? 'M-Pesa ' + pm.details : 'PayPal'}</div>
+						<div class="text-xs text-slate-500">${pm.is_default ? 'Default' : ''}</div>
+					</div>
+				</button>
+			`).join('') + `
+				<button type="button" data-new="true" class="checkout-payment-option p-4 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl text-center text-blue-600 font-semibold flex items-center justify-center gap-2" style="cursor:pointer">
+					<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+					Add new payment method
+				</button>
+			`;
+
+			container.querySelectorAll('.checkout-payment-option').forEach(opt => {
+				opt.addEventListener('click', () => {
+					container.querySelectorAll('.checkout-payment-option').forEach(o => o.classList.remove('border-blue-500', 'bg-blue-50', 'bg-blue-900/20'));
+					opt.classList.add('border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20');
+					const radio = opt.querySelector('input[type="radio"]');
+					if (radio) radio.checked = true;
+					selectCheckoutMethod(opt.dataset.method || paymentMethods[opt.dataset.index]?.type);
+				});
+			});
 		}
 
+		function selectCheckoutMethod(method) {
+			checkoutPaymentMethod = method;
+			document.querySelectorAll('#form-card, #form-mpesa, #form-paypal').forEach(f => f.classList.add('hidden'));
+			document.getElementById('form-' + method).classList.remove('hidden');
+
+			// Update button states
+			document.querySelectorAll('.payment-method-option').forEach(opt => {
+				opt.classList.remove('border-blue-500', 'border-emerald-500', 'border-blue-600', 'bg-blue-50', 'bg-emerald-50', 'bg-blue-50');
+				if (opt.dataset.method === method) {
+					if (method === 'card') opt.classList.add('border-blue-500', 'bg-blue-50');
+					if (method === 'mpesa') opt.classList.add('border-emerald-500', 'bg-emerald-50');
+					if (method === 'paypal') opt.classList.add('border-blue-600', 'bg-blue-50');
+				}
+			});
+		}
+
+		function closeCheckout() {
+			const modal = document.getElementById('checkoutModal');
+			const card = document.getElementById('checkoutCard');
+			card.classList.remove('scale-100');
+			card.classList.add('scale-95');
+			setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 300);
+		}
+
+		// --- Process Payment ---
 		document.getElementById('payBtn').addEventListener('click', async () => {
+			if (!selectedPlan) return;
 			const btn = document.getElementById('payBtn');
+			const plan = PLANS.find(p => p.id === selectedPlan);
+			if (!plan.p) return showToast('Contact sales for this plan', 'error');
+
 			btn.disabled = true;
-			btn.innerHTML = 'Processing...';
-			setTimeout(() => {
-				showToast('Payment Successful!');
-				closeCheckout();
-				loadBilling();
+			btn.querySelector('#payBtnSpinner').classList.remove('hidden');
+			document.getElementById('payBtnText').innerHTML = 'Processing...';
+
+			try {
+				// Create subscription via PayOps
+				const result = await api('/api/payops/subscriptions', {
+					method: 'POST',
+					body: JSON.stringify({
+						plan_id: selectedPlan,
+						payment_method_type: checkoutPaymentMethod,
+						payment_method_id: getSelectedPaymentMethodId()
+					})
+				});
+
+				if (result.requires_action && result.client_secret) {
+					// Handle 3D Secure / M-Pesa STK / PayPal redirect
+					await handlePaymentAction(result);
+				}
+
+				if (result.status === 'active' || result.status === 'complete') {
+					showToast(`Welcome to the ${plan.n} plan!`);
+					closeCheckout();
+					loadBilling();
+				} else {
+					showToast('Payment initiated. Check your payment method to complete.', 'warning');
+				}
+			} catch (e) {
+				console.error('Payment error:', e);
+				showToast('Payment failed: ' + e.message, 'error');
+			} finally {
 				btn.disabled = false;
-				btn.innerHTML = 'Pay <span id="payBtnAmount" class="ml-1">$99.00</span>';
-			}, 1500);
+				btn.querySelector('#payBtnSpinner').classList.add('hidden');
+				document.getElementById('payBtnText').innerHTML = 'Pay <span id="payBtnAmount" class="ml-1">' + formatAmount(plan.p) + '</span>';
+			}
 		});
 
-		async function downloadInvoice(id) {
-			showToast('PDF download coming soon', 'error');
+		function getSelectedPaymentMethodId() {
+			const checked = document.querySelector('input[name="checkout_payment"]:checked');
+			if (checked && !checked.closest('[data-new]')) {
+				return paymentMethods[parseInt(checked.value)]?.id;
+			}
+			return null;
 		}
 
-		document.getElementById('exportInvoicesBtn')?.addEventListener('click', () => showToast('Export coming soon', 'error'));
+		async function handlePaymentAction(result) {
+			const method = result.payment_method_type || checkoutPaymentMethod;
+
+			if (method === 'card' && stripe) {
+				const { error } = await stripe.handleCardAction(result.client_secret);
+				if (error) throw new Error(error.message);
+			} else if (method === 'mpesa') {
+				showToast('Check your phone for the M-Pesa STK push. Enter your PIN to authorize.', 'warning');
+				// Poll for completion
+				await pollMpesaPayment(result.reference);
+			} else if (method === 'paypal') {
+				window.location.href = result.approval_url;
+			}
+		}
+
+		async function pollMpesaPayment(reference) {
+			for (let i = 0; i < 30; i++) {
+				await new Promise(r => setTimeout(r, 3000));
+				try {
+					const status = await api('/api/payops/transactions/' + reference);
+					if (status.status === 'settled') {
+						showToast('M-Pesa payment completed!');
+						closeCheckout();
+						loadBilling();
+						return;
+					} else if (status.status === 'failed') {
+						throw new Error('M-Pesa payment failed');
+					}
+				} catch (e) {
+					if (i === 29) throw e;
+				}
+			}
+			showToast('Payment still processing. Check your invoices shortly.', 'warning');
+		}
+
+		// --- Invoice Download ---
+		async function downloadInvoice(id) {
+			try {
+				const invoice = invoices.find(i => i.id === id);
+				if (!invoice) return;
+
+				// Generate PDF via backend
+				const blob = await fetch(API_URL + '/api/invoices/' + id + '/pdf', {
+					headers: { 'Authorization': `Bearer ${token}` }
+				}).then(r => r.blob());
+
+				const url = URL.createObjectURL(blob);
+				const a = document.createElement('a');
+				a.href = url;
+				a.download = `invoice-${invoice.invoice_number}.pdf`;
+				a.click();
+				URL.revokeObjectURL(url);
+			} catch (e) {
+				showToast('Failed to download invoice', 'error');
+			}
+		}
+
+		// --- Export Invoices CSV ---
+		document.getElementById('exportInvoicesBtn')?.addEventListener('click', () => {
+			if (!invoices.length) return showToast('No invoices to export', 'warning');
+			const headers = ['Invoice Number', 'Date', 'Amount', 'Status'];
+			const csv = [headers.join(','), ...invoices.map(i => [`"${i.invoice_number}"`, `"${i.date}"`, `"${i.amount}"`, `"${i.status}"`].join(','))].join('\n');
+			const blob = new Blob([csv], { type: 'text/csv' });
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement('a');
+			a.href = url;
+			a.download = 'invoices.csv';
+			a.click();
+			URL.revokeObjectURL(url);
+			showToast('Invoices exported');
+		});
+
+		// --- Event Listeners ---
 		document.getElementById('closeAddPaymentModal')?.addEventListener('click', closeAddPaymentModal);
 		document.getElementById('addPaymentMethodBtn')?.addEventListener('click', openAddPaymentModal);
+		document.getElementById('addFirstPaymentBtn')?.addEventListener('click', openAddPaymentModal);
 		document.getElementById('closeCheckout')?.addEventListener('click', closeCheckout);
+		document.getElementById('checkoutModal')?.addEventListener('click', e => { if (e.target.id === 'checkoutModal') closeCheckout(); });
+		document.getElementById('addPaymentModal')?.addEventListener('click', e => { if (e.target.id === 'addPaymentModal') closeAddPaymentModal(); });
 
+		// Initialize
 		initStripe().then(() => loadBilling()).catch(() => loadBilling());
 	</script>
 </PortalLayout>
