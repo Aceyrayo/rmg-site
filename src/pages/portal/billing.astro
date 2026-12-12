@@ -21,7 +21,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 
 		<!-- Available Plans -->
 		<h2 class="text-lg font-bold text-slate-900 dark:text-white mt-8 mb-3">Available Plans</h2>
-		<div id="plansGrid" class="grid md:grid-cols-3 gap-6">
+		<div id="plansGrid" class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
 			<!-- Rendered by JS -->
 		</div>
 
@@ -37,17 +37,62 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		</div>
 	</div>
 
+	<!-- CUSTOM MODALS -->
+	<div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm items-center justify-center p-4">
+		<div class="bg-white dark:bg-slate-900 rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-slate-200 dark:border-slate-800">
+			<h3 id="confirmTitle" class="text-xl font-bold text-slate-900 dark:text-white mb-2">Confirm</h3>
+			<p id="confirmMessage" class="text-slate-500 dark:text-slate-400 mb-6">Are you sure?</p>
+			<div class="flex justify-end gap-3">
+				<button id="confirmCancel" class="px-4 py-2 text-slate-600 font-medium rounded-lg hover:bg-slate-100 transition-colors">Cancel</button>
+				<button id="confirmOk" class="px-4 py-2 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-500 shadow-sm transition-colors">Confirm</button>
+			</div>
+		</div>
+	</div>
+
+	<div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300">
+		<div class="bg-slate-900 text-white px-6 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+			<svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+			<span id="toastMsg" class="font-medium">Success</span>
+		</div>
+	</div>
+
 	<script is:inline>
 		const token = localStorage.getItem('rmg_token');
 		const API_URL = 'https://rmg-api-e46k.onrender.com';
+		
+		// --- UPDATED PLANS LIST ---
 		const PLANS = [
-			{ n: 'Developer', p: 0, d: '1,000 API calls/mo, community support' },
-			{ n: 'Professional', p: 99, d: '100,000 API calls/mo, priority 24/7 support, webhooks' },
-			{ n: 'Enterprise', p: 'Custom', d: 'Unlimited calls, account manager, on-premise, custom SLA' }
+			{ n: 'Financial Starter', p: 299, d: 'SavannaBank Sandbox, LedgerCore, PayOps' },
+			{ n: 'Operations Pro', p: 199, d: 'BizManager, FieldOps, FleetIQ' },
+			{ n: 'Defense Unit', p: 'Custom', d: 'Full Klyntar Platform, on-premise' },
+			{ n: 'Studios Indie', p: 99, d: 'ReezEngine, ClutchCo Academy' }
 		];
+		
 		let invoices = [];
 		let currentSub = null;
 
+		// --- UI HELPERS ---
+		function showToast(msg) {
+			const toast = document.getElementById('toast');
+			document.getElementById('toastMsg').innerText = msg;
+			toast.classList.remove('translate-y-20', 'opacity-0');
+			setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+		}
+
+		function showConfirm(title, message) {
+			return new Promise(resolve => {
+				const modal = document.getElementById('confirmModal');
+				document.getElementById('confirmTitle').innerText = title;
+				document.getElementById('confirmMessage').innerText = message;
+				modal.classList.remove('hidden');
+				modal.classList.add('flex');
+
+				document.getElementById('confirmOk').onclick = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); resolve(true); };
+				document.getElementById('confirmCancel').onclick = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); resolve(false); };
+			});
+		}
+
+		// --- API WRAPPER ---
 		async function api(path, opts = {}) {
 			const res = await fetch(API_URL + path, {
 				...opts,
@@ -61,30 +106,28 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
 		}
 
+		// --- MAIN LOGIC ---
 		async function loadBilling() {
 			try {
-				// Fetch data
 				try {
 					const [i, s] = await Promise.all([api('/api/invoices'), api('/api/me/subscription')]);
 					invoices = i || [];
 					currentSub = s || null;
 				} catch(e) { console.warn('Using empty data', e); }
 
-				// Render Current Plan
 				const planCard = document.getElementById('currentPlanCard');
 				if (currentSub) {
 					planCard.innerHTML = `
 						<div class="flex flex-col md:flex-row justify-between gap-6">
 							<div>
 								<div class="flex items-center gap-3 mb-2">
-									<h2 class="text-xl font-bold text-slate-900 dark:text-white">${currentSub.plan} Plan</h2>
+									<h2 class="text-xl font-bold text-slate-900 dark:text-white">${currentSub.plan}</h2>
 									<span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wider">Active</span>
 								</div>
 								<p class="text-sm text-slate-500">${(PLANS.find(p => p.n === currentSub.plan) || {}).d || ''}</p>
 							</div>
 							<div class="md:text-right">
-								<p class="text-3xl font-bold text-slate-900 dark:text-white">${money(currentSub.price).replace('.00','')}<span class="text-sm text-slate-500 font-normal">/mo</span></p>
-								<p class="text-xs text-slate-400 mt-1">${currentSub.renewal ? 'Renews ' + currentSub.renewal : ''}</p>
+								<p class="text-3xl font-bold text-slate-900 dark:text-white">${typeof currentSub.price === 'number' ? money(currentSub.price).replace('.00','') : 'Custom'}<span class="text-sm text-slate-500 font-normal">${typeof currentSub.price === 'number' ? '/mo' : ''}</span></p>
 							</div>
 						</div>
 					`;
@@ -92,7 +135,6 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 					planCard.innerHTML = `<div class="text-sm text-slate-500">No active subscription on file yet. Choose a plan below and our team will activate it.</div>`;
 				}
 
-				// Render Plans Grid
 				document.getElementById('plansGrid').innerHTML = PLANS.map(p => `
 					<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-xl shadow-sm ${currentSub && currentSub.plan === p.n ? 'ring-2 ring-blue-500' : ''}">
 						<h3 class="font-bold text-slate-900 dark:text-white">${p.n}</h3>
@@ -104,7 +146,6 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 					</div>
 				`).join('');
 
-				// Render Invoices
 				document.getElementById('invoiceCount').innerText = `${invoices.length} invoices`;
 				
 				if (invoices.length === 0) {
@@ -129,7 +170,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 									<td class="p-4 text-sm text-slate-600 dark:text-slate-400">${i.date}</td>
 									<td class="p-4 text-sm font-bold text-slate-900 dark:text-white">${i.amount}</td>
 									<td class="p-4 text-right">
-										<button onclick="alert('Download PDF coming soon!')" class="text-blue-600 hover:underline text-sm font-medium">Download PDF</button>
+										<button onclick="showToast('PDF download coming soon')" class="text-blue-600 hover:underline text-sm font-medium">Download PDF</button>
 									</td>
 								</tr>
 							`).join('')}
@@ -142,9 +183,10 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			}
 		}
 
-		// Handle Plan Request
 		window.requestPlan = async (planName) => {
-			if (!confirm(`Send a request to switch to the ${planName} plan?`)) return;
+			const confirmed = await showConfirm('Switch Plan', `Send a request to switch to the ${planName} plan?`);
+			if (!confirmed) return;
+			
 			try {
 				await api('/api/tickets', {
 					method: 'POST',
@@ -154,19 +196,15 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 						description: 'Please move my account to the ' + planName + ' plan.'
 					})
 				});
-				alert('Request sent — our billing team will confirm shortly.');
+				showToast('Request sent — our billing team will confirm shortly.');
 			} catch (err) {
-				alert('Could not send request.');
+				showToast('Could not send request.');
 			}
 		};
 
-		// Handle CSV Export
 		document.getElementById('exportBtn').onclick = () => {
-			if (invoices.length === 0) return alert('No invoices to export');
-			const csv = [
-				'Invoice,Date,Amount',
-				...invoices.map(i => `"${i.invoice_number}","${i.date}","${i.amount}"`)
-			].join('\n');
+			if (invoices.length === 0) return showToast('No invoices to export');
+			const csv = ['Invoice,Date,Amount', ...invoices.map(i => `"${i.invoice_number}","${i.date}","${i.amount}"`)].join('\n');
 			const blob = new Blob([csv], { type: 'text/csv' });
 			const a = document.createElement('a');
 			a.href = URL.createObjectURL(blob);
