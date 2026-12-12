@@ -25,5 +25,6 @@ import { notify, confirm, prompt } from '../../components/Notifications.astro';
 	app.onclick=async e=>{ const b=e.target.closest('button'); if(!b)return;
 	 if(b.dataset.pdf) printInvoice(invs.find(i=>i.id==b.dataset.pdf));
 	 if(b.dataset.plan){ if(!await confirm({ message: 'Send a request to switch to the '+b.dataset.plan+' plan?', variant: 'confirm', confirmText: 'Request' })) return; try{ await api('/api/tickets',{method:'POST',body:JSON.stringify({subject:'Plan change request: '+b.dataset.plan,category:'Billing Question',description:'Please move my account to the '+b.dataset.plan+' plan.'})}); toast('Request sent — our billing team will confirm shortly'); }catch(err){toast(err.message,true);} } };
+	}
 	</script>
 </PortalLayout>

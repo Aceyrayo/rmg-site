@@ -4,14 +4,72 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 <PortalLayout title="Team">
 	<div class="max-w-7xl mx-auto"><div id="app"></div></div>
 	<script is:inline>
-import { notify, confirm, prompt } from '../../components/Notifications.astro';
-	const app = document.getElementById('app');
-	(async () => { try { const rows = await api('/api/biz/admin/members'); app.innerHTML = pageHead('Team','Manage team members and access') + `<div class="grid grid-cols-1 gap-4 mt-6"></div>`; table(app, [{ h: 'Name', f: r => '<b>' + esc(r.name) + '</b>' }, { h: 'Email', f: r => esc(r.email) }, { h: 'Role', f: r => badge(r.role, r.role === 'admin' ? 'red' : 'slate') }, { h: '', f: r => `<div class="text-right"><button class="btn" data-rm="${r.id}">Remove</button></div>` }], rows); } catch (e) { toast(e.message, true); } });
-	app.onclick = async e => { const b = e.target.closest('button'); if (!b) return; try {
-	 if(b.dataset.rm){ if(!await confirm({ message: 'Remove this person's access?', variant: 'danger', confirmText: 'Remove' })) return; busy = true; try { await bapi('/members/' + b.dataset.rm, { method: 'DELETE' }); toast('Removed'); await load(); } catch (e) { toast(err.message, true); } finally { busy = false; } } } catch (err) { toast(err.message, true); } };
-	load();
-	})();
-	function load() { try { app.innerHTML = ''; draw(); } catch (e) { toast(e.message, true); } }
-	function draw() { const rows = api('/api/biz/admin/members'); }
+		const app = document.getElementById('app');
+		
+		// Simple fallback API wrapper
+		const api = async (url, opts) => {
+			const res = await fetch('https://rmg-api-e46k.onrender.com' + url, { ...opts, headers: { 'Authorization': 'Bearer ' + localStorage.getItem('rmg_token'), 'Content-Type': 'application/json' }});
+			if (!res.ok) throw new Error('API Error');
+			return res.json();
+		};
+
+		const load = async () => { 
+			try { 
+				const rows = await api('/api/biz/admin/members'); 
+				app.innerHTML = `
+					<div class="flex items-center justify-between mb-6">
+						<div>
+							<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Team</h1>
+							<p class="text-slate-500 dark:text-slate-400 mt-1">Manage team members and access</p>
+						</div>
+					</div>
+					<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
+						<table class="w-full text-left text-sm">
+							<thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 border-b dark:border-slate-800">
+								<tr>
+									<th class="p-4 font-semibold">Name</th>
+									<th class="p-4 font-semibold">Email</th>
+									<th class="p-4 font-semibold">Role</th>
+									<th class="p-4 font-semibold text-right">Action</th>
+								</tr>
+							</thead>
+							<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+								${rows.map(r => `
+									<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+										<td class="p-4 font-bold text-slate-900 dark:text-white">${r.name}</td>
+										<td class="p-4 text-slate-500">${r.email}</td>
+										<td class="p-4">
+											<span class="px-2 py-1 rounded text-xs font-bold ${r.role === 'admin' ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-600'}">${r.role}</span>
+										</td>
+										<td class="p-4 text-right">
+											<button class="text-red-600 font-medium hover:underline" data-rm="${r.id}">Remove</button>
+										</td>
+									</tr>
+								`).join('')}
+							</tbody>
+						</table>
+					</div>
+				`; 
+			} catch (e) { 
+				app.innerHTML = `<div class="p-8 text-center text-red-500">${e.message}</div>`; 
+			} 
+		};
+
+		app.onclick = async e => { 
+			const b = e.target.closest('button[data-rm]'); 
+			if (!b) return; 
+			
+			if(!confirm('Remove this person\'s access?')) return; 
+			
+			try { 
+				await api('/api/biz/admin/members/' + b.dataset.rm, { method: 'DELETE' }); 
+				alert('Removed'); 
+				await load(); 
+			} catch (err) { 
+				alert(err.message); 
+			} 
+		};
+		
+		load();
 	</script>
 </PortalLayout>

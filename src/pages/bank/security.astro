@@ -4,71 +4,60 @@ import BankLayout from '../../layouts/BankLayout.astro';
 <BankLayout title="Security Center">
 	<div id="app" class="max-w-6xl mx-auto"></div>
 	<script is:inline>
-import { notify, confirm, prompt } from '../../components/Notifications.astro';
-	BANK.ready.then(async () => {
-	 const B = BANK, e = B.esc, app = document.getElementById('app'); let accts = [];
-	 const sendable = () => accts.filter(a => a.kind === 'fiat' && a.status === 'Active');
-	 const card = a => `<div class="bk-wallet" style="${B.grad(a.currency)}"><div class="relative flex justify-between items-start"><span class="text-2xl">${B.FLAG[a.currency] || '🪙'}</span><div class="flex gap-1.5">${a.status !== 'Active' ? '<span class="text-[10px] font-bold uppercase bg-sky-300/90 text-sky-950 px-2 py-0.5 rounded-full">Frozen</span>' : ''}<span class="text-[10px] font-bold tracking-wider uppercase bg-white/20 px-2 py-0.5 rounded-full">${e(a.wallet_type)}</span></div></div>
-	   <p class="relative text-white/80 text-sm mt-5">${e(a.label)}</p><p class="relative text-2xl font-extrabold tracking-tight">${B.mask(B.fmt(a.balance, a.currency))}</p>
-	   <div class="relative flex items-center justify-between mt-4"><button data-copy="${e(a.account_number)}" class="text-[11px] text-white/70 font-mono hover:text-white truncate max-w-[10rem]" title="Copy account number">${e(a.account_number)} ⧉</button><button data-manage="${a.id}" class="text-xs font-bold bg-white/20 hover:bg-white/30 px-3 py-1 rounded-full">Manage</button></div></div>`;
-	 const goal = a => { const t = Number(a.target), pct = t ? Number(a.balance) / t * 100 : 0, left = a.deadline ? Math.ceil((new Date(a.deadline) - new Date()) / 864e5) : null;
-	  return `<div class="bk-card p-5 flex items-center gap-4"><div class="text-emerald-500 flex-none">${B.ring(pct, 76)}</div><div class="min-w-0 flex-1"><p class="font-bold truncate">${e(a.label)}</p><p class="text-sm text-slate-500">${B.fmt(a.balance, a.currency)} of ${B.fmt(a.target, a.currency)}</p><p class="text-xs text-slate-400">${left === null ? 'No deadline' : left >= 0 ? left + ' days left' : 'Past deadline'}</p>
-	   <div class="flex gap-2 mt-2"><button data-fund="${a.id}" class="bk-btn bk-p !py-1 !px-3 text-xs">Add money</button><button data-manage="${a.id}" class="bk-btn !py-1 !px-3 text-xs">Manage</button></div></div></div>`; };
-	 const draw = () => { const fiat = accts.filter(a => a.kind === 'fiat' && a.wallet_type !== 'Goal'), goals = accts.filter(a => a.wallet_type === 'Goal'), cr = accts.filter(a => a.kind === 'crypto'), tot = accts.reduce((s, a) => s + a.usd, 0);
-	  app.innerHTML = `<div class="bk-fade">${B.head('Accounts & Wallets', `${accts.length} accounts · total value ≈ ${B.mask('$' + B.num(tot))} USD`, '<button id="addm" class="bk-btn">+ Add money</button><button id="newacc" class="bk-btn bk-p">+ Open account</button>')}
-	   <h3 class="font-extrabold mb-3">Money accounts</h3><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${fiat.map(card).join('') || '<p class="text-sm text-slate-500">No accounts yet.</p>'}</div>
-	   <h3 class="font-extrabold mt-8 mb-3">Savings goals</h3>${goals.length ? `<div class="grid md:grid-cols-2 gap-4">${goals.map(goal).join('')}</div>` : `<div class="bk-card">${B.empty('🎯', 'Save for what matters', 'Create a goal — a new car, school fees, emergency fund — and watch it grow.', '<button id="newgoal" class="bk-btn bk-p mt-4">Create a goal</button>')}</div>`}
-	   <div class="flex items-center justify-between mt-8 mb-3"><h3 class="font-extrabold">Crypto wallets</h3><a href="/bank/crypto" class="text-sm font-semibold text-emerald-600 hover:underline">Go to Crypto →</a></div>
-	   ${cr.length ? `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${cr.map(card).join('')}</div>` : '<p class="text-sm text-slate-500">You have no crypto wallets yet. Buy your first coin in the Crypto section.</p>'}</div>`;
-	  app.querySelector('#addm').onclick = () => B.addMoney(accts, load); app.querySelector('#newacc').onclick = () => openAcc();
-	   const ng = app.querySelector('#newgoal'); if (ng) ng.onclick = () => openAcc('Goal'); };
-	 const openAcc = async (type = 'Current') => { const v = await B.form('Open a new account', [{ k: 'wallet_type', l: 'Account type', t: 'select', v: type, o: [['Current', 'Current — everyday spending'], ['Savings', 'Savings — set aside money'], ['Goal', 'Savings goal — with a target'], ['Vault', 'Vault — keep it safe']] },
-	   { k: 'currency', l: 'Currency', t: 'select', v: B.P.home_currency, o: Object.entries(B.P.fiat).map(([c, n]) => [c, `${B.FLAG[c] || ''} ${c} — ${n}`]) }, { k: 'label', l: 'Name (optional)', p: 'e.g. School fees' }, { k: 'target', l: 'Goal target (goals only)', t: 'number', p: '0.00' }, { k: 'deadline', l: 'Goal deadline (goals only)', t: 'date' }], { submit: 'Open account' });
-	  if (!v) return; try { await B.post('/accounts', { kind: 'fiat', ...v, target: v.target || null, deadline: v.deadline || null }); B.toast('Account opened'); load(); } catch (x) { B.toast(x.message, true); } };
-	 const fund = async id => { const to = accts.find(a => a.id == id), from = sendable().filter(a => a.id != id); if (!from.length) return B.toast('Open another account to move money from', true);
-	  const v = await B.form('Add money to ' + e(to.label), [{ k: 'from', l: 'From account', t: 'select', o: from.map(a => [a.id, `${a.label} — ${B.fmt(a.balance, a.currency)}`]) }, { k: 'amount', l: 'Amount', t: 'number', req: 1, p: '0.00', hint: 'Converted automatically if the currencies differ.' }], { submit: 'Review' }); if (!v) return;
-	  const src = accts.find(a => a.id == v.from), pin = await B.review('Confirm transfer', [['From', e(src.label)], ['To', e(to.label)], ['Amount', B.fmt(v.amount, src.currency)]], { confirm: 'Move money' }); if (!pin) return;
-	  try { const r = await B.post('/transfer/internal', { from_account_id: +v.from, to_account_number: to.account_number, amount: v.amount, pin, category: 'Savings' }); B.toast(r.message); load(); } catch (x) { B.toast(x.message, true); } };
-	 const manage = async id => { const a = accts.find(x => x.id == id); let tx = []; try { tx = await B.get('/transactions?account_id=' + id + '&limit=6'); } catch (x) {}
-	  const m = B.modal(`<div class="rounded-2xl p-5 text-white mb-4" style="${B.grad(a.currency)}"><p class="text-white/80 text-sm">${e(a.label)}</p><p class="text-3xl font-extrabold">${B.fmt(a.balance, a.currency)}</p><p class="text-xs text-white/70 mt-1">≈ $${B.num(a.usd)} USD</p></div>
-	   <div class="text-sm space-y-2 mb-4"><div class="flex justify-between"><span class="text-slate-500">${a.kind === 'crypto' ? 'Internal address' : 'Account number'}</span><button data-c class="font-mono font-bold hover:text-emerald-600 break-all text-right ml-3">${e(a.account_number)} ⧉</button></div><div class="flex justify-between"><span class="text-slate-500">Type</span><b>${e(a.wallet_type)}</b></div><div class="flex justify-between"><span class="text-slate-500">Status</span>${B.status(a.status)}</div></div>
-	   <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Recent activity</p><div class="rounded-xl border border-slate-100 dark:border-slate-800 mb-4">${tx.length ? tx.map(t => B.txRow(t)).join('') : '<p class="text-sm text-slate-500 p-4">No activity yet.</p>'}</div>
-	   <div class="flex flex-wrap gap-2"><a href="/bank/statements?account=${a.id}" class="bk-btn !py-1.5 text-xs">Statement</a><button data-r class="bk-btn !py-1.5 text-xs">Rename</button><button data-f class="bk-btn !py-1.5 text-xs">${a.status === 'Active' ? 'Freeze' : 'Unfreeze'}</button><button data-x class="bk-btn bk-d !py-1.5 text-xs">Close</button><button data-k class="bk-btn !py-1.5 text-xs ml-auto">Done</button></div>`, { wide: false });
-	  const el = m.el, done = () => { m.close(); load(); };
-	  el.querySelector('[data-c]').onclick = () => B.copy(a.account_number); el.querySelector('[data-k]').onclick = m.close;
-	  el.querySelector('[data-r]').onclick = async () => { m.close(); const v = await B.form('Rename account', [{ k: 'label', l: 'Name', v: a.label, req: 1 }], { submit: 'Save' }); if (v) { try { await B.patch('/accounts/' + id, v); B.toast('Saved'); load(); } catch (x) { B.toast(x.message, true); } } };
-	  el.querySelector('[data-f]').onclick = async () => { try { await B.patch('/accounts/' + id, { status: a.status === 'Active' ? 'Frozen' : 'Active' }); B.toast('Updated'); done(); } catch (x) { B.toast(x.message, true); } };
-	  el.querySelector('[data-x]').onclick = async () => { if (!await confirm({ message: 'Close this account? Its balance must be zero.', variant: 'danger', confirmText: 'Close' })) return; try { await B.patch('/accounts/' + id, { status: 'Closed' }); B.toast('Account closed'); done(); } catch (x) { B.toast(x.message, true); } };
-	 app.addEventListener('click', ev => { const c = ev.target.closest('[data-copy]'), mg = ev.target.closest('[data-manage]'), f = ev.target.closest('[data-fund]'); if (c) B.copy(c.dataset.copy); else if (mg) manage(mg.dataset.manage); else if (f) fund(f.dataset.fund); });
-	 const load = async () => { try { accts = await B.get('/accounts'); draw(); } catch (x) { app.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${e(x.message)}</div>`; } };
-	 load();
-	});
-	on('frz', () => run(async () => {
-	 if (!await confirm({ message: 'Freeze all outgoing banking now?', variant: 'danger', confirmText: 'Freeze' })) return;
-	 await B.post('/security/freeze');
-	 localStorage.removeItem('bank_vault_token');
-	 B.toast('Banking frozen');
-	 location.reload();
-	}));
-	on('unf', () => run(async () => {
-	 const v = await B.form('Unfreeze banking', [{ k: 'pin', l: 'Your PIN', t: 'pin', req: 1 }], { submit: 'Unfreeze' });
-	 if (!v) return;
-	 await B.post('/security/unfreeze', { pin: v.pin.replace(/\D/g, '') });
-	 B.toast('Banking is active again');
-	 location.reload();
-	}));
-	on('out', () => run(async () => {
-	 if (!await confirm({ message: 'Sign out on every device, including this one?', variant: 'warning', confirmText: 'Sign out' })) return;
-	 await fetch(B.API + '/api/me/sessions/revoke', { method: 'POST', headers: { Authorization: 'Bearer ' + localStorage.getItem('rmg_token') } });
-	 localStorage.clear(); sessionStorage.clear(); location.replace('/login');
-	}));
-	on('kyc', () => run(async () => {
-	 const tiers = [2, 3].filter(t => t > n(p.kyc_tier));
-	 const v = await B.form('Upgrade your level', [{ k: 'tier', l: 'Level', t: 'select', o: tiers.map(t => [t, `Level ${t} · ${(T[t] && T[t].name) || ''} — $${B.num((T[t] && T[t].per_tx_usd) || 0, 0)} per payment`]) }, { k: 'note', l: 'Tell us about yourself', t: 'textarea', p: 'ID type and number, occupation, source of income…', hint: 'Our compliance team will contact you if more documents are needed.' }], { submit: 'Request upgrade' });
-	 if (!v) return;
-	 const r = await B.post('/kyc', { tier: +v.tier, note: v.note });
-	 B.toast(r.message); await load();
-	 });
-	});
-</script>
+		// Use standard browser dialogs
+		const confirmDialog = (msg) => window.confirm(msg);
+		const notify = (msg) => alert(msg);
+
+		BANK.ready.then(async () => {
+			const B = BANK, e = B.esc, app = document.getElementById('app');
+			
+			// Build the security UI
+			app.innerHTML = `
+				<div class="bk-fade">
+					${B.head('Security Center', 'Manage your PIN, freeze your account, and monitor activity.')}
+					<div class="grid md:grid-cols-2 gap-6">
+						<div class="bk-card p-6">
+							<h3 class="font-bold mb-2">Emergency Freeze</h3>
+							<p class="text-sm text-slate-500 mb-4">Instantly freeze all outgoing transactions if you suspect fraud.</p>
+							<button id="freezeBtn" class="bk-btn bk-d w-full !py-2">Freeze Account</button>
+						</div>
+						<div class="bk-card p-6">
+							<h3 class="font-bold mb-2">Active Sessions</h3>
+							<p class="text-sm text-slate-500 mb-4">Sign out of all devices immediately.</p>
+							<button id="logoutBtn" class="bk-btn w-full !py-2">Sign Out Everywhere</button>
+						</div>
+					</div>
+				</div>
+			`;
+
+			// Handle Freeze
+			document.getElementById('freezeBtn').onclick = async () => {
+				if (!confirmDialog('Freeze all outgoing banking now?')) return;
+				try {
+					await B.post('/security/freeze');
+					localStorage.removeItem('bank_vault_token');
+					notify('Banking frozen');
+					location.reload();
+				} catch (x) {
+					notify(x.message);
+				}
+			};
+
+			// Handle Logout
+			document.getElementById('logoutBtn').onclick = async () => {
+				if (!confirmDialog('Sign out on every device, including this one?')) return;
+				try {
+					await fetch(B.API + '/api/me/sessions/revoke', { 
+						method: 'POST', 
+						headers: { Authorization: 'Bearer ' + localStorage.getItem('rmg_token') } 
+					});
+					localStorage.clear(); 
+					sessionStorage.clear(); 
+					location.replace('/login');
+				} catch (x) {
+					notify(x.message);
+				}
+			};
+		});
+	</script>
 </BankLayout>
