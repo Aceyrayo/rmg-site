@@ -9,7 +9,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Billing & Subscriptions</h1>
 				<p class="text-slate-500 dark:text-slate-400 mt-1">Manage your subscription, payment methods, and view invoices.</p>
 			</div>
-			<button id="exportInvoicesBtn" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-50 transition-colors">
+			<button id="exportInvoicesBtn" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
 				Export Invoices CSV
 			</button>
 		</div>
@@ -56,7 +56,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			<div class="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-900/50">
 				<div>
 					<h3 class="text-lg font-bold text-slate-900 dark:text-white">Add Payment Method</h3>
-					<p class="text-sm text-slate-500">Choose a payment method to save</p>
+					<p class="text-sm text-slate-500">Choose a payment method to save for future payments</p>
 				</div>
 				<button id="closeAddPaymentModal" class="text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors">
 					<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -64,17 +64,20 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			</div>
 			<div class="p-6 space-y-4">
 				<div class="grid grid-cols-3 gap-3">
-					<button type="button" data-method="card" class="payment-method-option p-4 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-blue-500 transition-colors flex flex-col items-center gap-2">
+					<button type="button" data-method="card" class="payment-method-option p-4 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-blue-500 transition-colors flex flex-col items-center gap-2" style="cursor:pointer">
 						<span class="text-3xl">💳</span>
 						<span class="font-semibold text-slate-900 dark:text-white">Card</span>
+						<span class="text-xs text-slate-500">Stripe</span>
 					</button>
-					<button type="button" data-method="mpesa" class="payment-method-option p-4 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-emerald-500 transition-colors flex flex-col items-center gap-2">
+					<button type="button" data-method="mpesa" class="payment-method-option p-4 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-emerald-500 transition-colors flex flex-col items-center gap-2" style="cursor:pointer">
 						<span class="text-3xl">📱</span>
 						<span class="font-semibold text-slate-900 dark:text-white">M-Pesa</span>
+						<span class="text-xs text-slate-500">Safaricom</span>
 					</button>
-					<button type="button" data-method="paypal" class="payment-method-option p-4 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-blue-600 transition-colors flex flex-col items-center gap-2">
+					<button type="button" data-method="paypal" class="payment-method-option p-4 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-blue-600 transition-colors flex flex-col items-center gap-2" style="cursor:pointer">
 						<span class="text-3xl">🅿️</span>
 						<span class="font-semibold text-slate-900 dark:text-white">PayPal</span>
+						<span class="text-xs text-slate-500">PayPal</span>
 					</button>
 				</div>
 				<div id="paymentMethodForm" class="hidden space-y-4"></div>
@@ -82,7 +85,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		</div>
 	</div>
 
-	<!-- CHECKOUT MODAL -->
+	<!-- CHECKOUT / UPGRADE MODAL -->
 	<div id="checkoutModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
 		<div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-lg shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden transform scale-95 transition-transform duration-300" id="checkoutCard">
 			<div class="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-900/50">
@@ -99,39 +102,39 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 					<span class="text-slate-500">Total</span>
 					<span id="checkoutAmount" class="text-2xl font-bold text-slate-900 dark:text-white">$99.00</span>
 				</div>
-
 				<div>
 					<label class="block text-xs font-bold text-slate-500 mb-3">Payment Method</label>
 					<div id="checkoutPaymentMethods" class="grid grid-cols-3 gap-3"></div>
 				</div>
-
 				<div id="form-card" class="space-y-3">
 					<div id="stripe-card-element"></div>
 					<div id="stripe-card-errors" class="text-red-500 text-sm hidden"></div>
 				</div>
-
 				<div id="form-mpesa" class="space-y-3 hidden">
 					<div>
 						<label class="block text-xs font-bold text-slate-500 mb-1">Phone Number (Safaricom)</label>
-						<input type="tel" id="mpesaPhone" placeholder="+254 7XX XXX XXX" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-emerald-500">
+						<input type="tel" id="mpesaPhone" placeholder="+254 7XX XXX XXX" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-emerald-500" autocomplete="tel">
 					</div>
+					<p class="text-xs text-slate-500">You will receive an STK push on your phone. Enter your M-Pesa PIN to authorize.</p>
 				</div>
-
 				<div id="form-paypal" class="space-y-3 hidden">
 					<div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-xl text-center border border-slate-200 dark:border-slate-700">
 						<p class="text-sm text-slate-600 dark:text-slate-300">You will be redirected to PayPal to complete your payment securely.</p>
 					</div>
 				</div>
-
-				<button id="payBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center gap-2 disabled:opacity-50">
+				<button id="payBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
 					<svg id="payBtnSpinner" class="w-5 h-5 animate-spin hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
 					<span id="payBtnText">Pay <span id="payBtnAmount" class="ml-1">$99.00</span></span>
 				</button>
+				<p class="text-center text-xs text-slate-400 flex items-center justify-center gap-1">
+					<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+					Payments are encrypted and secure. PCI DSS Level 1 compliant.
+				</p>
 			</div>
 		</div>
 	</div>
 
-	<!-- TOAST -->
+	<!-- TOAST NOTIFICATION -->
 	<div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300">
 		<div class="bg-slate-900 text-white px-6 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-slate-700">
 			<svg id="toastIcon" class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -139,6 +142,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		</div>
 	</div>
 
+	<!-- STRIPE JS -->
 	<script src="https://js.stripe.com/v3/" async></script>
 
 	<script is:inline>
@@ -157,6 +161,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		let paymentMethods = [];
 		let selectedPlan = null;
 		let checkoutPaymentMethod = 'card';
+
 		let stripe = null;
 		let cardElement = null;
 
@@ -164,9 +169,8 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			const toast = document.getElementById('toast');
 			const toastMsg = document.getElementById('toastMsg');
 			const toastIcon = document.getElementById('toastIcon');
-
 			toastMsg.innerText = msg;
-			toastIcon.className = 'w-5 h-5 ' + (type === 'success' ? 'text-emerald-400' : 'text-red-400');
+			toastIcon.className = 'w-5 h-5 ' + (type === 'success' ? 'text-emerald-400' : type === 'error' ? 'text-red-400' : 'text-amber-400');
 			toast.classList.remove('translate-y-20', 'opacity-0');
 			setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 4000);
 		}
@@ -191,15 +195,20 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		async function initStripe() {
 			if (typeof Stripe === 'undefined') {
 				await new Promise(r => setTimeout(r, 500));
-				if (typeof Stripe === 'undefined') return;
+				if (typeof Stripe === 'undefined') throw new Error('Stripe.js failed to load');
 			}
 			try {
 				const config = await api('/api/payops/config/stripe');
 				stripe = Stripe(config.publishable_key);
-				const elements = stripe.elements({ appearance: { theme: 'stripe' } });
+				const elements = stripe.elements({ appearance: { theme: 'stripe', variables: { colorPrimary: '#2563eb' } } });
 				cardElement = elements.create('card');
-				cardElement.mount('#stripe-card-element');
-			} catch (e) { console.warn('Stripe init failed', e); }
+				cardElement.mount(document.getElementById('stripe-card-element'));
+				cardElement.on('change', (event) => {
+					const errors = document.getElementById('stripe-card-errors');
+					if (event.error) { errors.textContent = event.error.message; errors.classList.remove('hidden'); }
+					else { errors.classList.add('hidden'); }
+				});
+			} catch (e) { console.warn('Stripe init failed:', e); }
 		}
 
 		async function loadBilling() {
@@ -216,26 +225,26 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 				renderPaymentMethods();
 				renderPlans();
 				renderInvoices();
-			} catch (e) {
-				console.error('Billing load failed:', e);
-			}
+			} catch (e) { console.error('Billing load failed:', e); showToast('Failed to load billing data', 'error'); }
 		}
 
 		function renderCurrentSubscription() {
 			const card = document.getElementById('currentSubCard');
 			if (currentSub) {
 				const plan = PLANS.find(p => p.id === currentSub.plan_id) || { n: currentSub.plan_id, p: currentSub.amount_cents };
+				const statusColor = currentSub.status === 'active' ? 'bg-emerald-100 text-emerald-700' : currentSub.status === 'past_due' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700';
 				card.innerHTML = `
 					<div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
 						<div class="flex items-center gap-4">
-							<div class="w-14 h-14 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-								<svg class="w-7 h-7 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+							<div class="w-14 h-14 rounded-2xl bg-blue-100 flex items-center justify-center">
+								<svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
 							</div>
 							<div>
 								<div class="flex items-center gap-3 mb-1">
 									<h2 class="text-xl font-bold text-slate-900 dark:text-white">${plan.n}</h2>
-									<span class="px-2 py-1 rounded-md text-xs font-bold uppercase bg-emerald-100 text-emerald-700">Active</span>
+									<span class="px-2 py-1 rounded-md text-xs font-bold uppercase ${statusColor}">${currentSub.status}</span>
 								</div>
+								<p class="text-sm text-slate-500">${currentSub.cancel_at_period_end ? 'Cancels at period end' : 'Active subscription'}</p>
 							</div>
 						</div>
 						<div class="md:text-right">
@@ -258,7 +267,9 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			container.innerHTML = paymentMethods.map(pm => `
 				<div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 rounded-xl">
 					<div class="flex items-center gap-4">
-						<div class="w-12 h-12 rounded-xl flex items-center justify-center bg-blue-100">${pm.type === 'card' ? '💳' : pm.type === 'mpesa' ? '📱' : '🅿️'}</div>
+						<div class="w-12 h-12 rounded-xl flex items-center justify-center bg-blue-100">
+							${pm.type === 'card' ? '💳' : pm.type === 'mpesa' ? '📱' : '🅿️'}
+						</div>
 						<div>
 							<div class="font-semibold text-slate-900 dark:text-white">${pm.type.toUpperCase()}</div>
 							<div class="text-xs text-slate-500">${pm.details || '•••• ' + (pm.last4 || '')}</div>
@@ -267,13 +278,11 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 					<button data-id="${pm.id}" data-action="remove" class="text-xs font-medium text-red-600 hover:text-red-700">Remove</button>
 				</div>
 			`).join('');
-			container.querySelectorAll('button[data-action="remove"]').forEach(btn => {
-				btn.addEventListener('click', async () => {
-					if(!confirm('Remove payment method?')) return;
-					await api('/api/payops/payment-methods/' + btn.dataset.id, { method: 'DELETE' });
-					loadBilling();
-				});
-			});
+			container.querySelectorAll('button[data-action="remove"]').forEach(btn => btn.addEventListener('click', async () => {
+				if(!confirm('Remove payment method?')) return;
+				await api('/api/payops/payment-methods/' + btn.dataset.id, { method: 'DELETE' });
+				loadBilling();
+			}));
 		}
 
 		function renderPlans() {
