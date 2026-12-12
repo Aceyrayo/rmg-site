@@ -141,6 +141,16 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 				<!-- Bank Transfer Form -->
 				<div id="form-bank_transfer" class="space-y-3 hidden">
 					<p class="text-xs text-slate-500">Pay via local Kenyan bank transfer or international SWIFT/transfer into Kenya.</p>
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+						<div>
+							<label class="block text-xs font-bold text-slate-500 mb-1">Bank Name</label>
+							<input type="text" id="checkoutBankName" placeholder="e.g. KCB Bank Kenya" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500">
+						</div>
+						<div>
+							<label class="block text-xs font-bold text-slate-500 mb-1">Account / Reference</label>
+							<input type="text" id="checkoutBankRef" placeholder="Account or transfer ref" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500">
+						</div>
+					</div>
 				</div>
 
 				<button id="payBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
@@ -203,11 +213,12 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 
 		let invoices = [];
 		let currentSub = null;
+		let payopsSubs = [];
 		let paymentMethods = [];
 		let selectedPlan = null;
-		let selectedPaymentMethod = null;
 		let checkoutPaymentMethod = 'card';
 		let stripeSetupClientSecret = null;
+		let toastTimer = null;
 
 		let stripe = null;
 		let cardElement = null;
@@ -216,6 +227,8 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			const toast = document.getElementById('toast');
 			const toastMsg = document.getElementById('toastMsg');
 			const toastIcon = document.getElementById('toastIcon');
+
+			if (toastTimer) clearTimeout(toastTimer);
 
 			toastMsg.innerText = msg;
 			toastIcon.className = 'w-5 h-5 ' + (type === 'success' ? 'text-emerald-400' : type === 'error' ? 'text-red-400' : 'text-amber-400');
@@ -226,7 +239,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 				: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>';
 
 			toast.classList.remove('translate-y-20', 'opacity-0');
-			setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+			toastTimer = setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
 		}
 
 		function formatAmount(cents) {
@@ -295,14 +308,19 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 
 		async function loadBilling() {
 			try {
-				const [i, s, pm] = await Promise.all([
+				const [i, s, pm, pSubs] = await Promise.all([
 					api('/api/invoices').catch(() => []),
 					api('/api/me/subscription').catch(() => null),
-					api('/api/payops/payment-methods').catch(() => [])
+					api('/api/payops/payment-methods').catch(() => []),
+					api('/api/payops/subscriptions').catch(() => [])
 				]);
 
 				invoices = i || [];
-				currentSub = s;
+				payopsSubs = Array.isArray(pSubs) ? pSubs : [];
+				currentSub = s || payopsSubs[0] || null;
+				if (currentSub && payopsSubs[0] && !currentSub.id) {
+					currentSub = { ...payopsSubs[0], ...currentSub, id: payopsSubs[0].id };
+				}
 				paymentMethods = pm || [];
 
 				renderCurrentSubscription();
@@ -319,9 +337,10 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			const card = document.getElementById('currentSubCard');
 
 			if (currentSub) {
-				const plan = PLANS.find(p => p.id === currentSub.plan_id) || { n: currentSub.plan_id, p: currentSub.amount_cents };
-				const statusColor = currentSub.status === 'active' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
-					: currentSub.status === 'past_due' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+				const plan = PLANS.find(p => p.id === currentSub.plan_id) || { n: currentSub.plan_id, p: currentSub.amount_cents, interval: currentSub.interval || 'month' };
+				const subStatus = currentSub.status === 'failed' ? 'failed' : currentSub.status;
+				const statusColor = subStatus === 'active' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+					: subStatus === 'past_due' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
 					: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
 
 				card.innerHTML = `
@@ -333,14 +352,14 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 							<div>
 								<div class="flex items-center gap-3 mb-1">
 									<h2 class="text-xl font-bold text-slate-900 dark:text-white">${plan.n}</h2>
-									<span class="px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wider ${statusColor}">${currentSub.status}</span>
+									<span class="px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wider ${statusColor}">${subStatus}</span>
 								</div>
 								<p class="text-sm text-slate-500">${currentSub.cancel_at_period_end ? 'Cancels at period end' : 'Active subscription'}</p>
 								${currentSub.current_period_end ? `<p class="text-xs text-slate-400 mt-1">Renews: ${currentSub.current_period_end}</p>` : ''}
 							</div>
 						</div>
 						<div class="md:text-right flex flex-col items-end gap-2">
-							<p class="text-3xl font-bold text-slate-900 dark:text-white">${formatAmount(plan.p)}<span class="text-sm text-slate-500 font-normal">/${plan.interval === 'month' ? 'mo' : plan.interval}</span></p>
+							<p class="text-3xl font-bold text-slate-900 dark:text-white">${formatAmount(plan.p ?? currentSub.amount_cents)}<span class="text-sm text-slate-500 font-normal">/${(plan.interval || currentSub.interval) === 'month' ? 'mo' : (plan.interval || currentSub.interval || 'month')}</span></p>
 							<div class="flex gap-2">
 								<button id="manageSubBtn" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
 									Manage
@@ -868,7 +887,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		async function cancelSubscription() {
 			if (!confirm('Cancel your subscription? You\'ll retain access until the end of the billing period.')) return;
 			try {
-				const subId = currentSub?.id || 1;
+				const subId = currentSub?.id || payopsSubs[0]?.id || 1;
 				await api(`/api/payops/subscriptions/${subId}/cancel`, { method: 'POST' }).catch(() => api('/api/me/subscription/cancel', { method: 'POST' }));
 				showToast('Subscription set to cancel at period end');
 				loadBilling();
@@ -879,7 +898,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 
 		async function resumeSubscription() {
 			try {
-				const subId = currentSub?.id || 1;
+				const subId = currentSub?.id || payopsSubs[0]?.id || 1;
 				await api(`/api/payops/subscriptions/${subId}/resume`, { method: 'POST' }).catch(() => api('/api/me/subscription/resume', { method: 'POST' }));
 				showToast('Subscription resumed');
 				loadBilling();
@@ -896,7 +915,6 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 
 			document.getElementById('checkoutPlanName').innerText = plan.n;
 			document.getElementById('checkoutAmount').innerText = formatAmount(amount);
-			document.getElementById('payBtnAmount').innerText = formatAmount(amount);
 			document.getElementById('payBtnText').innerHTML = 'Pay <span id="payBtnAmount" class="ml-1">' + formatAmount(amount) + '</span>';
 
 			renderCheckoutPaymentMethods();
@@ -986,6 +1004,10 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			const plan = PLANS.find(p => p.id === selectedPlan);
 			if (!plan || !plan.p) return showToast('Contact sales for this plan', 'error');
 
+			const bankName = document.getElementById('checkoutBankName')?.value.trim() || '';
+			const bankRef = document.getElementById('checkoutBankRef')?.value.trim() || '';
+			const bankDetails = (bankName || bankRef) ? { bank_name: bankName, reference: bankRef } : undefined;
+
 			btn.disabled = true;
 			btn.querySelector('#payBtnSpinner').classList.remove('hidden');
 			document.getElementById('payBtnText').innerHTML = 'Processing...';
@@ -996,7 +1018,8 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 					payment_method_type: checkoutPaymentMethod,
 					payment_method_id: getSelectedPaymentMethodId(),
 					phone_number: document.getElementById('mpesaPhone')?.value.trim() || undefined,
-					paypal_email: document.getElementById('paypalCheckoutEmail')?.value.trim() || undefined
+					paypal_email: document.getElementById('paypalCheckoutEmail')?.value.trim() || undefined,
+					bank_details: bankDetails
 				};
 
 				const result = await api('/api/payops/subscriptions', {
@@ -1006,14 +1029,14 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 
 				if (result.requires_action && checkoutPaymentMethod === 'mpesa' && result.reference) {
 					showToast(result.message || 'STK push sent. Enter M-Pesa PIN.', 'warning');
-					await pollMpesaPayment(result.reference);
+					await pollMpesaPayment(result.reference, plan.n);
 					return;
 				}
 
 				if (result.status === 'active' || result.status === 'complete') {
 					showToast(`Welcome to the ${plan.n} plan!`);
 					closeCheckout();
-					loadBilling();
+					await loadBilling();
 				} else {
 					showToast('Payment failed. Check your payment details.', 'error');
 				}
@@ -1035,23 +1058,25 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			return null;
 		}
 
-		async function pollMpesaPayment(reference) {
+		async function pollMpesaPayment(reference, planName) {
 			for (let i = 0; i < 30; i++) {
 				await new Promise(r => setTimeout(r, 3000));
 				try {
 					const status = await api('/api/payops/transactions/' + reference);
 					if (status.status === 'settled') {
-						showToast('M-Pesa payment completed!');
+						showToast(`Welcome to the ${planName} plan!`);
 						closeCheckout();
-						loadBilling();
+						await loadBilling();
 						return;
 					} else if (status.status === 'failed') {
 						showToast('Payment failed', 'error');
+						await loadBilling();
 						return;
 					}
 				} catch (e) {
 					if (i === 29) {
 						showToast('Payment failed', 'error');
+						await loadBilling();
 					}
 				}
 			}
