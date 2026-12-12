@@ -1,30 +1,179 @@
 ---
 import PortalLayout from '../../layouts/PortalLayout.astro';
 ---
-<PortalLayout title="Billing">
-	<div class="max-w-6xl mx-auto"><div id="app"></div></div>
+
+<PortalLayout title="Billing & Plans">
+	<div class="max-w-6xl mx-auto space-y-8">
+		<div class="flex items-center justify-between">
+			<div>
+				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Billing & Plans</h1>
+				<p class="text-slate-500 dark:text-slate-400 mt-1">Manage your subscription and view invoices.</p>
+			</div>
+			<button id="exportBtn" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-50 transition-colors">
+				Export CSV
+			</button>
+		</div>
+
+		<!-- Current Plan -->
+		<div id="currentPlanCard" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-sm">
+			<div class="text-sm text-slate-500 animate-pulse">Loading current plan...</div>
+		</div>
+
+		<!-- Available Plans -->
+		<h2 class="text-lg font-bold text-slate-900 dark:text-white mt-8 mb-3">Available Plans</h2>
+		<div id="plansGrid" class="grid md:grid-cols-3 gap-6">
+			<!-- Rendered by JS -->
+		</div>
+
+		<!-- Invoices -->
+		<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm mt-8">
+			<div class="p-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+				<h2 class="font-bold text-slate-900 dark:text-white">Invoice History</h2>
+				<span id="invoiceCount" class="text-sm text-slate-500"></span>
+			</div>
+			<div id="invoicesTable" class="overflow-x-auto">
+				<div class="p-8 text-center text-slate-500 text-sm animate-pulse">Loading invoices...</div>
+			</div>
+		</div>
+	</div>
+
 	<script is:inline>
-import { notify, confirm, prompt } from '../../components/Notifications.astro';
-	const app=document.getElementById('app'); let invs=[],sub=null,prof={};
-	const PLANS=[{n:'Developer',p:0,d:'1,000 API calls/mo, community support'},{n:'Professional',p:99,d:'100,000 API calls/mo, priority 24/7 support, webhooks'},{n:'Enterprise',p:'Custom',d:'Unlimited calls, account manager, on-premise, custom SLA'}];
-	const g=id=>document.getElementById(id);
-	function inv(i){ return {Invoice:i.invoice_number,Date:i.date,Amount:i.amount}; }
-	function printInvoice(i){ const w=window.open('','_blank'); if(!w)return toast('Allow pop-ups to download',true);
-	 w.document.write(`<html><head><title>Invoice ${esc(i.invoice_number)}</title><style>body{font-family:system-ui,sans-serif;padding:48px;color:#0f172a;max-width:720px;margin:auto}h1{margin:0}.r{display:flex;justify-content:space-between}hr{border:0;border-top:1px solid #e2e8f0;margin:24px 0}.t{font-size:28px;font-weight:700}small{color:#64748b}</style></head><body><div class="r"><div><h1>RMG Technologies</h1><small>support@rmgtechnologies.com</small></div><div style="text-align:right"><h2 style="margin:0">INVOICE</h2><small>#${esc(i.invoice_number)}</small></div></div><hr><div class="r"><div><small>Billed to</small><br><b>${esc((prof.first_name||'')+' '+(prof.last_name||''))}</b><br>${esc(prof.company_name||'')}<br>${esc(prof.email||'')}</div><div style="text-align:right"><small>Date</small><br><b>${esc(i.date)}</b></div></div><hr><div class="r"><span>${esc(sub?sub.plan+' plan':'RMG services')}</span><span class="t">${esc(i.amount)}</span></div><hr><small>Thank you for your business.</small></body></html>`);
-	 w.document.close(); w.focus(); setTimeout(()=>w.print(),300); }
-	function draw(){ const total=invs.reduce((s,i)=>s+(parseFloat(String(i.amount).replace(/[^0-9.]/g,''))||0),0);
-	 g('plan').innerHTML=sub?`<div class="card p-6 flex flex-col md:flex-row justify-between gap-6"><div><div class="flex items-center gap-3 mb-2"><h2 class="text-xl font-bold text-slate-900 dark:text-white">${esc(sub.plan)} Plan</h2>${badge(sub.status,statusColor(sub.status))}</div><p class="text-sm text-slate-500">${esc((PLANS.find(p=>p.n===sub.plan)||{}).d||'')}</p></div><div class="md:text-right"><p class="text-3xl font-bold text-slate-900 dark:text-white">${money(sub.price).replace('.00','')}<span class="text-sm text-slate-500 font-normal">/mo</span></p><p class="text-xs text-slate-400 mt-1">${sub.renewal?'Renews '+esc(sub.renewal):''}</p></div></div>`
-  :'<div class="card p-6 text-sm text-slate-500">No active subscription on file yet. Choose a plan below and our team will activate it.</div>';
-	 g('plans').innerHTML=PLANS.map(p=>`<div class="card p-5 ${sub&&sub.plan===p.n?'ring-2 ring-blue-500':''}"><h3 class="font-bold text-slate-900 dark:text-white">${p.n}</h3><p class="text-2xl font-bold my-1 text-slate-900 dark:text-white">${typeof p.p==='number'?'$'+p.p+'<span class="text-xs text-slate-500 font-normal">/mo</span>':p.p}</p><p class="text-xs text-slate-500 mb-4">${p.d}</p>${sub&&sub.plan===p.n?'<span class="text-xs font-bold text-blue-500">Current plan</span>':`<button class="btn btn-p w-full" data-plan="${p.n}">${sub?'Request change':'Request plan'}</button>`}</div>`).join('');
-	 const q=g('q').value.toLowerCase(); const rows=invs.filter(i=>(i.invoice_number+i.date+i.amount).toLowerCase().includes(q));
-	 g('sum').textContent=`${invs.length} invoices · ${money(total)} total`;
-	 table(g('tbl'),[{h:'Invoice',f:i=>'<span class="font-mono font-semibold">#'+esc(i.invoice_number)+'</span>'},{h:'Date',f:i=>esc(i.date)},{h:'Amount',f:i=>'<b>'+esc(i.amount)+'</b>'},{h:'',f:i=>`<div class="text-right"><button class="btn" data-pdf="${i.id}">Download PDF</button></div>`}],rows);
-	 app.innerHTML=pageHead('Billing & Plans','Manage your subscription and view invoices','<button id="ex" class="btn">Export CSV</button>')+'<div id="plan" class="mt-6"></div><h2 class="text-lg font-bold text-slate-900 dark:text-white mt-8 mb-3">Plans</h2><div id="plans" class="grid md:grid-cols-3 gap-4"></div><div class="card mt-8"><div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap gap-3 items-center justify-between"><input id="q" class="inp sm:max-w-xs" placeholder="Search invoices…"><span id="sum" class="text-sm text-slate-500"></span></div><div id="tbl" class="overflow-x-auto"></div></div>';
-	(async()=>{ try{ [invs,sub,prof]=await Promise.all([api('/api/invoices'),api('/api/me/subscription'),api('/api/profile')]); draw(); }catch(e){toast(e.message,true);} })();
-	g('q').oninput=draw; g('ex').onclick=()=>downloadCsv('invoices.csv',invs.map(inv));
-	app.onclick=async e=>{ const b=e.target.closest('button'); if(!b)return;
-	 if(b.dataset.pdf) printInvoice(invs.find(i=>i.id==b.dataset.pdf));
-	 if(b.dataset.plan){ if(!await confirm({ message: 'Send a request to switch to the '+b.dataset.plan+' plan?', variant: 'confirm', confirmText: 'Request' })) return; try{ await api('/api/tickets',{method:'POST',body:JSON.stringify({subject:'Plan change request: '+b.dataset.plan,category:'Billing Question',description:'Please move my account to the '+b.dataset.plan+' plan.'})}); toast('Request sent — our billing team will confirm shortly'); }catch(err){toast(err.message,true);} } };
-	}
+		const token = localStorage.getItem('rmg_token');
+		const API_URL = 'https://rmg-api-e46k.onrender.com';
+		const PLANS = [
+			{ n: 'Developer', p: 0, d: '1,000 API calls/mo, community support' },
+			{ n: 'Professional', p: 99, d: '100,000 API calls/mo, priority 24/7 support, webhooks' },
+			{ n: 'Enterprise', p: 'Custom', d: 'Unlimited calls, account manager, on-premise, custom SLA' }
+		];
+		let invoices = [];
+		let currentSub = null;
+
+		async function api(path, opts = {}) {
+			const res = await fetch(API_URL + path, {
+				...opts,
+				headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, ...opts.headers }
+			});
+			if (!res.ok) throw new Error('API Error');
+			return res.json();
+		}
+
+		function money(amount) {
+			return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+		}
+
+		async function loadBilling() {
+			try {
+				// Fetch data
+				try {
+					const [i, s] = await Promise.all([api('/api/invoices'), api('/api/me/subscription')]);
+					invoices = i || [];
+					currentSub = s || null;
+				} catch(e) { console.warn('Using empty data', e); }
+
+				// Render Current Plan
+				const planCard = document.getElementById('currentPlanCard');
+				if (currentSub) {
+					planCard.innerHTML = `
+						<div class="flex flex-col md:flex-row justify-between gap-6">
+							<div>
+								<div class="flex items-center gap-3 mb-2">
+									<h2 class="text-xl font-bold text-slate-900 dark:text-white">${currentSub.plan} Plan</h2>
+									<span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wider">Active</span>
+								</div>
+								<p class="text-sm text-slate-500">${(PLANS.find(p => p.n === currentSub.plan) || {}).d || ''}</p>
+							</div>
+							<div class="md:text-right">
+								<p class="text-3xl font-bold text-slate-900 dark:text-white">${money(currentSub.price).replace('.00','')}<span class="text-sm text-slate-500 font-normal">/mo</span></p>
+								<p class="text-xs text-slate-400 mt-1">${currentSub.renewal ? 'Renews ' + currentSub.renewal : ''}</p>
+							</div>
+						</div>
+					`;
+				} else {
+					planCard.innerHTML = `<div class="text-sm text-slate-500">No active subscription on file yet. Choose a plan below and our team will activate it.</div>`;
+				}
+
+				// Render Plans Grid
+				document.getElementById('plansGrid').innerHTML = PLANS.map(p => `
+					<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-xl shadow-sm ${currentSub && currentSub.plan === p.n ? 'ring-2 ring-blue-500' : ''}">
+						<h3 class="font-bold text-slate-900 dark:text-white">${p.n}</h3>
+						<p class="text-2xl font-bold my-2 text-slate-900 dark:text-white">${typeof p.p === 'number' ? '$'+p.p : p.p}<span class="text-xs text-slate-500 font-normal">${typeof p.p === 'number' ? '/mo' : ''}</span></p>
+						<p class="text-xs text-slate-500 mb-6 h-8">${p.d}</p>
+						${currentSub && currentSub.plan === p.n 
+							? '<div class="text-center text-xs font-bold text-blue-500 py-2">Current plan</div>' 
+							: `<button class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg transition-colors text-sm" onclick="requestPlan('${p.n}')">${currentSub ? 'Request change' : 'Request plan'}</button>`}
+					</div>
+				`).join('');
+
+				// Render Invoices
+				document.getElementById('invoiceCount').innerText = `${invoices.length} invoices`;
+				
+				if (invoices.length === 0) {
+					document.getElementById('invoicesTable').innerHTML = `<div class="p-8 text-center text-slate-500 text-sm">No invoices found.</div>`;
+					return;
+				}
+
+				document.getElementById('invoicesTable').innerHTML = `
+					<table class="w-full text-left border-collapse">
+						<thead>
+							<tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950">
+								<th class="p-4 font-semibold">Invoice</th>
+								<th class="p-4 font-semibold">Date</th>
+								<th class="p-4 font-semibold">Amount</th>
+								<th class="p-4 font-semibold text-right">Action</th>
+							</tr>
+						</thead>
+						<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+							${invoices.map(i => `
+								<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+									<td class="p-4 text-sm font-mono font-bold text-slate-900 dark:text-white">#${i.invoice_number}</td>
+									<td class="p-4 text-sm text-slate-600 dark:text-slate-400">${i.date}</td>
+									<td class="p-4 text-sm font-bold text-slate-900 dark:text-white">${i.amount}</td>
+									<td class="p-4 text-right">
+										<button onclick="alert('Download PDF coming soon!')" class="text-blue-600 hover:underline text-sm font-medium">Download PDF</button>
+									</td>
+								</tr>
+							`).join('')}
+						</tbody>
+					</table>
+				`;
+
+			} catch (e) {
+				console.error(e);
+			}
+		}
+
+		// Handle Plan Request
+		window.requestPlan = async (planName) => {
+			if (!confirm(`Send a request to switch to the ${planName} plan?`)) return;
+			try {
+				await api('/api/tickets', {
+					method: 'POST',
+					body: JSON.stringify({
+						subject: 'Plan change request: ' + planName,
+						category: 'Billing Question',
+						description: 'Please move my account to the ' + planName + ' plan.'
+					})
+				});
+				alert('Request sent — our billing team will confirm shortly.');
+			} catch (err) {
+				alert('Could not send request.');
+			}
+		};
+
+		// Handle CSV Export
+		document.getElementById('exportBtn').onclick = () => {
+			if (invoices.length === 0) return alert('No invoices to export');
+			const csv = [
+				'Invoice,Date,Amount',
+				...invoices.map(i => `"${i.invoice_number}","${i.date}","${i.amount}"`)
+			].join('\n');
+			const blob = new Blob([csv], { type: 'text/csv' });
+			const a = document.createElement('a');
+			a.href = URL.createObjectURL(blob);
+			a.download = 'invoices.csv';
+			a.click();
+		};
+
+		loadBilling();
 	</script>
 </PortalLayout>

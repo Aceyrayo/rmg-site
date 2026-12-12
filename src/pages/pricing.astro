@@ -1,16 +1,17 @@
 ---
 import Layout from '../layouts/layout.astro';
 
-// ============================================
-// PRICING DATA STRUCTURE
-// ============================================
-
 const divisionPricing = [
   {
     id: 'financial',
     name: 'Financial',
     tagline: 'Banking, trading, payments, risk & treasury infrastructure',
-    color: 'emerald',
+    theme: {
+      badge: 'bg-emerald-100 text-emerald-700',
+      border: 'border-emerald-500/30',
+      btn: 'bg-emerald-600 hover:bg-emerald-500',
+      text: 'text-emerald-600'
+    },
     tiers: [
       {
         id: 'fin-starter', name: 'Starter', tagline: 'For fintechs & startups launching first product', price: '$299', period: '/mo', cta: 'Start Building', href: '/signup?plan=fin-starter', popular: false,
@@ -30,7 +31,12 @@ const divisionPricing = [
     id: 'defense',
     name: 'Defense',
     tagline: 'Unified defence platform: Intel, Logistics, C2, ISR, Comms, SIM, Cyber',
-    color: 'rose',
+    theme: {
+      badge: 'bg-rose-100 text-rose-700',
+      border: 'border-rose-500/30',
+      btn: 'bg-rose-600 hover:bg-rose-500',
+      text: 'text-rose-600'
+    },
     tiers: [
       {
         id: 'def-eval', name: 'Evaluation', tagline: 'For qualified defence organisations evaluating Klyntar', price: 'Custom', period: '/mo', cta: 'Request Access', href: '/contact?topic=Defense%20Evaluation', popular: false,
@@ -50,7 +56,12 @@ const divisionPricing = [
     id: 'operations',
     name: 'Operations',
     tagline: 'Business management, education, fitness, retail, field service & fleet',
-    color: 'blue',
+    theme: {
+      badge: 'bg-blue-100 text-blue-700',
+      border: 'border-blue-500/30',
+      btn: 'bg-blue-600 hover:bg-blue-500',
+      text: 'text-blue-600'
+    },
     tiers: [
       {
         id: 'ops-starter', name: 'Starter', tagline: 'For small businesses & single locations', price: '$49', period: '/mo per location', cta: 'Start Free Trial', href: '/signup?plan=ops-starter', popular: false,
@@ -70,7 +81,12 @@ const divisionPricing = [
     id: 'studios',
     name: 'Studios',
     tagline: 'Competitive esports, creator platforms, game backend & asset marketplace',
-    color: 'fuchsia',
+    theme: {
+      badge: 'bg-fuchsia-100 text-fuchsia-700',
+      border: 'border-fuchsia-500/30',
+      btn: 'bg-fuchsia-600 hover:bg-fuchsia-500',
+      text: 'text-fuchsia-600'
+    },
     tiers: [
       {
         id: 'stu-indie', name: 'Indie', tagline: 'For indie developers & small studios', price: '$99', period: '/mo', cta: 'Start Building', href: '/signup?plan=stu-indie', popular: false,
@@ -92,7 +108,12 @@ const platformPricing = {
   id: 'platform',
   name: 'Platform',
   tagline: 'Unified pricing for organizations spanning multiple divisions',
-  color: 'slate',
+  theme: {
+    badge: 'bg-slate-200 text-slate-800',
+    border: 'border-slate-500/30',
+    btn: 'bg-slate-900 hover:bg-slate-800',
+    text: 'text-slate-600'
+  },
   tiers: [
     {
       id: 'platform-team', name: 'Team', tagline: 'For cross-functional teams using 2+ divisions', price: '$499', period: '/mo', cta: 'Get Started', href: '/signup?plan=platform-team', popular: false,
@@ -118,18 +139,8 @@ const faqs = [
   ['What compliance standards do you meet?', 'SOC 2 Type II, ISO 27001, GDPR, PCI DSS (Financial), NIST 800-53/800-171 (Defense). Enterprise tiers include compliance reporting and evidence packages.']
 ];
 
-// Map colors to Tailwind classes safely
-const colorMap: Record<string, any> = {
-  emerald: { bg: 'bg-emerald-500/10', text: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-500/30', btn: 'bg-emerald-600 hover:bg-emerald-500', badge: 'bg-emerald-100 text-emerald-700' },
-  rose: { bg: 'bg-rose-500/10', text: 'text-rose-600 dark:text-rose-400', border: 'border-rose-500/30', btn: 'bg-rose-600 hover:bg-rose-500', badge: 'bg-rose-100 text-rose-700' },
-  blue: { bg: 'bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400', border: 'border-blue-500/30', btn: 'bg-blue-600 hover:bg-blue-500', badge: 'bg-blue-100 text-blue-700' },
-  fuchsia: { bg: 'bg-fuchsia-500/10', text: 'text-fuchsia-600 dark:text-fuchsia-400', border: 'border-fuchsia-500/30', btn: 'bg-fuchsia-600 hover:bg-fuchsia-500', badge: 'bg-fuchsia-100 text-fuchsia-700' },
-  slate: { bg: 'bg-slate-500/10', text: 'text-slate-600 dark:text-slate-400', border: 'border-slate-500/30', btn: 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900', badge: 'bg-slate-200 text-slate-800' }
-};
-
 const activeDivision = Astro.url.searchParams.get('division') || 'all';
 const showAll = activeDivision === 'all';
-const divisionsToShow = showAll ? divisionPricing : divisionPricing.filter(d => d.id === activeDivision);
 ---
 
 <Layout title="Pricing — RMG Technologies">
@@ -164,87 +175,76 @@ const divisionsToShow = showAll ? divisionPricing : divisionPricing.filter(d => 
     
     {showAll && (
       <div class="space-y-24">
-        {divisionPricing.map(div => {
-          const c = colorMap[div.color];
-          return (
-            <section id={div.id} class="scroll-mt-24">
-              <div class="text-center mb-12">
-                <span class={`inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4 ${c.badge}`}>{div.name} Division</span>
-                <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">{div.name} Pricing</h2>
-                <p class="text-slate-500 max-w-2xl mx-auto">{div.tagline}</p>
-              </div>
-              <div class="grid md:grid-cols-3 gap-6">
-                {div.tiers.map(tier => (
-                  <div class={`relative p-8 rounded-3xl border ${tier.popular ? `border-2 ${c.border} shadow-xl transform md:-translate-y-2 bg-white dark:bg-slate-900` : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50'}`}>
-                    {tier.popular && <span class={`absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${c.btn} text-white`}>Popular</span>}
-                    <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-1">{tier.name}</h3>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">{tier.tagline}</p>
-                    <div class="text-4xl font-bold text-slate-900 dark:text-white mb-6">{tier.price}<span class="text-lg text-slate-500 font-normal">{tier.period}</span></div>
-                    <ul class="space-y-3 mb-8 text-sm text-slate-600 dark:text-slate-400">
-                      {tier.features.map(f => <li class="flex gap-2"><span class={c.text}>✓</span> {f}</li>)}
-                    </ul>
-                    <a href={tier.href} class={`block w-full text-center py-3 rounded-xl font-semibold transition-colors ${tier.popular ? `${c.btn} text-white` : `border-2 ${c.border} ${c.text} hover:${c.bg}`}`}>{tier.cta}</a>
-                  </div>
-                ))}
-              </div>
-            </section>
-          );
-        })}
-      </div>
-    )}
-
-    {!showAll && activeDivision !== 'platform' && (
-      divisionsToShow.map(div => {
-        const c = colorMap[div.color];
-        return (
-          <section id={div.id}>
+        {divisionPricing.map(div => (
+          <section id={div.id} class="scroll-mt-24">
             <div class="text-center mb-12">
-              <span class={`inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4 ${c.badge}`}>{div.name} Division</span>
+              <span class={`inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4 ${div.theme.badge}`}>{div.name} Division</span>
               <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">{div.name} Pricing</h2>
               <p class="text-slate-500 max-w-2xl mx-auto">{div.tagline}</p>
             </div>
             <div class="grid md:grid-cols-3 gap-6">
               {div.tiers.map(tier => (
-                <div class={`relative p-8 rounded-3xl border ${tier.popular ? `border-2 ${c.border} shadow-xl transform md:-translate-y-2 bg-white dark:bg-slate-900` : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50'}`}>
-                  {tier.popular && <span class={`absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${c.btn} text-white`}>Popular</span>}
+                <div class={`relative p-8 rounded-3xl border ${tier.popular ? `border-2 ${div.theme.border} shadow-xl transform md:-translate-y-2 bg-white dark:bg-slate-900` : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50'}`}>
+                  {tier.popular && <span class={`absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${div.theme.btn} text-white`}>Popular</span>}
                   <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-1">{tier.name}</h3>
                   <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">{tier.tagline}</p>
                   <div class="text-4xl font-bold text-slate-900 dark:text-white mb-6">{tier.price}<span class="text-lg text-slate-500 font-normal">{tier.period}</span></div>
                   <ul class="space-y-3 mb-8 text-sm text-slate-600 dark:text-slate-400">
-                    {tier.features.map(f => <li class="flex gap-2"><span class={c.text}>✓</span> {f}</li>)}
+                    {tier.features.map(f => <li class="flex gap-2"><span class={`${div.theme.text}`}>✓</span> {f}</li>)}
                   </ul>
-                  <a href={tier.href} class={`block w-full text-center py-3 rounded-xl font-semibold transition-colors ${tier.popular ? `${c.btn} text-white` : `border-2 ${c.border} ${c.text} hover:${c.bg}`}`}>{tier.cta}</a>
+                  <a href={tier.href} class={`block w-full text-center py-3 rounded-xl font-semibold transition-colors ${tier.popular ? `${div.theme.btn} text-white` : `border-2 ${div.theme.border} ${div.theme.text} hover:${div.theme.badge}`}`}>{tier.cta}</a>
                 </div>
               ))}
             </div>
           </section>
-        );
-      })
+        ))}
+      </div>
     )}
+
+    {!showAll && activeDivision !== 'platform' && divisionPricing.filter(d => d.id === activeDivision).map(div => (
+      <section id={div.id}>
+        <div class="text-center mb-12">
+          <span class={`inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4 ${div.theme.badge}`}>{div.name} Division</span>
+          <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">{div.name} Pricing</h2>
+          <p class="text-slate-500 max-w-2xl mx-auto">{div.tagline}</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+          {div.tiers.map(tier => (
+            <div class={`relative p-8 rounded-3xl border ${tier.popular ? `border-2 ${div.theme.border} shadow-xl transform md:-translate-y-2 bg-white dark:bg-slate-900` : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50'}`}>
+              {tier.popular && <span class={`absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${div.theme.btn} text-white`}>Popular</span>}
+              <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-1">{tier.name}</h3>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">{tier.tagline}</p>
+              <div class="text-4xl font-bold text-slate-900 dark:text-white mb-6">{tier.price}<span class="text-lg text-slate-500 font-normal">{tier.period}</span></div>
+              <ul class="space-y-3 mb-8 text-sm text-slate-600 dark:text-slate-400">
+                {tier.features.map(f => <li class="flex gap-2"><span class={`${div.theme.text}`}>✓</span> {f}</li>)}
+              </ul>
+              <a href={tier.href} class={`block w-full text-center py-3 rounded-xl font-semibold transition-colors ${tier.popular ? `${div.theme.btn} text-white` : `border-2 ${div.theme.border} ${div.theme.text} hover:${div.theme.badge}`}`}>{tier.cta}</a>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
 
     {(activeDivision === 'platform' || showAll) && (
       <section id="platform">
         <div class="text-center mb-12">
-          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-200 text-slate-800 mb-4">RMG Platform</span>
+          <span class={`inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4 ${platformPricing.theme.badge}`}>RMG Platform</span>
           <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">Unified Platform Pricing</h2>
           <p class="text-slate-500 max-w-2xl mx-auto">{platformPricing.tagline}</p>
         </div>
         <div class="grid md:grid-cols-3 gap-6">
-          {platformPricing.tiers.map(tier => {
-            const c = colorMap[platformPricing.color];
-            return (
-              <div class={`relative p-8 rounded-3xl border ${tier.popular ? `border-2 ${c.border} shadow-xl transform md:-translate-y-2 bg-white dark:bg-slate-900` : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50'}`}>
-                {tier.popular && <span class={`absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${c.btn} text-white`}>Popular</span>}
-                <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-1">{tier.name}</h3>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">{tier.tagline}</p>
-                <div class="text-4xl font-bold text-slate-900 dark:text-white mb-6">{tier.price}<span class="text-lg text-slate-500 font-normal">{tier.period}</span></div>
-                <ul class="space-y-3 mb-8 text-sm text-slate-600 dark:text-slate-400">
-                  {tier.features.map(f => <li class="flex gap-2"><span class={c.text}>✓</span> {f}</li>)}
-                </ul>
-                <a href={tier.href} class={`block w-full text-center py-3 rounded-xl font-semibold transition-colors ${tier.popular ? `${c.btn} text-white` : `border-2 ${c.border} ${c.text} hover:${c.bg}`}`}>{tier.cta}</a>
-              </div>
-            );
-          })}
+          {platformPricing.tiers.map(tier => (
+            <div class={`relative p-8 rounded-3xl border ${tier.popular ? `border-2 ${platformPricing.theme.border} shadow-xl transform md:-translate-y-2 bg-white dark:bg-slate-900` : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50'}`}>
+              {tier.popular && <span class={`absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${platformPricing.theme.btn} text-white`}>Popular</span>}
+              <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-1">{tier.name}</h3>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">{tier.tagline}</p>
+              <div class="text-4xl font-bold text-slate-900 dark:text-white mb-6">{tier.price}<span class="text-lg text-slate-500 font-normal">{tier.period}</span></div>
+              <ul class="space-y-3 mb-8 text-sm text-slate-600 dark:text-slate-400">
+                {tier.features.map(f => <li class="flex gap-2"><span class={`${platformPricing.theme.text}`}>✓</span> {f}</li>)}
+              </ul>
+              <a href={tier.href} class={`block w-full text-center py-3 rounded-xl font-semibold transition-colors ${tier.popular ? `${platformPricing.theme.btn} text-white` : `border-2 ${platformPricing.theme.border} ${platformPricing.theme.text} hover:${platformPricing.theme.badge}`}`}>{tier.cta}</a>
+            </div>
+          ))}
         </div>
       </section>
     )}
@@ -266,6 +266,19 @@ const divisionsToShow = showAll ? divisionPricing : divisionPricing.filter(d => 
 </main>
 
 <script is:inline>
+  // Smooth scroll for division nav
+  const urlParams = new URLSearchParams(window.location.search);
+  const division = urlParams.get('division');
+  
+  if (division && division !== 'all' && division !== 'platform') {
+    setTimeout(() => {
+      const el = document.getElementById(division);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 100);
+  }
+
   // If signed in, change CTA links to point directly to the billing portal
   if (localStorage.getItem('rmg_token')) {
     document.querySelectorAll('a[data-plan]').forEach(a => {
