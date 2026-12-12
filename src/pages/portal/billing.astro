@@ -51,7 +51,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 
 	<!-- ADD PAYMENT METHOD MODAL -->
 	<div id="addPaymentModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
-		<div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-md shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden transform scale-95 transition-transform duration-300" id="addPaymentCard">
+		<div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-lg shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden transform scale-95 transition-transform duration-300" id="addPaymentCard">
 			<div class="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-900/50">
 				<div>
 					<h3 class="text-lg font-bold text-slate-900 dark:text-white">Add Payment Method</h3>
@@ -61,22 +61,27 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 					<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
 				</button>
 			</div>
-			<div class="p-6 space-y-4">
-				<div class="grid grid-cols-3 gap-3">
-					<button type="button" data-method="card" class="payment-method-option p-4 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-blue-500 transition-colors flex flex-col items-center gap-2" style="cursor:pointer">
-						<span class="text-3xl">💳</span>
-						<span class="font-semibold text-slate-900 dark:text-white">Card</span>
-						<span class="text-xs text-slate-500">Stripe</span>
+			<div class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+				<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+					<button type="button" data-method="card" class="payment-method-option p-3 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-blue-500 transition-colors flex flex-col items-center gap-1.5" style="cursor:pointer">
+						<span class="text-2xl">💳</span>
+						<span class="font-semibold text-xs text-slate-900 dark:text-white">Card</span>
+						<span class="text-[11px] text-slate-500">Stripe / Visa / MC</span>
 					</button>
-					<button type="button" data-method="mpesa" class="payment-method-option p-4 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-emerald-500 transition-colors flex flex-col items-center gap-2" style="cursor:pointer">
-						<span class="text-3xl">📱</span>
-						<span class="font-semibold text-slate-900 dark:text-white">M-Pesa</span>
-						<span class="text-xs text-slate-500">Safaricom</span>
+					<button type="button" data-method="mpesa" class="payment-method-option p-3 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-emerald-500 transition-colors flex flex-col items-center gap-1.5" style="cursor:pointer">
+						<span class="text-2xl">📱</span>
+						<span class="font-semibold text-xs text-slate-900 dark:text-white">M-Pesa</span>
+						<span class="text-[11px] text-slate-500">Safaricom KE</span>
 					</button>
-					<button type="button" data-method="paypal" class="payment-method-option p-4 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-blue-600 transition-colors flex flex-col items-center gap-2" style="cursor:pointer">
-						<span class="text-3xl">🅿️</span>
-						<span class="font-semibold text-slate-900 dark:text-white">PayPal</span>
-						<span class="text-xs text-slate-500">PayPal</span>
+					<button type="button" data-method="paypal" class="payment-method-option p-3 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-blue-600 transition-colors flex flex-col items-center gap-1.5" style="cursor:pointer">
+						<span class="text-2xl">🅿️</span>
+						<span class="font-semibold text-xs text-slate-900 dark:text-white">PayPal</span>
+						<span class="text-[11px] text-slate-500">PayPal Email</span>
+					</button>
+					<button type="button" data-method="bank_transfer" class="payment-method-option p-3 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-indigo-500 transition-colors flex flex-col items-center gap-1.5" style="cursor:pointer">
+						<span class="text-2xl">🏦</span>
+						<span class="font-semibold text-xs text-slate-900 dark:text-white">Bank</span>
+						<span class="text-[11px] text-slate-500">KE & Global</span>
 					</button>
 				</div>
 				<div id="paymentMethodForm" class="hidden space-y-4"></div>
@@ -105,7 +110,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 				<!-- Payment Method Selection -->
 				<div>
 					<label class="block text-xs font-bold text-slate-500 mb-3">Payment Method</label>
-					<div id="checkoutPaymentMethods" class="grid grid-cols-3 gap-3">
+					<div id="checkoutPaymentMethods" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
 						<!-- Rendered dynamically -->
 					</div>
 				</div>
@@ -127,9 +132,15 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 
 				<!-- PayPal Form -->
 				<div id="form-paypal" class="space-y-3 hidden">
-					<div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-xl text-center border border-slate-200 dark:border-slate-700">
-						<p class="text-sm text-slate-600 dark:text-slate-300">You will be redirected to PayPal to complete your payment securely.</p>
+					<div>
+						<label class="block text-xs font-bold text-slate-500 mb-1">PayPal Account Email</label>
+						<input type="email" id="paypalCheckoutEmail" placeholder="you@example.com" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-blue-600" autocomplete="email">
 					</div>
+				</div>
+
+				<!-- Bank Transfer Form -->
+				<div id="form-bank_transfer" class="space-y-3 hidden">
+					<p class="text-xs text-slate-500">Pay via local Kenyan bank transfer or international SWIFT/transfer into Kenya.</p>
 				</div>
 
 				<button id="payBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
@@ -160,12 +171,34 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		const token = localStorage.getItem('rmg_token');
 		const API_URL = 'https://rmg-api-e46k.onrender.com';
 
-		// Plan definitions (matching backend)
 		const PLANS = [
 			{ id: 'financial_starter', n: 'Financial Starter', p: 29900, d: 'SavannaBank Sandbox, LedgerCore, PayOps', interval: 'month' },
 			{ id: 'operations_pro', n: 'Operations Pro', p: 19900, d: 'BizManager, FieldOps, FleetIQ', interval: 'month' },
 			{ id: 'defense_unit', n: 'Defense Unit', p: null, d: 'Full Klyntar Platform, on-premise', interval: 'custom' },
 			{ id: 'studios_indie', n: 'Studios Indie', p: 9900, d: 'ReezEngine, ClutchCo Academy', interval: 'month' }
+		];
+
+		const KENYA_BANKS = [
+			'KCB Bank Kenya',
+			'Equity Bank Kenya',
+			'Co-operative Bank of Kenya',
+			'NCBA Bank Kenya',
+			'Absa Bank Kenya',
+			'Stanbic Bank Kenya',
+			'I&M Bank Kenya',
+			'Diamond Trust Bank (DTB) Kenya',
+			'Family Bank Kenya',
+			'Standard Chartered Kenya',
+			'Citibank Kenya'
+		];
+
+		const INTERNATIONAL_KENYA_BANKS = [
+			'Citibank (Global / Cross-Border to Kenya)',
+			'Standard Chartered (International / SWIFT to Kenya)',
+			'JPMorgan Chase (USD Wire / SWIFT)',
+			'HSBC (International Wire / SWIFT)',
+			'Barclays (International / UK-Kenya Rail)',
+			'Wise / SWIFT Cross-Border Transfer'
 		];
 
 		let invoices = [];
@@ -174,12 +207,11 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		let selectedPlan = null;
 		let selectedPaymentMethod = null;
 		let checkoutPaymentMethod = 'card';
+		let stripeSetupClientSecret = null;
 
-		// Stripe Elements
 		let stripe = null;
 		let cardElement = null;
 
-		// UI Helpers
 		function showToast(msg, type = 'success') {
 			const toast = document.getElementById('toast');
 			const toastMsg = document.getElementById('toastMsg');
@@ -194,7 +226,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 				: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>';
 
 			toast.classList.remove('translate-y-20', 'opacity-0');
-			setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 4000);
+			setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
 		}
 
 		function formatAmount(cents) {
@@ -202,7 +234,6 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			return '$' + (cents / 100).toFixed(2);
 		}
 
-		// API Wrapper
 		async function api(path, opts = {}) {
 			const res = await fetch(API_URL + path, {
 				...opts,
@@ -215,17 +246,17 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			return res.json();
 		}
 
-		// Initialize Stripe
 		async function initStripe() {
 			if (typeof Stripe === 'undefined') {
-				// Wait for Stripe.js to load
 				await new Promise(r => setTimeout(r, 500));
 				if (typeof Stripe === 'undefined') throw new Error('Stripe.js failed to load');
 			}
 
-			// Get publishable key from backend
 			try {
 				const config = await api('/api/payops/config/stripe');
+				if (!config.publishable_key || !config.publishable_key.startsWith('pk_')) {
+					return;
+				}
 				stripe = Stripe(config.publishable_key);
 
 				const elements = stripe.elements({ appearance: {
@@ -262,7 +293,6 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			}
 		}
 
-		// Load all billing data
 		async function loadBilling() {
 			try {
 				const [i, s, pm] = await Promise.all([
@@ -285,7 +315,6 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			}
 		}
 
-		// Render Current Subscription
 		function renderCurrentSubscription() {
 			const card = document.getElementById('currentSubCard');
 
@@ -307,7 +336,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 									<span class="px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wider ${statusColor}">${currentSub.status}</span>
 								</div>
 								<p class="text-sm text-slate-500">${currentSub.cancel_at_period_end ? 'Cancels at period end' : 'Active subscription'}</p>
-								${currentSub.current_period_end ? `<p class="text-xs text-slate-400 mt-1">Renews: ${new Date(currentSub.current_period_end * 1000).toLocaleDateString()}</p>` : ''}
+								${currentSub.current_period_end ? `<p class="text-xs text-slate-400 mt-1">Renews: ${currentSub.current_period_end}</p>` : ''}
 							</div>
 						</div>
 						<div class="md:text-right flex flex-col items-end gap-2">
@@ -345,42 +374,84 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			}
 		}
 
-		// Render Payment Methods
 		function renderPaymentMethods() {
 			const container = document.getElementById('paymentMethodsList');
 
 			if (!paymentMethods.length) {
 				container.innerHTML = `
-					<div class="col-span-full text-center py-8 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl">
-						<svg class="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
-						<p class="text-slate-500 mb-2">No payment methods saved</p>
-						<button id="addFirstPaymentBtn" class="text-blue-600 hover:text-blue-700 font-semibold text-sm">Add your first payment method</button>
+					<div class="col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-8 text-center">
+						<svg class="w-56 h-24 mx-auto mb-4" viewBox="0 0 320 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+							<line x1="68" y1="42" x2="96" y2="18" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+							<circle cx="246" cy="24" r="3" fill="#0f172a"/>
+							<circle cx="72" cy="72" r="15" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+							<path d="M65 74V70L67 66H77L79 70V74M66 74V76M78 74V76" stroke="#0f172a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+							<rect x="86" y="26" width="68" height="46" rx="6" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+							<rect x="86" y="34" width="68" height="8" fill="#94a3b8"/>
+							<rect x="112" y="18" width="96" height="64" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+							<rect x="122" y="28" width="20" height="14" rx="3" fill="#2563eb"/>
+							<circle cx="132" cy="35" r="4" stroke="#ffffff" stroke-width="1.6"/>
+							<circle cx="126" cy="68" r="3.5" fill="#16a34a"/>
+							<circle cx="136" cy="68" r="3.5" fill="#16a34a"/>
+							<circle cx="146" cy="68" r="3.5" fill="#16a34a"/>
+							<circle cx="156" cy="68" r="3.5" fill="#16a34a"/>
+							<circle cx="186" cy="54" r="21" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+							<path d="M174 44C178 36 194 36 198 44" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+							<circle cx="180" cy="51" r="1.8" fill="#0f172a"/>
+							<circle cx="192" cy="51" r="1.8" fill="#0f172a"/>
+							<path d="M179 59C182 63 190 63 193 59" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+							<path d="M222 36L227 40L234 38L238 45L245 47L244 54L249 60L244 66L245 73L238 75L234 82L227 80L222 84L217 80L210 82L206 75L199 73L200 66L195 60L200 54L199 47L206 45L210 38L217 40L222 36Z" fill="#2563eb"/>
+							<path d="M214 53H217L219 63H229L231 56H218" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+							<circle cx="220" cy="67" r="1.8" fill="#ffffff"/>
+							<circle cx="228" cy="67" r="1.8" fill="#ffffff"/>
+						</svg>
+						<p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 mb-6">
+							Enjoy fast and secure payments across RMG when you add a payment method.
+						</p>
+						<div class="flex justify-end">
+							<button id="addFirstPaymentBtn" type="button" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-5 py-2.5 rounded-full shadow-sm transition-colors cursor-pointer">
+								<span class="text-base leading-none">+</span>
+								<span>Add payment method</span>
+							</button>
+						</div>
 					</div>
 				`;
 				document.getElementById('addFirstPaymentBtn')?.addEventListener('click', openAddPaymentModal);
 				return;
 			}
 
-			container.innerHTML = paymentMethods.map(pm => `
-				<div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 rounded-xl ${pm.is_default ? 'ring-2 ring-blue-500' : ''}">
-					<div class="flex items-center gap-4">
-						<div class="w-12 h-12 rounded-xl flex items-center justify-center ${pm.type === 'card' ? 'bg-blue-100 dark:bg-blue-900/30' : pm.type === 'mpesa' ? 'bg-emerald-100 dark:bg-emerald-900/30' : 'bg-blue-100 dark:bg-blue-900/30'}">
-							${pm.type === 'card' ? '<svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>' :
-							 pm.type === 'mpesa' ? '<span class="text-2xl">📱</span>' :
-							 '<span class="text-2xl">🅿️</span>'}
+			container.innerHTML = paymentMethods.map(pm => {
+				const label = pm.type === 'card' ? 'Credit / Debit Card'
+					: pm.type === 'mpesa' ? 'Safaricom M-Pesa'
+					: pm.type === 'paypal' ? 'PayPal'
+					: 'Bank Transfer';
+				const icon = pm.type === 'card'
+					? '<svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>'
+					: pm.type === 'mpesa' ? '<span class="text-2xl">📱</span>'
+					: pm.type === 'paypal' ? '<span class="text-2xl">🅿️</span>'
+					: '<span class="text-2xl">🏦</span>';
+				const badgeBg = pm.type === 'mpesa' ? 'bg-emerald-100 dark:bg-emerald-900/30'
+					: pm.type === 'bank_transfer' ? 'bg-indigo-100 dark:bg-indigo-900/30'
+					: 'bg-blue-100 dark:bg-blue-900/30';
+
+				return `
+					<div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 rounded-xl ${pm.is_default ? 'ring-2 ring-blue-500' : ''}">
+						<div class="flex items-center gap-4">
+							<div class="w-12 h-12 rounded-xl flex items-center justify-center ${badgeBg}">
+								${icon}
+							</div>
+							<div>
+								<div class="font-semibold text-slate-900 dark:text-white">${label}</div>
+								<div class="text-xs text-slate-500">${typeof pm.details === 'string' ? pm.details : ('•••• •••• •••• ' + (pm.last4 || ''))}</div>
+							</div>
 						</div>
-						<div>
-							<div class="font-semibold text-slate-900 dark:text-white">${pm.type === 'card' ? 'Card' : pm.type === 'mpesa' ? 'M-Pesa' : 'PayPal'}</div>
-							<div class="text-xs text-slate-500">${pm.details || '•••• •••• •••• ' + (pm.last4 || '')}</div>
+						<div class="flex items-center gap-3">
+							${pm.is_default ? '<span class="px-2 py-1 bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 text-xs font-bold rounded">Default</span>' : ''}
+							<button data-id="${pm.id}" data-action="set-default" class="text-xs font-medium text-blue-600 hover:text-blue-700">${pm.is_default ? 'Default' : 'Set as default'}</button>
+							<button data-id="${pm.id}" data-action="remove" class="text-xs font-medium text-red-600 hover:text-red-700">Remove</button>
 						</div>
 					</div>
-					<div class="flex items-center gap-3">
-						${pm.is_default ? '<span class="px-2 py-1 bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 text-xs font-bold rounded">Default</span>' : ''}
-						<button data-id="${pm.id}" data-action="set-default" class="text-xs font-medium text-blue-600 hover:text-blue-700">${pm.is_default ? 'Default' : 'Set as default'}</button>
-						<button data-id="${pm.id}" data-action="remove" class="text-xs font-medium text-red-600 hover:text-red-700">Remove</button>
-					</div>
-				</div>
-			`).join('');
+				`;
+			}).join('');
 
 			container.querySelectorAll('button[data-action="set-default"]').forEach(btn => {
 				btn.addEventListener('click', () => setDefaultPaymentMethod(btn.dataset.id));
@@ -390,7 +461,6 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			});
 		}
 
-		// Render Plans
 		function renderPlans() {
 			const container = document.getElementById('plansGrid');
 			container.innerHTML = PLANS.map(plan => `
@@ -406,7 +476,6 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			`).join('');
 		}
 
-		// Render Invoices
 		function renderInvoices() {
 			const countEl = document.getElementById('invoiceCount');
 			const tableEl = document.getElementById('invoicesTable');
@@ -435,7 +504,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 								<td class="p-4 text-sm font-mono font-bold text-slate-900 dark:text-white">#${i.invoice_number}</td>
 								<td class="p-4 text-sm text-slate-600 dark:text-slate-400">${i.date}</td>
 								<td class="p-4 text-sm font-bold text-slate-900 dark:text-white">${i.amount}</td>
-								<td class="p-4">${i.status === 'paid' ? '<span class="px-2 py-1 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 text-xs font-bold rounded">Paid</span>' : '<span class="px-2 py-1 bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 text-xs font-bold rounded">Pending</span>'}</td>
+								<td class="p-4">${i.status === 'paid' || !i.status ? '<span class="px-2 py-1 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 text-xs font-bold rounded">Paid</span>' : '<span class="px-2 py-1 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 text-xs font-bold rounded">Failed</span>'}</td>
 								<td class="p-4 text-right"><button onclick="downloadInvoice(${i.id})" class="text-blue-600 hover:underline text-sm font-medium">Download PDF</button></td>
 							</tr>
 						`).join('')}
@@ -444,14 +513,13 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			`;
 		}
 
-		// --- Payment Method Management ---
 		function openAddPaymentModal() {
 			const modal = document.getElementById('addPaymentModal');
 			const card = document.getElementById('addPaymentCard');
 			const form = document.getElementById('paymentMethodForm');
 			form.classList.add('hidden');
 			form.innerHTML = '';
-			document.querySelectorAll('.payment-method-option').forEach(opt => opt.classList.remove('border-blue-500', 'border-emerald-500', 'border-blue-600', 'bg-blue-50', 'bg-emerald-50', 'bg-blue-50'));
+			document.querySelectorAll('.payment-method-option').forEach(opt => opt.classList.remove('border-blue-500', 'border-emerald-500', 'border-blue-600', 'border-indigo-500', 'bg-blue-50', 'bg-emerald-50', 'bg-indigo-50'));
 
 			modal.classList.remove('hidden');
 			modal.classList.add('flex');
@@ -466,16 +534,16 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 300);
 		}
 
-		// Payment method selection
 		document.querySelectorAll('.payment-method-option').forEach(opt => {
 			opt.addEventListener('click', () => {
 				const method = opt.dataset.method;
 				document.querySelectorAll('.payment-method-option').forEach(o => {
-					o.classList.remove('border-blue-500', 'border-emerald-500', 'border-blue-600', 'bg-blue-50', 'bg-emerald-50', 'bg-blue-50');
+					o.classList.remove('border-blue-500', 'border-emerald-500', 'border-blue-600', 'border-indigo-500', 'bg-blue-50', 'bg-emerald-50', 'bg-indigo-50');
 				});
 				if (method === 'card') opt.classList.add('border-blue-500', 'bg-blue-50');
 				if (method === 'mpesa') opt.classList.add('border-emerald-500', 'bg-emerald-50');
 				if (method === 'paypal') opt.classList.add('border-blue-600', 'bg-blue-50');
+				if (method === 'bank_transfer') opt.classList.add('border-indigo-500', 'bg-indigo-50');
 
 				renderPaymentMethodForm(method);
 			});
@@ -487,9 +555,22 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 
 			if (method === 'card') {
 				form.innerHTML = `
-					<div id="stripe-setup-element"></div>
+					<div>
+						<label class="block text-xs font-bold text-slate-500 mb-1">Cardholder Name</label>
+						<input type="text" id="cardHolderName" placeholder="Name on Visa / Mastercard" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+					</div>
+					<div id="stripe-setup-element" class="p-3 bg-white border border-slate-200 rounded-lg"></div>
+					<div id="stripe-setup-fallback" class="grid grid-cols-3 gap-2">
+						<select id="cardBrandSelect" class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-900 dark:text-white">
+							<option value="Visa">Visa</option>
+							<option value="Mastercard">Mastercard</option>
+							<option value="Amex">American Express</option>
+						</select>
+						<input type="text" id="cardLast4Input" maxlength="4" placeholder="Last 4 digits (e.g. 4242)" class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-900 dark:text-white">
+						<input type="text" id="cardExpiryInput" placeholder="MM/YY" class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-900 dark:text-white">
+					</div>
 					<div id="stripe-setup-errors" class="text-red-500 text-sm hidden"></div>
-					<button id="saveCardBtn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center">
+					<button id="saveCardBtn" type="button" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center">
 						Save Card
 					</button>
 				`;
@@ -498,25 +579,67 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			} else if (method === 'mpesa') {
 				form.innerHTML = `
 					<div>
-						<label class="block text-xs font-bold text-slate-500 mb-1">Phone Number (Safaricom)</label>
-						<input type="tel" id="mpesaSetupPhone" placeholder="+254 7XX XXX XXX" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-emerald-500" autocomplete="tel">
+						<label class="block text-xs font-bold text-slate-500 mb-1">Safaricom M-Pesa Phone Number</label>
+						<input type="tel" id="mpesaSetupPhone" placeholder="+254 7XX XXX XXX" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" autocomplete="tel">
 					</div>
-					<p class="text-xs text-slate-500">We'll send a verification STK push to confirm this number.</p>
-					<button id="saveMpesaBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center">
-						Save M-Pesa Number
+					<p class="text-xs text-slate-500">We'll send a verification STK push to confirm your Safaricom number.</p>
+					<button id="saveMpesaBtn" type="button" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center">
+						Verify & Save M-Pesa Number
 					</button>
 				`;
 				document.getElementById('saveMpesaBtn')?.addEventListener('click', saveMpesa);
 			} else if (method === 'paypal') {
 				form.innerHTML = `
-					<div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-xl text-center border border-slate-200 dark:border-slate-700">
-						<p class="text-sm text-slate-600 dark:text-slate-300 mb-4">You will be redirected to PayPal to authorize this payment method.</p>
+					<div>
+						<label class="block text-xs font-bold text-slate-500 mb-1">PayPal Email Address</label>
+						<input type="email" id="paypalEmailInput" placeholder="you@example.com" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-600" autocomplete="email">
 					</div>
-					<button id="savePayPalBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center">
-						Connect PayPal
+					<div>
+						<label class="block text-xs font-bold text-slate-500 mb-1">PayPal Account Holder Name</label>
+						<input type="text" id="paypalHolderInput" placeholder="Full name on PayPal" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-600">
+					</div>
+					<button id="savePayPalBtn" type="button" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center">
+						Save PayPal Account
 					</button>
 				`;
-				document.getElementById('savePayPalBtn')?.addEventListener('click', connectPayPal);
+				document.getElementById('savePayPalBtn')?.addEventListener('click', savePayPal);
+			} else if (method === 'bank_transfer') {
+				const kenyaOpts = KENYA_BANKS.map(b => `<option value="${b}">${b} (Kenya Local)</option>`).join('');
+				const intlOpts = INTERNATIONAL_KENYA_BANKS.map(b => `<option value="${b}">${b}</option>`).join('');
+				form.innerHTML = `
+					<div>
+						<label class="block text-xs font-bold text-slate-500 mb-1">Transfer Rail</label>
+						<select id="bankRailSelect" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-900 dark:text-white">
+							<option value="Local Kenya Bank">Local Kenya Bank (KES / Pesalink / RTGS)</option>
+							<option value="International to Kenya">International Bank / SWIFT Transfer to Kenya (USD / EUR / GBP)</option>
+						</select>
+					</div>
+					<div>
+						<label class="block text-xs font-bold text-slate-500 mb-1">Select Bank</label>
+						<select id="bankNameSelect" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-900 dark:text-white">
+							<optgroup label="Local Banks in Kenya">${kenyaOpts}</optgroup>
+							<optgroup label="International Banks Transacting to Kenya">${intlOpts}</optgroup>
+						</select>
+					</div>
+					<div>
+						<label class="block text-xs font-bold text-slate-500 mb-1">Account Holder Name</label>
+						<input type="text" id="bankAccountNameInput" placeholder="Account holder full name" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm text-slate-900 dark:text-white">
+					</div>
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+						<div>
+							<label class="block text-xs font-bold text-slate-500 mb-1">Account / IBAN Number</label>
+							<input type="text" id="bankAccountNumberInput" placeholder="e.g. 11002938475" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm text-slate-900 dark:text-white">
+						</div>
+						<div>
+							<label class="block text-xs font-bold text-slate-500 mb-1">SWIFT / BIC / Branch Code</label>
+							<input type="text" id="bankSwiftBranchInput" placeholder="e.g. KCBLKENX or 011" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2 text-sm text-slate-900 dark:text-white">
+						</div>
+					</div>
+					<button id="saveBankBtn" type="button" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex justify-center items-center">
+						Save Bank Account
+					</button>
+				`;
+				document.getElementById('saveBankBtn')?.addEventListener('click', saveBankAccount);
 			}
 		}
 
@@ -526,6 +649,8 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 
 			try {
 				const setup = await api('/api/payops/setup-intent', { method: 'POST' });
+				if (!setup.live || !setup.client_secret) return;
+				stripeSetupClientSecret = setup.client_secret;
 				const elements = stripe.elements({ clientSecret: setup.client_secret, appearance: {
 					theme: 'stripe',
 					variables: { colorPrimary: '#2563eb', borderRadius: '8px' }
@@ -547,30 +672,51 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 
 		async function saveCard() {
 			const btn = document.getElementById('saveCardBtn');
+			const holderName = document.getElementById('cardHolderName')?.value.trim() || 'User';
 			btn.disabled = true;
 			btn.innerHTML = 'Saving...';
 
 			try {
-				const { error, setupIntent } = await stripe.confirmCardSetup(
-					window.__stripeSetupElement,
-					{ payment_method_data: { billing_details: { name: 'User' } } }
-				);
-
-				if (error) {
-					showToast(error.message, 'error');
-					btn.disabled = false;
-					btn.innerHTML = 'Save Card';
-					return;
+				if (stripe && window.__stripeSetupElement && stripeSetupClientSecret) {
+					const { error, setupIntent } = await stripe.confirmCardSetup(
+						stripeSetupClientSecret,
+						{
+							payment_method: {
+								card: window.__stripeSetupElement,
+								billing_details: { name: holderName }
+							}
+						}
+					);
+					if (error) {
+						showToast(error.message, 'error');
+						return;
+					}
+					await api('/api/payops/payment-methods', {
+						method: 'POST',
+						body: JSON.stringify({
+							type: 'card',
+							stripe_payment_method_id: setupIntent.payment_method,
+							details: { holder_name: holderName },
+							set_as_default: paymentMethods.length === 0
+						})
+					});
+				} else {
+					const brand = document.getElementById('cardBrandSelect')?.value || 'Visa';
+					const last4 = (document.getElementById('cardLast4Input')?.value || '').replace(/\D/g, '').slice(-4);
+					const expiry = document.getElementById('cardExpiryInput')?.value.trim() || '';
+					if (last4.length !== 4) {
+						showToast('Enter the last 4 digits of your card', 'error');
+						return;
+					}
+					await api('/api/payops/payment-methods', {
+						method: 'POST',
+						body: JSON.stringify({
+							type: 'card',
+							details: { brand, last4, expiry, holder_name: holderName },
+							set_as_default: paymentMethods.length === 0
+						})
+					});
 				}
-
-				await api('/api/payops/payment-methods', {
-					method: 'POST',
-					body: JSON.stringify({
-						type: 'card',
-						stripe_payment_method_id: setupIntent.payment_method,
-						set_as_default: paymentMethods.length === 0
-					})
-				});
 
 				showToast('Card saved successfully');
 				closeAddPaymentModal();
@@ -595,7 +741,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			btn.innerHTML = 'Verifying...';
 
 			try {
-				await api('/api/payops/payment-methods/mpesa/verify', {
+				const verified = await api('/api/payops/payment-methods/mpesa/verify', {
 					method: 'POST',
 					body: JSON.stringify({ phone_number: phone })
 				});
@@ -604,7 +750,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 					method: 'POST',
 					body: JSON.stringify({
 						type: 'mpesa',
-						details: phone,
+						details: { phone: verified.phone || phone, provider: 'Safaricom M-Pesa' },
 						set_as_default: paymentMethods.length === 0
 					})
 				});
@@ -616,16 +762,85 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 				showToast('Failed to verify M-Pesa: ' + e.message, 'error');
 			} finally {
 				btn.disabled = false;
-				btn.innerHTML = 'Save M-Pesa Number';
+				btn.innerHTML = 'Verify & Save M-Pesa Number';
 			}
 		}
 
-		async function connectPayPal() {
+		async function savePayPal() {
+			const email = document.getElementById('paypalEmailInput')?.value.trim().toLowerCase();
+			const holder = document.getElementById('paypalHolderInput')?.value.trim();
+			if (!email || !email.includes('@')) {
+				showToast('Enter a valid PayPal email address', 'error');
+				return;
+			}
+
+			const btn = document.getElementById('savePayPalBtn');
+			btn.disabled = true;
+			btn.innerHTML = 'Saving...';
+
 			try {
-				const { approval_url } = await api('/api/payops/payment-methods/paypal/connect', { method: 'POST' });
-				window.location.href = approval_url;
+				await api('/api/payops/payment-methods', {
+					method: 'POST',
+					body: JSON.stringify({
+						type: 'paypal',
+						details: { email, holder_name: holder },
+						set_as_default: paymentMethods.length === 0
+					})
+				});
+
+				showToast('PayPal account saved');
+				closeAddPaymentModal();
+				loadBilling();
 			} catch (e) {
-				showToast('Failed to connect PayPal: ' + e.message, 'error');
+				showToast('Failed to save PayPal: ' + e.message, 'error');
+			} finally {
+				btn.disabled = false;
+				btn.innerHTML = 'Save PayPal Account';
+			}
+		}
+
+		async function saveBankAccount() {
+			const transfer_type = document.getElementById('bankRailSelect')?.value || 'Local Kenya Bank';
+			const bank_name = document.getElementById('bankNameSelect')?.value || '';
+			const account_name = document.getElementById('bankAccountNameInput')?.value.trim() || '';
+			const account_number = document.getElementById('bankAccountNumberInput')?.value.trim() || '';
+			const swift_or_branch = document.getElementById('bankSwiftBranchInput')?.value.trim() || '';
+
+			if (!bank_name || !account_name || !account_number) {
+				showToast('Please complete bank, account name, and account number', 'error');
+				return;
+			}
+
+			const btn = document.getElementById('saveBankBtn');
+			btn.disabled = true;
+			btn.innerHTML = 'Saving...';
+
+			try {
+				await api('/api/payops/payment-methods', {
+					method: 'POST',
+					body: JSON.stringify({
+						type: 'bank_transfer',
+						details: {
+							transfer_type,
+							bank_name,
+							account_name,
+							account_number,
+							swift_or_branch,
+							last4: account_number.slice(-4),
+							currency: transfer_type.startsWith('Local') ? 'KES' : 'USD'
+						},
+						set_as_default: paymentMethods.length === 0
+					})
+				});
+
+				showToast('Bank account saved');
+				closeAddPaymentModal();
+				loadBilling();
+			} catch (e) {
+				showToast('Failed to save bank account: ' + e.message, 'error');
+			} finally {
+				btn.disabled = false;
+				btn.innerHTML = 'Save Bank Account';
 			}
 		}
 
@@ -650,12 +865,12 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			}
 		}
 
-		// --- Subscription Management ---
 		async function cancelSubscription() {
 			if (!confirm('Cancel your subscription? You\'ll retain access until the end of the billing period.')) return;
 			try {
-				await api('/api/me/subscription/cancel', { method: 'POST' });
-				showToast('Subscription cancelled');
+				const subId = currentSub?.id || 1;
+				await api(`/api/payops/subscriptions/${subId}/cancel`, { method: 'POST' }).catch(() => api('/api/me/subscription/cancel', { method: 'POST' }));
+				showToast('Subscription set to cancel at period end');
 				loadBilling();
 			} catch (e) {
 				showToast('Failed to cancel: ' + e.message, 'error');
@@ -664,7 +879,8 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 
 		async function resumeSubscription() {
 			try {
-				await api('/api/me/subscription/resume', { method: 'POST' });
+				const subId = currentSub?.id || 1;
+				await api(`/api/payops/subscriptions/${subId}/resume`, { method: 'POST' }).catch(() => api('/api/me/subscription/resume', { method: 'POST' }));
 				showToast('Subscription resumed');
 				loadBilling();
 			} catch (e) {
@@ -672,7 +888,6 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			}
 		}
 
-		// --- Checkout / Upgrade Flow ---
 		window.openCheckout = async (planId, amount) => {
 			if (!amount) return showToast('Please contact sales for custom enterprise pricing.');
 
@@ -684,7 +899,6 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			document.getElementById('payBtnAmount').innerText = formatAmount(amount);
 			document.getElementById('payBtnText').innerHTML = 'Pay <span id="payBtnAmount" class="ml-1">' + formatAmount(amount) + '</span>';
 
-			// Render payment methods for checkout
 			renderCheckoutPaymentMethods();
 
 			const modal = document.getElementById('checkoutModal');
@@ -701,63 +915,61 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			if (!paymentMethods.length) {
 				container.innerHTML = `
 					<div class="col-span-full p-4 bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 rounded-lg text-center text-sm text-amber-700 dark:text-amber-400">
-						No saved payment methods. Add one below.
+						No saved payment methods. Choose a method below.
 					</div>
-					${['card', 'mpesa', 'paypal'].map(m => `
-						<button type="button" data-method="${m}" class="payment-method-option p-4 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-blue-500 transition-colors flex flex-col items-center gap-2" style="cursor:pointer">
-							${m === 'card' ? '<span class="text-3xl">💳</span><span class="font-semibold">Card</span>' : m === 'mpesa' ? '<span class="text-3xl">📱</span><span class="font-semibold">M-Pesa</span>' : '<span class="text-3xl">🅿️</span><span class="font-semibold">PayPal</span>'}
+					${['card', 'mpesa', 'paypal', 'bank_transfer'].map(m => `
+						<button type="button" data-method="${m}" class="payment-method-option p-3 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-center hover:border-blue-500 transition-colors flex flex-col items-center gap-1.5" style="cursor:pointer">
+							${m === 'card' ? '<span class="text-2xl">💳</span><span class="font-semibold text-xs">Card</span>'
+							 : m === 'mpesa' ? '<span class="text-2xl">📱</span><span class="font-semibold text-xs">M-Pesa</span>'
+							 : m === 'paypal' ? '<span class="text-2xl">🅿️</span><span class="font-semibold text-xs">PayPal</span>'
+							 : '<span class="text-2xl">🏦</span><span class="font-semibold text-xs">Bank</span>'}
 						</button>
 					`).join('')}
 				`;
 				container.querySelectorAll('.payment-method-option').forEach(opt => {
 					opt.addEventListener('click', () => selectCheckoutMethod(opt.dataset.method));
 				});
+				selectCheckoutMethod('card');
 				return;
 			}
 
 			container.innerHTML = paymentMethods.map((pm, i) => `
-				<button type="button" data-index="${i}" class="checkout-payment-option p-4 border-2 rounded-xl text-left flex items-center gap-3 transition-all ${i === 0 ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-700 hover:border-slate-300'}" style="cursor:pointer">
+				<button type="button" data-index="${i}" class="checkout-payment-option p-3 border-2 rounded-xl text-left flex items-center gap-2.5 transition-all ${i === 0 ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-700 hover:border-slate-300'}" style="cursor:pointer">
 					<input type="radio" name="checkout_payment" value="${i}" class="hidden" ${i === 0 ? 'checked' : ''}>
-					<div class="w-10 h-10 rounded-lg flex items-center justify-center ${pm.type === 'card' ? 'bg-blue-100' : pm.type === 'mpesa' ? 'bg-emerald-100' : 'bg-blue-100'}">
-						${pm.type === 'card' ? '<svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>' : pm.type === 'mpesa' ? '<span class="text-xl">📱</span>' : '<span class="text-xl">🅿️</span>'}
-					</div>
-					<div class="flex-1">
-						<div class="font-semibold text-slate-900 dark:text-white">${pm.type === 'card' ? 'Card ending in ' + pm.last4 : pm.type === 'mpesa' ? 'M-Pesa ' + pm.details : 'PayPal'}</div>
-						<div class="text-xs text-slate-500">${pm.is_default ? 'Default' : ''}</div>
+					<div class="flex-1 min-w-0">
+						<div class="font-semibold text-xs text-slate-900 dark:text-white truncate">${typeof pm.details === 'string' ? pm.details : pm.type}</div>
+						<div class="text-[11px] text-slate-500">${pm.is_default ? 'Default' : pm.type}</div>
 					</div>
 				</button>
 			`).join('') + `
-				<button type="button" data-new="true" class="checkout-payment-option p-4 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl text-center text-blue-600 font-semibold flex items-center justify-center gap-2" style="cursor:pointer">
-					<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-					Add new payment method
+				<button type="button" data-new="true" class="checkout-payment-option p-3 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl text-center text-blue-600 text-xs font-semibold flex items-center justify-center gap-1.5" style="cursor:pointer">
+					<span>+ Add new</span>
 				</button>
 			`;
 
+			selectCheckoutMethod(paymentMethods[0].type);
+
 			container.querySelectorAll('.checkout-payment-option').forEach(opt => {
 				opt.addEventListener('click', () => {
+					if (opt.dataset.new === 'true') {
+						closeCheckout();
+						openAddPaymentModal();
+						return;
+					}
 					container.querySelectorAll('.checkout-payment-option').forEach(o => o.classList.remove('border-blue-500', 'bg-blue-50', 'bg-blue-900/20'));
 					opt.classList.add('border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20');
 					const radio = opt.querySelector('input[type="radio"]');
 					if (radio) radio.checked = true;
-					selectCheckoutMethod(opt.dataset.method || paymentMethods[opt.dataset.index]?.type);
+					const pm = paymentMethods[parseInt(opt.dataset.index, 10)];
+					if (pm) selectCheckoutMethod(pm.type);
 				});
 			});
 		}
 
 		function selectCheckoutMethod(method) {
-			checkoutPaymentMethod = method;
-			document.querySelectorAll('#form-card, #form-mpesa, #form-paypal').forEach(f => f.classList.add('hidden'));
-			document.getElementById('form-' + method).classList.remove('hidden');
-
-			// Update button states
-			document.querySelectorAll('.payment-method-option').forEach(opt => {
-				opt.classList.remove('border-blue-500', 'border-emerald-500', 'border-blue-600', 'bg-blue-50', 'bg-emerald-50', 'bg-blue-50');
-				if (opt.dataset.method === method) {
-					if (method === 'card') opt.classList.add('border-blue-500', 'bg-blue-50');
-					if (method === 'mpesa') opt.classList.add('border-emerald-500', 'bg-emerald-50');
-					if (method === 'paypal') opt.classList.add('border-blue-600', 'bg-blue-50');
-				}
-			});
+			checkoutPaymentMethod = method || 'card';
+			document.querySelectorAll('#form-card, #form-mpesa, #form-paypal, #form-bank_transfer').forEach(f => f.classList.add('hidden'));
+			document.getElementById('form-' + checkoutPaymentMethod)?.classList.remove('hidden');
 		}
 
 		function closeCheckout() {
@@ -768,31 +980,34 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 300);
 		}
 
-		// --- Process Payment ---
 		document.getElementById('payBtn').addEventListener('click', async () => {
 			if (!selectedPlan) return;
 			const btn = document.getElementById('payBtn');
 			const plan = PLANS.find(p => p.id === selectedPlan);
-			if (!plan.p) return showToast('Contact sales for this plan', 'error');
+			if (!plan || !plan.p) return showToast('Contact sales for this plan', 'error');
 
 			btn.disabled = true;
 			btn.querySelector('#payBtnSpinner').classList.remove('hidden');
 			document.getElementById('payBtnText').innerHTML = 'Processing...';
 
 			try {
-				// Create subscription via PayOps
+				const payload = {
+					plan_id: selectedPlan,
+					payment_method_type: checkoutPaymentMethod,
+					payment_method_id: getSelectedPaymentMethodId(),
+					phone_number: document.getElementById('mpesaPhone')?.value.trim() || undefined,
+					paypal_email: document.getElementById('paypalCheckoutEmail')?.value.trim() || undefined
+				};
+
 				const result = await api('/api/payops/subscriptions', {
 					method: 'POST',
-					body: JSON.stringify({
-						plan_id: selectedPlan,
-						payment_method_type: checkoutPaymentMethod,
-						payment_method_id: getSelectedPaymentMethodId()
-					})
+					body: JSON.stringify(payload)
 				});
 
-				if (result.requires_action && result.client_secret) {
-					// Handle 3D Secure / M-Pesa STK / PayPal redirect
-					await handlePaymentAction(result);
+				if (result.requires_action && checkoutPaymentMethod === 'mpesa' && result.reference) {
+					showToast(result.message || 'STK push sent. Enter M-Pesa PIN.', 'warning');
+					await pollMpesaPayment(result.reference);
+					return;
 				}
 
 				if (result.status === 'active' || result.status === 'complete') {
@@ -800,7 +1015,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 					closeCheckout();
 					loadBilling();
 				} else {
-					showToast('Payment initiated. Check your payment method to complete.', 'warning');
+					showToast('Payment failed. Check your payment details.', 'error');
 				}
 			} catch (e) {
 				console.error('Payment error:', e);
@@ -815,24 +1030,9 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		function getSelectedPaymentMethodId() {
 			const checked = document.querySelector('input[name="checkout_payment"]:checked');
 			if (checked && !checked.closest('[data-new]')) {
-				return paymentMethods[parseInt(checked.value)]?.id;
+				return paymentMethods[parseInt(checked.value, 10)]?.id;
 			}
 			return null;
-		}
-
-		async function handlePaymentAction(result) {
-			const method = result.payment_method_type || checkoutPaymentMethod;
-
-			if (method === 'card' && stripe) {
-				const { error } = await stripe.handleCardAction(result.client_secret);
-				if (error) throw new Error(error.message);
-			} else if (method === 'mpesa') {
-				showToast('Check your phone for the M-Pesa STK push. Enter your PIN to authorize.', 'warning');
-				// Poll for completion
-				await pollMpesaPayment(result.reference);
-			} else if (method === 'paypal') {
-				window.location.href = result.approval_url;
-			}
 		}
 
 		async function pollMpesaPayment(reference) {
@@ -846,23 +1046,23 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 						loadBilling();
 						return;
 					} else if (status.status === 'failed') {
-						throw new Error('M-Pesa payment failed');
+						showToast('Payment failed', 'error');
+						return;
 					}
 				} catch (e) {
-					if (i === 29) throw e;
+					if (i === 29) {
+						showToast('Payment failed', 'error');
+					}
 				}
 			}
-			showToast('Payment still processing. Check your invoices shortly.', 'warning');
 		}
 
-		// --- Invoice Download ---
 		async function downloadInvoice(id) {
 			try {
 				const invoice = invoices.find(i => i.id === id);
 				if (!invoice) return;
 
-				// Generate PDF via backend
-				const blob = await fetch(API_URL + '/api/invoices/' + id + '/pdf', {
+				const blob = await fetch(API_URL + '/api/payops/invoices/' + id + '/pdf', {
 					headers: { 'Authorization': `Bearer ${token}` }
 				}).then(r => r.blob());
 
@@ -877,11 +1077,10 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			}
 		}
 
-		// --- Export Invoices CSV ---
 		document.getElementById('exportInvoicesBtn')?.addEventListener('click', () => {
 			if (!invoices.length) return showToast('No invoices to export', 'warning');
 			const headers = ['Invoice Number', 'Date', 'Amount', 'Status'];
-			const csv = [headers.join(','), ...invoices.map(i => [`"${i.invoice_number}"`, `"${i.date}"`, `"${i.amount}"`, `"${i.status}"`].join(','))].join('\n');
+			const csv = [headers.join(','), ...invoices.map(i => [`"${i.invoice_number}"`, `"${i.date}"`, `"${i.amount}"`, `"${i.status || 'paid'}"`].join(','))].join('\n');
 			const blob = new Blob([csv], { type: 'text/csv' });
 			const url = URL.createObjectURL(blob);
 			const a = document.createElement('a');
@@ -892,7 +1091,6 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			showToast('Invoices exported');
 		});
 
-		// --- Event Listeners ---
 		document.getElementById('closeAddPaymentModal')?.addEventListener('click', closeAddPaymentModal);
 		document.getElementById('addPaymentMethodBtn')?.addEventListener('click', openAddPaymentModal);
 		document.getElementById('addFirstPaymentBtn')?.addEventListener('click', openAddPaymentModal);
@@ -900,7 +1098,6 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		document.getElementById('checkoutModal')?.addEventListener('click', e => { if (e.target.id === 'checkoutModal') closeCheckout(); });
 		document.getElementById('addPaymentModal')?.addEventListener('click', e => { if (e.target.id === 'addPaymentModal') closeAddPaymentModal(); });
 
-		// Initialize
 		initStripe().then(() => loadBilling()).catch(() => loadBilling());
 	</script>
 </PortalLayout>
