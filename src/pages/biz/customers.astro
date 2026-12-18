@@ -310,5 +310,54 @@ import BizLayout from '../../layouts/BizLayout.astro';
 			load();
 		});
 	})();
+	const parseCustomerCsv = text => {
+	const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim());
+	if (lines.length < 2) return [];
+	const splitRow = line => {
+		const out = [];
+		let cur = '', inQ = false;
+		for (let i = 0; i < line.length; i++) {
+			const ch = line[i];
+			if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+			else if (ch === '"') inQ = !inQ;
+			else if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ''; }
+			else cur += ch;
+		}
+		out.push(cur.trim());
+		return out;
+	};
+	const headers = splitRow(lines[0]).map(h => h.toLowerCase());
+	return lines.slice(1).map(line => {
+		const cols = splitRow(line);
+		const o = {};
+		headers.forEach((h, i) => { o[h] = cols[i] ?? ''; });
+		const segRaw = (o.segment || o.type || 'Individual').trim();
+		const seg = SEGMENTS.find(s => s.toLowerCase() === segRaw.toLowerCase()) || 'Individual';
+		const note = (o.notes || o.note || '').trim();
+		return {
+			name: (o.name || '').trim(),
+			phone: (o.phone || '').trim(),
+			email: (o.email || '').trim(),
+			address: (o.address || '').trim(),
+			notes: packNotes(seg, note)
+		};
+	}).filter(c => c.name);
+};
+
+const importCustomersCsv = async file => {
+	const items = parseCustomerCsv(await file.text());
+	if (!items.length) return toast('No valid customer rows found in CSV', true);
+	let created = 0, failed = 0;
+	for (const payload of items) {
+		try {
+			await bapi('/customers', bjson('POST', payload));
+			created++;
+		} catch {
+			failed++;
+		}
+	}
+	toast(failed ? `Imported ${created}, failed ${failed}` : `Imported ${created} customers`, Boolean(failed));
+	await load();
+};
 	</script>
 </BizLayout>
