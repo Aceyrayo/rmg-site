@@ -1,88 +1,17 @@
 ---
-import '../../styles/global.css';
 ---
+<!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<meta name="referrer" content="strict-origin-when-cross-origin" />
-		<title>Welcome | SavannaBank by RMG</title>
-		<script is:inline>
-			if (localStorage.getItem('rmg_theme') === 'dark' || (!('rmg_theme' in localStorage) && matchMedia('(prefers-color-scheme: dark)').matches)) {
-				document.documentElement.classList.add('dark');
-			}
-		</script>
-		<style is:global>
-			:root { --bk-a: #059669; --bk-b: #0e7490; }
-			.bk-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; }
-			.dark .bk-card { background: #0f172a; border-color: #1e293b; }
-			.bk-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: 1px solid #cbd5e1; border-radius: .75rem; padding: .6rem 1rem; font-size: .85rem; font-weight: 700; text-decoration: none; cursor: pointer; }
-			.dark .bk-btn { border-color: #334155; }
-			.bk-p { background: linear-gradient(135deg, var(--bk-a), var(--bk-b)); border-color: transparent; color: #fff; }
-			.bk-chip { display: inline-flex; align-items: center; font-size: .7rem; font-weight: 700; padding: .2rem .65rem; border-radius: 999px; }
-		</style>
+		<title>SavannaBank Welcome</title>
 	</head>
-	<body class="min-h-screen bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-200 antialiased">
-		<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
-			<header class="flex items-center justify-between gap-3">
-				<a href="/bank/welcome" class="font-extrabold text-lg tracking-tight">SavannaBank <span class="text-emerald-600 dark:text-emerald-400 text-xs uppercase tracking-widest ml-1">RMG</span></a>
-				<div class="flex items-center gap-2">
-					<button id="themeBtn" type="button" class="bk-btn text-xs">Theme</button>
-					<a id="topCta" href="/bank/unlock" class="bk-btn bk-p text-xs">Unlock Vault</a>
-				</div>
-			</header>
-
-			<section class="rounded-3xl p-7 sm:p-10 text-white space-y-4" style="background:linear-gradient(135deg,#052e2b 0%,#047857 55%,#0e7490 100%)">
-				<span id="statusChip" class="bk-chip bg-white/15 text-emerald-100">Checking session…</span>
-				<h1 id="welcomeTitle" class="text-3xl sm:text-4xl font-extrabold tracking-tight">Welcome to SavannaBank</h1>
-				<p id="welcomeSub" class="text-emerald-50/90 text-sm sm:text-base max-w-2xl">Multi-currency wallets, FX conversion, crypto, loans, and 15-minute vault protection.</p>
-				<div class="flex flex-wrap gap-3 pt-2">
-					<a id="mainCta" href="/bank/unlock" class="bk-btn bg-white text-emerald-950 border-transparent">Continue</a>
-					<a href="/portal" class="bk-btn border-white/30 text-white">RMG Portal</a>
-				</div>
-			</section>
-
-			<section class="grid sm:grid-cols-3 gap-4">
-				<div class="bk-card p-5"><h2 class="font-bold">Wallets & FX</h2><p class="text-xs text-slate-500 mt-1">8 fiat currencies and instant conversions.</p></div>
-				<div class="bk-card p-5"><h2 class="font-bold">Vault Security</h2><p class="text-xs text-slate-500 mt-1">Anti-phishing phrase and auto-lock protection.</p></div>
-				<div class="bk-card p-5"><h2 class="font-bold">Statements</h2><p class="text-xs text-slate-500 mt-1">Insights, credit score tracking, and exports.</p></div>
-			</section>
-		</main>
-
-		<script is:inline>
-			(() => {
-				const byId = id => document.getElementById(id);
-				const themeBtn = byId('themeBtn');
-				if (themeBtn) {
-					themeBtn.onclick = () => {
-						const isDark = document.documentElement.classList.toggle('dark');
-						localStorage.setItem('rmg_theme', isDark ? 'dark' : 'light');
-					};
-				}
-
-				const token = localStorage.getItem('rmg_token');
-				const vaultExp = Number(localStorage.getItem('bank_vault_token') || 0);
-				const unlocked = Boolean(token) && vaultExp > Date.now();
-				const rawName = (localStorage.getItem('rmg_name') || '').trim();
-
-				if (rawName && byId('welcomeTitle')) {
-					byId('welcomeTitle').textContent = `Welcome back, ${rawName.split(' ')[0]}`;
-				}
-
-				const targets = [byId('topCta'), byId('mainCta')].filter(Boolean);
-				if (!token) {
-					if (byId('statusChip')) byId('statusChip').textContent = 'Sign in required';
-					if (byId('welcomeSub')) byId('welcomeSub').textContent = 'Sign in to RMG first, then unlock your SavannaBank vault.';
-					targets.forEach(el => { el.href = '/login'; el.textContent = 'Sign in to RMG'; });
-				} else if (unlocked) {
-					const mins = Math.max(1, Math.ceil((vaultExp - Date.now()) / 60000));
-					if (byId('statusChip')) byId('statusChip').textContent = `Vault unlocked · ${mins}m left`;
-					targets.forEach(el => { el.href = '/bank'; el.textContent = 'Open Overview'; });
-				} else {
-					if (byId('statusChip')) byId('statusChip').textContent = 'Vault locked';
-					targets.forEach(el => { el.href = '/bank/unlock'; el.textContent = 'Unlock Vault'; });
-				}
-			})();
-		</script>
+	<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#052e2b;color:#ecfdf5;font-family:system-ui,sans-serif">
+		<div style="max-width:480px;padding:32px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)">
+			<h1 style="margin:0 0 8px">SavannaBank Welcome</h1>
+			<p style="margin:0 0 20px;color:#a7f3d0">Route is live.</p>
+			<a href="/bank/unlock" style="display:inline-block;padding:10px 16px;border-radius:10px;background:#10b981;color:#052e2b;font-weight:700;text-decoration:none">Unlock Vault</a>
+		</div>
 	</body>
 </html>
