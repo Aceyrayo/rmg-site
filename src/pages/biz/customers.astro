@@ -1,7 +1,7 @@
 ---
-import PortalLayout from '../../layouts/PortalLayout.astro';
+import BizLayout from '../../layouts/BizLayout.astro';
 ---
-<PortalLayout title="Customers">
+<BizLayout title="Customers">
 	<div class="max-w-7xl mx-auto"><div id="app"></div></div>
 	<script is:inline>
 import { notify, confirm, prompt } from '../../components/Notifications.astro';
@@ -10,4 +10,4 @@ import { notify, confirm, prompt } from '../../components/Notifications.astro';
 	app.onclick = async e => { const b = e.target.closest('button'); if (!b) return; try {
 	 if(b.dataset.d){ if(!await confirm({ message: 'Delete ' + (await (await api('/api/biz/admin/customers')).find(x => x.id == b.dataset.d)).name + '?', variant: 'danger', confirmText: 'Delete' })) return; await bapi('/customers/' + b.dataset.d, { method: 'DELETE' }); toast('Deleted'); load(); } else if(b.dataset.e){ await ask('Edit customer', {}, b.dataset.e); } } catch (err) { toast(err.message, true); } };
 	</script>
-</PortalLayout>
+</BizLayout>
