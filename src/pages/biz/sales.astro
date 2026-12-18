@@ -21,74 +21,62 @@ import BizLayout from '../../layouts/BizLayout.astro';
 	</div>
 
 	<script is:inline>
-		(() => {
-			const mount = async () => {
-				const app = document.getElementById('app');
-				if (!app) return;
-				let rows = [];
+		const app = document.getElementById('app');
+		let rows = [];
 
-				async function load() {
-					const el = document.getElementById('app');
-					if (!el) return;
-					try {
-						rows = await bapi('/sales');
-						if (!document.getElementById('app')) return;
-						if (!rows.length) {
-							el.innerHTML = `<div class="p-12 text-center text-slate-500 text-sm">No sales recorded yet.</div>`;
-							return;
-						}
-						el.innerHTML = `
-							<div class="overflow-x-auto">
-								<table class="w-full text-left border-collapse">
-									<thead>
-										<tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950">
-											<th class="p-4 font-semibold">Number</th>
-											<th class="p-4 font-semibold">Date</th>
-											<th class="p-4 font-semibold">Customer</th>
-											<th class="p-4 font-semibold">Total</th>
-											<th class="p-4 font-semibold">Paid</th>
-											<th class="p-4 font-semibold">Balance</th>
-											<th class="p-4 font-semibold">Status</th>
-											<th class="p-4 font-semibold text-right">Action</th>
-										</tr>
-									</thead>
-									<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-										${rows.map(s => `
-											<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-												<td class="p-4 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">${esc(s.number)}</td>
-												<td class="p-4 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap">${esc(s.date)}</td>
-												<td class="p-4 text-sm text-slate-900 dark:text-white">${esc(s.customer_name || 'Walk-in')}</td>
-												<td class="p-4 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">${fmt(s.total)}</td>
-												<td class="p-4 text-sm text-emerald-600 whitespace-nowrap">${fmt(s.paid)}</td>
-												<td class="p-4 text-sm text-slate-900 dark:text-white whitespace-nowrap">${fmt(s.balance)}</td>
-												<td class="p-4 whitespace-nowrap">${docStatus(s)}</td>
-												<td class="p-4 text-right whitespace-nowrap">
-													<button type="button" class="btn !py-1 !px-2.5 text-xs" data-print="${s.id}">Print</button>
-												</td>
-											</tr>
-										`).join('')}
-									</tbody>
-								</table>
-							</div>
-						`;
-					} catch (e) {
-						if (document.getElementById('app')) el.innerHTML = `<div class="p-8 text-center text-red-500 text-sm">${esc(e.message)}</div>`;
-					}
+		async function load() {
+			try {
+				rows = await bapi('/sales');
+				if (!rows.length) {
+					app.innerHTML = `<div class="p-12 text-center text-slate-500 text-sm">No sales recorded yet.</div>`;
+					return;
 				}
+				app.innerHTML = `
+					<div class="overflow-x-auto">
+						<table class="w-full text-left border-collapse">
+							<thead>
+								<tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950">
+									<th class="p-4 font-semibold">Number</th>
+									<th class="p-4 font-semibold">Date</th>
+									<th class="p-4 font-semibold">Customer</th>
+									<th class="p-4 font-semibold">Total</th>
+									<th class="p-4 font-semibold">Paid</th>
+									<th class="p-4 font-semibold">Balance</th>
+									<th class="p-4 font-semibold">Status</th>
+									<th class="p-4 font-semibold text-right">Action</th>
+								</tr>
+							</thead>
+							<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+								${rows.map(s => `
+									<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+										<td class="p-4 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">${esc(s.number)}</td>
+										<td class="p-4 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap">${esc(s.date)}</td>
+										<td class="p-4 text-sm text-slate-900 dark:text-white">${esc(s.customer_name || 'Walk-in')}</td>
+										<td class="p-4 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">${fmt(s.total)}</td>
+										<td class="p-4 text-sm text-emerald-600 whitespace-nowrap">${fmt(s.paid)}</td>
+										<td class="p-4 text-sm text-slate-900 dark:text-white whitespace-nowrap">${fmt(s.balance)}</td>
+										<td class="p-4 whitespace-nowrap">${docStatus(s)}</td>
+										<td class="p-4 text-right whitespace-nowrap">
+											<button class="btn !py-1 !px-2.5 text-xs" data-print="${s.id}">Print</button>
+										</td>
+									</tr>
+								`).join('')}
+							</tbody>
+						</table>
+					</div>
+				`;
+			} catch (e) {
+				app.innerHTML = `<div class="p-8 text-center text-red-500 text-sm">${esc(e.message)}</div>`;
+			}
+		}
 
-				app.onclick = e => {
-					const btn = e.target.closest('button[data-print]');
-					if (!btn) return;
-					const sale = rows.find(x => String(x.id) === btn.dataset.print);
-					if (sale) printDoc(sale);
-				};
+		app.onclick = e => {
+			const btn = e.target.closest('button[data-print]');
+			if (!btn) return;
+			const sale = rows.find(x => String(x.id) === btn.dataset.print);
+			if (sale) printDoc(sale);
+		};
 
-				await BIZ.ready;
-				await load();
-			};
-
-			mount();
-			document.addEventListener('astro:page-load', mount, { once: true });
-		})();
+		BIZ.ready.then(load);
 	</script>
 </BizLayout>
