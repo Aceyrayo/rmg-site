@@ -2,13 +2,43 @@
 import BizLayout from '../../layouts/BizLayout.astro';
 ---
 <BizLayout title="Products">
-	<div class="max-w-7xl mx-auto">
-		<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+	<div class="max-w-7xl mx-auto space-y-6">
+		<div class="flex flex-wrap items-center justify-between gap-3">
 			<div>
 				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Products & Stock</h1>
-				<p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Manage your products and archive old items</p>
+				<p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Catalog, barcode/SKU scanning, batch & single restocks, movement logs, and CSV import/export</p>
 			</div>
-			<button type="button" id="addBtn" class="btn btn-p text-sm">+ Add Product</button>
+			<div class="flex flex-wrap items-center gap-2">
+				<button type="button" id="restockOutBtn" class="btn text-sm hidden">Restock Out of Stock</button>
+				<button type="button" id="seedBtn" class="btn text-sm">Seed Honey Pack</button>
+				<button type="button" id="importBtn" class="btn text-sm">Import CSV</button>
+				<button type="button" id="exportBtn" class="btn text-sm">Export CSV</button>
+				<button type="button" id="addBtn" class="btn btn-p text-sm">+ Add Product</button>
+				<input type="file" id="csvFile" accept=".csv,text/csv" class="hidden" />
+			</div>
+		</div>
+
+		<div id="kpiRow" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+		<div class="card p-4 flex flex-col lg:flex-row lg:items-center gap-3">
+			<div class="flex flex-1 gap-2 min-w-0">
+				<input id="searchInp" class="inp w-full" placeholder="Search name, category, or scan barcode / SKU (Enter to match)…" autocomplete="off" />
+				<button type="button" id="camScanBtn" class="btn shrink-0 text-sm">Scan camera</button>
+				<button type="button" id="clearSearchBtn" class="btn shrink-0 text-sm hidden">Clear</button>
+			</div>
+			<div id="filterTabs" class="flex flex-wrap gap-1"></div>
+		</div>
+
+		<div id="scannerPanel" class="card p-4 hidden space-y-3">
+			<div class="flex items-center justify-between gap-2">
+				<div>
+					<h2 class="text-sm font-bold text-slate-900 dark:text-white">Barcode / QR Scanner</h2>
+					<p class="text-xs text-slate-500">Point at a jar label to locate or adjust stock. USB barcode scanners also work directly in the search box.</p>
+				</div>
+				<button type="button" id="stopScanBtn" class="btn text-xs">Close camera</button>
+			</div>
+			<video id="scanVideo" class="w-full max-h-64 rounded-lg bg-slate-950 object-cover" playsinline muted></video>
+			<div id="scanStatus" class="text-xs text-slate-500">Initializing camera…</div>
 		</div>
 
 		<div id="app" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
@@ -20,43 +50,495 @@ import BizLayout from '../../layouts/BizLayout.astro';
 		</div>
 	</div>
 
+	<dialog id="movesDlg" class="card p-0 w-[calc(100vw-1.5rem)] max-w-2xl mx-auto backdrop:bg-slate-900/60 text-slate-900 dark:text-slate-100 overflow-hidden">
+		<div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+			<div>
+				<h2 id="movesTitle" class="font-bold text-lg">Stock movements</h2>
+				<p id="movesSub" class="text-xs text-slate-500"></p>
+			</div>
+			<button type="button" id="movesClose" class="btn text-xs">Close</button>
+		</div>
+		<div id="movesBody" class="p-5 max-h-[65vh] overflow-y-auto text-sm"></div>
+	</dialog>
+
 	<script is:inline data-astro-rerun>
 	(() => {
 		BIZ.onReady(() => {
-			const app = document.getElementById('app');
-			const addBtn = document.getElementById('addBtn');
-			if (!app || !addBtn) return;
+			const g = id => document.getElementById(id);
+			const app = g('app');
+			if (!app) return;
+
+			const canInv = BIZ.can('inventory');
+			const restockOutBtn = g('restockOutBtn');
+
+			const HONEY_STARTER = [
+				{ sku: 'GPH-250', name: 'Raw Acacia Honey 250g', category: 'Raw Honey', unit: 'jar', price: 450, cost: 240, stock: 40, low_stock: 10 },
+				{ sku: 'GPH-500', name: 'Raw Acacia Honey 500g', category: 'Raw Honey', unit: 'jar', price: 850, cost: 460, stock: 35, low_stock: 10 },
+				{ sku: 'GPH-1KG', name: 'Raw Acacia Honey 1kg', category: 'Raw Honey', unit: 'jar', price: 1600, cost: 880, stock: 20, low_stock: 5 },
+				{ sku: 'GPH-WH-500', name: 'Wildflower Forest Honey 500g', category: 'Raw Honey', unit: 'jar', price: 780, cost: 410, stock: 4, low_stock: 8 },
+				{ sku: 'GPH-CH-350', name: 'Comb Honey 350g', category: 'Specialty', unit: 'tub', price: 950, cost: 520, stock: 0, low_stock: 5 },
+				{ sku: 'GPH-GING-300', name: 'Ginger & Lemon Infused Honey 300g', category: 'Infused', unit: 'jar', price: 650, cost: 340, stock: 18, low_stock: 6 },
+				{ sku: 'GPH-BW-100', name: 'Pure Beeswax Block 100g', category: 'By-products', unit: 'block', price: 300, cost: 140, stock: 30, low_stock: 10 },
+				{ sku: 'GPH-5L-BK', name: 'Bulk Apiaries Jerrycan 5L', category: 'Wholesale', unit: 'jerrycan', price: 6800, cost: 4100, stock: 0, low_stock: 2 }
+			];
+
+			let activeRows = [];
+			let archivedRows = [];
+			let filter = 'all';
+			let scanStream = null;
+			let scanTimer = null;
+
+			const isOut = r => numVal(r.stock) <= 0;
+			const isLow = r => !isOut(r) && (r.low || numVal(r.stock) <= numVal(r.low_stock));
+
+			const stockBadge = r => {
+				const qty = esc(numVal(r.stock)) + ' ' + esc(r.unit || '');
+				if (isOut(r)) return badge('Out · ' + qty, 'red');
+				if (isLow(r)) return badge('Low · ' + qty, 'amber');
+				return badge(qty, 'green');
+			};
+
+			const syncOutStockBtn = () => {
+				const outItems = activeRows.filter(isOut);
+				if (!restockOutBtn) return;
+				restockOutBtn.classList.toggle('hidden', !canInv || !outItems.length);
+				restockOutBtn.textContent = `Restock Out of Stock (${outItems.length})`;
+			};
+
+			const renderKpis = () => {
+				const outCount = activeRows.filter(isOut).length;
+				const lowCount = activeRows.filter(isLow).length;
+				const costVal = activeRows.reduce((s, r) => s + numVal(r.stock) * numVal(r.cost), 0);
+				g('kpiRow').innerHTML = [
+					stat('Active SKUs', activeRows.length),
+					stat('Low stock', lowCount, lowCount ? 'text-amber-500' : ''),
+					stat('Out of stock', outCount, outCount ? 'text-red-500' : ''),
+					stat('Stock cost value', fmt(costVal))
+				].join('');
+			};
+
+			const renderTabs = () => {
+				const outCount = activeRows.filter(isOut).length;
+				const lowCount = activeRows.filter(isLow).length;
+				const tabs = [
+					['all', `All (${activeRows.length})`],
+					['low', `Low stock (${lowCount})`],
+					['out', `Out of stock (${outCount})`],
+					['archived', `Archived (${archivedRows.length})`]
+				];
+				g('filterTabs').innerHTML = tabs.map(([k, l]) => `<button type="button" data-f="${k}" class="btn text-xs sm:text-sm ${k === filter ? 'btn-p' : ''}">${esc(l)}</button>`).join('');
+			};
+
+			const renderTable = () => {
+				const q = g('searchInp').value.trim().toLowerCase();
+				g('clearSearchBtn').classList.toggle('hidden', !q);
+
+				const source = filter === 'archived' ? archivedRows : activeRows;
+				const list = source.filter(r => {
+					if (filter === 'low' && !isLow(r)) return false;
+					if (filter === 'out' && !isOut(r)) return false;
+					if (!q) return true;
+					return ((r.name || '') + ' ' + (r.sku || '') + ' ' + (r.category || '')).toLowerCase().includes(q);
+				});
+
+				if (!list.length) {
+					const emptyMsg = filter === 'out'
+						? 'No out-of-stock products right now.'
+						: filter === 'low'
+							? 'No low-stock products right now.'
+							: filter === 'archived'
+								? 'No archived products.'
+								: 'No products match. Click <b>Seed Honey Pack</b>, <b>Import CSV</b>, or <b>+ Add Product</b>.';
+					app.innerHTML = `<div class="p-12 text-center text-slate-500 text-sm">${emptyMsg}</div>`;
+					return;
+				}
+
+				app.innerHTML = `
+					<div class="overflow-x-auto">
+						<table class="w-full text-left border-collapse">
+							<thead>
+								<tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950">
+									<th class="p-4 font-semibold">SKU</th>
+									<th class="p-4 font-semibold">Product</th>
+									<th class="p-4 font-semibold">Category</th>
+									<th class="p-4 font-semibold">Stock</th>
+									<th class="p-4 font-semibold">Cost</th>
+									<th class="p-4 font-semibold">Price</th>
+									<th class="p-4 font-semibold text-right">Actions</th>
+								</tr>
+							</thead>
+							<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+								${list.map(r => `
+									<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors ${isOut(r) && filter !== 'archived' ? 'bg-red-50/40 dark:bg-red-950/10' : ''}">
+										<td class="p-4 text-xs font-mono text-slate-500 whitespace-nowrap">${esc(r.sku || '—')}</td>
+										<td class="p-4">
+											<div class="text-sm font-bold text-slate-900 dark:text-white">${esc(r.name)}</div>
+											<div class="text-xs text-slate-400">Margin ${esc(r.margin ?? 0)}% · Alert at ${esc(r.low_stock ?? 5)}</div>
+										</td>
+										<td class="p-4 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap">${esc(r.category || '—')}</td>
+										<td class="p-4 whitespace-nowrap">${stockBadge(r)}</td>
+										<td class="p-4 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap tabular-nums">${fmt(r.cost)}</td>
+										<td class="p-4 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap tabular-nums">${fmt(r.price)}</td>
+										<td class="p-4 text-right whitespace-nowrap space-x-2">
+											<button type="button" class="btn !py-1 !px-2.5 text-xs" data-moves="${r.id}">Log</button>
+											${canInv && filter !== 'archived' ? `
+												<button type="button" class="btn !py-1 !px-2.5 text-xs" data-adj="${r.id}">Stock ±</button>
+												<button type="button" class="btn !py-1 !px-2.5 text-xs" data-edit="${r.id}">Edit</button>
+												<button type="button" class="text-amber-600 hover:text-amber-700 font-medium text-xs px-1" data-arch="${r.id}" data-name="${esc(r.name)}">Archive</button>
+											` : ''}
+											${canInv && filter === 'archived' ? `
+												<button type="button" class="text-emerald-600 hover:text-emerald-700 font-medium text-xs px-1" data-restore="${r.id}" data-name="${esc(r.name)}">Restore</button>
+											` : ''}
+										</td>
+									</tr>
+								`).join('')}
+							</tbody>
+						</table>
+					</div>`;
+			};
 
 			async function load() {
 				try {
-					const rows = await bapi('/products');
-					if (!rows.length) { app.innerHTML = '<div class="p-12 text-center text-slate-500 text-sm">No products found. Add your first product to get started.</div>'; return; }
-					app.innerHTML = '<div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950"><th class="p-4 font-semibold">Name</th><th class="p-4 font-semibold">Description</th><th class="p-4 font-semibold">Price</th><th class="p-4 font-semibold text-right">Action</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">' +
-						rows.map(r => '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors"><td class="p-4 text-sm font-bold text-slate-900 dark:text-white">' + esc(r.name) + '</td><td class="p-4 text-sm text-slate-600 dark:text-slate-400">' + esc(r.description || '—') + '</td><td class="p-4 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">' + fmt(r.price) + '</td><td class="p-4 text-right"><button type="button" class="text-red-500 hover:text-red-700 font-medium text-sm transition-colors" data-rm="' + r.id + '" data-name="' + esc(r.name) + '">Archive</button></td></tr>').join('') +
-					'</tbody></table></div>';
-				} catch (e) { app.innerHTML = '<div class="p-8 text-center text-red-500 text-sm">' + esc(e.message) + '</div>'; }
+					const [act, arch] = await Promise.all([
+						bapi('/products'),
+						bapi('/products?archived=true')
+					]);
+					activeRows = Array.isArray(act) ? act : [];
+					archivedRows = Array.isArray(arch) ? arch : [];
+					renderKpis();
+					syncOutStockBtn();
+					renderTabs();
+					renderTable();
+				} catch (e) {
+					app.innerHTML = `<div class="p-8 text-center text-red-500 text-sm">${esc(e.message)}</div>`;
+				}
 			}
 
-			addBtn.onclick = async () => {
-				const v = await ask('Add product', [
-					{ k: 'name', l: 'Product name', req: 1 },
-					{ k: 'price', l: 'Unit price', t: 'number', min: 0, req: 1 },
-					{ k: 'description', l: 'Description', t: 'textarea' }
+			const parseCsv = text => {
+				const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim());
+				if (lines.length < 2) return [];
+				const splitRow = line => {
+					const out = [];
+					let cur = '', inQuotes = false;
+					for (let i = 0; i < line.length; i++) {
+						const ch = line[i];
+						if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+						else if (ch === '"') inQuotes = !inQuotes;
+						else if (ch === ',' && !inQuotes) { out.push(cur.trim()); cur = ''; }
+						else cur += ch;
+					}
+					out.push(cur.trim());
+					return out;
+				};
+				const headers = splitRow(lines[0]).map(h => h.toLowerCase());
+				return lines.slice(1).map(line => {
+					const cols = splitRow(line);
+					const item = {};
+					headers.forEach((h, idx) => { item[h] = cols[idx] ?? ''; });
+					return {
+						sku: item.sku || '',
+						name: item.name || '',
+						category: item.category || 'Raw Honey',
+						unit: item.unit || 'jar',
+						price: Math.max(0, numVal(item.price)),
+						cost: Math.max(0, numVal(item.cost)),
+						stock: Math.max(0, numVal(item.stock)),
+						low_stock: Math.max(0, numVal(item.low_stock || 5))
+					};
+				}).filter(p => p.name);
+			};
+
+			const openMoves = async id => {
+				const prod = [...activeRows, ...archivedRows].find(x => String(x.id) === String(id));
+				g('movesTitle').textContent = prod ? `${prod.name} — Stock log` : 'Stock movements';
+				g('movesSub').textContent = prod ? `SKU: ${prod.sku || '—'} · Current: ${prod.stock} ${prod.unit || ''}` : '';
+				g('movesBody').innerHTML = '<div class="py-6 text-center text-slate-500 animate-pulse">Loading movements…</div>';
+				g('movesDlg').showModal();
+				try {
+					const moves = await bapi(`/products/${id}/moves`);
+					if (!moves.length) {
+						g('movesBody').innerHTML = '<p class="text-center text-slate-500 py-6">No stock movements recorded yet.</p>';
+						return;
+					}
+					g('movesBody').innerHTML = `<table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500"><th class="py-2 pr-3">When</th><th class="py-2 pr-3">Change</th><th class="py-2 pr-3">Reason</th><th class="py-2 pr-3">Ref</th><th class="py-2 text-right">Balance</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">${moves.map(m => `<tr><td class="py-2 pr-3 text-xs text-slate-500 whitespace-nowrap">${esc((m.at || '').slice(0, 16))}</td><td class="py-2 pr-3 font-semibold tabular-nums ${numVal(m.delta) >= 0 ? 'text-emerald-600' : 'text-red-500'}">${numVal(m.delta) > 0 ? '+' : ''}${esc(m.delta)}</td><td class="py-2 pr-3">${esc(m.reason)}</td><td class="py-2 pr-3 text-xs font-mono text-slate-400">${esc(m.ref || '—')}</td><td class="py-2 text-right font-semibold tabular-nums">${esc(m.balance)}</td></tr>`).join('')}</tbody></table>`;
+				} catch (e) {
+					g('movesBody').innerHTML = `<p class="text-red-500">${esc(e.message)}</p>`;
+				}
+			};
+
+			const handleScannedCode = async code => {
+				const norm = String(code || '').trim().toLowerCase();
+				if (!norm) return;
+				g('searchInp').value = code.trim();
+				filter = 'all';
+				renderTabs();
+				renderTable();
+				const hit = activeRows.find(p => (p.sku || '').toLowerCase() === norm);
+				if (!hit) return toast(`Scanned ${code} — no active product with that SKU`, true);
+				toast(`Matched ${hit.name} (${hit.stock} in stock)`);
+				if (canInv) {
+					const v = await ask(`Quick restock: ${hit.name}`, [
+						{ k: 'delta', l: 'Add / remove qty (negative to deduct)', t: 'number', v: 1, req: 1 },
+						{ k: 'reason', l: 'Reason', v: 'Barcode scan restock' },
+						{ k: 'cost', l: 'Unit cost for restock (optional)', t: 'number', min: 0 }
+					], {}, { submitText: 'Apply movement' });
+					if (!v) return;
+					const payload = { delta: numVal(v.delta), reason: v.reason || 'Scan adjustment' };
+					if (v.cost !== '' && v.cost != null) payload.cost = numVal(v.cost);
+					await bapi(`/products/${hit.id}/adjust`, bjson('POST', payload));
+					toast('Stock updated');
+					await load();
+				}
+			};
+
+			const stopCamera = () => {
+				if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+				if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+				g('scannerPanel').classList.add('hidden');
+			};
+
+			g('movesClose').onclick = () => g('movesDlg').close();
+			g('clearSearchBtn').onclick = () => { g('searchInp').value = ''; renderTable(); };
+			g('searchInp').oninput = renderTable;
+			g('searchInp').onkeydown = e => {
+				if (e.key !== 'Enter') return;
+				const q = g('searchInp').value.trim().toLowerCase();
+				const hit = activeRows.find(p => (p.sku || '').toLowerCase() === q);
+				if (hit) { e.preventDefault(); handleScannedCode(hit.sku); }
+			};
+
+			g('filterTabs').onclick = e => {
+				const b = e.target.closest('[data-f]');
+				if (!b) return;
+				filter = b.dataset.f;
+				renderTabs();
+				renderTable();
+			};
+
+			g('camScanBtn').onclick = async () => {
+				if (!navigator.mediaDevices?.getUserMedia) return toast('Camera scanning is not supported on this device; use SKU/barcode input.', true);
+				if (!('BarcodeDetector' in window)) return toast('Browser lacks BarcodeDetector; scan directly into the search box.', true);
+				try {
+					g('scannerPanel').classList.remove('hidden');
+					g('scanStatus').textContent = 'Starting camera…';
+					scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+					const video = g('scanVideo');
+					video.srcObject = scanStream;
+					await video.play();
+					const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'] });
+					g('scanStatus').textContent = 'Scanning…';
+					scanTimer = setInterval(async () => {
+						if (video.readyState < 2) return;
+						try {
+							const codes = await detector.detect(video);
+							if (codes.length && codes[0].rawValue) {
+								const code = codes[0].rawValue;
+								stopCamera();
+								await handleScannedCode(code);
+							}
+						} catch {}
+					}, 350);
+				} catch (e) {
+					stopCamera();
+					toast(e.message || 'Camera access denied', true);
+				}
+			};
+			g('stopScanBtn').onclick = stopCamera;
+
+			if (restockOutBtn) {
+				restockOutBtn.onclick = async () => {
+					const outItems = activeRows.filter(isOut);
+					if (!outItems.length) return toast('No out-of-stock products to restock');
+
+					const v = await ask(`Batch restock (${outItems.length} out-of-stock items)`, [
+						{ k: 'delta', l: 'Quantity to add to each item', t: 'number', min: 0.01, step: 'any', v: 10, req: 1 },
+						{ k: 'reason', l: 'Reason', v: 'Batch restock (out of stock)' },
+						{ k: 'useCost', l: 'Update unit cost? (yes / no)', v: 'no' },
+						{ k: 'cost', l: 'Unit cost (only used if yes above)', t: 'number', min: 0, v: 0 }
+					], {}, { submitText: 'Restock all' });
+					if (!v) return;
+
+					const delta = numVal(v.delta);
+					if (delta <= 0) return toast('Enter a positive quantity', true);
+
+					const reason = (v.reason || 'Batch restock').trim();
+					const applyCost = String(v.useCost || '').trim().toLowerCase() === 'yes';
+					const cost = numVal(v.cost);
+
+					restockOutBtn.disabled = true;
+					let okCount = 0;
+					const errors = [];
+
+					try {
+						for (const item of outItems) {
+							const payload = { delta, reason };
+							if (applyCost && cost >= 0) payload.cost = cost;
+							try {
+								await bapi(`/products/${item.id}/adjust`, bjson('POST', payload));
+								okCount++;
+							} catch (err) {
+								errors.push(`${item.name}: ${err.message}`);
+							}
+						}
+
+						if (errors.length) {
+							toast(`Restocked ${okCount}/${outItems.length}; ${errors.length} failed`, true);
+						} else {
+							toast(`Restocked ${okCount} out-of-stock products (+${delta} each)`);
+						}
+						await load();
+					} finally {
+						restockOutBtn.disabled = false;
+					}
+				};
+			}
+
+			g('addBtn').onclick = async () => {
+				const v = await ask('Add honey product', [
+					{ k: 'sku', l: 'SKU / Barcode', p: 'e.g. GPH-500' },
+					{ k: 'name', l: 'Product name', req: 1, p: 'e.g. Raw Acacia Honey 500g' },
+					{ k: 'category', l: 'Category', v: 'Raw Honey' },
+					{ k: 'unit', l: 'Unit', v: 'jar' },
+					{ k: 'cost', l: 'Unit cost', t: 'number', min: 0, v: 0 },
+					{ k: 'price', l: 'Selling price', t: 'number', min: 0, req: 1 },
+					{ k: 'stock', l: 'Opening stock', t: 'number', min: 0, v: 0 },
+					{ k: 'low_stock', l: 'Low-stock alert threshold', t: 'number', min: 0, v: 5 }
 				], {}, { submitText: 'Add product' });
 				if (!v) return;
-				try { await bapi('/products', bjson('POST', v)); toast('Product added'); load(); }
-				catch (err) { toast(err.message, true); }
+				try {
+					await bapi('/products', bjson('POST', {
+						sku: (v.sku || '').trim(),
+						name: (v.name || '').trim(),
+						category: (v.category || '').trim(),
+						unit: (v.unit || 'jar').trim(),
+						cost: numVal(v.cost),
+						price: numVal(v.price),
+						stock: numVal(v.stock),
+						low_stock: numVal(v.low_stock)
+					}));
+					toast('Product added');
+					await load();
+				} catch (err) { toast(err.message, true); }
+			};
+
+			g('seedBtn').onclick = async () => {
+				const ok = await askConfirm('Seed Grace Pure Honey catalog?', `Import ${HONEY_STARTER.length} starter honey & apiary items (duplicate SKUs are automatically skipped)?`, { danger: false, confirmText: 'Import starter pack' });
+				if (!ok) return;
+				g('seedBtn').disabled = true;
+				try {
+					const res = await bapi('/products/bulk', bjson('POST', { items: HONEY_STARTER }));
+					toast(`Added ${res.created}, skipped ${res.skipped}`);
+					await load();
+				} catch (err) { toast(err.message, true); }
+				finally { g('seedBtn').disabled = false; }
+			};
+
+			g('importBtn').onclick = () => g('csvFile').click();
+			g('csvFile').onchange = async () => {
+				const file = g('csvFile').files && g('csvFile').files[0];
+				g('csvFile').value = '';
+				if (!file) return;
+				try {
+					const items = parseCsv(await file.text());
+					if (!items.length) return toast('No valid product rows found in CSV', true);
+					const res = await bapi('/products/bulk', bjson('POST', { items }));
+					toast(`Imported ${res.created}, skipped ${res.skipped}`);
+					await load();
+				} catch (err) { toast(err.message, true); }
+			};
+
+			g('exportBtn').onclick = () => {
+				const rows = filter === 'archived' ? archivedRows : activeRows;
+				if (!rows.length) return toast('No products to export', true);
+				downloadCsv(
+					`grace-pure-honey-${filter}-products.csv`,
+					rows.map(r => ({
+						sku: r.sku || '',
+						name: r.name,
+						category: r.category || '',
+						unit: r.unit || '',
+						stock: r.stock,
+						low_stock: r.low_stock,
+						cost: r.cost,
+						price: r.price,
+						status: isOut(r) ? 'out_of_stock' : isLow(r) ? 'low_stock' : 'in_stock'
+					}))
+				);
 			};
 
 			app.onclick = async e => {
-				const btn = e.target.closest('button[data-rm]');
-				if (!btn) return;
-				const ok = await askConfirm('Archive product?', 'Archive "' + btn.dataset.name + '"? It stays in past sales but can no longer be sold.', { confirmText: 'Archive' });
-				if (!ok) return;
-				try { await bapi('/products/' + btn.dataset.rm, bjson('PATCH', { archived: true })); toast('Product archived'); load(); }
-				catch (err) { toast(err.message, true); }
+				const movesBtn = e.target.closest('[data-moves]');
+				if (movesBtn) return openMoves(movesBtn.dataset.moves);
+
+				const adjBtn = e.target.closest('[data-adj]');
+				if (adjBtn) {
+					const p = activeRows.find(x => String(x.id) === String(adjBtn.dataset.adj));
+					if (!p) return;
+					const v = await ask(`Adjust stock: ${p.name}`, [
+						{ k: 'delta', l: 'Change (+ to restock, - to remove)', t: 'number', v: isOut(p) ? 10 : 1, req: 1 },
+						{ k: 'reason', l: 'Reason', v: isOut(p) ? 'Restock' : 'Adjustment' },
+						{ k: 'cost', l: 'Unit cost for restock (optional)', t: 'number', min: 0, v: p.cost }
+					], {}, { submitText: 'Save adjustment' });
+					if (!v) return;
+					try {
+						const payload = { delta: numVal(v.delta), reason: (v.reason || 'Adjustment').trim() };
+						if (numVal(v.delta) > 0 && v.cost !== '' && v.cost != null) payload.cost = numVal(v.cost);
+						await bapi(`/products/${p.id}/adjust`, bjson('POST', payload));
+						toast('Stock adjusted');
+						await load();
+					} catch (err) { toast(err.message, true); }
+					return;
+				}
+
+				const editBtn = e.target.closest('[data-edit]');
+				if (editBtn) {
+					const p = activeRows.find(x => String(x.id) === String(editBtn.dataset.edit));
+					if (!p) return;
+					const v = await ask(`Edit ${p.name}`, [
+						{ k: 'name', l: 'Product name', v: p.name, req: 1 },
+						{ k: 'sku', l: 'SKU / Barcode', v: p.sku || '' },
+						{ k: 'category', l: 'Category', v: p.category || '' },
+						{ k: 'unit', l: 'Unit', v: p.unit || 'jar' },
+						{ k: 'cost', l: 'Unit cost', t: 'number', min: 0, v: p.cost },
+						{ k: 'price', l: 'Selling price', t: 'number', min: 0, v: p.price, req: 1 },
+						{ k: 'low_stock', l: 'Low-stock threshold', t: 'number', min: 0, v: p.low_stock }
+					], {}, { submitText: 'Save changes' });
+					if (!v) return;
+					try {
+						await bapi(`/products/${p.id}`, bjson('PATCH', {
+							name: (v.name || '').trim(),
+							sku: (v.sku || '').trim(),
+							category: (v.category || '').trim(),
+							unit: (v.unit || 'jar').trim(),
+							cost: numVal(v.cost),
+							price: numVal(v.price),
+							low_stock: numVal(v.low_stock)
+						}));
+						toast('Product updated');
+						await load();
+					} catch (err) { toast(err.message, true); }
+					return;
+				}
+
+				const archBtn = e.target.closest('[data-arch]');
+				if (archBtn) {
+					const ok = await askConfirm('Archive product?', `Archive "${archBtn.dataset.name}"? It stays in past sales and reports.`, { confirmText: 'Archive' });
+					if (!ok) return;
+					try { await bapi(`/products/${archBtn.dataset.arch}`, { method: 'DELETE' }); toast('Product archived'); await load(); }
+					catch (err) { toast(err.message, true); }
+					return;
+				}
+
+				const resBtn = e.target.closest('[data-restore]');
+				if (resBtn) {
+					const ok = await askConfirm('Restore product?', `Restore "${resBtn.dataset.name}" back to active catalog?`, { danger: false, confirmText: 'Restore' });
+					if (!ok) return;
+					try { await bapi(`/products/${resBtn.dataset.restore}`, bjson('PATCH', { active: true })); toast('Product restored'); await load(); }
+					catch (err) { toast(err.message, true); }
+				}
 			};
 
+			window.addEventListener('beforeunload', stopCamera, { once: true });
 			load();
 		});
 	})();
