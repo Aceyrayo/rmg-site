@@ -40,27 +40,20 @@ const nav = [
 		</script>
 	</head>
 	<body class="bg-gradient-to-br from-sky-100/75 via-slate-100 to-indigo-100/75 dark:from-[#061126] dark:via-[#070c18] dark:to-[#0d1733] text-slate-900 dark:text-slate-100 font-sans antialiased flex h-[100dvh] overflow-hidden selection:bg-blue-600/20 selection:text-blue-700 dark:selection:text-blue-300">
-		<!-- Animated Welcome / Power-Up Splash -->
 		<div id="bizBootSplash" class="fixed inset-0 z-[100] flex items-center justify-center bg-gradient-to-br from-sky-600 via-blue-700 to-indigo-950 text-white transition-opacity duration-500">
 			<div class="relative flex flex-col items-center text-center px-6 max-w-md">
 				<div class="relative mb-6 flex items-center justify-center">
 					<span class="biz-boot-ring absolute w-28 h-28 rounded-full border border-sky-300/40 bg-sky-400/15"></span>
-					<div class="relative w-20 h-20 rounded-3xl bg-white/15 backdrop-blur-md border border-white/30 flex items-center justify-center text-4xl font-black shadow-2xl shadow-blue-950/50">
-						B
-					</div>
+					<div class="relative w-20 h-20 rounded-3xl bg-white/15 backdrop-blur-md border border-white/30 flex items-center justify-center text-4xl font-black shadow-2xl shadow-blue-950/50">B</div>
 				</div>
 				<p class="text-xs uppercase tracking-[0.25em] text-sky-200/90 font-semibold mb-2">RMG Technologies</p>
 				<h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Welcome to BizManager</h2>
-				<p id="bizBootStatus" class="text-sm text-sky-100/90 leading-relaxed mb-6">
-					Connecting to your workspace…
-				</p>
+				<p id="bizBootStatus" class="text-sm text-sky-100/90 leading-relaxed mb-6">Connecting to your workspace…</p>
 				<div class="w-64 h-2 rounded-full bg-white/20 overflow-hidden mb-2">
 					<div id="bizBootBar" class="h-full w-0 rounded-full bg-gradient-to-r from-sky-200 via-white to-cyan-200 transition-all duration-300 ease-out"></div>
 				</div>
 				<p id="bizBootPct" class="text-[11px] font-mono text-sky-200/80 mb-5">0%</p>
-				<button type="button" id="bizBootSkip" class="text-xs font-semibold text-sky-100/90 hover:text-white underline underline-offset-4">
-					Continue to Dashboard →
-				</button>
+				<button type="button" id="bizBootSkip" class="text-xs font-semibold text-sky-100/90 hover:text-white underline underline-offset-4">Continue to Dashboard →</button>
 			</div>
 		</div>
 
@@ -125,97 +118,143 @@ const nav = [
 			<main class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-5 md:px-6 md:py-5 pb-24 md:pb-8 min-w-0">
 				<AdminKit />
 				<script is:inline>
-					if (!window.BIZ) {
-						window.BIZ = {
-							id: null,
-							ws: null,
-							ready: null,
-							_ok: null,
-							_splash: null,
-							_waitingForPageApi: false,
-							done: label => {
-								if (window.BIZ._splash && typeof window.BIZ._splash.finish === 'function') {
-									window.BIZ._splash.finish(label);
-								}
-							},
-							can: p => !!(BIZ.ws && Array.isArray(BIZ.ws.perms) && BIZ.ws.perms.includes(p))
-						};
-						BIZ.ready = new Promise(r => { BIZ._ok = r; });
-					}
-
-					const numVal = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
-					const bapi = (path, opts = {}) => {
-						const headers = { ...(opts.headers || {}) };
-						if (BIZ.id) headers['X-Biz-Workspace'] = String(BIZ.id);
-						const method = String(opts.method || 'GET').toUpperCase();
-						const trackInitial = method === 'GET' && window.BIZ._waitingForPageApi;
-						if (trackInitial) window.BIZ._waitingForPageApi = false;
-						const req = api('/api/biz/' + BIZ.id + path, { ...opts, headers });
-						if (!trackInitial) return req;
-						return req.then(
-							res => {
-								window.BIZ.done('Ready — launching dashboard…');
-								return res;
-							},
-							err => {
-								if (window.BIZ._splash && typeof window.BIZ._splash.fail === 'function') {
-									window.BIZ._splash.fail(err && err.message ? err.message : 'Failed to load page data.');
-								}
-								throw err;
-							}
-						);
-					};
-					const bjson = (method, body) => ({ method, body: JSON.stringify(body) });
-					const fmt = n => {
-						const val = numVal(n);
-						const cur = (BIZ.ws && BIZ.ws.currency) || 'USD';
-						try {
-							return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur }).format(val);
-						} catch (e) {
-							return cur + ' ' + val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+					(() => {
+						const queue = [];
+						if (!window.BIZ) {
+							window.BIZ = {
+								id: null,
+								ws: null,
+								ready: null,
+								_ok: null,
+								_splash: null,
+								_waitingForPageApi: false,
+								_token: 0,
+								onReady(fn) {
+									const token = ++window.BIZ._token;
+									const run = () => {
+										if (token !== window.BIZ._token) return;
+										fn(window.BIZ.ws);
+									};
+									if (window.BIZ.ws) queueMicrotask(run);
+									else queue.push(run);
+								},
+								_flush() {
+									const list = queue.splice(0, queue.length);
+									list.forEach(fn => queueMicrotask(fn));
+								},
+								done(label) {
+									if (window.BIZ._splash && typeof window.BIZ._splash.finish === 'function') {
+										window.BIZ._splash.finish(label);
+									}
+								},
+								can: p => !!(window.BIZ.ws && Array.isArray(window.BIZ.ws.perms) && window.BIZ.ws.perms.includes(p))
+							};
+							window.BIZ.ready = new Promise(r => { window.BIZ._ok = r; });
 						}
-					};
-					const today = () => {
-						const d = new Date();
-						return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-					};
-					const METHODS = ['Cash', 'Card', 'Mobile Money', 'Bank Transfer', 'Cheque', 'Other'];
-					const monthStart = () => today().slice(0, 8) + '01';
-					const docStatus = s => badge(s.overdue ? 'Overdue' : s.status, s.overdue ? 'red' : { Paid: 'green', Partial: 'amber', Unpaid: 'slate', Void: 'slate' }[s.status] || 'slate');
 
-					const ask = (title, fields, init = {}) => new Promise(res => {
-						const d = document.createElement('dialog');
-						d.className = 'card rounded-2xl p-0 w-[calc(100vw-1.5rem)] sm:w-full max-w-md mx-auto backdrop:bg-slate-950/65 backdrop:backdrop-blur-xs text-slate-900 dark:text-slate-200 overflow-hidden shadow-2xl';
-						d.innerHTML = `<form class="p-5 sm:p-6 space-y-4 max-h-[85dvh] overflow-y-auto"><h2 class="text-lg font-bold tracking-tight">${esc(title)}</h2>${fields.map(f => `<div><label class="text-xs font-semibold text-slate-500 block mb-1">${esc(f.l)}</label>${f.t === 'select' ? `<select name="${f.k}" class="inp rounded-xl w-full">${f.o.map(o => `<option ${o === (init[f.k] ?? f.v) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>` : f.t === 'textarea' ? `<textarea name="${f.k}" rows="3" class="inp rounded-xl w-full" ${f.req ? 'required' : ''}>${esc(init[f.k] ?? f.v ?? '')}</textarea>` : `<input name="${f.k}" type="${f.t || 'text'}" step="${f.step ?? 'any'}" min="${f.min ?? ''}" class="inp rounded-xl w-full" value="${esc(init[f.k] ?? f.v ?? '')}" placeholder="${esc(f.p || '')}" ${f.req ? 'required' : ''}>`}</div>`).join('')}<div class="flex justify-end gap-2 pt-2"><button type="button" class="btn rounded-xl" data-x>Cancel</button><button type="submit" class="btn btn-p rounded-xl">Save</button></div></form>`;
-						document.body.appendChild(d);
-						d.showModal();
-						let doneCalled = false;
-						const done = v => { if (doneCalled) return; doneCalled = true; d.close(); d.remove(); res(v); };
-						d.addEventListener('cancel', e => { e.preventDefault(); done(null); });
-						d.querySelector('[data-x]').onclick = () => done(null);
-						d.querySelector('form').onsubmit = e => {
-							e.preventDefault();
-							const o = {};
-							fields.forEach(f => {
-								const v = d.querySelector(`[name="${f.k}"]`).value;
-								o[f.k] = f.t === 'number' ? (v === '' ? null : numVal(v)) : v;
-							});
-							done(o);
+						window.numVal = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+						window.bjson = (method, body) => ({ method, body: JSON.stringify(body) });
+						window.METHODS = ['Cash', 'Card', 'Mobile Money', 'Bank Transfer', 'Cheque', 'Other'];
+						window.today = () => {
+							const d = new Date();
+							return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 						};
-					});
-
-					function printDoc(s) {
-						const w = window.open('', '_blank');
-						if (!w) return toast('Allow pop-ups to print', true);
-						const b = BIZ.ws || {}, inv = s.kind === 'invoice';
-						w.document.write(`<html><head><title>${esc(s.number)}</title><style>*{box-sizing:border-box}body{font-family:system-ui,sans-serif;color:#0f172a;max-width:${inv ? 760 : 360}px;margin:24px auto;padding:0 16px;font-size:${inv ? 14 : 12}px}h1{margin:0;font-size:22px}table{width:100%;border-collapse:collapse;margin:16px 0}th{text-align:left;border-bottom:2px solid #0f172a;padding:6px 4px;font-size:11px;text-transform:uppercase}td{padding:6px 4px;border-bottom:1px solid #e2e8f0}.r{text-align:right}.t td{border:0;padding:3px 4px}.big{font-size:17px;font-weight:700}.m{color:#64748b}.tag{display:inline-block;border:2px solid #0f172a;padding:2px 10px;font-weight:700;letter-spacing:2px}</style></head><body>
-						<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><h1>${esc(b.name || '')}</h1><div class="m">${esc(b.address || '')}<br>${esc(b.phone || '')} ${esc(b.email || '')}${b.tax_pin ? '<br>Tax PIN: ' + esc(b.tax_pin) : ''}</div></div><div style="text-align:right"><div class="tag">${inv ? 'INVOICE' : 'RECEIPT'}</div><div class="m" style="margin-top:6px">#${esc(s.number)}<br>${esc(s.date)}${s.due_date ? '<br>Due ' + esc(s.due_date) : ''}</div></div></div>
-						<p><span class="m">Billed to</span><br><b>${esc(s.customer_name || 'Walk-in customer')}</b></p>
-						<table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th></tr></thead><tbody>${(s.items || []).map(l => `<tr><td>${esc(l.name)}</td><td class="r">${numVal(l.qty)}</td><td class="r">${numVal(l.price).toFixed(2)}</td><td class="r">${numVal(l.total).toFixed(2)}</td></tr>`).join('')}</tbody></table>
-						<table class="t" style="margin-left:auto;width:${inv ? 280 : '100%'}px"><tr><td>Subtotal</td><td class="r">${numVal(s.subtotal).toFixed(2)}</td></tr>${s.discount ? `<tr><td>Discount</td><td class="r">-${numVal(s.discount).toFixed(2)}</td></tr>` : ''}${s.tax ? `<tr><td>Tax</td><td class="r">${numVal(s.tax).toFixed(2)}</td></tr>` : ''}<tr class="big"><td>Total (${esc(b.currency || '')})</td><td class="r">${numVal(s.total).toFixed(2)}</td></tr><tr><td>Paid</td><td class="r">${numVal(s.paid).toFixed(2)}</td></tr><tr class="big"><td>Balance due</td><td class="r">${numVal(s.balance).toFixed(2)}</td></tr></table>
-						${s.status === 'Void' ? '<p style="color:#dc2626;font-weight:700">VOID</p>' : ''}${s.notes ? `<p class="m">${esc(s.notes)}</p>` : ''}<p class="m" style="text-align:center;margin-top:28px">Thank you for your business.</p></body></html>`);
-						w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
-					}
+						window.monthStart = () => window.today().slice(0, 8) + '01';
+						window.fmt = n => {
+							const val = window.numVal(n);
+							const cur = (window.BIZ.ws && window.BIZ.ws.currency) || 'USD';
+							try {
+								return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur }).format(val);
+							} catch (e) {
+								return cur + ' ' + val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+							}
+						};
+						window.docStatus = s => badge(
+							s.overdue ? 'Overdue' : s.status,
+							s.overdue ? 'red' : ({ Paid: 'green', Partial: 'amber', Unpaid: 'slate', Void: 'slate' }[s.status] || 'slate')
+						);
+						window.bapi = (path, opts = {}) => {
+							const headers = { ...(opts.headers || {}) };
+							if (window.BIZ.id) headers['X-Biz-Workspace'] = String(window.BIZ.id);
+							const method = String(opts.method || 'GET').toUpperCase();
+							const trackInitial = method === 'GET' && window.BIZ._waitingForPageApi;
+							if (trackInitial) window.BIZ._waitingForPageApi = false;
+							const req = api('/api/biz/' + window.BIZ.id + path, { ...opts, headers });
+							if (!trackInitial) return req;
+							return req.then(
+								res => {
+									window.BIZ.done('Ready — launching dashboard…');
+									return res;
+								},
+								err => {
+									if (window.BIZ._splash && typeof window.BIZ._splash.fail === 'function') {
+										window.BIZ._splash.fail(err && err.message ? err.message : 'Failed to load page data.');
+									}
+									throw err;
+								}
+							);
+						};
+						window.ask = (title, fields, init = {}) => new Promise(res => {
+							const d = document.createElement('dialog');
+							d.className = 'card rounded-2xl p-0 w-[calc(100vw-1.5rem)] sm:w-full max-w-md mx-auto backdrop:bg-slate-950/65 backdrop:backdrop-blur-xs text-slate-900 dark:text-slate-200 overflow-hidden shadow-2xl';
+							const bodyHtml = fields.map(f => {
+								const val = init[f.k] ?? f.v ?? '';
+								const control = f.t === 'select'
+									? '<select name="' + f.k + '" class="inp rounded-xl w-full">' + f.o.map(o => '<option ' + (o === val ? 'selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>'
+									: f.t === 'textarea'
+										? '<textarea name="' + f.k + '" rows="3" class="inp rounded-xl w-full" ' + (f.req ? 'required' : '') + '>' + esc(val) + '</textarea>'
+										: '<input name="' + f.k + '" type="' + (f.t || 'text') + '" step="' + (f.step ?? 'any') + '" min="' + (f.min ?? '') + '" class="inp rounded-xl w-full" value="' + esc(val) + '" placeholder="' + esc(f.p || '') + '" ' + (f.req ? 'required' : '') + '>';
+								return '<div><label class="text-xs font-semibold text-slate-500 block mb-1">' + esc(f.l) + '</label>' + control + '</div>';
+							}).join('');
+							d.innerHTML = '<form class="p-5 sm:p-6 space-y-4 max-h-[85dvh] overflow-y-auto"><h2 class="text-lg font-bold tracking-tight">' + esc(title) + '</h2>' + bodyHtml + '<div class="flex justify-end gap-2 pt-2"><button type="button" class="btn rounded-xl" data-x>Cancel</button><button type="submit" class="btn btn-p rounded-xl">Save</button></div></form>';
+							document.body.appendChild(d);
+							d.showModal();
+							let doneCalled = false;
+							const done = v => { if (doneCalled) return; doneCalled = true; d.close(); d.remove(); res(v); };
+							d.addEventListener('cancel', e => { e.preventDefault(); done(null); });
+							d.querySelector('[data-x]').onclick = () => done(null);
+							d.querySelector('form').onsubmit = e => {
+								e.preventDefault();
+								const o = {};
+								fields.forEach(f => {
+									const v = d.querySelector('[name="' + f.k + '"]').value;
+									o[f.k] = f.t === 'number' ? (v === '' ? null : window.numVal(v)) : v;
+								});
+								done(o);
+							};
+						});
+						window.printDoc = s => {
+							const w = window.open('', '_blank');
+							if (!w) return toast('Allow pop-ups to print', true);
+							const b = window.BIZ.ws || {}, inv = s.kind === 'invoice';
+							const itemsHtml = (s.items || []).map(l =>
+								'<tr><td>' + esc(l.name) + '</td><td class="r">' + window.numVal(l.qty) + '</td><td class="r">' + window.numVal(l.price).toFixed(2) + '</td><td class="r">' + window.numVal(l.total).toFixed(2) + '</td></tr>'
+							).join('');
+							const html = [
+								'<html><head><title>' + esc(s.number) + '</title>',
+								'<style>*{box-sizing:border-box}body{font-family:system-ui,sans-serif;color:#0f172a;max-width:' + (inv ? 760 : 360) + 'px;margin:24px auto;padding:0 16px;font-size:' + (inv ? 14 : 12) + 'px}h1{margin:0;font-size:22px}table{width:100%;border-collapse:collapse;margin:16px 0}th{text-align:left;border-bottom:2px solid #0f172a;padding:6px 4px;font-size:11px;text-transform:uppercase}td{padding:6px 4px;border-bottom:1px solid #e2e8f0}.r{text-align:right}.t td{border:0;padding:3px 4px}.big{font-size:17px;font-weight:700}.m{color:#64748b}.tag{display:inline-block;border:2px solid #0f172a;padding:2px 10px;font-weight:700;letter-spacing:2px}</style>',
+								'</head><body>',
+								'<div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><h1>' + esc(b.name || '') + '</h1><div class="m">' + esc(b.address || '') + '<br>' + esc(b.phone || '') + ' ' + esc(b.email || '') + (b.tax_pin ? '<br>Tax PIN: ' + esc(b.tax_pin) : '') + '</div></div>',
+								'<div style="text-align:right"><div class="tag">' + (inv ? 'INVOICE' : 'RECEIPT') + '</div><div class="m" style="margin-top:6px">#' + esc(s.number) + '<br>' + esc(s.date) + (s.due_date ? '<br>Due ' + esc(s.due_date) : '') + '</div></div></div>',
+								'<p><span class="m">Billed to</span><br><b>' + esc(s.customer_name || 'Walk-in customer') + '</b></p>',
+								'<table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th></tr></thead><tbody>' + itemsHtml + '</tbody></table>',
+								'<table class="t" style="margin-left:auto;width:' + (inv ? 280 : 100) + (inv ? 'px' : '%') + '">',
+								'<tr><td>Subtotal</td><td class="r">' + window.numVal(s.subtotal).toFixed(2) + '</td></tr>',
+								(s.discount ? '<tr><td>Discount</td><td class="r">-' + window.numVal(s.discount).toFixed(2) + '</td></tr>' : ''),
+								(s.tax ? '<tr><td>Tax</td><td class="r">' + window.numVal(s.tax).toFixed(2) + '</td></tr>' : ''),
+								'<tr class="big"><td>Total (' + esc(b.currency || '') + ')</td><td class="r">' + window.numVal(s.total).toFixed(2) + '</td></tr>',
+								'<tr><td>Paid</td><td class="r">' + window.numVal(s.paid).toFixed(2) + '</td></tr>',
+								'<tr class="big"><td>Balance due</td><td class="r">' + window.numVal(s.balance).toFixed(2) + '</td></tr></table>',
+								(s.status === 'Void' ? '<p style="color:#dc2626;font-weight:700">VOID</p>' : ''),
+								(s.notes ? '<p class="m">' + esc(s.notes) + '</p>' : ''),
+								'<p class="m" style="text-align:center;margin-top:28px">Thank you for your business.</p></body></html>'
+							].join('');
+							w.document.write(html);
+							w.document.close();
+							w.focus();
+							setTimeout(() => w.print(), 300);
+						};
+					})();
 				</script>
 
 				<div id="gate" class="max-w-7xl mx-auto">
@@ -246,11 +285,8 @@ const nav = [
 					const flag = sessionStorage.getItem('biz_from_outside');
 					if (flag === '0') return false;
 					if (flag === '1' || !document.referrer) return true;
-					try {
-						return !new URL(document.referrer, location.origin).pathname.startsWith('/biz');
-					} catch {
-						return true;
-					}
+					try { return !new URL(document.referrer, location.origin).pathname.startsWith('/biz'); }
+					catch (e) { return true; }
 				};
 
 				const createSplashController = () => {
@@ -265,9 +301,7 @@ const nav = [
 					const pct = document.getElementById('bizBootPct');
 					const status = document.getElementById('bizBootStatus');
 					const skip = document.getElementById('bizBootSkip');
-					let current = 0;
-					let dismissed = false;
-					let fallbackTimer = null;
+					let current = 0, dismissed = false, fallbackTimer = null;
 
 					const setProgress = (value, label) => {
 						if (dismissed) return;
@@ -299,14 +333,9 @@ const nav = [
 							window.BIZ._waitingForPageApi = true;
 							setProgress(88, 'Loading page data…');
 							if (fallbackTimer) clearTimeout(fallbackTimer);
-							fallbackTimer = setTimeout(() => {
-								if (!dismissed) ctrl.finish('Ready — launching dashboard…');
-							}, 4500);
+							fallbackTimer = setTimeout(() => { if (!dismissed) ctrl.finish('Ready — launching dashboard…'); }, 4500);
 						},
-						finish: label => {
-							setProgress(100, label || 'Ready — launching dashboard…');
-							setTimeout(dismiss, 350);
-						},
+						finish: label => { setProgress(100, label || 'Ready — launching dashboard…'); setTimeout(dismiss, 350); },
 						fail: msg => {
 							if (fallbackTimer) clearTimeout(fallbackTimer);
 							window.BIZ._waitingForPageApi = false;
@@ -314,7 +343,6 @@ const nav = [
 							if (skip) skip.textContent = 'Continue anyway →';
 						}
 					};
-
 					window.BIZ._splash = ctrl;
 					return ctrl;
 				};
@@ -326,14 +354,9 @@ const nav = [
 					if (!token) { location.href = '/login'; return; }
 
 					const titleEl = document.querySelector('[data-page-title]');
-					if (titleEl && document.title) {
-						titleEl.textContent = document.title.split(' | ')[0] || titleEl.textContent;
-					}
+					if (titleEl && document.title) titleEl.textContent = document.title.split(' | ')[0] || titleEl.textContent;
 
-					const markLeavingBiz = () => {
-						sessionStorage.setItem('biz_from_outside', '1');
-					};
-
+					const markLeavingBiz = () => sessionStorage.setItem('biz_from_outside', '1');
 					const isAdmin = localStorage.getItem('rmg_role') === 'admin';
 					if (isAdmin) {
 						const b = g('backLink'); b.href = '/dashboard'; b.textContent = '← Admin Dashboard';
@@ -343,24 +366,15 @@ const nav = [
 					g('clientsLink').addEventListener('click', markLeavingBiz);
 
 					const side = g('side'), ov = g('ov');
-					const setSide = open => {
-						side.classList.toggle('-translate-x-full', !open);
-						ov.classList.toggle('hidden', !open);
-					};
-					const tog = () => setSide(side.classList.contains('-translate-x-full'));
-					g('menu').onclick = tog;
+					const setSide = open => { side.classList.toggle('-translate-x-full', !open); ov.classList.toggle('hidden', !open); };
+					g('menu').onclick = () => setSide(side.classList.contains('-translate-x-full'));
 					g('closeSide').onclick = () => setSide(false);
 					ov.onclick = () => setSide(false);
 					if (!window.__bizEscBound) {
 						window.__bizEscBound = true;
 						document.addEventListener('keydown', e => { if (e.key === 'Escape') setSide(false); });
 					}
-
-					g('logout').onclick = () => {
-						localStorage.clear();
-						sessionStorage.setItem('biz_from_outside', '1');
-						location.replace('/login');
-					};
+					g('logout').onclick = () => { localStorage.clear(); sessionStorage.setItem('biz_from_outside', '1'); location.replace('/login'); };
 
 					const curPath = location.pathname.replace(/\/$/, '') || '/biz';
 					const activeClasses = ['bg-gradient-to-r', 'from-blue-600/15', 'to-indigo-600/10', 'dark:from-blue-500/25', 'dark:to-indigo-500/15', 'text-blue-700', 'dark:text-blue-300', 'font-semibold', 'ring-1', 'ring-blue-600/25'];
@@ -372,17 +386,16 @@ const nav = [
 							if (window.innerWidth < 768) setSide(false);
 							if (href !== curPath && g('content') && g('gate')) {
 								g('content').classList.add('hidden');
-								g('gate').innerHTML = `<div class="animate-pulse space-y-5"><div class="h-6 w-44 bg-slate-200 dark:bg-slate-800 rounded-xl"></div><div class="bg-white/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 space-y-3.5"><div class="h-4 w-full bg-slate-200 dark:bg-slate-800 rounded-lg"></div><div class="h-4 w-11/12 bg-slate-200 dark:bg-slate-800 rounded-lg"></div><div class="h-4 w-4/5 bg-slate-200 dark:bg-slate-800 rounded-lg"></div></div></div>`;
+								g('gate').innerHTML = '<div class="animate-pulse space-y-5"><div class="h-6 w-44 bg-slate-200 dark:bg-slate-800 rounded-xl"></div><div class="bg-white/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 space-y-3.5"><div class="h-4 w-full bg-slate-200 dark:bg-slate-800 rounded-lg"></div><div class="h-4 w-11/12 bg-slate-200 dark:bg-slate-800 rounded-lg"></div><div class="h-4 w-4/5 bg-slate-200 dark:bg-slate-800 rounded-lg"></div></div></div>';
 							}
 						};
 					});
 
 					const gate = g('gate'), content = g('content');
 					let data;
-					const load = async () => { data = await api('/api/biz/workspaces'); };
 					const start = ws => {
-						const firstBoot = !BIZ.id;
-						BIZ.id = ws.id; BIZ.ws = ws; localStorage.setItem('biz_ws', ws.id);
+						const firstBoot = !window.BIZ.id;
+						window.BIZ.id = ws.id; window.BIZ.ws = ws; localStorage.setItem('biz_ws', ws.id);
 						const sideSkel = g('sideSkeleton');
 						if (sideSkel) sideSkel.remove();
 						document.querySelectorAll('[data-nav]').forEach(a => {
@@ -398,36 +411,31 @@ const nav = [
 								? badge(dl >= 0 ? 'Trial · ' + dl + ' day' + (dl === 1 ? '' : 's') + ' left' : 'Trial ended', dl > 3 ? 'blue' : 'amber')
 								: badge('Suspended', 'red');
 						if (isAdmin) g('planBadge').insertAdjacentHTML('afterbegin', badge('Admin view', 'red') + ' ');
-						if (!ws.writable) {
-							g('banner').innerHTML = `<div class="md:mx-3 mt-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 text-amber-800 dark:text-amber-300 text-xs sm:text-sm px-4 py-2.5">Your ${ws.plan === 'trial' ? 'free trial has ended' : 'account is inactive'}. You can still view your data, but changes are disabled. <a class="underline font-semibold" href="/contact?topic=Sales%20enquiry">Contact RMG to activate BizManager</a>.</div>`;
-						} else {
-							g('banner').innerHTML = '';
-						}
+						g('banner').innerHTML = !ws.writable
+							? '<div class="md:mx-3 mt-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 text-amber-800 dark:text-amber-300 text-xs sm:text-sm px-4 py-2.5">Your ' + (ws.plan === 'trial' ? 'free trial has ended' : 'account is inactive') + '. You can still view your data, but changes are disabled. <a class="underline font-semibold" href="/contact?topic=Sales%20enquiry">Contact RMG to activate BizManager</a>.</div>'
+							: '';
 						gate.innerHTML = '';
 						content.classList.remove('hidden');
-						if (splashCtrl.active) {
-							splashCtrl.waitForPageApi();
-						}
-						if (firstBoot && BIZ._ok) BIZ._ok();
+						if (splashCtrl.active) splashCtrl.waitForPageApi();
+						if (firstBoot && window.BIZ._ok) window.BIZ._ok();
+						window.BIZ._flush();
 					};
 
 					try {
-						await load();
+						data = await api('/api/biz/workspaces');
 						splashCtrl.setProgress(65, 'Loading POS, stock & reports…');
 						const sel = g('wsSel');
 						const render = () => {
-							sel.innerHTML = data.workspaces.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('') + '<option value="new">+ New business…</option>';
+							sel.innerHTML = data.workspaces.map(w => '<option value="' + w.id + '">' + esc(w.name) + '</option>').join('') + '<option value="new">+ New business…</option>';
 						};
 						if (data.invites && data.invites.length) {
-							gate.innerHTML = data.invites.map(i => `<div class="card rounded-2xl p-5 mb-4 flex flex-wrap items-center justify-between gap-3"><div><b>${esc(i.business)}</b> invited you as <b>${esc(i.role)}</b></div><div class="flex gap-2"><button type="button" class="btn btn-p rounded-xl" data-acc="${i.id}">Accept</button><button type="button" class="btn rounded-xl" data-dec="${i.id}">Decline</button></div></div>`).join('');
+							gate.innerHTML = data.invites.map(i => '<div class="card rounded-2xl p-5 mb-4 flex flex-wrap items-center justify-between gap-3"><div><b>' + esc(i.business) + '</b> invited you as <b>' + esc(i.role) + '</b></div><div class="flex gap-2"><button type="button" class="btn btn-p rounded-xl" data-acc="' + i.id + '">Accept</button><button type="button" class="btn rounded-xl" data-dec="' + i.id + '">Decline</button></div></div>').join('');
 						}
 						gate.onclick = async e => {
 							const a = e.target.closest('[data-acc]'), d = e.target.closest('[data-dec]');
 							if (!a && !d) return;
-							try {
-								await api('/api/biz/invites/' + (a ? a.dataset.acc : d.dataset.dec) + (a ? '/accept' : ''), { method: a ? 'POST' : 'DELETE' });
-								location.reload();
-							} catch (err) { toast(err.message, true); }
+							try { await api('/api/biz/invites/' + (a ? a.dataset.acc : d.dataset.dec) + (a ? '/accept' : ''), { method: a ? 'POST' : 'DELETE' }); location.reload(); }
+							catch (err) { toast(err.message, true); }
 						};
 						const create = async () => {
 							const v = await ask('Set up your business', [
@@ -440,13 +448,11 @@ const nav = [
 							if (!v) return false;
 							try {
 								const ws = await api('/api/biz/workspaces', bjson('POST', { ...v, tax_rate: numVal(v.tax_rate) }));
-								localStorage.setItem('biz_ws', ws.id);
-								location.reload();
-								return true;
+								localStorage.setItem('biz_ws', ws.id); location.reload(); return true;
 							} catch (err) { toast(err.message, true); return false; }
 						};
 						if (!data.workspaces.length) {
-							gate.innerHTML += `<div class="card rounded-2xl p-6 sm:p-10 text-center"><div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-2xl font-black mb-4">B</div><h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Welcome to BizManager</h2><p class="text-slate-500 text-sm mb-6">Set up your business to start tracking sales, stock, customers and profit. Your 14-day free trial starts now — no card needed.</p><button type="button" id="setup" class="btn btn-p rounded-xl !px-6 !py-2.5">Set up my business</button></div>`;
+							gate.innerHTML += '<div class="card rounded-2xl p-6 sm:p-10 text-center"><div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-2xl font-black mb-4">B</div><h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Welcome to BizManager</h2><p class="text-slate-500 text-sm mb-6">Set up your business to start tracking sales, stock, customers and profit. Your 14-day free trial starts now — no card needed.</p><button type="button" id="setup" class="btn btn-p rounded-xl !px-6 !py-2.5">Set up my business</button></div>';
 							g('setup').onclick = create;
 							sel.innerHTML = '<option>No business yet</option>';
 							splashCtrl.finish();
@@ -468,6 +474,12 @@ const nav = [
 					}
 				};
 
+				document.addEventListener('astro:before-swap', () => {
+					if (window.BIZ) {
+						window.BIZ._token++;
+						window.BIZ._waitingForPageApi = false;
+					}
+				});
 				bootBizLayout();
 				if (!window.__bizPageLoadBound) {
 					window.__bizPageLoadBound = true;

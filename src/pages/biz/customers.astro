@@ -8,7 +8,7 @@ import BizLayout from '../../layouts/BizLayout.astro';
 				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Customers</h1>
 				<p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Manage your customers and contact details</p>
 			</div>
-			<button id="addBtn" class="btn btn-p text-sm">+ Add Customer</button>
+			<button type="button" id="addBtn" class="btn btn-p text-sm">+ Add Customer</button>
 		</div>
 
 		<div id="app" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
@@ -21,89 +21,55 @@ import BizLayout from '../../layouts/BizLayout.astro';
 	</div>
 
 	<script is:inline>
-		const app = document.getElementById('app');
-		let rows = [];
+		(() => {
+			BIZ.onReady(() => {
+				const app = document.getElementById('app');
+				const addBtn = document.getElementById('addBtn');
+				if (!app || !addBtn) return;
+				let rows = [];
+				const fields = [
+					{ k: 'name', l: 'Customer name', req: 1, p: 'e.g. Jane Doe' },
+					{ k: 'email', l: 'Email', t: 'email', p: 'jane@example.com' },
+					{ k: 'phone', l: 'Phone', p: '+254...' },
+					{ k: 'address', l: 'Address' }
+				];
 
-		const fields = [
-			{ k: 'name', l: 'Customer name', req: 1, p: 'e.g. Jane Doe' },
-			{ k: 'email', l: 'Email', t: 'email', p: 'jane@example.com' },
-			{ k: 'phone', l: 'Phone', p: '+254...' },
-			{ k: 'address', l: 'Address' }
-		];
-
-		async function load() {
-			try {
-				rows = await bapi('/customers');
-				if (!rows.length) {
-					app.innerHTML = `<div class="p-12 text-center text-slate-500 text-sm">No customers yet. Add your first customer to get started.</div>`;
-					return;
+				async function load() {
+					try {
+						rows = await bapi('/customers');
+						if (!rows.length) { app.innerHTML = `<div class="p-12 text-center text-slate-500 text-sm">No customers yet. Add your first customer to get started.</div>`; return; }
+						app.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950"><th class="p-4 font-semibold">Customer</th><th class="p-4 font-semibold">Phone</th><th class="p-4 font-semibold">Address</th><th class="p-4 font-semibold text-right">Actions</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">${rows.map(c => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors"><td class="p-4"><div class="font-semibold text-sm text-slate-900 dark:text-white">${esc(c.name)}</div><div class="text-xs text-slate-500">${esc(c.email || '—')}</div></td><td class="p-4 text-sm text-slate-600 dark:text-slate-400">${esc(c.phone || '—')}</td><td class="p-4 text-sm text-slate-600 dark:text-slate-400">${esc(c.address || '—')}</td><td class="p-4 text-right space-x-2 whitespace-nowrap"><button type="button" class="btn !py-1 !px-2.5 text-xs" data-e="${c.id}">Edit</button><button type="button" class="btn btn-d !py-1 !px-2.5 text-xs" data-d="${c.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>`;
+					} catch (e) { app.innerHTML = `<div class="p-8 text-center text-red-500 text-sm">${esc(e.message)}</div>`; }
 				}
-				app.innerHTML = `
-					<div class="overflow-x-auto">
-						<table class="w-full text-left border-collapse">
-							<thead>
-								<tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950">
-									<th class="p-4 font-semibold">Customer</th>
-									<th class="p-4 font-semibold">Phone</th>
-									<th class="p-4 font-semibold">Address</th>
-									<th class="p-4 font-semibold text-right">Actions</th>
-								</tr>
-							</thead>
-							<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-								${rows.map(c => `
-									<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-										<td class="p-4">
-											<div class="font-semibold text-sm text-slate-900 dark:text-white">${esc(c.name)}</div>
-											<div class="text-xs text-slate-500">${esc(c.email || '—')}</div>
-										</td>
-										<td class="p-4 text-sm text-slate-600 dark:text-slate-400">${esc(c.phone || '—')}</td>
-										<td class="p-4 text-sm text-slate-600 dark:text-slate-400">${esc(c.address || '—')}</td>
-										<td class="p-4 text-right space-x-2 whitespace-nowrap">
-											<button class="btn !py-1 !px-2.5 text-xs" data-e="${c.id}">Edit</button>
-											<button class="btn btn-d !py-1 !px-2.5 text-xs" data-d="${c.id}">Delete</button>
-										</td>
-									</tr>
-								`).join('')}
-							</tbody>
-						</table>
-					</div>
-				`;
-			} catch (e) {
-				app.innerHTML = `<div class="p-8 text-center text-red-500 text-sm">${esc(e.message)}</div>`;
-			}
-		}
 
-		document.getElementById('addBtn').onclick = async () => {
-			const v = await ask('New customer', fields);
-			if (!v) return;
-			try {
-				await bapi('/customers', bjson('POST', v));
-				toast('Customer added');
-				load();
-			} catch (err) { toast(err.message, true); }
-		};
-
-		app.onclick = async e => {
-			const btn = e.target.closest('button');
-			if (!btn) return;
-			try {
-				if (btn.dataset.e) {
-					const c = rows.find(x => String(x.id) === btn.dataset.e);
-					const v = await ask('Edit customer', fields, c || {});
+				addBtn.onclick = async () => {
+					const v = await ask('New customer', fields);
 					if (!v) return;
-					await bapi('/customers/' + btn.dataset.e, bjson('PATCH', v));
-					toast('Customer updated');
-					load();
-				} else if (btn.dataset.d) {
-					const c = rows.find(x => String(x.id) === btn.dataset.d);
-					if (!confirm(`Delete "${c ? c.name : 'this customer'}"?`)) return;
-					await bapi('/customers/' + btn.dataset.d, { method: 'DELETE' });
-					toast('Customer deleted');
-					load();
-				}
-			} catch (err) { toast(err.message, true); }
-		};
+					try { await bapi('/customers', bjson('POST', v)); toast('Customer added'); load(); }
+					catch (err) { toast(err.message, true); }
+				};
 
-		BIZ.ready.then(load);
+				app.onclick = async e => {
+					const btn = e.target.closest('button');
+					if (!btn) return;
+					try {
+						if (btn.dataset.e) {
+							const c = rows.find(x => String(x.id) === btn.dataset.e);
+							const v = await ask('Edit customer', fields, c || {});
+							if (!v) return;
+							await bapi('/customers/' + btn.dataset.e, bjson('PATCH', v));
+							toast('Customer updated'); load();
+						} else if (btn.dataset.d) {
+							const c = rows.find(x => String(x.id) === btn.dataset.d);
+							if (!confirm(`Delete "${c ? c.name : 'this customer'}"?`)) return;
+							await bapi('/customers/' + btn.dataset.d, { method: 'DELETE' });
+							toast('Customer deleted'); load();
+						}
+					} catch (err) { toast(err.message, true); }
+				};
+
+				load();
+			});
+		})();
 	</script>
 </BizLayout>

@@ -21,106 +21,52 @@ import BizLayout from '../../layouts/BizLayout.astro';
 	</div>
 
 	<script is:inline>
-		const app = document.getElementById('app');
-		const ROLES = ['Manager', 'Cashier', 'Accountant'];
+		(() => {
+			BIZ.onReady(() => {
+				const app = document.getElementById('app');
+				const inviteBtn = document.getElementById('inviteBtn');
+				if (!app || !inviteBtn) return;
+				const ROLES = ['Manager', 'Cashier', 'Accountant'];
 
-		function statusBadge(status) {
-			const active = status === 'Active';
-			return `<span class="px-2 py-0.5 rounded text-xs font-semibold ${active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'}">${esc(status || 'Invited')}</span>`;
-		}
+				const statusBadge = status => {
+					const active = status === 'Active';
+					return `<span class="px-2 py-0.5 rounded text-xs font-semibold ${active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'}">${esc(status || 'Invited')}</span>`;
+				};
 
-		async function load() {
-			try {
-				const rows = await bapi('/members');
-				if (!rows.length) {
-					app.innerHTML = `<div class="p-12 text-center text-slate-500 text-sm">No team members found.</div>`;
-					return;
+				async function load() {
+					try {
+						const rows = await bapi('/members');
+						if (!rows.length) { app.innerHTML = `<div class="p-12 text-center text-slate-500 text-sm">No team members found.</div>`; return; }
+						app.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider"><tr><th class="p-4 font-semibold">Member</th><th class="p-4 font-semibold">Email</th><th class="p-4 font-semibold">Role</th><th class="p-4 font-semibold">Status</th><th class="p-4 font-semibold text-right">Action</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">${rows.map(r => {
+							const isOwner = r.id === 0 || r.role === 'Owner';
+							return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"><td class="p-4 font-bold text-slate-900 dark:text-white">${esc(r.name || (isOwner ? 'Owner' : 'Invited user'))}</td><td class="p-4 text-slate-500">${esc(r.email)}</td><td class="p-4">${isOwner ? `<span class="px-2 py-1 rounded text-xs font-bold uppercase bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">Owner</span>` : `<select class="inp !py-1 !px-2 text-xs font-semibold" data-role="${r.id}">${ROLES.map(role => `<option value="${role}" ${r.role === role ? 'selected' : ''}>${role}</option>`).join('')}</select>`}</td><td class="p-4">${statusBadge(r.status)}</td><td class="p-4 text-right">${isOwner ? `<span class="text-xs text-slate-400">—</span>` : `<button type="button" class="text-red-600 font-medium hover:underline text-sm" data-rm="${r.id}">Remove</button>`}</td></tr>`;
+						}).join('')}</tbody></table></div>`;
+					} catch (e) { app.innerHTML = `<div class="p-8 text-center text-red-500 text-sm">${esc(e.message)}</div>`; }
 				}
-				app.innerHTML = `
-					<div class="overflow-x-auto">
-						<table class="w-full text-left text-sm">
-							<thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider">
-								<tr>
-									<th class="p-4 font-semibold">Member</th>
-									<th class="p-4 font-semibold">Email</th>
-									<th class="p-4 font-semibold">Role</th>
-									<th class="p-4 font-semibold">Status</th>
-									<th class="p-4 font-semibold text-right">Action</th>
-								</tr>
-							</thead>
-							<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-								${rows.map(r => {
-									const isOwner = r.id === 0 || r.role === 'Owner';
-									return `
-										<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-											<td class="p-4 font-bold text-slate-900 dark:text-white">${esc(r.name || (isOwner ? 'Owner' : 'Invited user'))}</td>
-											<td class="p-4 text-slate-500">${esc(r.email)}</td>
-											<td class="p-4">
-												${isOwner
-													? `<span class="px-2 py-1 rounded text-xs font-bold uppercase bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">Owner</span>`
-													: `<select class="inp !py-1 !px-2 text-xs font-semibold" data-role="${r.id}">${ROLES.map(role => `<option value="${role}" ${r.role === role ? 'selected' : ''}>${role}</option>`).join('')}</select>`
-												}
-											</td>
-											<td class="p-4">${statusBadge(r.status)}</td>
-											<td class="p-4 text-right">
-												${isOwner
-													? `<span class="text-xs text-slate-400">—</span>`
-													: `<button type="button" class="text-red-600 font-medium hover:underline text-sm" data-rm="${r.id}">Remove</button>`
-												}
-											</td>
-										</tr>
-									`;
-								}).join('')}
-							</tbody>
-						</table>
-					</div>
-				`;
-			} catch (e) {
-				app.innerHTML = `<div class="p-8 text-center text-red-500 text-sm">${esc(e.message)}</div>`;
-			}
-		}
 
-		document.getElementById('inviteBtn').onclick = async () => {
-			const v = await ask('Invite team member', [
-				{ k: 'email', l: 'Email address', t: 'email', req: 1, p: 'teammate@example.com' },
-				{ k: 'role', l: 'Role', t: 'select', o: ROLES, v: 'Cashier' }
-			]);
-			if (!v) return;
-			try {
-				await bapi('/members', bjson('POST', { email: v.email.trim(), role: v.role }));
-				toast('Invitation sent');
-				await load();
-			} catch (err) {
-				toast(err.message, true);
-			}
-		};
+				inviteBtn.onclick = async () => {
+					const v = await ask('Invite team member', [{ k: 'email', l: 'Email address', t: 'email', req: 1, p: 'teammate@example.com' }, { k: 'role', l: 'Role', t: 'select', o: ROLES, v: 'Cashier' }]);
+					if (!v) return;
+					try { await bapi('/members', bjson('POST', { email: v.email.trim(), role: v.role })); toast('Invitation sent'); await load(); }
+					catch (err) { toast(err.message, true); }
+				};
 
-		app.onchange = async e => {
-			const sel = e.target.closest('select[data-role]');
-			if (!sel) return;
-			try {
-				await bapi('/members/' + sel.dataset.role, bjson('PATCH', { role: sel.value }));
-				toast('Role updated');
-				await load();
-			} catch (err) {
-				toast(err.message, true);
-				await load();
-			}
-		};
+				app.onchange = async e => {
+					const sel = e.target.closest('select[data-role]');
+					if (!sel) return;
+					try { await bapi('/members/' + sel.dataset.role, bjson('PATCH', { role: sel.value })); toast('Role updated'); await load(); }
+					catch (err) { toast(err.message, true); await load(); }
+				};
 
-		app.onclick = async e => {
-			const b = e.target.closest('button[data-rm]');
-			if (!b) return;
-			if (!confirm("Remove this person's access?")) return;
-			try {
-				await bapi('/members/' + b.dataset.rm, { method: 'DELETE' });
-				toast('Member removed');
-				await load();
-			} catch (err) {
-				toast(err.message, true);
-			}
-		};
+				app.onclick = async e => {
+					const b = e.target.closest('button[data-rm]');
+					if (!b || !confirm("Remove this person's access?")) return;
+					try { await bapi('/members/' + b.dataset.rm, { method: 'DELETE' }); toast('Member removed'); await load(); }
+					catch (err) { toast(err.message, true); }
+				};
 
-		BIZ.ready.then(load);
+				load();
+			});
+		})();
 	</script>
 </BizLayout>
