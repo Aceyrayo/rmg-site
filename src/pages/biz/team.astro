@@ -2,13 +2,27 @@
 import BizLayout from '../../layouts/BizLayout.astro';
 ---
 <BizLayout title="Team">
-	<div class="max-w-7xl mx-auto">
-		<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+	<div class="max-w-7xl mx-auto space-y-6">
+		<div class="flex flex-wrap items-center justify-between gap-3">
 			<div>
-				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Team</h1>
-				<p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Manage team members, roles, and access</p>
+				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Team & Permissions</h1>
+				<p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Manage cashiers, managers, accountants, invitations, and role access</p>
 			</div>
-			<button type="button" id="inviteBtn" class="btn btn-p text-sm">+ Invite Member</button>
+			<div class="flex flex-wrap gap-2">
+				<button type="button" id="exportBtn" class="btn text-sm">Export CSV</button>
+				<button type="button" id="inviteBtn" class="btn btn-p text-sm !bg-blue-600 hover:!bg-blue-700 !border-blue-600">+ Invite Member</button>
+			</div>
+		</div>
+
+		<div id="kpiRow" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+		<div class="card p-4 flex flex-col sm:flex-row gap-3">
+			<input id="q" class="inp flex-1" placeholder="Search member name or email…" autocomplete="off" />
+			<select id="statusSel" class="inp !w-auto text-sm">
+				<option value="">All statuses</option>
+				<option value="Active">Active</option>
+				<option value="Invited">Invited</option>
+			</select>
 		</div>
 
 		<div id="app" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
@@ -18,33 +32,75 @@ import BizLayout from '../../layouts/BizLayout.astro';
 				<div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-4/6"></div>
 			</div>
 		</div>
+
+		<div class="card p-5">
+			<h2 class="text-sm font-bold text-slate-900 dark:text-white mb-3">Role permission matrix</h2>
+			<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+				<div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950"><b>Owner:</b> View, Sell, Inventory, Finance, Void, Team, Settings</div>
+				<div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950"><b>Manager:</b> View, Sell, Inventory, Finance, Void</div>
+				<div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950"><b>Cashier:</b> View, Sell (POS & receipts)</div>
+				<div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-950"><b>Accountant:</b> View, Finance & Reports</div>
+			</div>
+		</div>
 	</div>
 
 	<script is:inline data-astro-rerun>
 	(() => {
 		BIZ.onReady(() => {
-			const app = document.getElementById('app');
-			const inviteBtn = document.getElementById('inviteBtn');
+			const g = id => document.getElementById(id);
+			const app = g('app');
+			const inviteBtn = g('inviteBtn');
 			if (!app || !inviteBtn) return;
 			const ROLES = ['Manager', 'Cashier', 'Accountant'];
+			let rows = [];
 
 			const statusBadge = status => {
 				const active = status === 'Active';
 				return '<span class="px-2 py-0.5 rounded text-xs font-semibold ' + (active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400') + '">' + esc(status || 'Invited') + '</span>';
 			};
 
+			const renderKpis = () => {
+				const active = rows.filter(r => r.status === 'Active').length;
+				const invited = rows.filter(r => r.status !== 'Active').length;
+				const staff = rows.filter(r => r.role !== 'Owner').length;
+				g('kpiRow').innerHTML = [
+					stat('Total seats', rows.length),
+					stat('Active members', active, 'text-emerald-600'),
+					stat('Pending invites', invited, invited ? 'text-amber-600' : ''),
+					stat('Assigned roles', staff)
+				].join('');
+			};
+
+			const renderTable = () => {
+				const q = g('q').value.trim().toLowerCase();
+				const st = g('statusSel').value;
+				const list = rows.filter(r => (!st || r.status === st) && (!q || ((r.name || '') + ' ' + (r.email || '') + ' ' + (r.role || '')).toLowerCase().includes(q)));
+				if (!list.length) {
+					app.innerHTML = '<div class="p-12 text-center text-slate-500 text-sm">No matching team members.</div>';
+					return;
+				}
+				app.innerHTML = '<div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider"><tr><th class="p-4 font-semibold">Member</th><th class="p-4 font-semibold">Email</th><th class="p-4 font-semibold">Role</th><th class="p-4 font-semibold">Status</th><th class="p-4 font-semibold text-right">Action</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">' +
+					list.map(r => {
+						const isOwner = r.id === 0 || r.role === 'Owner';
+						return '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"><td class="p-4 font-bold text-slate-900 dark:text-white">' + esc(r.name || (isOwner ? 'Owner' : 'Invited user')) + '</td><td class="p-4 text-slate-500">' + esc(r.email) + '</td><td class="p-4">' + (isOwner ? '<span class="px-2 py-1 rounded text-xs font-bold uppercase bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">Owner</span>' : '<select class="inp !py-1 !px-2 text-xs font-semibold" data-role="' + r.id + '">' + ROLES.map(role => '<option value="' + role + '" ' + (r.role === role ? 'selected' : '') + '>' + role + '</option>').join('') + '</select>') + '</td><td class="p-4">' + statusBadge(r.status) + '</td><td class="p-4 text-right whitespace-nowrap space-x-2">' + (isOwner ? '<span class="text-xs text-slate-400">—</span>' : '<button type="button" class="btn !py-1 !px-2 text-xs" data-copy="' + esc(r.email) + '">Copy email</button><button type="button" class="text-red-600 font-medium hover:underline text-sm" data-rm="' + r.id + '">Remove</button>') + '</td></tr>';
+					}).join('') +
+				'</tbody></table></div>';
+			};
+
 			async function load() {
 				try {
-					const rows = await bapi('/members');
-					if (!rows.length) { app.innerHTML = '<div class="p-12 text-center text-slate-500 text-sm">No team members found.</div>'; return; }
-					app.innerHTML = '<div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider"><tr><th class="p-4 font-semibold">Member</th><th class="p-4 font-semibold">Email</th><th class="p-4 font-semibold">Role</th><th class="p-4 font-semibold">Status</th><th class="p-4 font-semibold text-right">Action</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">' +
-						rows.map(r => {
-							const isOwner = r.id === 0 || r.role === 'Owner';
-							return '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"><td class="p-4 font-bold text-slate-900 dark:text-white">' + esc(r.name || (isOwner ? 'Owner' : 'Invited user')) + '</td><td class="p-4 text-slate-500">' + esc(r.email) + '</td><td class="p-4">' + (isOwner ? '<span class="px-2 py-1 rounded text-xs font-bold uppercase bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">Owner</span>' : '<select class="inp !py-1 !px-2 text-xs font-semibold" data-role="' + r.id + '">' + ROLES.map(role => '<option value="' + role + '" ' + (r.role === role ? 'selected' : '') + '>' + role + '</option>').join('') + '</select>') + '</td><td class="p-4">' + statusBadge(r.status) + '</td><td class="p-4 text-right">' + (isOwner ? '<span class="text-xs text-slate-400">—</span>' : '<button type="button" class="text-red-600 font-medium hover:underline text-sm" data-rm="' + r.id + '">Remove</button>') + '</td></tr>';
-						}).join('') +
-					'</tbody></table></div>';
+					rows = await bapi('/members');
+					renderKpis();
+					renderTable();
 				} catch (e) { app.innerHTML = '<div class="p-8 text-center text-red-500 text-sm">' + esc(e.message) + '</div>'; }
 			}
+
+			g('q').oninput = renderTable;
+			g('statusSel').onchange = renderTable;
+			g('exportBtn').onclick = () => {
+				if (!rows.length) return toast('No team rows to export', true);
+				downloadCsv('biz-team.csv', rows);
+			};
 
 			inviteBtn.onclick = async () => {
 				const v = await ask('Invite team member', [
@@ -64,6 +120,12 @@ import BizLayout from '../../layouts/BizLayout.astro';
 			};
 
 			app.onclick = async e => {
+				const cBtn = e.target.closest('button[data-copy]');
+				if (cBtn) {
+					try { await navigator.clipboard.writeText(cBtn.dataset.copy); toast('Email copied'); }
+					catch { toast(cBtn.dataset.copy); }
+					return;
+				}
 				const b = e.target.closest('button[data-rm]');
 				if (!b) return;
 				const ok = await askConfirm('Remove team member?', 'They will immediately lose access to this workspace.', { confirmText: 'Remove' });

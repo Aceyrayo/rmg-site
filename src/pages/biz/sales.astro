@@ -2,13 +2,39 @@
 import BizLayout from '../../layouts/BizLayout.astro';
 ---
 <BizLayout title="Sales & Invoices">
-	<div class="max-w-7xl mx-auto">
-		<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+	<div class="max-w-7xl mx-auto space-y-6">
+		<div class="flex flex-wrap items-center justify-between gap-3">
 			<div>
 				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Sales & Invoices</h1>
-				<p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Record, print, and manage sales</p>
+				<p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Track receipts, LPO invoices, partial payments, voids, and styled printing</p>
 			</div>
-			<a href="/biz/pos" class="btn btn-p text-sm">+ New Sale</a>
+			<div class="flex flex-wrap items-center gap-2">
+				<button type="button" id="exportBtn" class="btn text-sm">Export CSV</button>
+				<a href="/biz/pos" class="btn btn-p text-sm !bg-blue-600 hover:!bg-blue-700 !border-blue-600">+ New Sale</a>
+			</div>
+		</div>
+
+		<div id="kpiRow" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+		<div class="card p-4 flex flex-col lg:flex-row lg:items-center gap-3">
+			<input id="q" class="inp flex-1" placeholder="Search receipt/invoice number or customer…" autocomplete="off" />
+			<div class="flex flex-wrap gap-2">
+				<select id="kindSel" class="inp !w-auto text-sm">
+					<option value="">All types</option>
+					<option value="sale">Receipts</option>
+					<option value="invoice">Invoices</option>
+				</select>
+				<select id="statusSel" class="inp !w-auto text-sm">
+					<option value="">All statuses</option>
+					<option value="Paid">Paid</option>
+					<option value="Partial">Partial</option>
+					<option value="Unpaid">Unpaid</option>
+					<option value="Void">Void</option>
+				</select>
+				<input id="fromDate" type="date" class="inp !w-auto text-sm" />
+				<input id="toDate" type="date" class="inp !w-auto text-sm" />
+				<button type="button" id="applyBtn" class="btn text-sm">Filter</button>
+			</div>
 		</div>
 
 		<div id="app" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
@@ -20,28 +46,208 @@ import BizLayout from '../../layouts/BizLayout.astro';
 		</div>
 	</div>
 
+	<dialog id="docDlg" class="card p-0 w-[calc(100vw-1.5rem)] max-w-2xl mx-auto backdrop:bg-slate-900/60 text-slate-900 dark:text-slate-100 overflow-hidden">
+		<div class="bg-gradient-to-r from-blue-700 to-sky-600 text-white px-6 py-4 flex items-center justify-between gap-3">
+			<div>
+				<div id="docKind" class="text-[11px] uppercase tracking-wider font-semibold text-blue-100">Document</div>
+				<h2 id="docTitle" class="text-lg font-bold"></h2>
+			</div>
+			<button type="button" id="docClose" class="btn !bg-white/15 !text-white !border-white/30 text-xs">Close</button>
+		</div>
+		<div id="docBody" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto text-sm"></div>
+	</dialog>
+
 	<script is:inline data-astro-rerun>
 	(() => {
 		BIZ.onReady(() => {
-			const app = document.getElementById('app');
+			const g = id => document.getElementById(id);
+			const app = g('app');
 			if (!app) return;
+
+			const canVoid = BIZ.can('void');
+			const canSell = BIZ.can('sell');
 			let rows = [];
+
+			const renderKpis = () => {
+				const live = rows.filter(s => s.status !== 'Void');
+				const gross = live.reduce((a, s) => a + numVal(s.total), 0);
+				const paid = live.reduce((a, s) => a + numVal(s.paid), 0);
+				const owing = live.reduce((a, s) => a + numVal(s.balance), 0);
+				const overdue = live.filter(s => s.overdue).length;
+				g('kpiRow').innerHTML = [
+					stat('Gross sales (excl. void)', fmt(gross), 'text-blue-700 dark:text-blue-400'),
+					stat('Collected', fmt(paid), 'text-emerald-600'),
+					stat('Balance owing', fmt(owing), owing > 0 ? 'text-amber-600' : ''),
+					stat('Overdue invoices', overdue, overdue > 0 ? 'text-red-500' : '')
+				].join('');
+			};
+
+			const openStyledPrint = sale => {
+				const ws = BIZ.ws || {};
+				const items = Array.isArray(sale.items) ? sale.items : [];
+				const rowsHtml = items.length
+					? items.map(it => `<tr><td class="mono">${esc(it.sku || '—')}</td><td>${esc(it.name)}</td><td class="num">${esc(it.qty)}</td><td class="num">${fmt(it.price)}</td><td class="num bold">${fmt(it.total ?? numVal(it.qty) * numVal(it.price))}</td></tr>`).join('')
+					: `<tr><td colspan="5" style="text-align:center;color:#64748b">Open document view to load itemized lines</td></tr>`;
+				const w = window.open('', '_blank', 'width=820,height=720');
+				if (!w) { if (typeof printDoc === 'function') return printDoc(sale); return toast('Allow pop-ups to print', true); }
+				w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(sale.number)}</title><style>body{font-family:system-ui,sans-serif;margin:0;padding:24px;background:#eff6ff;color:#0f172a}.sheet{max-width:720px;margin:auto;background:#fff;border-radius:14px;overflow:hidden;border:1px solid #dbeafe}.hdr{background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#fff;padding:22px 26px;display:flex;justify-content:space-between;gap:12px}.body{padding:24px 26px}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}th{background:#1e3a8a;color:#fff;padding:9px 12px;text-align:left;font-size:11px;text-transform:uppercase}td{padding:9px 12px;border-bottom:1px solid #e2e8f0}th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}.mono{font-family:monospace;font-size:11px;color:#475569}.bold{font-weight:700}.tot{margin-left:auto;width:280px;margin-top:16px;font-size:13px}.tot div{display:flex;justify-content:space-between;padding:4px 0}.grand{border-top:2px solid #1d4ed8;font-size:16px;font-weight:800;color:#1d4ed8;padding-top:8px!important}@media print{body{background:#fff;padding:0}.sheet{border:none}}</style></head><body><div class="sheet"><div class="hdr"><div><h1 style="margin:0;font-size:20px">${esc(ws.name || 'BizManager')}</h1><div style="font-size:12px;opacity:.9">${esc([ws.address, ws.phone, ws.email].filter(Boolean).join(' · '))}</div></div><div style="text-align:right"><div style="font-weight:700">${sale.kind === 'invoice' ? 'INVOICE' : 'RECEIPT'}</div><div style="font-family:monospace">${esc(sale.number)}</div></div></div><div class="body"><div style="display:flex;justify-content:space-between;font-size:13px;gap:12px"><div><b>Customer:</b> ${esc(sale.customer_name || 'Walk-in')}</div><div><b>Date:</b> ${esc(sale.date)} · <b>Status:</b> ${esc(sale.status)}</div></div><table><thead><tr><th>SKU</th><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="tot"><div><span>Subtotal</span><span>${fmt(sale.subtotal)}</span></div><div><span>Discount</span><span>-${fmt(sale.discount)}</span></div><div><span>Tax</span><span>${fmt(sale.tax)}</span></div><div class="grand"><span>Total</span><span>${fmt(sale.total)}</span></div><div><span>Paid</span><span>${fmt(sale.paid)}</span></div><div><span>Balance</span><span>${fmt(sale.balance)}</span></div></div></div></div><script>window.onload=()=>setTimeout(()=>window.print(),150);<\/script></body></html>`);
+				w.document.close();
+			};
+
+			const openDetail = async id => {
+				g('docTitle').textContent = 'Loading…';
+				g('docBody').innerHTML = '<div class="py-8 text-center text-slate-500 animate-pulse">Loading document…</div>';
+				g('docDlg').showModal();
+				try {
+					const s = await bapi(`/sales/${id}`);
+					g('docKind').textContent = s.kind === 'invoice' ? 'Sales Invoice' : 'Sales Receipt';
+					g('docTitle').textContent = `${s.number} · ${s.customer_name || 'Walk-in'}`;
+					const items = s.items || [];
+					const pays = s.payments || [];
+					g('docBody').innerHTML = `
+						<div class="grid sm:grid-cols-3 gap-3 text-xs bg-slate-50 dark:bg-slate-950 p-3 rounded-lg">
+							<div><span class="text-slate-400 block">Date</span><b>${esc(s.date)}</b></div>
+							<div><span class="text-slate-400 block">Due date</span><b>${esc(s.due_date || '—')}</b></div>
+							<div><span class="text-slate-400 block">Status</span>${docStatus(s)}</div>
+						</div>
+						<div class="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+							<table class="w-full text-xs">
+								<thead class="bg-blue-50 dark:bg-slate-950 text-blue-900 dark:text-blue-200"><tr><th class="p-2.5 text-left">Item</th><th class="p-2.5 text-right">Qty</th><th class="p-2.5 text-right">Price</th><th class="p-2.5 text-right">Total</th></tr></thead>
+								<tbody class="divide-y divide-slate-100 dark:divide-slate-800">${items.map(it => `<tr><td class="p-2.5 font-medium">${esc(it.name)}</td><td class="p-2.5 text-right tabular-nums">${esc(it.qty)}</td><td class="p-2.5 text-right tabular-nums">${fmt(it.price)}</td><td class="p-2.5 text-right tabular-nums font-semibold">${fmt(it.total)}</td></tr>`).join('')}</tbody>
+							</table>
+						</div>
+						<div class="flex justify-end"><div class="w-64 space-y-1 text-xs">
+							<div class="flex justify-between"><span class="text-slate-500">Subtotal</span><span class="tabular-nums">${fmt(s.subtotal)}</span></div>
+							<div class="flex justify-between"><span class="text-slate-500">Discount</span><span class="tabular-nums">-${fmt(s.discount)}</span></div>
+							<div class="flex justify-between"><span class="text-slate-500">Tax</span><span class="tabular-nums">${fmt(s.tax)}</span></div>
+							<div class="flex justify-between font-bold text-sm border-t border-slate-200 dark:border-slate-800 pt-1"><span>Total</span><span class="tabular-nums text-blue-700 dark:text-blue-400">${fmt(s.total)}</span></div>
+							<div class="flex justify-between"><span class="text-slate-500">Paid</span><span class="tabular-nums text-emerald-600">${fmt(s.paid)}</span></div>
+							<div class="flex justify-between font-semibold"><span class="text-slate-500">Balance</span><span class="tabular-nums text-amber-600">${fmt(s.balance)}</span></div>
+						</div></div>
+						${pays.length ? `<div><h3 class="text-xs font-bold uppercase text-slate-400 mb-1.5">Payments</h3><div class="space-y-1 text-xs">${pays.map(p => `<div class="flex justify-between bg-slate-50 dark:bg-slate-950 px-3 py-1.5 rounded"><span>${esc(p.date)} · ${esc(p.method)}</span><b class="tabular-nums">${fmt(p.amount)}</b></div>`).join('')}</div></div>` : ''}
+						<div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+							<button type="button" class="btn btn-p !bg-blue-600 hover:!bg-blue-700 !border-blue-600 text-xs" id="dlgPrint">Print styled</button>
+							${canSell ? `<button type="button" class="btn text-xs" id="dlgEmail">Email customer</button>` : ''}
+							${canSell && s.status !== 'Void' && numVal(s.balance) > 0.005 ? `<button type="button" class="btn text-xs" id="dlgPay">Record payment</button>` : ''}
+							${canVoid && s.status !== 'Void' ? `<button type="button" class="btn btn-d text-xs" id="dlgVoid">Void & restore stock</button>` : ''}
+						</div>`;
+					g('dlgPrint').onclick = () => openStyledPrint(s);
+					const em = g('dlgEmail');
+					if (em) em.onclick = async () => {
+						try { const r = await bapi(`/sales/${s.id}/email`, bjson('POST', {})); toast(r.message || 'Sent'); }
+						catch (e) { toast(e.message, true); }
+					};
+					const pay = g('dlgPay');
+					if (pay) pay.onclick = async () => {
+						const v = await ask(`Record payment (${s.number})`, [
+							{ k: 'amount', l: 'Amount', t: 'number', min: 0.01, step: 'any', v: s.balance, req: 1 },
+							{ k: 'method', l: 'Method', t: 'select', o: METHODS, v: s.method || 'Cash' },
+							{ k: 'note', l: 'Note', p: 'e.g. M-Pesa ref, LPO tranche' }
+						], {}, { submitText: 'Save payment' });
+						if (!v) return;
+						try {
+							await bapi(`/sales/${s.id}/payments`, bjson('POST', { amount: numVal(v.amount), method: v.method, date: today(), note: v.note || '' }));
+							toast('Payment recorded');
+							await load();
+							await openDetail(s.id);
+						} catch (e) { toast(e.message, true); }
+					};
+					const vd = g('dlgVoid');
+					if (vd) vd.onclick = async () => {
+						const ok = await askConfirm('Void document?', `Void ${s.number} and return its items to stock?`, { confirmText: 'Void document' });
+						if (!ok) return;
+						try {
+							await bapi(`/sales/${s.id}/void`, { method: 'POST' });
+							toast('Document voided');
+							g('docDlg').close();
+							await load();
+						} catch (e) { toast(e.message, true); }
+					};
+				} catch (e) {
+					g('docBody').innerHTML = `<p class="text-red-500">${esc(e.message)}</p>`;
+				}
+			};
+
+			const renderTable = () => {
+				const q = g('q').value.trim().toLowerCase();
+				const list = rows.filter(s => !q || ((s.number || '') + ' ' + (s.customer_name || '')).toLowerCase().includes(q));
+				if (!list.length) {
+					app.innerHTML = '<div class="p-12 text-center text-slate-500 text-sm">No matching sales or invoices.</div>';
+					return;
+				}
+				app.innerHTML = `
+					<div class="overflow-x-auto">
+						<table class="w-full text-left border-collapse">
+							<thead>
+								<tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950">
+									<th class="p-4 font-semibold">Number</th>
+									<th class="p-4 font-semibold">Date</th>
+									<th class="p-4 font-semibold">Customer</th>
+									<th class="p-4 font-semibold text-right">Total</th>
+									<th class="p-4 font-semibold text-right">Paid</th>
+									<th class="p-4 font-semibold text-right">Balance</th>
+									<th class="p-4 font-semibold">Status</th>
+									<th class="p-4 font-semibold text-right">Actions</th>
+								</tr>
+							</thead>
+							<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+								${list.map(s => `
+									<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors ${s.status === 'Void' ? 'opacity-60' : ''}">
+										<td class="p-4 text-sm font-bold font-mono text-blue-700 dark:text-blue-400 whitespace-nowrap">${esc(s.number)}</td>
+										<td class="p-4 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap">${esc(s.date)}</td>
+										<td class="p-4 text-sm text-slate-900 dark:text-white">${esc(s.customer_name || 'Walk-in')}${s.overdue ? ' <span class="ml-1 text-[10px] font-bold text-red-600 uppercase">Overdue</span>' : ''}</td>
+										<td class="p-4 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap text-right tabular-nums">${fmt(s.total)}</td>
+										<td class="p-4 text-sm text-emerald-600 whitespace-nowrap text-right tabular-nums">${fmt(s.paid)}</td>
+										<td class="p-4 text-sm text-slate-900 dark:text-white whitespace-nowrap text-right tabular-nums">${fmt(s.balance)}</td>
+										<td class="p-4 whitespace-nowrap">${docStatus(s)}</td>
+										<td class="p-4 text-right whitespace-nowrap space-x-1.5">
+											<button type="button" class="btn !py-1 !px-2.5 text-xs" data-view="${s.id}">View</button>
+											<button type="button" class="btn !py-1 !px-2.5 text-xs" data-print="${s.id}">Print</button>
+										</td>
+									</tr>
+								`).join('')}
+							</tbody>
+						</table>
+					</div>`;
+			};
 
 			async function load() {
 				try {
-					rows = await bapi('/sales');
-					if (!rows.length) { app.innerHTML = '<div class="p-12 text-center text-slate-500 text-sm">No sales recorded yet.</div>'; return; }
-					app.innerHTML = '<div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950"><th class="p-4 font-semibold">Number</th><th class="p-4 font-semibold">Date</th><th class="p-4 font-semibold">Customer</th><th class="p-4 font-semibold">Total</th><th class="p-4 font-semibold">Paid</th><th class="p-4 font-semibold">Balance</th><th class="p-4 font-semibold">Status</th><th class="p-4 font-semibold text-right">Action</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">' +
-						rows.map(s => '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors"><td class="p-4 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">' + esc(s.number) + '</td><td class="p-4 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap">' + esc(s.date) + '</td><td class="p-4 text-sm text-slate-900 dark:text-white">' + esc(s.customer_name || 'Walk-in') + '</td><td class="p-4 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">' + fmt(s.total) + '</td><td class="p-4 text-sm text-emerald-600 whitespace-nowrap">' + fmt(s.paid) + '</td><td class="p-4 text-sm text-slate-900 dark:text-white whitespace-nowrap">' + fmt(s.balance) + '</td><td class="p-4 whitespace-nowrap">' + docStatus(s) + '</td><td class="p-4 text-right whitespace-nowrap"><button type="button" class="btn !py-1 !px-2.5 text-xs" data-print="' + s.id + '">Print</button></td></tr>').join('') +
-					'</tbody></table></div>';
-				} catch (e) { app.innerHTML = '<div class="p-8 text-center text-red-500 text-sm">' + esc(e.message) + '</div>'; }
+					const qs = new URLSearchParams();
+					if (g('kindSel').value) qs.set('kind', g('kindSel').value);
+					if (g('statusSel').value) qs.set('status', g('statusSel').value);
+					if (g('fromDate').value) qs.set('date_from', g('fromDate').value);
+					if (g('toDate').value) qs.set('date_to', g('toDate').value);
+					rows = await bapi(`/sales${qs.toString() ? '?' + qs.toString() : ''}`);
+					renderKpis();
+					renderTable();
+				} catch (e) {
+					app.innerHTML = `<div class="p-8 text-center text-red-500 text-sm">${esc(e.message)}</div>`;
+				}
 			}
 
-			app.onclick = e => {
-				const btn = e.target.closest('button[data-print]');
-				if (!btn) return;
-				const sale = rows.find(x => String(x.id) === btn.dataset.print);
-				if (sale) printDoc(sale);
+			g('docClose').onclick = () => g('docDlg').close();
+			g('q').oninput = renderTable;
+			g('applyBtn').onclick = load;
+			['kindSel', 'statusSel'].forEach(id => { g(id).onchange = load; });
+			g('exportBtn').onclick = () => {
+				if (!rows.length) return toast('No sales to export', true);
+				downloadCsv('biz-sales-invoices.csv', rows);
+			};
+
+			app.onclick = async e => {
+				const vBtn = e.target.closest('button[data-view]');
+				if (vBtn) return openDetail(vBtn.dataset.view);
+				const pBtn = e.target.closest('button[data-print]');
+				if (!pBtn) return;
+				const sale = rows.find(x => String(x.id) === pBtn.dataset.print);
+				if (!sale) return;
+				try {
+					const detail = await bapi(`/sales/${sale.id}`);
+					openStyledPrint(detail);
+				} catch {
+					openStyledPrint(sale);
+				}
 			};
 
 			load();

@@ -2,7 +2,7 @@
 import BizLayout from '../../layouts/BizLayout.astro';
 ---
 <BizLayout title="Settings">
-	<div id="app" class="max-w-6xl mx-auto"></div>
+	<div id="app" class="max-w-6xl mx-auto space-y-6"></div>
 	<script is:inline data-astro-rerun>
 BIZ.onReady(async () => {
  const app = document.getElementById('app');
@@ -15,69 +15,218 @@ BIZ.onReady(async () => {
    app.innerHTML = '<div class="card p-8 text-center text-slate-500">Only the business owner can change settings.</div>';
    return;
   }
+
+  const prefKey = `biz_prefs_${w.id || 'default'}`;
+  const loadPrefs = () => {
+   try { return JSON.parse(localStorage.getItem(prefKey) || '{}'); } catch { return {}; }
+  };
+  const prefs = {
+   receipt_footer: 'Thank you for choosing Grace Pure Honey.',
+   default_payment_terms_days: 14,
+   low_stock_default: 5,
+   auto_print_pos: false,
+   show_sku_on_receipt: true,
+   ...loadPrefs()
+  };
+
+  let activeTab = 'business';
   const L = 'text-xs font-semibold text-slate-500 block mb-1';
-  app.innerHTML = pageHead('Settings', 'Business profile, tax registration, VAT and numbering') + `
-   <div class="grid lg:grid-cols-3 gap-6 mt-6">
-    <form id="fm" class="lg:col-span-2 card p-5 sm:p-6 space-y-4">
-     <div><label class="${L}" for="name">Business name</label><input id="name" class="inp w-full" required value="${esc(w.name || '')}"></div>
-     <div class="grid sm:grid-cols-2 gap-4">
-      <div><label class="${L}" for="tax_pin">Tax PIN / Registration No.</label><input id="tax_pin" class="inp w-full" value="${esc(w.tax_pin || '')}" placeholder="e.g. P051234567X"></div>
-      <div><label class="${L}" for="pfx">Invoice prefix</label><input id="pfx" maxlength="8" class="inp w-full uppercase" value="${esc(w.invoice_prefix || 'INV')}"></div>
-     </div>
-     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <div><label class="${L}" for="currency">Currency (3-letter code)</label><input id="currency" maxlength="3" class="inp w-full uppercase" value="${esc(w.currency || 'USD')}"></div>
-      <div><label class="${L}" for="tax">Sales tax / VAT %</label><input id="tax" type="number" min="0" max="100" step="any" class="inp w-full" value="${esc(w.tax_rate ?? 0)}"></div>
-     </div>
-     <div class="grid sm:grid-cols-2 gap-4">
-      <div><label class="${L}" for="phone">Phone</label><input id="phone" class="inp w-full" value="${esc(w.phone || '')}"></div>
-      <div><label class="${L}" for="email">Business email</label><input id="email" type="email" class="inp w-full" value="${esc(w.email || '')}"></div>
-     </div>
-     <div><label class="${L}" for="address">Address (shown on invoices & statements)</label><input id="address" class="inp w-full" value="${esc(w.address || '')}"></div>
-     <div class="flex justify-end pt-2"><button type="submit" id="saveBtn" class="btn btn-p !px-6 !py-2">Save settings</button></div>
-    </form>
-    <div class="space-y-6">
-     <div class="card p-5 sm:p-6">
-      <h2 class="font-bold text-slate-900 dark:text-white mb-3">Plan</h2>
-      <p class="mb-2">${w.plan === 'active' ? badge('Active', 'green') : w.plan === 'trial' ? badge('Free trial', 'blue') : badge('Suspended', 'red')}</p>
-      <p class="text-sm text-slate-500">${w.plan === 'trial' ? (w.days_left >= 0 ? 'Your trial ends on <b>' + esc(w.trial_ends) + '</b> (' + esc(w.days_left) + ' days left).' : 'Your trial ended on ' + esc(w.trial_ends) + '.') : w.plan === 'active' ? 'Thanks for being a BizManager customer.' : 'Contact RMG to reactivate.'}</p>
-      ${w.plan !== 'active' ? '<a href="/contact?topic=Sales%20enquiry" class="btn btn-p mt-4 inline-block">Activate BizManager</a>' : ''}
-     </div>
-     <div class="card p-5 sm:p-6">
-      <h2 class="font-bold text-slate-900 dark:text-white mb-3">Export your data</h2>
-      <div class="flex flex-col gap-2">
-       <button type="button" class="btn" data-x="products">Products (CSV)</button>
-       <button type="button" class="btn" data-x="customers">Customers (CSV)</button>
-       <button type="button" class="btn" data-x="sales">Sales & invoices (CSV)</button>
+
+  const render = () => {
+   app.innerHTML = pageHead('Settings', 'Business profile, VAT, numbering, backups, reset & troubleshooting') + `
+    <div class="flex flex-wrap gap-1.5 mt-6" id="tabs">
+     ${[['business', 'Business & Tax'], ['pos', 'POS & Receipts'], ['data', 'Exports & Reset'], ['troubleshoot', 'Troubleshooting']].map(([k, l]) => `<button type="button" data-t="${k}" class="btn text-xs sm:text-sm ${k === activeTab ? 'btn-p !bg-blue-600 hover:!bg-blue-700 !border-blue-600' : ''}">${l}</button>`).join('')}
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-6 mt-4">
+     <div class="lg:col-span-2 space-y-6">
+      <form id="fm" class="card p-5 sm:p-6 space-y-4 ${activeTab === 'business' ? '' : 'hidden'}">
+       <h2 class="font-bold text-slate-900 dark:text-white">Business profile & tax</h2>
+       <div><label class="${L}" for="name">Business name</label><input id="name" class="inp w-full" required value="${esc(w.name || '')}"></div>
+       <div class="grid sm:grid-cols-2 gap-4">
+        <div><label class="${L}" for="tax_pin">Tax PIN / Registration No. (local note)</label><input id="tax_pin" class="inp w-full" value="${esc(prefs.tax_pin || '')}" placeholder="e.g. P051234567X"></div>
+        <div><label class="${L}" for="pfx">Invoice prefix</label><input id="pfx" maxlength="8" class="inp w-full uppercase" value="${esc(w.invoice_prefix || 'INV')}"></div>
+       </div>
+       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div><label class="${L}" for="currency">Currency (3-letter code)</label><input id="currency" maxlength="3" class="inp w-full uppercase" value="${esc(w.currency || 'KES')}"></div>
+        <div><label class="${L}" for="tax">Sales tax / VAT %</label><input id="tax" type="number" min="0" max="100" step="any" class="inp w-full" value="${esc(w.tax_rate ?? 0)}"></div>
+       </div>
+       <div class="grid sm:grid-cols-2 gap-4">
+        <div><label class="${L}" for="phone">Phone</label><input id="phone" class="inp w-full" value="${esc(w.phone || '')}"></div>
+        <div><label class="${L}" for="email">Business email</label><input id="email" type="email" class="inp w-full" value="${esc(w.email || '')}"></div>
+       </div>
+       <div><label class="${L}" for="address">Address (shown on invoices & statements)</label><input id="address" class="inp w-full" value="${esc(w.address || '')}"></div>
+       <div class="flex justify-end pt-2"><button type="submit" id="saveBtn" class="btn btn-p !bg-blue-600 hover:!bg-blue-700 !border-blue-600 !px-6 !py-2">Save settings</button></div>
+      </form>
+
+      <form id="posFm" class="card p-5 sm:p-6 space-y-4 ${activeTab === 'pos' ? '' : 'hidden'}">
+       <h2 class="font-bold text-slate-900 dark:text-white">POS, invoices & receipt defaults</h2>
+       <div class="grid sm:grid-cols-2 gap-4">
+        <div><label class="${L}" for="terms">Default invoice terms (days)</label><input id="terms" type="number" min="0" max="365" class="inp w-full" value="${esc(prefs.default_payment_terms_days)}"></div>
+        <div><label class="${L}" for="lowDef">Default low-stock alert</label><input id="lowDef" type="number" min="0" class="inp w-full" value="${esc(prefs.low_stock_default)}"></div>
+       </div>
+       <div><label class="${L}" for="footer">Receipt / invoice footer note</label><input id="footer" class="inp w-full" value="${esc(prefs.receipt_footer)}"></div>
+       <label class="flex items-center gap-2 text-sm cursor-pointer"><input id="showSku" type="checkbox" ${prefs.show_sku_on_receipt ? 'checked' : ''}> Show SKU/barcode column on printed receipts</label>
+       <label class="flex items-center gap-2 text-sm cursor-pointer"><input id="autoPrint" type="checkbox" ${prefs.auto_print_pos ? 'checked' : ''}> Hint cashier to print after checkout</label>
+       <div class="flex justify-end pt-2"><button type="submit" class="btn btn-p !bg-blue-600 hover:!bg-blue-700 !border-blue-600 !px-6 !py-2">Save preferences</button></div>
+      </form>
+
+      <div class="card p-5 sm:p-6 space-y-5 ${activeTab === 'data' ? '' : 'hidden'}">
+       <div>
+        <h2 class="font-bold text-slate-900 dark:text-white">Export & JSON backup</h2>
+        <p class="text-xs text-slate-500 mt-1">Download CSV sheets or a full workspace JSON snapshot before major changes.</p>
+        <div class="flex flex-wrap gap-2 mt-3">
+         <button type="button" class="btn" data-x="products">Products (CSV)</button>
+         <button type="button" class="btn" data-x="customers">Customers (CSV)</button>
+         <button type="button" class="btn" data-x="sales">Sales & invoices (CSV)</button>
+         <button type="button" class="btn" data-x="expenses">Expenses (CSV)</button>
+         <button type="button" class="btn btn-p !bg-blue-600 hover:!bg-blue-700 !border-blue-600" id="jsonBackupBtn">Full JSON Backup</button>
+        </div>
+       </div>
+       <div class="border-t border-red-200 dark:border-red-900/50 pt-5 space-y-3">
+        <h2 class="font-bold text-red-600">System & workspace reset</h2>
+        <p class="text-xs text-slate-500">Clearing browser cache/preferences only resets this device. Backend records (sales, stock movements, audit logs) require database/API cleanup to wipe permanently.</p>
+        <div class="flex flex-wrap gap-2">
+         <button type="button" class="btn" id="clearCacheBtn">Clear local cache & prefs</button>
+         <button type="button" class="btn btn-d" id="resetWizardBtn">Reset workspace state (confirm)</button>
+        </div>
+       </div>
+      </div>
+
+      <div class="card p-5 sm:p-6 space-y-4 ${activeTab === 'troubleshoot' ? '' : 'hidden'}">
+       <div class="flex items-center justify-between gap-2">
+        <div>
+         <h2 class="font-bold text-slate-900 dark:text-white">System diagnostics & troubleshooting</h2>
+         <p class="text-xs text-slate-500">Verify API reachability, role permissions, storage, and scanner readiness.</p>
+        </div>
+        <button type="button" id="runDiagBtn" class="btn btn-p !bg-blue-600 hover:!bg-blue-700 !border-blue-600 text-xs">Run checks</button>
+       </div>
+       <div id="diagOut" class="space-y-2 text-xs"></div>
+       <div class="border-t border-slate-100 dark:border-slate-800 pt-3 text-xs text-slate-500 space-y-1.5">
+        <p><b>402 Trial/Plan lock:</b> Workspace is read-only when trial expires; renew via RMG admin.</p>
+        <p><b>Blank screen after navigation:</b> Ensure pages use <code>BIZ.onReady()</code> and <code>data-astro-rerun</code>.</p>
+        <p><b>Camera scanner blocked:</b> Use HTTPS or localhost and grant camera permission, or scan USB SKU into search.</p>
+       </div>
       </div>
      </div>
-    </div>
-   </div>`;
-  g('fm').onsubmit = async e => {
-   e.preventDefault();
-   const btn = g('saveBtn'); btn.disabled = true;
-   const taxRate = Math.min(100, Math.max(0, safeNum(g('tax').value)));
-   try {
-    await bapi('/settings', bjson('PATCH', {
-     name: g('name').value.trim(),
-     tax_pin: g('tax_pin').value.trim(),
-     currency: g('currency').value.trim().toUpperCase(),
-     tax_rate: taxRate,
-     invoice_prefix: g('pfx').value.trim().toUpperCase(),
-     phone: g('phone').value.trim(),
-     email: g('email').value.trim(),
-     address: g('address').value.trim()
-    }));
-    toast('Settings saved');
-    setTimeout(() => location.reload(), 600);
-   } catch (err) { toast(err.message, true); btn.disabled = false; }
+
+     <div class="space-y-6">
+      <div class="card p-5 sm:p-6">
+       <h2 class="font-bold text-slate-900 dark:text-white mb-3">Plan & workspace</h2>
+       <p class="mb-2">${w.plan === 'active' ? badge('Active', 'green') : w.plan === 'trial' ? badge('Free trial', 'blue') : badge('Suspended', 'red')}</p>
+       <p class="text-sm text-slate-500">${w.plan === 'trial' ? (w.days_left >= 0 ? 'Trial ends <b>' + esc(w.trial_ends) + '</b> (' + esc(w.days_left) + ' days left).' : 'Trial ended ' + esc(w.trial_ends) + '.') : w.plan === 'active' ? 'Active BizManager subscription.' : 'Contact RMG to reactivate.'}</p>
+       <p class="text-xs text-slate-400 mt-2">Role: <b>${esc(w.role || 'Owner')}</b> · Workspace #${esc(w.id || '')}</p>
+       ${w.plan !== 'active' ? '<a href="/contact?topic=Sales%20enquiry" class="btn btn-p mt-4 inline-block">Activate BizManager</a>' : ''}
+      </div>
+     </div>
+    </div>`;
+
+   g('tabs').onclick = e => {
+    const b = e.target.closest('[data-t]');
+    if (!b) return;
+    activeTab = b.dataset.t;
+    render();
+    if (activeTab === 'troubleshoot') runDiagnostics();
+   };
+
+   const fm = g('fm');
+   if (fm) fm.onsubmit = async e => {
+    e.preventDefault();
+    const btn = g('saveBtn'); btn.disabled = true;
+    const taxRate = Math.min(100, Math.max(0, safeNum(g('tax').value)));
+    prefs.tax_pin = g('tax_pin').value.trim();
+    localStorage.setItem(prefKey, JSON.stringify(prefs));
+    try {
+     await bapi('/settings', bjson('PATCH', {
+      name: g('name').value.trim(),
+      currency: g('currency').value.trim().toUpperCase(),
+      tax_rate: taxRate,
+      invoice_prefix: g('pfx').value.trim().toUpperCase(),
+      phone: g('phone').value.trim(),
+      email: g('email').value.trim(),
+      address: g('address').value.trim()
+     }));
+     toast('Settings saved');
+     setTimeout(() => location.reload(), 600);
+    } catch (err) { toast(err.message, true); btn.disabled = false; }
+   };
+
+   const posFm = g('posFm');
+   if (posFm) posFm.onsubmit = e => {
+    e.preventDefault();
+    Object.assign(prefs, {
+     default_payment_terms_days: Math.max(0, safeNum(g('terms').value)),
+     low_stock_default: Math.max(0, safeNum(g('lowDef').value)),
+     receipt_footer: g('footer').value.trim(),
+     show_sku_on_receipt: g('showSku').checked,
+     auto_print_pos: g('autoPrint').checked
+    });
+    localStorage.setItem(prefKey, JSON.stringify(prefs));
+    toast('POS preferences saved');
+   };
+
+   const jsonBackupBtn = g('jsonBackupBtn');
+   if (jsonBackupBtn) jsonBackupBtn.onclick = async () => {
+    try {
+     const [products, customers, sales, expenses] = await Promise.all([
+      bapi('/products'), bapi('/customers'), bapi('/sales'), bapi('/expenses')
+     ]);
+     const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), workspace: w, prefs, products, customers, sales, expenses }, null, 2)], { type: 'application/json' });
+     const url = URL.createObjectURL(blob);
+     const a = document.createElement('a');
+     a.href = url; a.download = `biz-backup-${w.id || 'ws'}-${today()}.json`; a.click();
+     URL.revokeObjectURL(url);
+     toast('JSON backup downloaded');
+    } catch (err) { toast(err.message, true); }
+   };
+
+   const clearCacheBtn = g('clearCacheBtn');
+   if (clearCacheBtn) clearCacheBtn.onclick = async () => {
+    const ok = await askConfirm('Clear local cache?', 'Remove saved POS preferences and cached browser state for this workspace?', { danger: false, confirmText: 'Clear local' });
+    if (!ok) return;
+    localStorage.removeItem(prefKey);
+    sessionStorage.clear();
+    toast('Local cache cleared');
+    render();
+   };
+
+   const resetWizardBtn = g('resetWizardBtn');
+   if (resetWizardBtn) resetWizardBtn.onclick = async () => {
+    const ok = await askConfirm('Reset workspace preferences & session?', 'Download a backup first if needed. This resets local settings and signs out of active workspace selection.', { confirmText: 'Reset local state' });
+    if (!ok) return;
+    localStorage.removeItem(prefKey);
+    localStorage.removeItem('biz_ws_id');
+    sessionStorage.clear();
+    toast('Workspace selection reset');
+    setTimeout(() => { location.href = '/biz'; }, 500);
+   };
+
+   const runDiagBtn = g('runDiagBtn');
+   if (runDiagBtn) runDiagBtn.onclick = runDiagnostics;
+
+   app.onclick = async e => {
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    try {
+     const k = b.dataset.x, rows = await bapi('/' + k);
+     downloadCsv(k + '.csv', rows.map(r => { const o = {}; for (const f in r) if (typeof r[f] !== 'object') o[f] = r[f]; return o; }));
+    } catch (err) { toast(err.message, true); }
+   };
   };
-  app.onclick = async e => {
-   const b = e.target.closest('[data-x]'); if (!b) return;
-   try {
-    const k = b.dataset.x, rows = await bapi('/' + k);
-    downloadCsv(k + '.csv', rows.map(r => { const o = {}; for (const f in r) if (typeof r[f] !== 'object') o[f] = r[f]; return o; }));
-   } catch (err) { toast(err.message, true); }
-  };
+
+  async function runDiagnostics() {
+   const out = g('diagOut');
+   if (!out) return;
+   out.innerHTML = '<div class="text-slate-400 animate-pulse">Running checks…</div>';
+   const checks = [];
+   try { await bapi('/products'); checks.push(['API /products', 'OK', 'green']); } catch (e) { checks.push(['API /products', e.message, 'red']); }
+   try { await bapi('/customers'); checks.push(['API /customers', 'OK', 'green']); } catch (e) { checks.push(['API /customers', e.message, 'red']); }
+   checks.push(['Writable plan', w.writable ? 'Writable' : 'Read-only', w.writable ? 'green' : 'amber']);
+   checks.push(['Camera BarcodeDetector', ('BarcodeDetector' in window) ? 'Supported' : 'USB/SKU fallback', ('BarcodeDetector' in window) ? 'green' : 'amber']);
+   checks.push(['HTTPS / Secure context', window.isSecureContext ? 'Yes' : 'No', window.isSecureContext ? 'green' : 'amber']);
+   out.innerHTML = checks.map(([k, v, c]) => `<div class="flex items-center justify-between bg-slate-50 dark:bg-slate-950 px-3 py-2 rounded"><span>${esc(k)}</span>${badge(v, c)}</div>`).join('');
+  }
+
+  render();
  } catch (err) {
   app.innerHTML = '<div class="card p-6 text-red-500 text-sm">' + esc(err.message || 'Failed to render settings.') + '</div>';
  }
