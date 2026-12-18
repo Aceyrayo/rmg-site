@@ -3,9 +3,10 @@ import BizLayout from '../../layouts/BizLayout.astro';
 ---
 <BizLayout title="Report Center">
 	<div id="app" class="max-w-6xl mx-auto"></div>
-	<script is:inline>
-	BIZ.ready.then(async () => {
+	<script is:inline data-astro-rerun>
+	BIZ.onReady(async () => {
 	 const app = document.getElementById('app'), g = id => document.getElementById(id);
+	 if (!app) return;
 	 if (!BIZ.can('finance')) { app.innerHTML = '<div class="card p-8 text-center text-slate-500">Your role cannot view reports.</div>'; return; }
 
 	 const TYPES = [
@@ -137,7 +138,7 @@ import BizLayout from '../../layouts/BizLayout.astro';
 	   const hasSum = r.columns.some(c => c.sum);
 	   return `<h2>${esc(r.title)}</h2>${(r.breakdowns || []).map(b => `<table class="small"><tr><th colspan="2">${esc(b.title)}</th></tr>${b.rows.map(([l, v, t]) => `<tr><td>${esc(l)}</td><td class="r">${t === 'money' ? num(v) : esc(v)}</td></tr>`).join('')}</table>`).join('')}${r.rows.length ? `<table><thead><tr>${r.columns.map(c => `<th class="${isNum(c) ? 'r' : ''}">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(row => `<tr class="${row._void ? 'void' : ''}">${r.columns.map(c => `<td class="${isNum(c) ? 'r' : ''}">${esc(plain(c, row[c.key]))}</td>`).join('')}</tr>`).join('')}</tbody>${hasSum ? `<tfoot><tr>${r.columns.map((c, i) => `<td class="${isNum(c) ? 'r' : ''}">${i === 0 ? 'TOTAL' : c.sum ? esc(plain(c, r.totals[c.key])) : ''}</td>`).join('')}</tr></tfoot>` : ''}</table>` : '<p class="m">No records for this period.</p>'}`;
 	  };
-	  w.document.write(`<html><head><title>${esc(title)}</title><style>@page{size:A4 ${wide ? 'landscape' : 'portrait'};margin:12mm}*{box-sizing:border-box}body{font-family:system-ui,sans-serif;color:#0f172a;font-size:10px}h1{margin:0;font-size:20px}h2{font-size:13px;margin:20px 0 6px;break-after:avoid}.m{color:#64748b}table{width:100%;border-collapse:collapse;margin:6px 0 10px}th{background:#0f172a;color:#fff;text-align:left;padding:4px 5px;font-size:9px}td{padding:3px 5px;border-bottom:1px solid #e2e8f0}tr{break-inside:avoid}.r{text-align:right}tfoot td{font-weight:700;background:#e2e8f0}.small{width:auto;min-width:240px}.small th{background:#f1f5f9;color:#0f172a}.void td{color:#94a3b8;text-decoration:line-through}thead{display:table-header-group}tfoot{display:table-footer-group}</style></head><body><h1>${esc(B.name)}</h1><div class="m">${esc([B.address, B.phone, B.email].filter(Boolean).join(' | '))}</div><h2 style="font-size:15px;margin-top:10px">${esc(title)}</h2><div class="m">Period: ${esc(f.from)} to ${esc(f.to)} | Amounts in ${esc(B.currency)} | Generated ${esc(f.generated)}</div><table class="small"><tr><th colspan="2">Key figures</th></tr>${f.summary.map(s => `<tr><td>${esc(s.label)}</td><td class="r">${s.type === 'money' ? num(s.value) : esc(s.value)}</td></tr>`).join('')}</table>${reps.map(tbl).join('')}</body></html>`);
+	  w.document.write(`<html><head><title>${esc(title)}</title><style>@page{size:A4${wide ? 'landscape' : 'portrait'};margin:12mm}*{box-sizing:border-box}body{font-family:system-ui,sans-serif;color:#0f172a;font-size:10px}h1{margin:0;font-size:20px}h2{font-size:13px;margin:20px 0 6px;break-after:avoid}.m{color:#64748b}table{width:100%;border-collapse:collapse;margin:6px 0 10px}th{background:#0f172a;color:#fff;text-align:left;padding:4px 5px;font-size:9px}td{padding:3px 5px;border-bottom:1px solid #e2e8f0}tr{break-inside:avoid}.r{text-align:right}tfoot td{font-weight:700;background:#e2e8f0}.small{width:auto;min-width:240px}.small th{background:#f1f5f9;color:#0f172a}.void td{color:#94a3b8;text-decoration:line-through}thead{display:table-header-group}tfoot{display:table-footer-group}</style></head><body><h1>${esc(B.name)}</h1><div class="m">${esc([B.address, B.phone, B.email].filter(Boolean).join(' | '))}</div><h2 style="font-size:15px;margin-top:10px">${esc(title)}</h2><div class="m">Period: ${esc(f.from)} to${esc(f.to)} | Amounts in ${esc(B.currency)} | Generated${esc(f.generated)}</div><table class="small"><tr><th colspan="2">Key figures</th></tr>${f.summary.map(s => `<tr><td>${esc(s.label)}</td><td class="r">${s.type === 'money' ? num(s.value) : esc(s.value)}</td></tr>`).join('')}</table>${reps.map(tbl).join('')}</body></html>`);
 	  w.document.close(); w.focus(); setTimeout(() => w.print(), 500);
 	 }
 

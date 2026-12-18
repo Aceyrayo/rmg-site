@@ -3,9 +3,10 @@ import BizLayout from '../../layouts/BizLayout.astro';
 ---
 <BizLayout title="Reports">
 	<div id="app" class="max-w-6xl mx-auto"></div>
-	<script is:inline>
-BIZ.ready.then(async () => {
+	<script is:inline data-astro-rerun>
+BIZ.onReady(async () => {
  const app = document.getElementById('app'), g = id => document.getElementById(id);
+ if (!app) return;
  let tab = 'pl', data = null;
  if (!BIZ.can('finance')) { app.innerHTML = '<div class="card p-8 text-center text-slate-500">Your role cannot view reports.</div>'; return; }
 

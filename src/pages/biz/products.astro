@@ -20,41 +20,45 @@ import BizLayout from '../../layouts/BizLayout.astro';
 		</div>
 	</div>
 
-	<script is:inline>
-		(() => {
-			BIZ.onReady(() => {
-				const app = document.getElementById('app');
-				const addBtn = document.getElementById('addBtn');
-				if (!app || !addBtn) return;
+	<script is:inline data-astro-rerun>
+	(() => {
+		BIZ.onReady(() => {
+			const app = document.getElementById('app');
+			const addBtn = document.getElementById('addBtn');
+			if (!app || !addBtn) return;
 
-				async function load() {
-					try {
-						const rows = await bapi('/products');
-						if (!rows.length) { app.innerHTML = `<div class="p-12 text-center text-slate-500 text-sm">No products found. Add your first product to get started.</div>`; return; }
-						app.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950"><th class="p-4 font-semibold">Name</th><th class="p-4 font-semibold">Description</th><th class="p-4 font-semibold">Price</th><th class="p-4 font-semibold text-right">Action</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">${rows.map(r => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors"><td class="p-4 text-sm font-bold text-slate-900 dark:text-white">${esc(r.name)}</td><td class="p-4 text-sm text-slate-600 dark:text-slate-400">${esc(r.description || '—')}</td><td class="p-4 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">${fmt(r.price)}</td><td class="p-4 text-right"><button type="button" class="text-red-500 hover:text-red-700 font-medium text-sm transition-colors" data-rm="${r.id}" data-name="${esc(r.name)}">Archive</button></td></tr>`).join('')}</tbody></table></div>`;
-					} catch (e) { app.innerHTML = `<div class="p-8 text-center text-red-500 text-sm">${esc(e.message)}</div>`; }
-				}
+			async function load() {
+				try {
+					const rows = await bapi('/products');
+					if (!rows.length) { app.innerHTML = '<div class="p-12 text-center text-slate-500 text-sm">No products found. Add your first product to get started.</div>'; return; }
+					app.innerHTML = '<div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950"><th class="p-4 font-semibold">Name</th><th class="p-4 font-semibold">Description</th><th class="p-4 font-semibold">Price</th><th class="p-4 font-semibold text-right">Action</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">' +
+						rows.map(r => '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors"><td class="p-4 text-sm font-bold text-slate-900 dark:text-white">' + esc(r.name) + '</td><td class="p-4 text-sm text-slate-600 dark:text-slate-400">' + esc(r.description || '—') + '</td><td class="p-4 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">' + fmt(r.price) + '</td><td class="p-4 text-right"><button type="button" class="text-red-500 hover:text-red-700 font-medium text-sm transition-colors" data-rm="' + r.id + '" data-name="' + esc(r.name) + '">Archive</button></td></tr>').join('') +
+					'</tbody></table></div>';
+				} catch (e) { app.innerHTML = '<div class="p-8 text-center text-red-500 text-sm">' + esc(e.message) + '</div>'; }
+			}
 
-				addBtn.onclick = async () => {
-					const v = await ask('Add product', [
-						{ k: 'name', l: 'Product name', req: 1 },
-						{ k: 'price', l: 'Unit price', t: 'number', min: 0, req: 1 },
-						{ k: 'description', l: 'Description', t: 'textarea' }
-					]);
-					if (!v) return;
-					try { await bapi('/products', bjson('POST', v)); toast('Product added'); load(); }
-					catch (err) { toast(err.message, true); }
-				};
+			addBtn.onclick = async () => {
+				const v = await ask('Add product', [
+					{ k: 'name', l: 'Product name', req: 1 },
+					{ k: 'price', l: 'Unit price', t: 'number', min: 0, req: 1 },
+					{ k: 'description', l: 'Description', t: 'textarea' }
+				], {}, { submitText: 'Add product' });
+				if (!v) return;
+				try { await bapi('/products', bjson('POST', v)); toast('Product added'); load(); }
+				catch (err) { toast(err.message, true); }
+			};
 
-				app.onclick = async e => {
-					const btn = e.target.closest('button[data-rm]');
-					if (!btn || !confirm(`Archive "${btn.dataset.name}"? It stays in past sales but can no longer be sold.`)) return;
-					try { await bapi('/products/' + btn.dataset.rm, bjson('PATCH', { archived: true })); toast('Product archived'); load(); }
-					catch (err) { toast(err.message, true); }
-				};
+			app.onclick = async e => {
+				const btn = e.target.closest('button[data-rm]');
+				if (!btn) return;
+				const ok = await askConfirm('Archive product?', 'Archive "' + btn.dataset.name + '"? It stays in past sales but can no longer be sold.', { confirmText: 'Archive' });
+				if (!ok) return;
+				try { await bapi('/products/' + btn.dataset.rm, bjson('PATCH', { archived: true })); toast('Product archived'); load(); }
+				catch (err) { toast(err.message, true); }
+			};
 
-				load();
-			});
-		})();
+			load();
+		});
+	})();
 	</script>
 </BizLayout>

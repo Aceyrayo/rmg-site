@@ -3,8 +3,8 @@ import BizLayout from '../../layouts/BizLayout.astro';
 ---
 <BizLayout title="New Sale">
 	<div id="app" class="max-w-6xl mx-auto"></div>
-	<script is:inline>
-BIZ.ready.then(async () => {
+	<script is:inline data-astro-rerun>
+BIZ.onReady(async () => {
  const app = document.getElementById('app');
  if (!app) return;
  try {
@@ -55,14 +55,7 @@ BIZ.ready.then(async () => {
        </div>
       </div>
 
-      ${rate > 0 ? `<label class="flex items-center gap-2 text-xs text-slate-500 cursor-pointer select-none"><input id="taxInc" type="checkbox"> Prices already include ${esc(rate)}% tax</label>` : ''}
-
-      <div id="tot" class="text-sm space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3"></div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-       <div>
-        <label class="${lbl}" for="me">Payment method</label>
-        <select id="me" class="inp w-full">${METHODS.map(m => `<option>${esc(m)}</option>`).join('')}</select>
+      ${rate > 0 ? `<label class="flex items-center gap-2 text-xs text-slate-500 cursor-pointer select-none"><input id="taxInc" type="checkbox"> Prices already include ${esc(rate)}\% tax</label>` : ''}  <div id="tot" class="text-sm space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3"></div>  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"> <div> <label class="${lbl}" for="me">Payment method</label> <select id="me" class="inp w-full">${METHODS.map(m => `<option>${esc(m)}</option>`).join('')}</select>
        </div>
        <div>
         <label id="pl" class="${lbl}" for="paid"></label>

@@ -3,8 +3,8 @@ import BizLayout from '../../layouts/BizLayout.astro';
 ---
 <BizLayout title="Settings">
 	<div id="app" class="max-w-6xl mx-auto"></div>
-	<script is:inline>
-BIZ.ready.then(async () => {
+	<script is:inline data-astro-rerun>
+BIZ.onReady(async () => {
  const app = document.getElementById('app');
  if (!app) return;
  try {
