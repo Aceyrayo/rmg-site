@@ -1,109 +1,82 @@
 ---
 import BizLayout from '../../layouts/BizLayout.astro';
 ---
-
-<BizLayout title="Sales">
+<BizLayout title="Sales & Invoices">
 	<div class="max-w-7xl mx-auto">
-		<div class="flex items-center justify-between mb-6">
+		<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
 			<div>
-				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Sales</h1>
-				<p class="text-slate-500 dark:text-slate-400 mt-1">Record and manage sales</p>
+				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Sales & Invoices</h1>
+				<p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Record, print, and manage sales</p>
 			</div>
-			<button id="addBtn" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-4 py-2 rounded-lg shadow-sm transition-all text-sm">
-				+ New Sale
-			</button>
+			<a href="/biz/pos" class="btn btn-p text-sm">+ New Sale</a>
 		</div>
-		
+
 		<div id="app" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
-			<div class="p-8 text-center text-slate-500 text-sm animate-pulse">Loading sales...</div>
+			<div class="p-6 space-y-3 animate-pulse">
+				<div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-full"></div>
+				<div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-5/6"></div>
+				<div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-4/6"></div>
+			</div>
 		</div>
 	</div>
 
 	<script is:inline>
 		const app = document.getElementById('app');
-		const token = localStorage.getItem('rmg_token');
-		const API_URL = 'https://rmg-api-e46k.onrender.com';
+		let rows = [];
 
-		// Standard API Wrapper
-		async function api(path, opts = {}) {
-			const res = await fetch(API_URL + path, {
-				...opts,
-				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${token}`,
-					...opts.headers
-				}
-			});
-			if (!res.ok) {
-				let err = await res.json().catch(() => ({}));
-				throw new Error(err.detail || 'Something went wrong');
-			}
-			return res.json();
-		}
-
-		// Standard money formatter
-		function money(amount) {
-			return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
-		}
-
-		// Standard badge renderer
-		function renderBadge(text, type) {
-			const colors = {
-				green: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
-				amber: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-				red: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-				slate: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
-			};
-			return `<span class="px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wider ${colors[type] || colors.slate}">${text}</span>`;
-		}
-
-		async function loadSales() {
+		async function load() {
 			try {
-				let rows = [];
-				try { rows = await api('/api/biz/admin/sales'); } catch(e) { console.warn('API not ready'); }
-
-				if (rows.length === 0) {
-					app.innerHTML = `<div class="p-12 text-center text-slate-500">No sales recorded yet.</div>`;
+				rows = await bapi('/sales');
+				if (!rows.length) {
+					app.innerHTML = `<div class="p-12 text-center text-slate-500 text-sm">No sales recorded yet.</div>`;
 					return;
 				}
-
 				app.innerHTML = `
-					<table class="w-full text-left border-collapse">
-						<thead>
-							<tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950">
-								<th class="p-4 font-semibold">Number</th>
-								<th class="p-4 font-semibold">Date</th>
-								<th class="p-4 font-semibold">Customer</th>
-								<th class="p-4 font-semibold">Total</th>
-								<th class="p-4 font-semibold">Paid</th>
-								<th class="p-4 font-semibold">Balance</th>
-								<th class="p-4 font-semibold">Status</th>
-							</tr>
-						</thead>
-						<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-							${rows.map(s => `
-								<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-									<td class="p-4 text-sm font-bold text-slate-900 dark:text-white">${s.number}</td>
-									<td class="p-4 text-sm text-slate-600 dark:text-slate-400">${s.date}</td>
-									<td class="p-4 text-sm text-slate-900 dark:text-white">${s.customer_name || 'Walk-in'}</td>
-									<td class="p-4 text-sm font-bold text-slate-900 dark:text-white">${money(s.total)}</td>
-									<td class="p-4 text-sm text-emerald-600">${money(s.paid)}</td>
-									<td class="p-4 text-sm text-slate-900 dark:text-white">${money(s.balance)}</td>
-									<td class="p-4">${renderBadge(s.status, s.status === 'Completed' ? 'green' : s.status === 'Voided' ? 'amber' : 'slate')}</td>
+					<div class="overflow-x-auto">
+						<table class="w-full text-left border-collapse">
+							<thead>
+								<tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950">
+									<th class="p-4 font-semibold">Number</th>
+									<th class="p-4 font-semibold">Date</th>
+									<th class="p-4 font-semibold">Customer</th>
+									<th class="p-4 font-semibold">Total</th>
+									<th class="p-4 font-semibold">Paid</th>
+									<th class="p-4 font-semibold">Balance</th>
+									<th class="p-4 font-semibold">Status</th>
+									<th class="p-4 font-semibold text-right">Action</th>
 								</tr>
-							`).join('')}
-						</tbody>
-					</table>
+							</thead>
+							<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+								${rows.map(s => `
+									<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+										<td class="p-4 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">${esc(s.number)}</td>
+										<td class="p-4 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap">${esc(s.date)}</td>
+										<td class="p-4 text-sm text-slate-900 dark:text-white">${esc(s.customer_name || 'Walk-in')}</td>
+										<td class="p-4 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">${fmt(s.total)}</td>
+										<td class="p-4 text-sm text-emerald-600 whitespace-nowrap">${fmt(s.paid)}</td>
+										<td class="p-4 text-sm text-slate-900 dark:text-white whitespace-nowrap">${fmt(s.balance)}</td>
+										<td class="p-4 whitespace-nowrap">${docStatus(s)}</td>
+										<td class="p-4 text-right whitespace-nowrap">
+											<button class="btn !py-1 !px-2.5 text-xs" data-print="${s.id}">Print</button>
+										</td>
+									</tr>
+								`).join('')}
+							</tbody>
+						</table>
+					</div>
 				`;
 			} catch (e) {
-				app.innerHTML = `<div class="p-8 text-center text-red-500">${e.message}</div>`;
+				app.innerHTML = `<div class="p-8 text-center text-red-500 text-sm">${esc(e.message)}</div>`;
 			}
 		}
 
-		document.getElementById('addBtn').onclick = () => {
-			alert('New sale modal coming soon!');
+		app.onclick = e => {
+			const btn = e.target.closest('button[data-print]');
+			if (!btn) return;
+			const sale = rows.find(x => String(x.id) === btn.dataset.print);
+			if (sale) printDoc(sale);
 		};
 
-		loadSales();
+		BIZ.ready.then(load);
 	</script>
 </BizLayout>

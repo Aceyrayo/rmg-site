@@ -144,7 +144,28 @@ const nav = [
 					}
 				</script>
 
-				<div id="gate" class="max-w-xl mx-auto"></div>
+				<div id="gate" class="max-w-7xl mx-auto">
+					<div id="biz-skeleton" class="animate-pulse space-y-6">
+						<div class="flex items-center justify-between">
+							<div class="space-y-2">
+								<div class="h-7 w-44 bg-slate-200 dark:bg-slate-800 rounded-lg"></div>
+								<div class="h-4 w-64 bg-slate-200 dark:bg-slate-800 rounded"></div>
+							</div>
+							<div class="h-9 w-28 bg-slate-200 dark:bg-slate-800 rounded-lg"></div>
+						</div>
+						<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+							<div class="h-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4"></div>
+							<div class="h-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4"></div>
+							<div class="h-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4"></div>
+						</div>
+						<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+							<div class="h-4 w-full bg-slate-200 dark:bg-slate-800 rounded"></div>
+							<div class="h-4 w-5/6 bg-slate-200 dark:bg-slate-800 rounded"></div>
+							<div class="h-4 w-4/6 bg-slate-200 dark:bg-slate-800 rounded"></div>
+							<div class="h-4 w-full bg-slate-200 dark:bg-slate-800 rounded"></div>
+						</div>
+					</div>
+				</div>
 				<div id="content" class="hidden min-w-0">
 					<slot />
 				</div>
@@ -181,7 +202,14 @@ const nav = [
 					if ((a.getAttribute('href') || '').replace(/\/$/, '') === curPath) {
 						a.classList.add('bg-blue-50', 'dark:bg-blue-900/20', 'text-blue-700', 'dark:text-blue-400');
 					}
-					a.addEventListener('click', () => { if (window.innerWidth < 768) setSide(false); });
+					a.addEventListener('click', () => {
+						if (window.innerWidth < 768) setSide(false);
+						const href = (a.getAttribute('href') || '').replace(/\/$/, '') || '/biz';
+						if (href !== curPath && g('content') && g('gate')) {
+							g('content').classList.add('hidden');
+							g('gate').innerHTML = `<div class="animate-pulse space-y-6"><div class="h-7 w-44 bg-slate-200 dark:bg-slate-800 rounded-lg"></div><div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4"><div class="h-4 w-full bg-slate-200 dark:bg-slate-800 rounded"></div><div class="h-4 w-5/6 bg-slate-200 dark:bg-slate-800 rounded"></div><div class="h-4 w-4/6 bg-slate-200 dark:bg-slate-800 rounded"></div></div></div>`;
+						}
+					});
 				});
 
 				const gate = g('gate'), content = g('content');

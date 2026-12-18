@@ -1,114 +1,91 @@
 ---
 import BizLayout from '../../layouts/BizLayout.astro';
 ---
-
 <BizLayout title="Products">
 	<div class="max-w-7xl mx-auto">
-		<div class="flex items-center justify-between mb-6">
+		<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
 			<div>
-				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Products</h1>
-				<p class="text-slate-500 dark:text-slate-400 mt-1">Manage your products and archive them</p>
+				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Products & Stock</h1>
+				<p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Manage your products and archive old items</p>
 			</div>
-			<button id="addBtn" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-4 py-2 rounded-lg shadow-sm transition-all text-sm">
-				+ Add Product
-			</button>
+			<button id="addBtn" class="btn btn-p text-sm">+ Add Product</button>
 		</div>
-		
+
 		<div id="app" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
-			<div class="p-8 text-center text-slate-500 text-sm animate-pulse">Loading products...</div>
+			<div class="p-6 space-y-3 animate-pulse">
+				<div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-full"></div>
+				<div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-5/6"></div>
+				<div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-4/6"></div>
+			</div>
 		</div>
 	</div>
 
 	<script is:inline>
 		const app = document.getElementById('app');
-		const token = localStorage.getItem('rmg_token');
-		const API_URL = 'https://rmg-api-e46k.onrender.com';
 
-		// Standard API wrapper
-		async function api(path, opts = {}) {
-			const res = await fetch(API_URL + path, {
-				...opts,
-				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${token}`,
-					...opts.headers
-				}
-			});
-			if (!res.ok) {
-				let err = await res.json().catch(() => ({}));
-				throw new Error(err.detail || 'Something went wrong');
-			}
-			return res.json();
-		}
-
-		// Simple money formatter
-		function money(amount) {
-			return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
-		}
-
-		async function loadProducts() {
+		async function load() {
 			try {
-				// Fallback to empty array if API fails, for testing
-				let rows = [];
-				try { rows = await api('/api/biz/admin/products'); } catch(e) { console.warn('API not ready, showing empty state'); }
-
-				if (rows.length === 0) {
-					app.innerHTML = `<div class="p-12 text-center text-slate-500">No products found. Add your first product to get started.</div>`;
+				const rows = await bapi('/products');
+				if (!rows.length) {
+					app.innerHTML = `<div class="p-12 text-center text-slate-500 text-sm">No products found. Add your first product to get started.</div>`;
 					return;
 				}
-
 				app.innerHTML = `
-					<table class="w-full text-left border-collapse">
-						<thead>
-							<tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950">
-								<th class="p-4 font-semibold">Name</th>
-								<th class="p-4 font-semibold">Description</th>
-								<th class="p-4 font-semibold">Price</th>
-								<th class="p-4 font-semibold text-right">Action</th>
-							</tr>
-						</thead>
-						<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-							${rows.map(r => `
-								<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-									<td class="p-4 text-sm font-bold text-slate-900 dark:text-white">${r.name}</td>
-									<td class="p-4 text-sm text-slate-600 dark:text-slate-400">${r.description || '—'}</td>
-									<td class="p-4 text-sm font-bold text-slate-900 dark:text-white">${money(r.price)}</td>
-									<td class="p-4 text-right">
-										<button class="text-red-500 hover:text-red-700 font-medium text-sm transition-colors" data-rm="${r.id}" data-name="${r.name}">Archive</button>
-									</td>
+					<div class="overflow-x-auto">
+						<table class="w-full text-left border-collapse">
+							<thead>
+								<tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950">
+									<th class="p-4 font-semibold">Name</th>
+									<th class="p-4 font-semibold">Description</th>
+									<th class="p-4 font-semibold">Price</th>
+									<th class="p-4 font-semibold text-right">Action</th>
 								</tr>
-							`).join('')}
-						</tbody>
-					</table>
+							</thead>
+							<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+								${rows.map(r => `
+									<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+										<td class="p-4 text-sm font-bold text-slate-900 dark:text-white">${esc(r.name)}</td>
+										<td class="p-4 text-sm text-slate-600 dark:text-slate-400">${esc(r.description || '—')}</td>
+										<td class="p-4 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">${fmt(r.price)}</td>
+										<td class="p-4 text-right">
+											<button class="text-red-500 hover:text-red-700 font-medium text-sm transition-colors" data-rm="${r.id}" data-name="${esc(r.name)}">Archive</button>
+										</td>
+									</tr>
+								`).join('')}
+							</tbody>
+						</table>
+					</div>
 				`;
 			} catch (e) {
-				app.innerHTML = `<div class="p-8 text-center text-red-500">${e.message}</div>`;
+				app.innerHTML = `<div class="p-8 text-center text-red-500 text-sm">${esc(e.message)}</div>`;
 			}
 		}
 
-		app.onclick = async (e) => {
+		document.getElementById('addBtn').onclick = async () => {
+			const v = await ask('Add product', [
+				{ k: 'name', l: 'Product name', req: 1 },
+				{ k: 'price', l: 'Unit price', t: 'number', min: 0, req: 1 },
+				{ k: 'description', l: 'Description', t: 'textarea' }
+			]);
+			if (!v) return;
+			try {
+				await bapi('/products', bjson('POST', v));
+				toast('Product added');
+				load();
+			} catch (err) { toast(err.message, true); }
+		};
+
+		app.onclick = async e => {
 			const btn = e.target.closest('button[data-rm]');
 			if (!btn) return;
-			
-			const name = btn.dataset.name;
-			if (!confirm(`Archive "${name}"? It stays in past sales but can no longer be sold.`)) return;
-			
+			if (!confirm(`Archive "${btn.dataset.name}"? It stays in past sales but can no longer be sold.`)) return;
 			try {
-				await api('/api/biz/admin/products/' + btn.dataset.rm, { 
-					method: 'PATCH', 
-					body: JSON.stringify({ archived: true }) 
-				});
-				alert('Product archived');
-				loadProducts();
-			} catch (err) {
-				alert(err.message);
-			}
+				await bapi('/products/' + btn.dataset.rm, bjson('PATCH', { archived: true }));
+				toast('Product archived');
+				load();
+			} catch (err) { toast(err.message, true); }
 		};
 
-		document.getElementById('addBtn').onclick = () => {
-			alert('Add product modal coming soon!');
-		};
-
-		loadProducts();
+		BIZ.ready.then(load);
 	</script>
 </BizLayout>

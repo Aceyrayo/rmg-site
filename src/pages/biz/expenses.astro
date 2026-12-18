@@ -1,115 +1,98 @@
 ---
 import BizLayout from '../../layouts/BizLayout.astro';
 ---
-
 <BizLayout title="Expenses">
 	<div class="max-w-7xl mx-auto">
-		<div class="flex items-center justify-between mb-6">
+		<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
 			<div>
 				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Expenses</h1>
-				<p class="text-slate-500 dark:text-slate-400 mt-1">Record and track business expenses</p>
+				<p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Record and track business expenses</p>
 			</div>
-			<button id="addBtn" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-4 py-2 rounded-lg shadow-sm transition-all text-sm">
-				+ Add Expense
-			</button>
+			<button id="addBtn" class="btn btn-p text-sm">+ Add Expense</button>
 		</div>
-		
+
 		<div id="app" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
-			<div class="p-8 text-center text-slate-500 text-sm animate-pulse">Loading expenses...</div>
+			<div class="p-6 space-y-3 animate-pulse">
+				<div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-full"></div>
+				<div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-5/6"></div>
+				<div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-4/6"></div>
+			</div>
 		</div>
 	</div>
 
 	<script is:inline>
 		const app = document.getElementById('app');
-		const token = localStorage.getItem('rmg_token');
-		const API_URL = 'https://rmg-api-e46k.onrender.com';
 
-		// Standard API wrapper
-		async function api(path, opts = {}) {
-			const res = await fetch(API_URL + path, {
-				...opts,
-				headers: {
-					'Content-Type': 'application/json',
-					'Authorization': `Bearer ${token}`,
-					...opts.headers
-				}
-			});
-			if (!res.ok) {
-				let err = await res.json().catch(() => ({}));
-				throw new Error(err.detail || 'Something went wrong');
-			}
-			return res.json();
-		}
-
-		// Simple money formatter
-		function money(amount) {
-			return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
-		}
-
-		async function loadExpenses() {
+		async function load() {
 			try {
-				// Fallback to empty array if API fails, for testing
-				let rows = [];
-				try { rows = await api('/api/biz/admin/expenses'); } catch(e) { console.warn('API not ready, showing empty state'); }
-
-				if (rows.length === 0) {
-					app.innerHTML = `<div class="p-12 text-center text-slate-500">No expenses recorded yet.</div>`;
+				const rows = await bapi('/expenses');
+				if (!rows.length) {
+					app.innerHTML = `<div class="p-12 text-center text-slate-500 text-sm">No expenses recorded yet.</div>`;
 					return;
 				}
-
 				app.innerHTML = `
-					<table class="w-full text-left border-collapse">
-						<thead>
-							<tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950">
-								<th class="p-4 font-semibold">Date</th>
-								<th class="p-4 font-semibold">Category</th>
-								<th class="p-4 font-semibold">Vendor / Description</th>
-								<th class="p-4 font-semibold">Amount</th>
-								<th class="p-4 font-semibold text-right">Action</th>
-							</tr>
-						</thead>
-						<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-							${rows.map(r => `
-								<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-									<td class="p-4 text-sm text-slate-600 dark:text-slate-400">${r.date}</td>
-									<td class="p-4 text-sm font-medium text-slate-900 dark:text-white">${r.category}</td>
-									<td class="p-4 text-sm text-slate-600 dark:text-slate-400">
-										<b class="text-slate-900 dark:text-white">${r.vendor || '—'}</b> 
-										<span>${r.description || ''}</span>
-									</td>
-									<td class="p-4 text-sm font-bold text-slate-900 dark:text-white">${money(r.amount)}</td>
-									<td class="p-4 text-right">
-										<button class="text-red-500 hover:text-red-700 font-medium text-sm transition-colors" data-rm="${r.id}">Delete</button>
-									</td>
+					<div class="overflow-x-auto">
+						<table class="w-full text-left border-collapse">
+							<thead>
+								<tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950">
+									<th class="p-4 font-semibold">Date</th>
+									<th class="p-4 font-semibold">Category</th>
+									<th class="p-4 font-semibold">Vendor / Description</th>
+									<th class="p-4 font-semibold">Amount</th>
+									<th class="p-4 font-semibold text-right">Action</th>
 								</tr>
-							`).join('')}
-						</tbody>
-					</table>
+							</thead>
+							<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+								${rows.map(r => `
+									<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+										<td class="p-4 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap">${esc(r.date)}</td>
+										<td class="p-4 text-sm font-medium text-slate-900 dark:text-white">${esc(r.category)}</td>
+										<td class="p-4 text-sm text-slate-600 dark:text-slate-400">
+											<b class="text-slate-900 dark:text-white">${esc(r.vendor || '—')}</b>
+											<span>${esc(r.description || '')}</span>
+										</td>
+										<td class="p-4 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">${fmt(r.amount)}</td>
+										<td class="p-4 text-right">
+											<button class="text-red-500 hover:text-red-700 font-medium text-sm transition-colors" data-rm="${r.id}">Delete</button>
+										</td>
+									</tr>
+								`).join('')}
+							</tbody>
+						</table>
+					</div>
 				`;
 			} catch (e) {
-				app.innerHTML = `<div class="p-8 text-center text-red-500">${e.message}</div>`;
+				app.innerHTML = `<div class="p-8 text-center text-red-500 text-sm">${esc(e.message)}</div>`;
 			}
 		}
 
-		app.onclick = async (e) => {
+		document.getElementById('addBtn').onclick = async () => {
+			const v = await ask('Add expense', [
+				{ k: 'date', l: 'Date', t: 'date', v: today(), req: 1 },
+				{ k: 'category', l: 'Category', t: 'select', o: ['Rent', 'Supplies', 'Utilities', 'Salaries', 'Marketing', 'Transport', 'Other'], v: 'Supplies' },
+				{ k: 'vendor', l: 'Vendor / Payee' },
+				{ k: 'description', l: 'Description' },
+				{ k: 'amount', l: 'Amount', t: 'number', min: 0, req: 1 }
+			]);
+			if (!v) return;
+			try {
+				await bapi('/expenses', bjson('POST', v));
+				toast('Expense recorded');
+				load();
+			} catch (err) { toast(err.message, true); }
+		};
+
+		app.onclick = async e => {
 			const btn = e.target.closest('button[data-rm]');
 			if (!btn) return;
-			
 			if (!confirm('Delete this expense?')) return;
-			
 			try {
-				await api('/api/biz/admin/expenses/' + btn.dataset.rm, { method: 'DELETE' });
-				alert('Expense deleted');
-				loadExpenses();
-			} catch (err) {
-				alert(err.message);
-			}
+				await bapi('/expenses/' + btn.dataset.rm, { method: 'DELETE' });
+				toast('Expense deleted');
+				load();
+			} catch (err) { toast(err.message, true); }
 		};
 
-		document.getElementById('addBtn').onclick = () => {
-			alert('Add expense modal coming soon!');
-		};
-
-		loadExpenses();
+		BIZ.ready.then(load);
 	</script>
 </BizLayout>
