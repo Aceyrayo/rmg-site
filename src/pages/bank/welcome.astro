@@ -7,7 +7,6 @@ import '../../styles/global.css';
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="referrer" content="strict-origin-when-cross-origin" />
 		<title>Welcome | SavannaBank by RMG</title>
-		<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2310b981'/%3E%3Cstop offset='1' stop-color='%230e7490'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M8 20a8 8 0 0116 0' stroke='%23fde68a' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M10 24h12' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
 		<script is:inline>
 			if (localStorage.getItem('rmg_theme') === 'dark' || (!('rmg_theme' in localStorage) && matchMedia('(prefers-color-scheme: dark)').matches)) {
 				document.documentElement.classList.add('dark');
@@ -15,153 +14,73 @@ import '../../styles/global.css';
 		</script>
 		<style is:global>
 			:root { --bk-a: #059669; --bk-b: #0e7490; }
-			body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-			.tabular-nums { font-variant-numeric: tabular-nums; }
-			.bk-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.08); }
-			.dark .bk-card { background: #0f172a; border-color: #1e293b; box-shadow: none; }
-			.bk-btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; border: 1px solid #cbd5e1; border-radius: .75rem; padding: .65rem 1.05rem; font-size: .86rem; font-weight: 700; cursor: pointer; background: transparent; color: inherit; transition: all .15s; text-decoration: none; }
-			.bk-btn:hover { background: #f1f5f9; }
+			.bk-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; }
+			.dark .bk-card { background: #0f172a; border-color: #1e293b; }
+			.bk-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: 1px solid #cbd5e1; border-radius: .75rem; padding: .6rem 1rem; font-size: .85rem; font-weight: 700; text-decoration: none; cursor: pointer; }
 			.dark .bk-btn { border-color: #334155; }
-			.dark .bk-btn:hover { background: #1e293b; }
-			.bk-p { background: linear-gradient(135deg, var(--bk-a), var(--bk-b)); border-color: transparent; color: #fff; box-shadow: 0 8px 20px -8px rgba(5,150,105,.65); }
-			.bk-p:hover { filter: brightness(1.07); }
-			.bk-chip { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; font-weight: 700; padding: .2rem .65rem; border-radius: 999px; }
-			.bk-fade { animation: bkfade .35s ease both; }
-			@keyframes bkfade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+			.bk-p { background: linear-gradient(135deg, var(--bk-a), var(--bk-b)); border-color: transparent; color: #fff; }
+			.bk-chip { display: inline-flex; align-items: center; font-size: .7rem; font-weight: 700; padding: .2rem .65rem; border-radius: 999px; }
 		</style>
 	</head>
 	<body class="min-h-screen bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-200 antialiased">
-		<div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 bk-fade">
-			<!-- Top Bar -->
-			<header class="flex flex-wrap items-center justify-between gap-4 mb-8">
-				<a href="/bank/welcome" class="flex items-center gap-3">
-					<svg width="40" height="40" viewBox="0 0 32 32">
-						<defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
-						<rect width="32" height="32" rx="10" fill="url(#lg)"/>
-						<path d="M8 20a8 8 0 0116 0" stroke="#fef3c7" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-						<path d="M10 24h12" stroke="#064e3b" stroke-width="2.5" stroke-linecap="round"/>
-					</svg>
-					<div class="leading-tight">
-						<p class="font-extrabold tracking-tight text-slate-900 dark:text-white text-lg">SavannaBank</p>
-						<p class="text-[10px] uppercase tracking-[0.18em] text-emerald-600 dark:text-emerald-400 font-bold">by RMG Technologies</p>
-					</div>
-				</a>
+		<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+			<header class="flex items-center justify-between gap-3">
+				<a href="/bank/welcome" class="font-extrabold text-lg tracking-tight">SavannaBank <span class="text-emerald-600 dark:text-emerald-400 text-xs uppercase tracking-widest ml-1">RMG</span></a>
 				<div class="flex items-center gap-2">
-					<button id="themeBtn" type="button" class="bk-btn !py-2 !px-3 text-xs">Theme</button>
-					<a id="primaryCta" href="/bank/unlock" class="bk-btn bk-p text-xs sm:text-sm">Unlock Vault →</a>
+					<button id="themeBtn" type="button" class="bk-btn text-xs">Theme</button>
+					<a id="topCta" href="/bank/unlock" class="bk-btn bk-p text-xs">Unlock Vault</a>
 				</div>
 			</header>
 
-			<!-- Hero Banner -->
-			<section class="rounded-3xl p-7 sm:p-10 text-white relative overflow-hidden mb-8" style="background:linear-gradient(135deg,#052e2b 0%,#047857 52%,#0e7490 100%);box-shadow:0 24px 55px -20px rgba(5,150,105,.55)">
-				<div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-emerald-300/15 pointer-events-none"></div>
-				<div class="absolute right-24 -bottom-24 w-64 h-64 rounded-full bg-cyan-300/10 pointer-events-none"></div>
-				<div class="relative grid lg:grid-cols-5 gap-8 items-center">
-					<div class="lg:col-span-3 space-y-4">
-						<div class="flex flex-wrap items-center gap-2">
-							<span class="bk-chip bg-white/15 text-emerald-100 border border-white/20">Multi-Currency Vault</span>
-							<span id="vaultBadge" class="bk-chip bg-amber-300/20 text-amber-100 border border-amber-200/30">Checking vault…</span>
-						</div>
-						<h1 id="heroTitle" class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-							Modern banking built for <span class="text-emerald-200">East Africa & beyond.</span>
-						</h1>
-						<p class="text-emerald-50/90 text-sm sm:text-base max-w-2xl leading-relaxed">
-							Hold multi-currency wallets, send instant transfers, convert FX, explore crypto, track credit health, and export filterable statements—protected by 15-minute vault auto-lock and anti-phishing verification.
-						</p>
-						<div class="flex flex-wrap gap-3 pt-2">
-							<a id="heroEnter" href="/bank/unlock" class="bk-btn bg-white text-emerald-950 hover:bg-emerald-50 border-transparent">Enter SavannaBank</a>
-							<a href="/portal" class="bk-btn border-white/30 text-white hover:bg-white/10">← RMG Portal</a>
-						</div>
-					</div>
-					<div class="lg:col-span-2 bk-card !bg-slate-950/55 !border-white/15 p-5 space-y-3 backdrop-blur">
-						<div class="flex items-center justify-between text-xs text-emerald-200/80">
-							<span class="font-bold uppercase tracking-wider">Vault Readiness</span>
-							<span class="font-mono">15m Auto-Lock</span>
-						</div>
-						<div class="grid grid-cols-2 gap-3 text-left">
-							<div class="rounded-2xl bg-white/10 p-3.5">
-								<p class="text-[11px] text-emerald-100/75">Currencies</p>
-								<p class="text-xl font-extrabold tabular-nums mt-0.5">8 Fiat</p>
-							</div>
-							<div class="rounded-2xl bg-white/10 p-3.5">
-								<p class="text-[11px] text-emerald-100/75">Security</p>
-								<p class="text-xl font-extrabold mt-0.5">PIN + Pass</p>
-							</div>
-						</div>
-						<p id="sessionHint" class="text-xs text-emerald-100/80">Sign in to RMG first, then verify your password to unlock your vault.</p>
-					</div>
+			<section class="rounded-3xl p-7 sm:p-10 text-white space-y-4" style="background:linear-gradient(135deg,#052e2b 0%,#047857 55%,#0e7490 100%)">
+				<span id="statusChip" class="bk-chip bg-white/15 text-emerald-100">Checking session…</span>
+				<h1 id="welcomeTitle" class="text-3xl sm:text-4xl font-extrabold tracking-tight">Welcome to SavannaBank</h1>
+				<p id="welcomeSub" class="text-emerald-50/90 text-sm sm:text-base max-w-2xl">Multi-currency wallets, FX conversion, crypto, loans, and 15-minute vault protection.</p>
+				<div class="flex flex-wrap gap-3 pt-2">
+					<a id="mainCta" href="/bank/unlock" class="bk-btn bg-white text-emerald-950 border-transparent">Continue</a>
+					<a href="/portal" class="bk-btn border-white/30 text-white">RMG Portal</a>
 				</div>
 			</section>
 
-			<!-- Capabilities Grid -->
-			<section class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-				<div class="bk-card p-5">
-					<div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-lg mb-3">💳</div>
-					<h2 class="font-extrabold text-slate-900 dark:text-white">Wallets & FX</h2>
-					<p class="text-xs text-slate-500 mt-1 leading-relaxed">KES, USD, EUR, GBP, NGN, ZAR, UGX, and TZS accounts with instant conversion.</p>
-				</div>
-				<div class="bk-card p-5">
-					<div class="w-10 h-10 rounded-xl bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 flex items-center justify-center text-lg mb-3">📤</div>
-					<h2 class="font-extrabold text-slate-900 dark:text-white">Transfers & Loans</h2>
-					<p class="text-xs text-slate-500 mt-1 leading-relaxed">Send funds, manage repayment schedules, and monitor your credit score ring.</p>
-				</div>
-				<div class="bk-card p-5">
-					<div class="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 flex items-center justify-center text-lg mb-3">₿</div>
-					<h2 class="font-extrabold text-slate-900 dark:text-white">Crypto & Markets</h2>
-					<p class="text-xs text-slate-500 mt-1 leading-relaxed">Buy, sell, swap, and watch sparklines alongside monthly cash-flow insights.</p>
-				</div>
-				<div class="bk-card p-5">
-					<div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-lg mb-3">🛡️</div>
-					<h2 class="font-extrabold text-slate-900 dark:text-white">Security Centre</h2>
-					<p class="text-xs text-slate-500 mt-1 leading-relaxed">Anti-phishing phrase verification, freeze controls, and statements export.</p>
-				</div>
+			<section class="grid sm:grid-cols-3 gap-4">
+				<div class="bk-card p-5"><h2 class="font-bold">Wallets & FX</h2><p class="text-xs text-slate-500 mt-1">8 fiat currencies and instant conversions.</p></div>
+				<div class="bk-card p-5"><h2 class="font-bold">Vault Security</h2><p class="text-xs text-slate-500 mt-1">Anti-phishing phrase and auto-lock protection.</p></div>
+				<div class="bk-card p-5"><h2 class="font-bold">Statements</h2><p class="text-xs text-slate-500 mt-1">Insights, credit score tracking, and exports.</p></div>
 			</section>
-
-			<!-- Quick Steps -->
-			<section class="bk-card p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
-				<div class="space-y-1">
-					<h2 class="text-lg font-extrabold text-slate-900 dark:text-white">How to get started</h2>
-					<p class="text-sm text-slate-500">1. Sign in to RMG → 2. Unlock vault password → 3. Set home currency & PIN on first visit.</p>
-				</div>
-				<div class="flex flex-wrap gap-2.5 shrink-0">
-					<a href="/login" class="bk-btn text-sm">RMG Login</a>
-					<a id="bottomCta" href="/bank/unlock" class="bk-btn bk-p text-sm">Continue to Vault</a>
-				</div>
-			</section>
-		</div>
+		</main>
 
 		<script is:inline>
 			(() => {
-				const g = id => document.getElementById(id);
-				g('themeBtn').onclick = () => {
-					const dark = document.documentElement.classList.toggle('dark');
-					localStorage.setItem('rmg_theme', dark ? 'dark' : 'light');
-				};
-
-				const hasToken = Boolean(localStorage.getItem('rmg_token'));
-				const vaultExp = Number(localStorage.getItem('bank_vault_token') || 0);
-				const unlocked = hasToken && vaultExp > Date.now();
-				const name = (localStorage.getItem('rmg_name') || '').trim();
-
-				if (name) {
-					g('heroTitle').innerHTML = `Welcome back, <span class="text-emerald-200">${name.split(' ')[0]}</span>.`;
+				const byId = id => document.getElementById(id);
+				const themeBtn = byId('themeBtn');
+				if (themeBtn) {
+					themeBtn.onclick = () => {
+						const isDark = document.documentElement.classList.toggle('dark');
+						localStorage.setItem('rmg_theme', isDark ? 'dark' : 'light');
+					};
 				}
 
-				const badge = g('vaultBadge');
-				const hint = g('sessionHint');
-				if (!hasToken) {
-					badge.textContent = 'Sign in required';
-					hint.textContent = 'No active RMG session detected. Log in first to access SavannaBank.';
-					['primaryCta', 'heroEnter', 'bottomCta'].forEach(id => { g(id).href = '/login'; g(id).textContent = 'Sign in to RMG →'; });
+				const token = localStorage.getItem('rmg_token');
+				const vaultExp = Number(localStorage.getItem('bank_vault_token') || 0);
+				const unlocked = Boolean(token) && vaultExp > Date.now();
+				const rawName = (localStorage.getItem('rmg_name') || '').trim();
+
+				if (rawName && byId('welcomeTitle')) {
+					byId('welcomeTitle').textContent = `Welcome back, ${rawName.split(' ')[0]}`;
+				}
+
+				const targets = [byId('topCta'), byId('mainCta')].filter(Boolean);
+				if (!token) {
+					if (byId('statusChip')) byId('statusChip').textContent = 'Sign in required';
+					if (byId('welcomeSub')) byId('welcomeSub').textContent = 'Sign in to RMG first, then unlock your SavannaBank vault.';
+					targets.forEach(el => { el.href = '/login'; el.textContent = 'Sign in to RMG'; });
 				} else if (unlocked) {
 					const mins = Math.max(1, Math.ceil((vaultExp - Date.now()) / 60000));
-					badge.textContent = `Vault unlocked · ${mins}m left`;
-					hint.textContent = 'Your vault session is active. Jump straight into your overview.';
-					['primaryCta', 'heroEnter', 'bottomCta'].forEach(id => { g(id).href = '/bank'; g(id).textContent = 'Open Overview →'; });
+					if (byId('statusChip')) byId('statusChip').textContent = `Vault unlocked · ${mins}m left`;
+					targets.forEach(el => { el.href = '/bank'; el.textContent = 'Open Overview'; });
 				} else {
-					badge.textContent = 'Vault locked';
-					hint.textContent = 'Your RMG session is active; enter your password on the next screen to unlock.';
-					['primaryCta', 'heroEnter', 'bottomCta'].forEach(id => { g(id).href = '/bank/unlock'; g(id).textContent = 'Unlock Vault →'; });
+					if (byId('statusChip')) byId('statusChip').textContent = 'Vault locked';
+					targets.forEach(el => { el.href = '/bank/unlock'; el.textContent = 'Unlock Vault'; });
 				}
 			})();
 		</script>
