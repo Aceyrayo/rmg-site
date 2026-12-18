@@ -2,13 +2,31 @@
 import BizLayout from '../../layouts/BizLayout.astro';
 ---
 <BizLayout title="Expenses">
-	<div class="max-w-7xl mx-auto">
-		<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+	<div class="max-w-7xl mx-auto space-y-6">
+		<div class="flex flex-wrap items-center justify-between gap-3">
 			<div>
-				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Expenses</h1>
-				<p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Record and track business expenses</p>
+				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Expenses Ledger</h1>
+				<p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Track apiary costs, jars, transport, utilities, and operating spend</p>
 			</div>
-			<button type="button" id="addBtn" class="btn btn-p text-sm">+ Add Expense</button>
+			<div class="flex flex-wrap items-center gap-2">
+				<button type="button" id="exportBtn" class="btn text-sm">Export CSV</button>
+				<button type="button" id="addBtn" class="btn btn-p text-sm !bg-blue-600 hover:!bg-blue-700 !border-blue-600">+ Add Expense</button>
+			</div>
+		</div>
+
+		<div id="kpiRow" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+		<div class="card p-4 space-y-3">
+			<div class="flex flex-col md:flex-row gap-3">
+				<input id="q" class="inp flex-1" placeholder="Search vendor, description, or category…" autocomplete="off" />
+				<div class="flex flex-wrap items-center gap-2">
+					<input id="fromDate" type="date" class="inp text-sm" aria-label="From date" />
+					<input id="toDate" type="date" class="inp text-sm" aria-label="To date" />
+					<button type="button" id="applyDates" class="btn text-sm">Filter</button>
+					<button type="button" id="resetDates" class="btn text-sm">Reset</button>
+				</div>
+			</div>
+			<div id="catTabs" class="flex flex-wrap gap-1.5"></div>
 		</div>
 
 		<div id="app" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
@@ -23,40 +41,178 @@ import BizLayout from '../../layouts/BizLayout.astro';
 	<script is:inline data-astro-rerun>
 	(() => {
 		BIZ.onReady(() => {
-			const app = document.getElementById('app');
-			const addBtn = document.getElementById('addBtn');
-			if (!app || !addBtn) return;
+			const g = id => document.getElementById(id);
+			const app = g('app');
+			if (!app) return;
+
+			const CATEGORIES = [
+				'Apiary & Hives',
+				'Jars & Packaging',
+				'Transport & Logistics',
+				'Processing & Filtering',
+				'Rent',
+				'Utilities',
+				'Salaries',
+				'Marketing',
+				'Other'
+			];
+
+			let rows = [];
+			let catFilter = 'All';
+
+			const fields = (init = {}) => [
+				{ k: 'date', l: 'Date', t: 'date', v: init.date || today(), req: 1 },
+				{ k: 'category', l: 'Category', t: 'select', o: CATEGORIES, v: init.category || 'Jars & Packaging' },
+				{ k: 'vendor', l: 'Vendor / Payee', v: init.vendor || '', p: 'e.g. Glasspack Kenya, Matatu Sacco' },
+				{ k: 'description', l: 'Description', v: init.description || '', p: 'e.g. 200x 500g honey jars' },
+				{ k: 'amount', l: 'Amount', t: 'number', min: 0.01, step: 'any', v: init.amount ?? '', req: 1 }
+			];
+
+			const filteredRows = () => {
+				const q = g('q').value.trim().toLowerCase();
+				return rows.filter(r => {
+					if (catFilter !== 'All' && r.category !== catFilter) return false;
+					if (!q) return true;
+					return ((r.vendor || '') + ' ' + (r.description || '') + ' ' + (r.category || '')).toLowerCase().includes(q);
+				});
+			};
+
+			const renderKpis = () => {
+				const list = filteredRows();
+				const totalAll = rows.reduce((s, r) => s + numVal(r.amount), 0);
+				const totalFiltered = list.reduce((s, r) => s + numVal(r.amount), 0);
+				const byCat = {};
+				rows.forEach(r => { byCat[r.category || 'Other'] = (byCat[r.category || 'Other'] || 0) + numVal(r.amount); });
+				const topCat = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+
+				g('kpiRow').innerHTML = [
+					stat('Filtered spend', fmt(totalFiltered), 'text-blue-700 dark:text-blue-400'),
+					stat('Total in range', fmt(totalAll)),
+					stat('Entries', list.length),
+					stat('Top category', topCat ? `${topCat[0]} (${fmt(topCat[1])})` : '—')
+				].join('');
+			};
+
+			const renderTabs = () => {
+				const cats = ['All', ...new Set([...CATEGORIES, ...rows.map(r => r.category).filter(Boolean)])];
+				g('catTabs').innerHTML = cats.map(c => {
+					const count = c === 'All' ? rows.length : rows.filter(r => r.category === c).length;
+					const active = c === catFilter;
+					return `<button type="button" data-c="${esc(c)}" class="btn text-xs ${active ? 'btn-p !bg-blue-600 hover:!bg-blue-700 !border-blue-600' : ''}">${esc(c)} (${count})</button>`;
+				}).join('');
+			};
+
+			const renderTable = () => {
+				const list = filteredRows();
+				if (!list.length) {
+					app.innerHTML = '<div class="p-12 text-center text-slate-500 text-sm">No expenses match your filters.</div>';
+					return;
+				}
+				app.innerHTML = `
+					<div class="overflow-x-auto">
+						<table class="w-full text-left border-collapse">
+							<thead>
+								<tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950">
+									<th class="p-4 font-semibold">Date</th>
+									<th class="p-4 font-semibold">Category</th>
+									<th class="p-4 font-semibold">Vendor / Description</th>
+									<th class="p-4 font-semibold text-right">Amount</th>
+									<th class="p-4 font-semibold text-right">Actions</th>
+								</tr>
+							</thead>
+							<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+								${list.map(r => `
+									<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+										<td class="p-4 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap tabular-nums">${esc(r.date)}</td>
+										<td class="p-4 whitespace-nowrap">${badge(r.category || 'Other', 'blue')}</td>
+										<td class="p-4 text-sm text-slate-600 dark:text-slate-400">
+											<b class="text-slate-900 dark:text-white">${esc(r.vendor || '—')}</b>
+											${r.description ? `<span class="ml-1.5">${esc(r.description)}</span>` : ''}
+										</td>
+										<td class="p-4 text-right text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap tabular-nums">${fmt(r.amount)}</td>
+										<td class="p-4 text-right whitespace-nowrap space-x-2">
+											<button type="button" class="btn !py-1 !px-2.5 text-xs" data-edit="${r.id}">Edit</button>
+											<button type="button" class="text-red-500 hover:text-red-700 font-medium text-xs px-1 transition-colors" data-rm="${r.id}">Delete</button>
+										</td>
+									</tr>
+								`).join('')}
+							</tbody>
+						</table>
+					</div>`;
+			};
 
 			async function load() {
 				try {
-					const rows = await bapi('/expenses');
-					if (!rows.length) { app.innerHTML = '<div class="p-12 text-center text-slate-500 text-sm">No expenses recorded yet.</div>'; return; }
-					app.innerHTML = '<div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950"><th class="p-4 font-semibold">Date</th><th class="p-4 font-semibold">Category</th><th class="p-4 font-semibold">Vendor / Description</th><th class="p-4 font-semibold">Amount</th><th class="p-4 font-semibold text-right">Action</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">' +
-						rows.map(r => '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors"><td class="p-4 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap">' + esc(r.date) + '</td><td class="p-4 text-sm font-medium text-slate-900 dark:text-white">' + esc(r.category) + '</td><td class="p-4 text-sm text-slate-600 dark:text-slate-400"><b class="text-slate-900 dark:text-white">' + esc(r.vendor || '—') + '</b> <span>' + esc(r.description || '') + '</span></td><td class="p-4 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">' + fmt(r.amount) + '</td><td class="p-4 text-right"><button type="button" class="text-red-500 hover:text-red-700 font-medium text-sm transition-colors" data-rm="' + r.id + '">Delete</button></td></tr>').join('') +
-					'</tbody></table></div>';
-				} catch (e) { app.innerHTML = '<div class="p-8 text-center text-red-500 text-sm">' + esc(e.message) + '</div>'; }
+					const qs = new URLSearchParams();
+					if (g('fromDate').value) qs.set('date_from', g('fromDate').value);
+					if (g('toDate').value) qs.set('date_to', g('toDate').value);
+					const suffix = qs.toString() ? `?${qs.toString()}` : '';
+					rows = await bapi(`/expenses${suffix}`);
+					renderTabs();
+					renderKpis();
+					renderTable();
+				} catch (e) {
+					app.innerHTML = `<div class="p-8 text-center text-red-500 text-sm">${esc(e.message)}</div>`;
+				}
 			}
 
-			addBtn.onclick = async () => {
-				const v = await ask('Add expense', [
-					{ k: 'date', l: 'Date', t: 'date', v: today(), req: 1 },
-					{ k: 'category', l: 'Category', t: 'select', o: ['Rent', 'Supplies', 'Utilities', 'Salaries', 'Marketing', 'Transport', 'Other'], v: 'Supplies' },
-					{ k: 'vendor', l: 'Vendor / Payee' },
-					{ k: 'description', l: 'Description' },
-					{ k: 'amount', l: 'Amount', t: 'number', min: 0, req: 1 }
-				], {}, { submitText: 'Add expense' });
+			g('q').oninput = () => { renderKpis(); renderTable(); };
+			g('applyDates').onclick = load;
+			g('resetDates').onclick = () => { g('fromDate').value = ''; g('toDate').value = ''; load(); };
+			g('catTabs').onclick = e => {
+				const b = e.target.closest('[data-c]');
+				if (!b) return;
+				catFilter = b.dataset.c;
+				renderTabs();
+				renderKpis();
+				renderTable();
+			};
+
+			g('addBtn').onclick = async () => {
+				const v = await ask('Add expense', fields(), {}, { submitText: 'Add expense' });
 				if (!v) return;
-				try { await bapi('/expenses', bjson('POST', v)); toast('Expense recorded'); load(); }
-				catch (err) { toast(err.message, true); }
+				try {
+					await bapi('/expenses', bjson('POST', { ...v, amount: numVal(v.amount) }));
+					toast('Expense recorded');
+					await load();
+				} catch (err) { toast(err.message, true); }
+			};
+
+			g('exportBtn').onclick = () => {
+				const list = filteredRows();
+				if (!list.length) return toast('No expenses to export', true);
+				downloadCsv('grace-pure-honey-expenses.csv', list.map(r => ({
+					date: r.date,
+					category: r.category || '',
+					vendor: r.vendor || '',
+					description: r.description || '',
+					amount: r.amount
+				})));
 			};
 
 			app.onclick = async e => {
-				const btn = e.target.closest('button[data-rm]');
-				if (!btn) return;
+				const editBtn = e.target.closest('[data-edit]');
+				if (editBtn) {
+					const r = rows.find(x => String(x.id) === String(editBtn.dataset.edit));
+					if (!r) return;
+					const v = await ask('Edit expense', fields(r), {}, { submitText: 'Save changes' });
+					if (!v) return;
+					try {
+						await bapi(`/expenses/${r.id}`, bjson('PATCH', { ...v, amount: numVal(v.amount) }));
+						toast('Expense updated');
+						await load();
+					} catch (err) { toast(err.message, true); }
+					return;
+				}
+				const rmBtn = e.target.closest('[data-rm]');
+				if (!rmBtn) return;
 				const ok = await askConfirm('Delete expense?', 'This expense record will be permanently removed.', { confirmText: 'Delete' });
 				if (!ok) return;
-				try { await bapi('/expenses/' + btn.dataset.rm, { method: 'DELETE' }); toast('Expense deleted'); load(); }
-				catch (err) { toast(err.message, true); }
+				try {
+					await bapi(`/expenses/${rmBtn.dataset.rm}`, { method: 'DELETE' });
+					toast('Expense deleted');
+					await load();
+				} catch (err) { toast(err.message, true); }
 			};
 
 			load();

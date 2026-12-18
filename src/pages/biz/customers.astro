@@ -2,13 +2,28 @@
 import BizLayout from '../../layouts/BizLayout.astro';
 ---
 <BizLayout title="Customers">
-	<div class="max-w-7xl mx-auto">
-		<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+	<div class="max-w-7xl mx-auto space-y-6">
+		<div class="flex flex-wrap items-center justify-between gap-3">
 			<div>
-				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Customers</h1>
-				<p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Manage your customers and contact details</p>
+				<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Customers & Accounts</h1>
+				<p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Manage hotels, government hospitals, institutions, wholesalers, and walk-in buyers</p>
 			</div>
-			<button type="button" id="addBtn" class="btn btn-p text-sm">+ Add Customer</button>
+			<div class="flex flex-wrap items-center gap-2">
+				<button type="button" id="seedBtn" class="btn text-sm">Seed Honey Accounts</button>
+				<button type="button" id="importBtn" class="btn text-sm">Import CSV</button>
+				<button type="button" id="exportBtn" class="btn text-sm">Export CSV</button>
+				<button type="button" id="addBtn" class="btn btn-p text-sm !bg-blue-600 hover:!bg-blue-700 !border-blue-600">+ Add Customer</button>
+				<input type="file" id="csvFile" accept=".csv,text/csv" class="hidden" />
+			</div>
+		</div>
+
+		<div id="kpiRow" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+		<div class="card p-4 flex flex-col lg:flex-row lg:items-center gap-3">
+			<div class="flex-1 min-w-0">
+				<input id="q" class="inp w-full" placeholder="Search name, contact, phone, email, or procurement note…" autocomplete="off" />
+			</div>
+			<div id="segTabs" class="flex flex-wrap gap-1.5"></div>
 		</div>
 
 		<div id="app" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
@@ -23,32 +38,250 @@ import BizLayout from '../../layouts/BizLayout.astro';
 	<script is:inline data-astro-rerun>
 	(() => {
 		BIZ.onReady(() => {
-			const app = document.getElementById('app');
-			const addBtn = document.getElementById('addBtn');
-			if (!app || !addBtn) return;
-			let rows = [];
-			const fields = [
-				{ k: 'name', l: 'Customer name', req: 1, p: 'e.g. Jane Doe' },
-				{ k: 'email', l: 'Email', t: 'email', p: 'jane@example.com' },
-				{ k: 'phone', l: 'Phone', p: '+254...' },
-				{ k: 'address', l: 'Address' }
+			const g = id => document.getElementById(id);
+			const app = g('app');
+			if (!app) return;
+
+			const SEGMENTS = ['Hotel', 'Hospital', 'Institution', 'Retail', 'Wholesale', 'Individual'];
+			const SEGMENT_BADGE = {
+				Hotel: 'blue',
+				Hospital: 'red',
+				Institution: 'purple',
+				Retail: 'green',
+				Wholesale: 'amber',
+				Individual: 'slate'
+			};
+
+			const ACCOUNT_STARTER = [
+				{ name: 'Mount Kenya Heritage Hotel', segment: 'Hotel', phone: '+254711000101', email: 'procurement@mkheritage.co.ke', address: 'Nyeri-Nanyuki Hwy', notes: 'Net 30 · Prefers 500g glass jars & comb honey' },
+				{ name: 'Chogoria Level 4 Hospital', segment: 'Hospital', phone: '+254722000102', email: 'supply@chogoriahospital.go.ke', address: 'Chogoria Town, Tharaka-Nithi', notes: 'LPO required · Tender batch 1kg & 5L jerrycans' },
+				{ name: 'Meru Teaching & Referral Hospital', segment: 'Hospital', phone: '+254733000103', email: 'stores@meruhospital.go.ke', address: 'Meru Town', notes: 'IFMIS/LPO billing · Nutrition department' },
+				{ name: 'Savannah Roasters & Bakery', segment: 'Retail', phone: '+254744000104', email: 'orders@savannahbakery.co.ke', address: 'Kilimani, Nairobi', notes: 'Weekly 5L bulk jerrycan pickup' },
+				{ name: 'Highland Academy Boarding', segment: 'Institution', phone: '+254755000105', email: 'bursar@highlandacademy.ac.ke', address: 'Embu', notes: 'Termly kitchen supply' }
 			];
+
+			let rows = [];
+			let segFilter = 'All';
+
+			const parseNotes = raw => {
+				const text = String(raw || '');
+				const m = text.match(/^\[Segment:\s*([^\]]+)\]\s*(.*)$/i);
+				if (m && SEGMENTS.includes(m[1].trim())) {
+					return { segment: m[1].trim(), note: m[2].trim() };
+				}
+				return { segment: 'Individual', note: text.trim() };
+			};
+
+			const packNotes = (segment, note) => {
+				const cleanNote = String(note || '').trim();
+				return `[Segment: ${SEGMENTS.includes(segment) ? segment : 'Individual'}]${cleanNote ? ' ' + cleanNote : ''}`;
+			};
+
+			const formFields = (initial = {}) => {
+				const parsed = parseNotes(initial.notes);
+				return [
+					{ k: 'name', l: 'Customer / Organization name', req: 1, v: initial.name || '', p: 'e.g. Chogoria Level 4 Hospital' },
+					{ k: 'segment', l: 'Account type', t: 'select', o: SEGMENTS, v: initial.segment || parsed.segment },
+					{ k: 'phone', l: 'Phone / Desk line', v: initial.phone || '', p: '+2547...' },
+					{ k: 'email', l: 'Email / Procurement desk', t: 'email', v: initial.email || '', p: 'procurement@org.go.ke' },
+					{ k: 'address', l: 'Physical address / Branch', v: initial.address || '', p: 'Town, county, street' },
+					{ k: 'note', l: 'Terms / LPO / Delivery notes', t: 'textarea', v: initial.note ?? parsed.note, p: 'e.g. Net 30, LPO required, gate pass' }
+				];
+			};
+
+			const toPayload = v => ({
+				name: (v.name || '').trim(),
+				phone: (v.phone || '').trim(),
+				email: (v.email || '').trim(),
+				address: (v.address || '').trim(),
+				notes: packNotes(v.segment, v.note)
+			});
+
+			const renderKpis = () => {
+				const enriched = rows.map(c => ({ ...c, ...parseNotes(c.notes) }));
+				const b2b = enriched.filter(c => ['Hotel', 'Hospital', 'Institution', 'Wholesale'].includes(c.segment)).length;
+				const billed = rows.reduce((s, c) => s + numVal(c.billed), 0);
+				const owing = rows.reduce((s, c) => s + numVal(c.balance), 0);
+				g('kpiRow').innerHTML = [
+					stat('Total accounts', rows.length),
+					stat('Hotels, hospitals & B2B', b2b),
+					stat('Total billed', fmt(billed)),
+					stat('Balance owing', fmt(owing), owing > 0 ? 'text-amber-600' : '')
+				].join('');
+			};
+
+			const renderTabs = () => {
+				const enriched = rows.map(c => ({ ...c, ...parseNotes(c.notes) }));
+				const tabs = ['All', ...SEGMENTS];
+				g('segTabs').innerHTML = tabs.map(s => {
+					const count = s === 'All' ? enriched.length : enriched.filter(c => c.segment === s).length;
+					const active = s === segFilter;
+					return `<button type="button" data-s="${esc(s)}" class="btn text-xs ${active ? 'btn-p !bg-blue-600 hover:!bg-blue-700 !border-blue-600' : ''}">${esc(s)} (${count})</button>`;
+				}).join('');
+			};
+
+			const renderTable = () => {
+				const q = g('q').value.trim().toLowerCase();
+				const list = rows
+					.map(c => ({ ...c, ...parseNotes(c.notes) }))
+					.filter(c => {
+						if (segFilter !== 'All' && c.segment !== segFilter) return false;
+						if (!q) return true;
+						return ((c.name || '') + ' ' + (c.phone || '') + ' ' + (c.email || '') + ' ' + (c.address || '') + ' ' + c.note + ' ' + c.segment).toLowerCase().includes(q);
+					});
+
+				if (!list.length) {
+					app.innerHTML = '<div class="p-12 text-center text-slate-500 text-sm">No matching customers. Use <b>Seed Honey Accounts</b>, <b>Import CSV</b>, or <b>+ Add Customer</b>.</div>';
+					return;
+				}
+
+				app.innerHTML = `
+					<div class="overflow-x-auto">
+						<table class="w-full text-left border-collapse">
+							<thead>
+								<tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950">
+									<th class="p-4 font-semibold">Account</th>
+									<th class="p-4 font-semibold">Type</th>
+									<th class="p-4 font-semibold">Contact</th>
+									<th class="p-4 font-semibold text-right">Billed</th>
+									<th class="p-4 font-semibold text-right">Balance</th>
+									<th class="p-4 font-semibold text-right">Actions</th>
+								</tr>
+							</thead>
+							<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+								${list.map(c => `
+									<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+										<td class="p-4">
+											<div class="font-semibold text-sm text-slate-900 dark:text-white">${esc(c.name)}</div>
+											<div class="text-xs text-slate-500">${esc(c.address || '—')}</div>
+											${c.note ? `<div class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">${esc(c.note)}</div>` : ''}
+										</td>
+										<td class="p-4 whitespace-nowrap">${badge(c.segment, SEGMENT_BADGE[c.segment] || 'slate')}</td>
+										<td class="p-4 text-xs text-slate-600 dark:text-slate-400">
+											<div>${esc(c.phone || '—')}</div>
+											<div class="text-slate-400">${esc(c.email || '—')}</div>
+										</td>
+										<td class="p-4 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-white whitespace-nowrap">${fmt(c.billed)}</td>
+										<td class="p-4 text-right text-sm font-bold tabular-nums whitespace-nowrap ${numVal(c.balance) > 0 ? 'text-amber-600' : 'text-slate-500'}">${fmt(c.balance)}</td>
+										<td class="p-4 text-right space-x-1.5 whitespace-nowrap">
+											<a href="/biz/pos?customer=${encodeURIComponent(c.id)}" class="btn !py-1 !px-2.5 text-xs">Sell</a>
+											<button type="button" class="btn !py-1 !px-2.5 text-xs" data-e="${c.id}">Edit</button>
+											<button type="button" class="btn btn-d !py-1 !px-2.5 text-xs" data-d="${c.id}">Delete</button>
+										</td>
+									</tr>
+								`).join('')}
+							</tbody>
+						</table>
+					</div>`;
+			};
 
 			async function load() {
 				try {
 					rows = await bapi('/customers');
-					if (!rows.length) { app.innerHTML = '<div class="p-12 text-center text-slate-500 text-sm">No customers yet. Add your first customer to get started.</div>'; return; }
-					app.innerHTML = '<div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 bg-slate-50 dark:bg-slate-950"><th class="p-4 font-semibold">Customer</th><th class="p-4 font-semibold">Phone</th><th class="p-4 font-semibold">Address</th><th class="p-4 font-semibold text-right">Actions</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">' +
-						rows.map(c => '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors"><td class="p-4"><div class="font-semibold text-sm text-slate-900 dark:text-white">' + esc(c.name) + '</div><div class="text-xs text-slate-500">' + esc(c.email || '—') + '</div></td><td class="p-4 text-sm text-slate-600 dark:text-slate-400">' + esc(c.phone || '—') + '</td><td class="p-4 text-sm text-slate-600 dark:text-slate-400">' + esc(c.address || '—') + '</td><td class="p-4 text-right space-x-2 whitespace-nowrap"><button type="button" class="btn !py-1 !px-2.5 text-xs" data-e="' + c.id + '">Edit</button><button type="button" class="btn btn-d !py-1 !px-2.5 text-xs" data-d="' + c.id + '">Delete</button></td></tr>').join('') +
-					'</tbody></table></div>';
-				} catch (e) { app.innerHTML = '<div class="p-8 text-center text-red-500 text-sm">' + esc(e.message) + '</div>'; }
+					renderKpis();
+					renderTabs();
+					renderTable();
+				} catch (e) {
+					app.innerHTML = `<div class="p-8 text-center text-red-500 text-sm">${esc(e.message)}</div>`;
+				}
 			}
 
-			addBtn.onclick = async () => {
-				const v = await ask('New customer', fields, {}, { submitText: 'Add customer' });
+			const parseCsv = text => {
+				const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim());
+				if (lines.length < 2) return [];
+				const splitRow = line => {
+					const out = [];
+					let cur = '', inQ = false;
+					for (let i = 0; i < line.length; i++) {
+						const ch = line[i];
+						if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+						else if (ch === '"') inQ = !inQ;
+						else if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ''; }
+						else cur += ch;
+					}
+					out.push(cur.trim());
+					return out;
+				};
+				const headers = splitRow(lines[0]).map(h => h.toLowerCase());
+				return lines.slice(1).map(line => {
+					const cols = splitRow(line);
+					const o = {};
+					headers.forEach((h, i) => { o[h] = cols[i] ?? ''; });
+					return {
+						name: o.name || '',
+						segment: o.segment || o.type || 'Individual',
+						phone: o.phone || '',
+						email: o.email || '',
+						address: o.address || '',
+						note: o.notes || o.note || ''
+					};
+				}).filter(c => c.name);
+			};
+
+			g('q').oninput = renderTable;
+			g('segTabs').onclick = e => {
+				const b = e.target.closest('[data-s]');
+				if (!b) return;
+				segFilter = b.dataset.s;
+				renderTabs();
+				renderTable();
+			};
+
+			g('addBtn').onclick = async () => {
+				const v = await ask('New customer / account', formFields(), {}, { submitText: 'Add customer' });
 				if (!v) return;
-				try { await bapi('/customers', bjson('POST', v)); toast('Customer added'); load(); }
-				catch (err) { toast(err.message, true); }
+				try {
+					await bapi('/customers', bjson('POST', toPayload(v)));
+					toast('Customer added');
+					await load();
+				} catch (err) { toast(err.message, true); }
+			};
+
+			g('seedBtn').onclick = async () => {
+				const ok = await askConfirm('Seed sample accounts?', `Add ${ACCOUNT_STARTER.length} example hotels, hospitals, and retail accounts?`, { danger: false, confirmText: 'Add accounts' });
+				if (!ok) return;
+				g('seedBtn').disabled = true;
+				try {
+					for (const item of ACCOUNT_STARTER) {
+						await bapi('/customers', bjson('POST', toPayload(item)));
+					}
+					toast(`Added ${ACCOUNT_STARTER.length} accounts`);
+					await load();
+				} catch (err) { toast(err.message, true); }
+				finally { g('seedBtn').disabled = false; }
+			};
+
+			g('importBtn').onclick = () => g('csvFile').click();
+			g('csvFile').onchange = async () => {
+				const file = g('csvFile').files && g('csvFile').files[0];
+				g('csvFile').value = '';
+				if (!file) return;
+				try {
+					const items = parseCsv(await file.text());
+					if (!items.length) return toast('No valid customer rows found in CSV', true);
+					for (const item of items) {
+						await bapi('/customers', bjson('POST', toPayload(item)));
+					}
+					toast(`Imported ${items.length} customers`);
+					await load();
+				} catch (err) { toast(err.message, true); }
+			};
+
+			g('exportBtn').onclick = () => {
+				if (!rows.length) return toast('No customers to export', true);
+				downloadCsv('grace-pure-honey-customers.csv', rows.map(c => {
+					const p = parseNotes(c.notes);
+					return {
+						name: c.name,
+						segment: p.segment,
+						phone: c.phone || '',
+						email: c.email || '',
+						address: c.address || '',
+						billed: c.billed ?? 0,
+						balance: c.balance ?? 0,
+						notes: p.note
+					};
+				}));
 			};
 
 			app.onclick = async e => {
@@ -57,16 +290,19 @@ import BizLayout from '../../layouts/BizLayout.astro';
 				try {
 					if (btn.dataset.e) {
 						const c = rows.find(x => String(x.id) === btn.dataset.e);
-						const v = await ask('Edit customer', fields, c || {}, { submitText: 'Save changes' });
+						if (!c) return;
+						const v = await ask('Edit customer', formFields(c), {}, { submitText: 'Save changes' });
 						if (!v) return;
-						await bapi('/customers/' + btn.dataset.e, bjson('PATCH', v));
-						toast('Customer updated'); load();
+						await bapi(`/customers/${btn.dataset.e}`, bjson('PATCH', toPayload(v)));
+						toast('Customer updated');
+						await load();
 					} else if (btn.dataset.d) {
 						const c = rows.find(x => String(x.id) === btn.dataset.d);
-						const ok = await askConfirm('Delete customer?', 'Remove "' + (c ? c.name : 'this customer') + '" from your customer list? This cannot be undone.', { confirmText: 'Delete' });
+						const ok = await askConfirm('Delete customer?', `Remove "${c ? c.name : 'this customer'}"? Accounts with sales history cannot be deleted.`, { confirmText: 'Delete' });
 						if (!ok) return;
-						await bapi('/customers/' + btn.dataset.d, { method: 'DELETE' });
-						toast('Customer deleted'); load();
+						await bapi(`/customers/${btn.dataset.d}`, { method: 'DELETE' });
+						toast('Customer deleted');
+						await load();
 					}
 				} catch (err) { toast(err.message, true); }
 			};
