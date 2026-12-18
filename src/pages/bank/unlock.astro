@@ -7,7 +7,8 @@ import '../../styles/global.css';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <title>Unlock SavannaBank | RMG</title>
+    <title>Welcome & Unlock | SavannaBank by RMG</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2310b981'/%3E%3Cstop offset='1' stop-color='%230e7490'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M8 20a8 8 0 0116 0' stroke='%23fde68a' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M10 24h12' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
     <script is:inline>
       if (localStorage.getItem('rmg_theme') === 'dark' || (!('rmg_theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         document.documentElement.classList.add('dark');
@@ -16,35 +17,97 @@ import '../../styles/global.css';
       }
     </script>
   </head>
-  <body class="bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-200 font-sans antialiased flex items-center justify-center min-h-screen p-4 overflow-x-hidden">
-    <div class="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl text-center relative overflow-hidden min-w-0">
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-teal-500/20 blur-3xl rounded-full pointer-events-none"></div>
+  <body class="bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-200 font-sans antialiased min-h-screen flex items-center justify-center p-4 sm:p-6 overflow-x-hidden">
+    <div class="w-full max-w-5xl grid lg:grid-cols-12 gap-6 items-stretch">
+      <!-- Welcome Panel (SavannaBank emerald/teal/cyan style) -->
+      <section class="lg:col-span-7 rounded-3xl p-7 sm:p-10 text-white relative overflow-hidden flex flex-col justify-between shadow-2xl" style="background:linear-gradient(135deg,#052e2b 0%,#047857 52%,#0e7490 100%)">
+        <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-emerald-300/15 pointer-events-none"></div>
+        <div class="absolute right-20 -bottom-24 w-64 h-64 rounded-full bg-cyan-300/10 pointer-events-none"></div>
 
-      <div class="w-16 h-16 bg-teal-100 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 rounded-2xl flex items-center justify-center mx-auto mb-6 relative z-10">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-        </svg>
-      </div>
+        <div class="relative z-10 space-y-5">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-3">
+              <svg width="38" height="38" viewBox="0 0 32 32">
+                <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+                <rect width="32" height="32" rx="10" fill="url(#lg)"/>
+                <path d="M8 20a8 8 0 0116 0" stroke="#fef3c7" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M10 24h12" stroke="#064e3b" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+              <div class="leading-tight">
+                <p class="font-extrabold tracking-tight text-white text-base">SavannaBank</p>
+                <p class="text-[10px] uppercase tracking-[0.18em] text-emerald-200/80 font-bold">by RMG Technologies</p>
+              </div>
+            </div>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-white/15 border border-white/20 text-emerald-100">
+              15m Vault Lock
+            </span>
+          </div>
 
-      <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-2 relative z-10">Security Check</h1>
-      <p id="lockSub" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-6 relative z-10">Please enter your account password to access SavannaBank.</p>
+          <div class="pt-2 space-y-3">
+            <h1 id="welcomeHeading" class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+              Welcome to <span class="text-emerald-200">SavannaBank</span>
+            </h1>
+            <p class="text-emerald-50/90 text-sm sm:text-base max-w-xl leading-relaxed">
+              Manage multi-currency wallets, instant transfers, FX conversions, crypto, loans, and downloadable statements—guarded by your account password and anti-phishing verification.
+            </p>
+          </div>
 
-      <form id="unlockForm" class="space-y-4 text-left relative z-10">
-        <div>
-          <label for="password" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Password</label>
-          <input type="password" id="password" autocomplete="current-password" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all" placeholder="••••••••">
+          <div class="grid sm:grid-cols-3 gap-3 pt-2 text-left">
+            <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5 backdrop-blur-sm">
+              <p class="text-xs font-bold text-emerald-200">8 Fiat Wallets</p>
+              <p class="text-[11px] text-emerald-50/80 mt-0.5">KES, USD, EUR, GBP & more</p>
+            </div>
+            <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5 backdrop-blur-sm">
+              <p class="text-xs font-bold text-emerald-200">Crypto & FX</p>
+              <p class="text-[11px] text-emerald-50/80 mt-0.5">Swap, track & view charts</p>
+            </div>
+            <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5 backdrop-blur-sm">
+              <p class="text-xs font-bold text-emerald-200">Smart Loans</p>
+              <p class="text-[11px] text-emerald-50/80 mt-0.5">Credit score & schedules</p>
+            </div>
+          </div>
         </div>
 
-        <button type="submit" id="submitBtn" class="w-full bg-teal-600 hover:bg-teal-500 disabled:opacity-60 text-white font-bold py-3 px-4 rounded-lg shadow-md transition-all mt-4 cursor-pointer">
-          Unlock Bank
-        </button>
+        <div class="relative z-10 pt-6 mt-6 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-100/85">
+          <span id="accountMeta">Checking RMG session…</span>
+          <button id="themeToggle" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 font-semibold cursor-pointer transition-colors">
+            Toggle theme
+          </button>
+        </div>
+      </section>
 
-        <p id="errorMsg" class="text-red-500 text-xs sm:text-sm text-center hidden bg-red-50 dark:bg-red-900/20 py-2 px-3 rounded-lg border border-red-200 dark:border-red-900/50 mt-4 break-words"></p>
-      </form>
+      <!-- Unlock Vault Card -->
+      <section class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl text-center relative overflow-hidden flex flex-col justify-between min-w-0">
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-emerald-500/20 blur-3xl rounded-full pointer-events-none"></div>
 
-      <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 relative z-10">
-        <a href="/portal" class="text-sm font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors">Cancel & return to portal</a>
-      </div>
+        <div class="relative z-10">
+          <div class="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-2xl flex items-center justify-center mx-auto mb-5">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            </svg>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-1.5">Security Check</h2>
+          <p id="lockSub" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-6">Please enter your account password to access SavannaBank.</p>
+
+          <form id="unlockForm" class="space-y-4 text-left">
+            <div>
+              <label for="password" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Password</label>
+              <input type="password" id="password" autocomplete="current-password" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all" placeholder="••••••••">
+            </div>
+
+            <button type="submit" id="submitBtn" class="w-full text-white font-bold py-3 px-4 rounded-lg shadow-md transition-all mt-2 cursor-pointer disabled:opacity-60" style="background:linear-gradient(135deg,#059669,#0e7490)">
+              Unlock Bank
+            </button>
+
+            <p id="errorMsg" class="text-red-500 text-xs sm:text-sm text-center hidden bg-red-50 dark:bg-red-900/20 py-2 px-3 rounded-lg border border-red-200 dark:border-red-900/50 mt-3 break-words"></p>
+          </form>
+        </div>
+
+        <div class="mt-7 pt-5 border-t border-slate-200 dark:border-slate-800 relative z-10 flex items-center justify-center gap-4 text-sm font-semibold">
+          <a href="/portal" class="text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors">← Return to portal</a>
+        </div>
+      </section>
     </div>
 
     <script is:inline>
@@ -52,9 +115,25 @@ import '../../styles/global.css';
       const submitBtn = document.getElementById('submitBtn');
       const errorMsg = document.getElementById('errorMsg');
       const lockSub = document.getElementById('lockSub');
+      const welcomeHeading = document.getElementById('welcomeHeading');
+      const accountMeta = document.getElementById('accountMeta');
+      const themeToggle = document.getElementById('themeToggle');
       const token = localStorage.getItem('rmg_token');
 
       if (!token) window.location.replace('/login');
+
+      const name = (localStorage.getItem('rmg_name') || '').trim();
+      if (name) {
+        welcomeHeading.innerHTML = `Welcome back, <span class="text-emerald-200">${name.split(' ')[0]}</span>`;
+        accountMeta.textContent = `Signed in as ${name}`;
+      } else {
+        accountMeta.textContent = 'RMG session verified';
+      }
+
+      themeToggle.addEventListener('click', () => {
+        const dark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('rmg_theme', dark ? 'dark' : 'light');
+      });
 
       try {
         const reason = sessionStorage.getItem('bank_lock_reason');
