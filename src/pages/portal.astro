@@ -1,405 +1,332 @@
 ---
 import PortalLayout from '../layouts/PortalLayout.astro';
 
-type LinkItem = {
-	title: string;
-	href: string;
-	desc: string;
-	badge?: string;
-	accent?: 'fuchsia' | 'amber' | 'emerald' | 'blue' | 'teal' | 'rose' | 'cyan';
-};
-
-type Group = {
-	name: string;
-	tag: string;
-	items: LinkItem[];
-};
-
-// Product definitions matching the new structure
 const products = [
-	{ id: 'bizmanager', name: 'BizManager', href: '/biz', desc: 'Complete business management: POS, inventory, invoicing, customers', badge: 'Operations', accent: 'emerald', division: 'operations' },
-	{ id: 'savannabank', name: 'SavannaBank', href: '/bank', desc: 'Multi-currency banking, mobile money, crypto & loans for Africa', badge: 'Financial', accent: 'teal', division: 'financial' },
-	{ id: 'reezgames', name: 'ReezGames', href: '/reezgames', desc: 'Mobile & web gaming studio: arcade, creation, community', badge: 'Studios', accent: 'fuchsia', division: 'studios' },
-	{ id: 'clutchco', name: 'ClutchCo', href: '/clutchco', desc: 'Competitive esports & tactical arena: 5v5, arena, commander modes', badge: 'Esports', accent: 'amber', division: 'studios' },
-	{ id: 'klyntar', name: 'Project Klyntar', href: '/klyntar', desc: 'Unified defence platform: Intel, Logistics, C2, ISR, Comms, SIM, Cyber', badge: 'Defense', accent: 'rose', division: 'defense' },
-	{ id: 'alpha-trade', name: 'Alpha Trade', href: '/portal/trading', desc: 'Ultra-low latency algorithmic trading for crypto & FX', badge: 'Trading', accent: 'blue', division: 'financial' },
-	{ id: 'risk-engine', name: 'RiskEngine', href: '/portal/risk', desc: 'Real-time fraud, AML & credit scoring with explainable AI', badge: 'Risk', accent: 'rose', division: 'financial' },
-	{ id: 'payops', name: 'PayOps', href: '/portal/payments', desc: 'Multi-rail payment orchestration across 100+ processors', badge: 'Payments', accent: 'cyan', division: 'financial' },
+	{ id: 'bizmanager', name: 'BizManager', href: '/biz', desc: 'Complete business management: POS, inventory, invoicing, customers.', badge: 'Operations', grad: 'from-emerald-500 to-teal-600', division: 'operations' },
+	{ id: 'savannabank', name: 'SavannaBank', href: '/bank', desc: 'Multi-currency banking, mobile money, crypto & loans for Africa.', badge: 'Financial', grad: 'from-teal-500 to-cyan-600', division: 'financial' },
+	{ id: 'reezgames', name: 'ReezGames', href: '/reezgames', desc: 'Mobile & web gaming studio: arcade, creation, community.', badge: 'Studios', grad: 'from-fuchsia-500 to-purple-600', division: 'studios' },
+	{ id: 'clutchco', name: 'ClutchCo', href: '/clutchco', desc: 'Competitive esports & tactical arena: 5v5, arena, commander modes.', badge: 'Esports', grad: 'from-amber-500 to-orange-600', division: 'studios' },
+	{ id: 'klyntar', name: 'Project Klyntar', href: '/klyntar', desc: 'Unified defense platform: Intel, Logistics, C2, ISR, Comms, SIM, Cyber.', badge: 'Defense', grad: 'from-rose-500 to-pink-600', division: 'defense' },
+	{ id: 'alpha-trade', name: 'Alpha Trade', href: '/portal/trading', desc: 'Ultra-low latency algorithmic trading for crypto & FX.', badge: 'Trading', grad: 'from-indigo-500 to-blue-600', division: 'financial' },
+	{ id: 'risk-engine', name: 'RiskEngine', href: '/portal/risk', desc: 'Real-time fraud, AML & credit scoring with explainable AI.', badge: 'Risk', grad: 'from-rose-500 to-amber-500', division: 'financial' },
+	{ id: 'payops', name: 'PayOps', href: '/portal/payments', desc: 'Multi-rail payment orchestration across 100+ processors.', badge: 'Payments', grad: 'from-cyan-500 to-indigo-600', division: 'financial' },
 ];
 
-const accentMap: Record<string, { card: string; badge: string }> = {
-	fuchsia: {
-		card: 'hover:border-fuchsia-400 dark:hover:border-fuchsia-500 hover:shadow-[0_12px_28px_rgba(217,70,239,0.12)]',
-		badge: 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-950/70 dark:text-fuchsia-300'
-	},
-	amber: {
-		card: 'hover:border-amber-400 dark:hover:border-amber-500 hover:shadow-[0_12px_28px_rgba(245,158,11,0.12)]',
-		badge: 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300'
-	},
-	emerald: {
-		card: 'hover:border-emerald-400 dark:hover:border-emerald-500 hover:shadow-[0_12px_28px_rgba(16,185,129,0.12)]',
-		badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300'
-	},
-	blue: {
-		card: 'hover:border-blue-400 dark:hover:border-blue-500 hover:shadow-[0_12px_28px_rgba(37,99,235,0.08)]',
-		badge: 'bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300'
-	},
-	teal: {
-		card: 'hover:border-teal-400 dark:hover:border-teal-500 hover:shadow-[0_12px_28px_rgba(20,184,166,0.12)]',
-		badge: 'bg-teal-100 text-teal-700 dark:bg-teal-950/70 dark:text-teal-300'
-	},
-	rose: {
-		card: 'hover:border-rose-400 dark:hover:border-rose-500 hover:shadow-[0_12px_28px_rgba(244,63,94,0.12)]',
-		badge: 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
-	},
-	cyan: {
-		card: 'hover:border-cyan-400 dark:hover:border-cyan-500 hover:shadow-[0_12px_28px_rgba(6,182,212,0.12)]',
-		badge: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-950/70 dark:text-cyan-300'
-	}
-};
+const devLinks = [
+	{ title: 'API Credentials', href: '/portal/api-keys', desc: 'Generate, scope and revoke production API keys.', grad: 'from-indigo-500 to-blue-600' },
+	{ title: 'API Documentation', href: '/portal/api-docs', desc: 'REST endpoints with interactive live testing.', grad: 'from-cyan-500 to-teal-600' },
+	{ title: 'Webhooks & Integrations', href: '/portal/webhooks', desc: 'Signed event delivery, Slack, Discord & Zapier.', grad: 'from-teal-500 to-emerald-600' },
+	{ title: 'Security Center', href: '/portal/security', desc: 'IP allowlists, active sessions and encrypted vault.', grad: 'from-rose-500 to-pink-600' },
+	{ title: 'Threat & Audit Logs', href: '/portal/audit-logs', desc: 'Live threat intelligence and searchable audit trail.', grad: 'from-amber-500 to-orange-600' },
+	{ title: 'Defense Vault', href: '/portal/defence', desc: 'Client-side AES-GCM encrypted storage & controls.', grad: 'from-purple-500 to-indigo-600' },
+];
 
-const staticGroups: Group[] = [
-	{
-		name: 'Developers & Security',
-		tag: 'Infrastructure',
-		items: [
-			{ title: 'API Credentials', href: '/portal/api-keys', desc: 'Generate, scope and revoke production API keys' },
-			{ title: 'API Documentation', href: '/portal/api-docs', desc: 'REST endpoints with interactive live testing' },
-			{ title: 'Webhooks & Integrations', href: '/portal/webhooks', desc: 'Signed event delivery, Slack, Discord & Zapier' },
-			{ title: 'Security Center', href: '/portal/security', desc: 'IP allowlists, active sessions and encrypted vault' },
-			{ title: 'Threat & Audit Logs', href: '/portal/audit-logs', desc: 'Live threat intelligence and searchable audit trail' },
-			{ title: 'Defense Vault', href: '/portal/defence', desc: 'Client-side AES-GCM encrypted storage & controls' }
-		]
-	},
-	{
-		name: 'Workspace & Account',
-		tag: 'Management',
-		items: [
-			{ title: 'Team & Roles', href: '/portal/team', desc: 'Invite members and manage Admin or Developer permissions' },
-			{ title: 'Enterprise Tools & Analytics', href: '/portal/enterprise', desc: 'CRM pipelines, automated workflows and CSV/PDF reports' },
-			{ title: 'Billing & Plans', href: '/portal/billing', desc: 'Subscription tier, payment methods and downloadable invoices' },
-			{ title: 'Support & Settings', href: '/portal/settings', desc: 'Profile, password, theme preferences and support tickets' }
-		]
-	}
+const acctLinks = [
+	{ title: 'Team & Roles', href: '/portal/team', desc: 'Invite members and manage Admin or Developer permissions.', grad: 'from-fuchsia-500 to-rose-500' },
+	{ title: 'Enterprise Tools & Analytics', href: '/portal/enterprise', desc: 'CRM pipelines, automated workflows and CSV/PDF reports.', grad: 'from-blue-500 to-cyan-500' },
+	{ title: 'Billing & Plans', href: '/portal/billing', desc: 'Subscription tier, payment methods and downloadable invoices.', grad: 'from-emerald-500 to-teal-500' },
+	{ title: 'Support & Settings', href: '/portal/settings', desc: 'Profile, password, theme preferences and support tickets.', grad: 'from-slate-700 to-slate-900' },
 ];
 ---
 
 <PortalLayout title="Overview">
-<div class="max-w-7xl mx-auto px-2 sm:px-4 py-3 space-y-8">
+<div class="max-w-7xl mx-auto space-y-6">
 
-	<!-- COMMAND HERO BANNER -->
-	<section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 dark:from-slate-900 dark:via-[#0d1528] dark:to-blue-950/80 text-white border border-slate-800 p-6 sm:p-8 shadow-lg">
-		<div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-blue-500/20 blur-3xl"></div>
-		<div class="pointer-events-none absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl"></div>
-
-		<div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-			<div class="space-y-3 max-w-2xl">
-				<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-blue-200">
-					<span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-					<span>RMG Command Center</span>
-					<span id="portalGamerHandle" class="hidden px-2 py-0.5 rounded-full bg-fuchsia-500/25 text-fuchsia-200 text-[11px] font-bold"></span>
+	<!-- TOP ROW -->
+	<section class="grid lg:grid-cols-12 gap-5">
+		<div class="lg:col-span-6 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white p-6 sm:p-7 shadow-xl shadow-rose-500/15 flex flex-col justify-between gap-6">
+			<div class="flex items-start justify-between gap-4">
+				<div>
+					<p class="text-xs font-bold uppercase tracking-widest text-white/80">Active Apps</p>
+					<p id="sApps" class="text-4xl sm:text-5xl font-black tracking-tight mt-1">{products.length}</p>
+					<p class="text-sm text-white/90 mt-2">
+						Welcome back<span id="welcomeName" class="font-bold"></span> — launch any suite below.
+					</p>
 				</div>
+				<span id="portalGamerHandle" class="hidden px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-bold"></span>
+			</div>
+			<div id="heroAppLaunchers" class="flex flex-wrap gap-2"></div>
+		</div>
 
-				<h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-					Welcome back<span id="welcomeName" class="text-blue-300"></span>
-				</h1>
-
-				<p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-					Launch your apps, manage API keys, and monitor activity from one place.
-				</p>
+		<div class="lg:col-span-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-7 shadow-sm grid grid-cols-3 gap-4 items-center">
+			<div class="col-span-2 space-y-3">
+				<div class="flex items-center justify-between">
+					<h2 class="text-base font-extrabold text-slate-900 dark:text-white">Workspace Pulse</h2>
+					<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Verified</span>
+				</div>
+				<div class="grid grid-cols-2 gap-3">
+					<div class="rounded-2xl bg-[#f5f4f0] dark:bg-slate-950 p-4">
+						<p class="text-[11px] font-bold uppercase text-slate-400">API Keys</p>
+						<p id="sKeys" class="text-2xl font-black text-slate-900 dark:text-white mt-1">…</p>
+					</div>
+					<div class="rounded-2xl bg-[#f5f4f0] dark:bg-slate-950 p-4">
+						<p class="text-[11px] font-bold uppercase text-slate-400">Open Tickets</p>
+						<p id="sTix" class="text-2xl font-black text-slate-900 dark:text-white mt-1">…</p>
+					</div>
+				</div>
+				<p id="sLast" class="text-xs text-slate-400 truncate">Checking last sign-in…</p>
 			</div>
 
-			<div class="flex flex-wrap items-center gap-3 shrink-0" id="heroAppLaunchers">
-				<!-- Dynamic app launchers will be inserted here -->
+			<div class="flex flex-col items-center justify-center">
+				<svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+					<circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="10" class="text-slate-200 dark:text-slate-800" />
+					<circle cx="50" cy="50" r="38" fill="none" stroke="url(#rmgRing)" stroke-width="10" stroke-linecap="round" stroke-dasharray="238" stroke-dashoffset="36" />
+					<defs>
+						<linearGradient id="rmgRing" x1="0" y1="0" x2="1" y2="1">
+							<stop offset="0%" stop-color="#f43f5e" />
+							<stop offset="100%" stop-color="#6366f1" />
+						</linearGradient>
+					</defs>
+				</svg>
+				<span class="text-[11px] font-bold text-slate-500 -mt-14 mb-8">Ready</span>
 			</div>
 		</div>
 	</section>
 
-	<!-- METRIC CARDS -->
-	<section class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-		<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm flex items-start justify-between gap-3">
-			<div>
-				<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Active Apps</p>
-				<p id="sApps" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">…</p>
-				<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Products you can launch</p>
-			</div>
-			<div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-sm shrink-0">
-				APP
-			</div>
+	<!-- FILTER BAR -->
+	<section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+		<div class="flex flex-wrap items-center gap-1.5">
+			<button type="button" data-tab="all" class="portal-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0b0f1d] text-white cursor-pointer">All</button>
+			<button type="button" data-tab="apps" class="portal-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Suites</button>
+			<button type="button" data-tab="dev" class="portal-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Developers</button>
+			<button type="button" data-tab="acct" class="portal-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Account</button>
 		</div>
-
-		<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm flex items-start justify-between gap-3">
-			<div>
-				<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Active API Keys</p>
-				<p id="sKeys" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">…</p>
-				<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Scoped production keys</p>
-			</div>
-			<div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm shrink-0">
-				KEY
-			</div>
-		</div>
-
-		<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm flex items-start justify-between gap-3">
-			<div>
-				<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Open Tickets</p>
-				<p id="sTix" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">…</p>
-				<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Support queue status</p>
-			</div>
-			<div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-sm shrink-0">
-				TIX
-			</div>
-		</div>
-
-		<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm flex items-start justify-between gap-3">
-			<div class="min-w-0">
-				<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Account Status</p>
-				<p class="text-2xl sm:text-3xl font-extrabold text-emerald-500 mt-2">Verified</p>
-				<p id="sLast" class="text-[11px] text-slate-400 mt-1 truncate"></p>
-			</div>
-			<div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-sm shrink-0">
-				✓
-			</div>
-		</div>
+		<input id="moduleSearch" type="search" placeholder="Filter suites, keys, tools..." class="w-full sm:w-64 rounded-xl bg-[#f5f4f0] dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-rose-500/30" />
 	</section>
 
-	<!-- MODULE FILTER BAR -->
-	<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-4 py-3 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-		<div class="flex items-center gap-2">
-			<span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Workspace Modules</span>
-			<span class="text-xs text-slate-400">·</span>
-			<span class="text-xs text-slate-500 dark:text-slate-400">Filter by product, tool, or feature</span>
-		</div>
-		<div class="relative w-full sm:w-72">
-			<input
-				id="moduleSearch"
-				type="search"
-				placeholder="Filter tools, bots, keys, studios..."
-				class="w-full rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-xs font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
-			/>
-		</div>
-	</div>
-
-	<!-- DIRECTORY + ACTIVITY SIDEBAR -->
-	<div class="grid lg:grid-cols-3 gap-8 items-start">
-		<div id="directoryGrid" class="lg:col-span-2 space-y-9">
-			<!-- Dynamic "Your Products" section -->
-			<section id="yourProductsSection" data-group class="space-y-3.5">
+	<!-- LOWER GRID -->
+	<section class="grid lg:grid-cols-12 gap-5 items-start">
+		<div class="lg:col-span-8 space-y-6">
+			<!-- YOUR SUITES -->
+			<div id="suites" data-filter-section="apps" class="space-y-3">
 				<div class="flex items-center justify-between px-1">
-					<div class="flex items-center gap-2.5">
-						<h2 class="text-base font-extrabold text-slate-900 dark:text-white tracking-tight">Your Products</h2>
-						<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
-							Access
-						</span>
-					</div>
+					<h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">Your Suites</h2>
+					<span id="suiteScopeLabel" class="text-xs text-slate-400">All workspace suites</span>
 				</div>
-				<div id="yourProductsGrid" class="grid sm:grid-cols-2 gap-4"></div>
-			</section>
-
-			{staticGroups.map((group) => (
-				<section data-group class="space-y-3.5">
-					<div class="flex items-center justify-between px-1">
-						<div class="flex items-center gap-2.5">
-							<h2 class="text-base font-extrabold text-slate-900 dark:text-white tracking-tight">{group.name}</h2>
-							<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-								{group.tag}
+				<div id="yourProductsGrid" class="grid sm:grid-cols-2 gap-3.5">
+					{products.map((p) => (
+						<a
+							href={p.href}
+							data-product-id={p.id}
+							data-product-name={p.name}
+							data-card
+							data-search={`${p.name} ${p.desc} ${p.division} request access locked`.toLowerCase()}
+							class="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 flex items-center gap-3.5 hover:border-rose-400/60 hover:shadow-md transition"
+						>
+							<span class={`w-11 h-11 rounded-2xl bg-gradient-to-br ${p.grad} text-white font-black text-xs flex items-center justify-center shrink-0 shadow-sm`}>
+								{p.name.slice(0, 2).toUpperCase()}
 							</span>
-						</div>
-					</div>
+							<div class="min-w-0 flex-1">
+								<div class="flex items-center justify-between gap-2">
+									<p class="font-bold text-sm text-slate-900 dark:text-white group-hover:text-rose-500 transition truncate">{p.name}</p>
+									<span data-access-badge class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">{p.badge}</span>
+								</div>
+								<p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">{p.desc}</p>
+							</div>
+						</a>
+					))}
+				</div>
+			</div>
 
-					<div class="grid sm:grid-cols-2 gap-4">
-						{group.items.map((item) => {
-							const style = accentMap[item.accent || 'blue'];
+			<!-- DEVELOPERS & SECURITY -->
+			<div data-filter-section="dev" class="space-y-3">
+				<h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200 px-1">Developers &amp; Security</h2>
+				<div class="grid sm:grid-cols-2 gap-3.5">
+					{devLinks.map((item) => (
+						<a href={item.href} data-card data-search={`${item.title} ${item.desc}`.toLowerCase()} class="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 flex items-center gap-3.5 hover:border-rose-400/60 hover:shadow-md transition">
+							<span class={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.grad} text-white font-black text-xs flex items-center justify-center shrink-0`}>
+								{item.title.slice(0, 2).toUpperCase()}
+							</span>
+							<div class="min-w-0 flex-1">
+								<p class="font-bold text-sm text-slate-900 dark:text-white group-hover:text-rose-500 transition truncate">{item.title}</p>
+								<p class="text-xs text-slate-500 dark:text-slate-400 truncate">{item.desc}</p>
+							</div>
+						</a>
+					))}
+				</div>
+			</div>
 
-							return (
-								<a
-									data-module-card
-									data-search={`${item.title} ${item.desc} ${group.name}`.toLowerCase()}
-									href={item.href}
-									class={`group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between gap-3 ${style.card}`}
-								>
-									<div class="flex items-start justify-between gap-3">
-										<h3 class="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-											{item.title}
-										</h3>
-										<span class="text-slate-300 dark:text-slate-600 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all text-sm font-bold">
-											→
-										</span>
-									</div>
-									<p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-										{item.desc}
-									</p>
-								</a>
-							);
-						})}
-					</div>
-				</section>
-			))}
+			<!-- WORKSPACE & ACCOUNT -->
+			<div data-filter-section="acct" class="space-y-3">
+				<h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200 px-1">Workspace &amp; Account</h2>
+				<div class="grid sm:grid-cols-2 gap-3.5">
+					{acctLinks.map((item) => (
+						<a href={item.href} data-card data-search={`${item.title} ${item.desc}`.toLowerCase()} class="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 flex items-center gap-3.5 hover:border-indigo-400/60 hover:shadow-md transition">
+							<span class={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.grad} text-white font-black text-xs flex items-center justify-center shrink-0`}>
+								{item.title.slice(0, 2).toUpperCase()}
+							</span>
+							<div class="min-w-0 flex-1">
+								<p class="font-bold text-sm text-slate-900 dark:text-white group-hover:text-indigo-500 transition truncate">{item.title}</p>
+								<p class="text-xs text-slate-500 dark:text-slate-400 truncate">{item.desc}</p>
+							</div>
+						</a>
+					))}
+				</div>
+			</div>
 
-			<div id="noModulesMatch" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-10 text-center">
-				<p class="text-sm font-bold text-slate-900 dark:text-white">No matching workspace modules</p>
-				<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Try clearing or adjusting your search term.</p>
+			<div id="noModulesMatch" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center text-xs text-slate-500">
+				No matching modules found.
 			</div>
 		</div>
 
-		<!-- RECENT ACTIVITY FEED -->
-		<aside>
-			<div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden sticky top-6">
-				<div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
-					<div>
-						<h2 class="font-extrabold text-sm text-slate-900 dark:text-white">Recent Activity</h2>
-						<p class="text-[11px] text-slate-400">Latest account &amp; API events</p>
-					</div>
-					<a href="/portal/audit-logs" class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline rounded-lg px-2 py-1">
-						View all
-					</a>
+		<aside class="lg:col-span-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden lg:sticky lg:top-20">
+			<div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+				<div>
+					<h2 class="text-sm font-extrabold text-slate-900 dark:text-white">Activity Feed</h2>
+					<p class="text-[11px] text-slate-400">Recent account &amp; API events</p>
 				</div>
-				<div id="recent" class="divide-y divide-slate-100 dark:divide-slate-800/80">
-					<div class="p-8 text-center text-xs font-medium text-slate-400 animate-pulse">Loading activity…</div>
-				</div>
+				<a href="/portal/audit-logs" class="text-xs font-bold text-rose-500 hover:underline">View all</a>
+			</div>
+			<div id="recent" class="divide-y divide-slate-100 dark:divide-slate-800">
+				<div class="p-8 text-center text-xs text-slate-400 animate-pulse">Loading activity…</div>
 			</div>
 		</aside>
-	</div>
-
+	</section>
 </div>
 
-<script is:inline>
+<script is:inline define:vars={{ products }}>
 	(async () => {
 		const n = localStorage.getItem('rmg_name');
 		if (n) document.getElementById('welcomeName').textContent = ', ' + n;
 
-		const gamerTag = localStorage.getItem('rmg_gamer_tag');
-		const handleEl = document.getElementById('portalGamerHandle');
-		if (gamerTag && handleEl) {
-			handleEl.textContent = '@' + gamerTag;
-			handleEl.classList.remove('hidden');
+		const gt = localStorage.getItem('rmg_gamer_tag');
+		if (gt) {
+			const el = document.getElementById('portalGamerHandle');
+			el.textContent = '@' + gt;
+			el.classList.remove('hidden');
 		}
 
-		const searchInput = document.getElementById('moduleSearch');
-		const emptyState = document.getElementById('noModulesMatch');
-		if (searchInput) {
-			searchInput.addEventListener('input', () => {
-				const q = searchInput.value.trim().toLowerCase();
-				let totalShown = 0;
+		let tab = 'all';
+		const search = document.getElementById('moduleSearch');
+		const empty = document.getElementById('noModulesMatch');
 
-				document.querySelectorAll('[data-group]').forEach((grp) => {
-					let groupShown = 0;
-					grp.querySelectorAll('[data-module-card]').forEach((card) => {
-						const match = !q || (card.dataset.search || '').includes(q);
-						card.classList.toggle('hidden', !match);
-						if (match) groupShown++;
-					});
-					grp.classList.toggle('hidden', groupShown === 0);
-					totalShown += groupShown;
+		const filterCards = () => {
+			const q = (search?.value || '').trim().toLowerCase();
+			let shown = 0;
+
+			document.querySelectorAll('[data-filter-section]').forEach((sec) => {
+				const st = sec.getAttribute('data-filter-section');
+				const tabMatch = tab === 'all' || tab === st;
+				let count = 0;
+
+				sec.querySelectorAll('[data-card]').forEach((card) => {
+					const textMatch = !q || (card.dataset.search || '').includes(q);
+					const ok = tabMatch && textMatch;
+					card.classList.toggle('hidden', !ok);
+					if (ok) count++;
 				});
 
-				if (emptyState) emptyState.classList.toggle('hidden', totalShown > 0);
+				sec.classList.toggle('hidden', !tabMatch || count === 0);
+				shown += count;
 			});
-		}
 
-		// Fetch user's product access and render dynamic sections
+			empty?.classList.toggle('hidden', shown > 0);
+		};
+
+		document.querySelectorAll('.portal-tab').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				tab = btn.dataset.tab || 'all';
+				document.querySelectorAll('.portal-tab').forEach((b) => {
+					b.className = b === btn
+						? 'portal-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0b0f1d] text-white cursor-pointer'
+						: 'portal-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer';
+				});
+				filterCards();
+			});
+		});
+		search?.addEventListener('input', filterCards);
+
+		const renderLaunchers = (list) => {
+			const launchers = document.getElementById('heroAppLaunchers');
+			if (!launchers) return;
+			launchers.innerHTML = list.slice(0, 3).map(p =>
+				`<a href="${p.href}" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-white text-xs font-bold transition">${p.name} →</a>`
+			).join('');
+		};
+		renderLaunchers(products);
+
+		const markRestrictedSuites = (allowedIds) => {
+			const allowed = new Set(allowedIds);
+			let visibleCount = 0;
+			const unlockedProducts = [];
+
+			document.querySelectorAll('[data-product-id]').forEach((card) => {
+				const id = card.getAttribute('data-product-id') || '';
+				const name = card.getAttribute('data-product-name') || id;
+				const badge = card.querySelector('[data-access-badge]');
+				const meta = products.find(p => p.id === id);
+				const isAllowed = allowed.has(id);
+
+				if (isAllowed) {
+					visibleCount++;
+					if (meta) unlockedProducts.push(meta);
+					card.dataset.locked = 'false';
+					card.classList.remove('opacity-70', 'border-dashed');
+					if (badge && meta) {
+						badge.textContent = meta.badge;
+						badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0';
+					}
+				} else {
+					card.dataset.locked = 'true';
+					card.classList.add('opacity-70', 'border-dashed');
+					card.setAttribute('href', `/contact?request=${encodeURIComponent(id)}`);
+					card.setAttribute('title', `Request access to ${name}`);
+					if (badge) {
+						badge.textContent = 'Request access';
+						badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0';
+					}
+				}
+			});
+
+			document.getElementById('sApps').textContent = String(visibleCount);
+			document.getElementById('suiteScopeLabel').textContent = `${visibleCount} unlocked · ${products.length - visibleCount} requestable`;
+			if (unlockedProducts.length) renderLaunchers(unlockedProducts);
+		};
+
 		try {
 			const token = localStorage.getItem('rmg_token');
 			const apiBase = typeof API_URL !== 'undefined' ? API_URL : 'https://rmg-api-e46k.onrender.com';
+			const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
-			// Fetch user's accessible products
-			const productsRes = await fetch(`${apiBase}/api/me/products`, {
-				headers: { Authorization: `Bearer ${token}` }
-			});
-
-			let accessibleProductIds: string[] = [];
-			if (productsRes.ok) {
-				const data = await productsRes.json();
-				accessibleProductIds = data.products || [];
-			} else {
-				// Fallback: assume user has access to all products based on role/plan
-				const role = localStorage.getItem('rmg_role');
-				if (role === 'admin') {
-					accessibleProductIds = products.map(p => p.id);
-				} else {
-					// Default to basic products for regular users
-					accessibleProductIds = ['bizmanager', 'savannabank', 'reezgames', 'clutchco'];
+			const res = await fetch(`${apiBase}/api/me/products`, { headers });
+			if (res.ok) {
+				const data = await res.json();
+				if (Array.isArray(data.products) && data.products.length) {
+					markRestrictedSuites(data.products);
 				}
 			}
 
-			// Render "Your Products" section
-			const yourProductsGrid = document.getElementById('yourProductsGrid');
-			const yourProductsSection = document.getElementById('yourProductsSection');
-
-			const accessibleProducts = products.filter(p => accessibleProductIds.includes(p.id));
-
-			if (accessibleProducts.length > 0) {
-				yourProductsGrid.innerHTML = accessibleProducts.map((p) => {
-					const style = accentMap[p.accent];
-					return `
-						<a
-							data-module-card
-							data-search="${p.name} ${p.desc} ${p.division}".toLowerCase()
-							href="${p.href}"
-							class="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between gap-3 ${style.card}"
-						>
-							<div class="flex items-start justify-between gap-3">
-								<h3 class="font-bold text-slate-900 dark:text-white group-hover:text-${p.accent}-600 dark:group-hover:text-${p.accent}-400 transition-colors">
-									${p.name}
-								</h3>
-								<span class="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${style.badge}">
-									${p.badge}
-								</span>
-							</div>
-							<p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-								${p.desc}
-							</p>
-						</a>
-					`;
-				}).join('');
-
-				// Also populate hero app launchers
-				const heroLaunchers = document.getElementById('heroAppLaunchers');
-				const primaryApps = accessibleProducts.slice(0, 3);
-				heroLaunchers.innerHTML = primaryApps.map((p) => `
-					<a
-						href="${p.href}"
-						class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-${p.accent}-600 hover:bg-${p.accent}-500 text-white text-xs font-extrabold uppercase tracking-wider shadow-md hover:-translate-y-0.5 transition-all"
-					>
-						<span>${p.name}</span>
-						<span>→</span>
-					</a>
-				`).join('');
-
-				// Update active apps count
-				document.getElementById('sApps').textContent = String(accessibleProducts.length);
-			} else {
-				yourProductsSection.classList.add('hidden');
-				document.getElementById('sApps').textContent = '0';
-			}
-
-			// Fetch overview stats
 			const [o, act] = await Promise.all([
-				fetch(`${apiBase}/api/me/overview`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : {}),
-				fetch(`${apiBase}/api/me/activity?limit=7`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : [])
+				fetch(`${apiBase}/api/me/overview`, { headers }).then(r => r.ok ? r.json() : {}),
+				fetch(`${apiBase}/api/me/activity?limit=7`, { headers }).then(r => r.ok ? r.json() : [])
 			]);
 
-			document.getElementById('sKeys').textContent = o.keys?.active || 0;
-			document.getElementById('sTix').textContent = o.tickets?.open || 0;
-			if (o.last_login) document.getElementById('sLast').textContent = 'Last sign-in ' + o.last_login + ' UTC';
+			document.getElementById('sKeys').textContent = o.keys?.active ?? 0;
+			document.getElementById('sTix').textContent = o.tickets?.open ?? 0;
+			document.getElementById('sLast').textContent = o.last_login ? 'Last sign-in ' + o.last_login + ' UTC' : 'Session verified';
 
-			const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
-			const badge = (t: string, color: string) => `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-${color}-100 text-${color}-700 dark:bg-${color}-950 dark:text-${color}-300">${t}</span>`;
-
-			document.getElementById('recent').innerHTML = act.length
-				? act.map(a => `
-					<div class="px-5 py-3.5 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-						<div class="flex justify-between items-center gap-2">
-							${badge(a.action.replace(/_/g, ' '), /FAILED|DELETE|REVOKED/.test(a.action) ? 'red' : /^LOGIN/.test(a.action) ? 'green' : 'blue')}
-							<span class="text-[10px] font-mono text-slate-400">${esc(a.time.slice(5, 16))}</span>
+			const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
+			const recent = document.getElementById('recent');
+			if (recent) {
+				recent.innerHTML = Array.isArray(act) && act.length
+					? act.map(a => `
+						<div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#f5f4f0]/60 dark:hover:bg-slate-800/40 transition">
+							<div class="min-w-0">
+								<p class="text-xs font-bold text-slate-900 dark:text-white truncate">${esc(String(a.action || '').replace(/_/g, ' '))}</p>
+								<p class="text-[11px] text-slate-500 truncate">${esc(a.detail)}</p>
+							</div>
+							<span class="text-[10px] font-mono text-slate-400 shrink-0">${esc(String(a.time || '').slice(5, 16))}</span>
 						</div>
-						<p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 truncate">${esc(a.detail)}</p>
-					</div>
-				`).join('')
-				: '<div class="p-8 text-center text-xs text-slate-400">No activity yet.</div>';
+					`).join('')
+					: '<div class="p-8 text-center text-xs text-slate-400">No activity yet.</div>';
+			}
 
+			filterCards();
 		} catch (e) {
 			console.error('Portal load error:', e);
-			document.getElementById('recent').innerHTML = '<div class="p-8 text-center text-xs text-red-500">Could not load data.</div>';
+			filterCards();
+			const recent = document.getElementById('recent');
+			if (recent) recent.innerHTML = '<div class="p-8 text-center text-xs text-rose-500">Could not load data.</div>';
 		}
 	})();
 </script>

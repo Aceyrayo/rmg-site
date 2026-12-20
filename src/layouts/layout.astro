@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Chatbot from '../components/chatbot.astro';
+import CookieConsent from '../components/CookieConsent.astro';
 const {
   title,
   description = 'High-performance software, trading systems, and defense-grade applications.',
@@ -164,6 +165,15 @@ const lnk = 'block px-3 py-1.5 -ml-3 rounded-md hover:bg-slate-800 hover:text-wh
             <li><a href="/terms" class={lnk}>Terms of Service</a></li>
             <li><a href="/cookies" class={lnk}>Cookie Policy</a></li>
             <li><a href="/compliance" class={lnk}>Compliance</a></li>
+            <li>
+              <button
+                type="button"
+                id="manageCookiesLink"
+                class={`${lnk} w-full text-left cursor-pointer`}
+              >
+                Manage Cookies
+              </button>
+            </li>
           </ul>
         </div>
       </div>
@@ -178,6 +188,7 @@ const lnk = 'block px-3 py-1.5 -ml-3 rounded-md hover:bg-slate-800 hover:text-wh
     </footer>
 
     {!hideChat && <Chatbot />}
+    <CookieConsent />
 
     <script is:inline>
       (function () {
@@ -305,6 +316,11 @@ const lnk = 'block px-3 py-1.5 -ml-3 rounded-md hover:bg-slate-800 hover:text-wh
           const ok = r.ok && r.data.components.every(c => ['Operational', 'Unknown', 'Not configured'].includes(c.status));
           g('footDot').className = 'w-2 h-2 rounded-full ' + (r.ok ? (ok ? 'bg-emerald-500' : 'bg-amber-500') : 'bg-slate-400');
           g('footStatus').textContent = r.ok ? (ok ? 'All systems operational' : 'Partial degradation') : 'Status unavailable';
+        });
+
+        // Open cookie preferences modal from footer
+        g('manageCookiesLink')?.addEventListener('click', () => {
+          window.dispatchEvent(new Event('rmg:open-cookie-settings'));
         });
       })();
     </script>

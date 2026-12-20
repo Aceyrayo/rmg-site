@@ -1,0 +1,80 @@
+---
+---
+<div id="rmgCookieBanner" class="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-3xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur p-4 sm:p-5 shadow-2xl hidden" role="dialog" aria-label="Cookie preferences">
+  <div class="flex flex-col gap-4">
+    <div class="space-y-1">
+      <p class="text-sm font-bold text-slate-900 dark:text-white">Cookies & storage preferences</p>
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        We use essential storage to keep you signed in and protect your vault. No ad pixels. Optional preferences stay off until you choose. <a href="/cookies" class="underline font-semibold text-emerald-600 dark:text-emerald-400">Cookie Policy</a>
+      </p>
+    </div>
+
+    <div id="rmgCookiePrefs" class="hidden rounded-xl border border-slate-200 dark:border-slate-800 p-3 text-xs space-y-2 bg-slate-50 dark:bg-slate-950">
+      <label class="flex items-center justify-between gap-3 opacity-80">
+        <span><strong>Strictly necessary</strong> — sign-in, vault lock & security</span>
+        <input type="checkbox" checked disabled />
+      </label>
+      <label class="flex items-center justify-between gap-3 cursor-pointer">
+        <span><strong>Optional preferences</strong> — remember theme & layout choices</span>
+        <input id="optPrefsToggle" type="checkbox" class="rounded" />
+      </label>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-end gap-2">
+      <button id="btnManageCookies" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+        Manage
+      </button>
+      <button id="btnRejectCookies" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+        Essential only
+      </button>
+      <button id="btnSaveCookies" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 cursor-pointer">
+        Save choices
+      </button>
+      <button id="btnAcceptCookies" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+        Accept optional
+      </button>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const KEY = 'rmg_cookie_consent_v1';
+    const banner = document.getElementById('rmgCookieBanner');
+    const prefs = document.getElementById('rmgCookiePrefs');
+    const optToggle = document.getElementById('optPrefsToggle');
+    const btnManage = document.getElementById('btnManageCookies');
+    const btnReject = document.getElementById('btnRejectCookies');
+    const btnSave = document.getElementById('btnSaveCookies');
+    const btnAccept = document.getElementById('btnAcceptCookies');
+
+    const saveConsent = (optionalPrefs) => {
+      const record = { optional: Boolean(optionalPrefs), updatedAt: new Date().toISOString() };
+      localStorage.setItem(KEY, JSON.stringify(record));
+      window.dispatchEvent(new CustomEvent('rmg:consent', { detail: record }));
+      banner.classList.add('hidden');
+    };
+
+    const existing = (() => {
+      try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { return null; }
+    })();
+
+    if (!existing) banner.classList.remove('hidden');
+
+    btnManage.addEventListener('click', () => {
+      prefs.classList.remove('hidden');
+      btnSave.classList.remove('hidden');
+      optToggle.checked = Boolean(existing?.optional);
+    });
+
+    btnReject.addEventListener('click', () => saveConsent(false));
+    btnAccept.addEventListener('click', () => saveConsent(true));
+    btnSave.addEventListener('click', () => saveConsent(optToggle.checked));
+
+    window.addEventListener('rmg:open-cookie-settings', () => {
+      prefs.classList.remove('hidden');
+      btnSave.classList.remove('hidden');
+      banner.classList.remove('hidden');
+    });
+  })();
+</script>

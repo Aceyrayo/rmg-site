@@ -1,18 +1,23 @@
 ---
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+
 const {
 	title,
 	description,
 	icon,
-	themeColor = '#f8fafc',
-	requireAuth = undefined
+	themeColor = '#07080d',
+	requireAuth = undefined,
+	basePath = undefined,
+	navMode = 'top'
 } = Astro.props;
 
 const isReez = icon.includes('reez');
 const name = isReez ? 'ReezGames' : 'ClutchCo';
-const homeLink = isReez ? '/reezgames' : '/clutchco';
+const homeLink = basePath || (isReez ? '/reezgames' : '/clutchco');
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const shouldGuard = requireAuth !== undefined ? requireAuth : isReez;
+const isSidebar = navMode === 'sidebar';
 
 const icons = {
 	games: 'M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
@@ -30,13 +35,14 @@ const icons = {
 };
 
 const mainLinks = isReez ? [
+	{ label: 'Hub', href: '/reezgames', icon: icons.studio },
 	{ label: 'Library', href: '/reezgames/games', icon: icons.games },
 	{ label: 'Leaders', href: '/reezgames/leaderboards', icon: icons.leaderboards },
 	{ label: 'Tournaments', href: '/reezgames/tournaments', icon: icons.tournaments },
 	{ label: 'Community', href: '/reezgames/community', icon: icons.community },
-	{ label: 'Engine', href: '/reezgames/engine', icon: icons.engine },
-	{ label: 'My Studio', href: '/reezgames/workspace', icon: icons.studio }
+	{ label: 'Engine', href: '/reezgames/engine', icon: icons.engine }
 ] : [
+	{ label: 'Hub', href: '/clutchco', icon: icons.studio },
 	{ label: 'Library', href: '/clutchco/games', icon: icons.games },
 	{ label: 'Ranked', href: '/clutchco/leaderboards', icon: icons.leaderboards },
 	{ label: 'Esports', href: '/clutchco/tournaments', icon: icons.tournaments },
@@ -45,6 +51,7 @@ const mainLinks = isReez ? [
 ];
 
 const moreLinks = isReez ? [
+	{ label: 'My Studio', href: '/reezgames/workspace', icon: icons.studio },
 	{ label: 'News', href: '/reezgames/news', icon: icons.news },
 	{ label: 'Store', href: '/reezgames/store', icon: icons.store },
 	{ label: 'Support', href: '/reezgames/support', icon: icons.support },
@@ -52,7 +59,7 @@ const moreLinks = isReez ? [
 	{ label: 'Feedback', href: '/feedback?studio=reez', icon: icons.feedback },
 	{ label: 'About', href: '/reezgames#about', icon: icons.about }
 ] : [
-	{ label: 'Patch Notes', href: '/clutchco/news', icon: icons.news },
+	{ label: 'News', href: '/clutchco/news', icon: icons.news },
 	{ label: 'Store', href: '/clutchco/store', icon: icons.store },
 	{ label: 'Support', href: '/clutchco/support', icon: icons.support },
 	{ label: 'Careers', href: '/clutchco/careers', icon: icons.careers },
@@ -60,8 +67,20 @@ const moreLinks = isReez ? [
 	{ label: 'About', href: '/clutchco#about', icon: icons.about }
 ];
 
+const normalizeRoute = (href: string): string => {
+	const clean = href.split('#')[0].split('?')[0].replace(/\/+$/, '') || '/';
+	return clean;
+};
+
+const isLinkActive = (href: string): boolean => {
+	const target = normalizeRoute(href);
+	if (target === homeLink) return currentPath === homeLink;
+	if (target === '/reezgames/games' && currentPath === '/reezgames/play') return true;
+	return currentPath === target || currentPath.startsWith(target + '/');
+};
+
 const allNavLinks = [...mainLinks, ...moreLinks];
-const isMoreActive = moreLinks.some(l => currentPath === l.href.split('#')[0].split('?')[0]);
+const isMoreActive = moreLinks.some((l) => isLinkActive(l.href));
 ---
 <html lang="en" class="scroll-smooth overflow-x-hidden">
 	<head>
@@ -72,258 +91,640 @@ const isMoreActive = moreLinks.some(l => currentPath === l.href.split('#')[0].sp
 		<meta property="og:image" content={icon.replace('-icon.svg', '-og.png')} />
 		<meta name="theme-color" content={themeColor} />
 		<link rel="icon" type="image/svg+xml" href={icon} />
+		<ClientRouter />
 		<script is:inline src="/rmg-client.js"></script>
-		{shouldGuard && (
-			<script is:inline>
-				(function () {
+		<style is:global>
+			@keyframes studioBootPulse {
+				0%, 100% { transform: scale(0.94) rotate(0deg); opacity: 0.45; }
+				50% { transform: scale(1.16) rotate(180deg); opacity: 0.95; }
+			}
+			@keyframes studioWordDrift {
+				0%, 100% { transform: scale(1) translateY(0px); }
+				50% { transform: scale(1.04) translateY(-8px); }
+			}
+			@keyframes studioCarBob {
+				0%, 100% { transform: translate(-50%, 0px); }
+				50% { transform: translate(-50%, -1.5px); }
+			}
+			@keyframes studioRoadScroll {
+				0% { background-position: 0 0; }
+				100% { background-position: -24px 0; }
+			}
+			.studio-boot-ring { animation: studioBootPulse 3.6s ease-in-out infinite; }
+			.studio-bg-word { animation: studioWordDrift 7s ease-in-out infinite; }
+			.studio-car-bob { animation: studioCarBob 0.35s ease-in-out infinite; }
+			.studio-road-dashes {
+				background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.7) 0 8px, transparent 8px 16px);
+				animation: studioRoadScroll 0.55s linear infinite;
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				.studio-boot-ring, .studio-bg-word, .studio-car-bob, .studio-road-dashes {
+					animation: none !important;
+				}
+			}
+		</style>
+	</head>
+	<body
+		data-studio-name={name}
+		data-studio-home={homeLink}
+		data-studio-guard={shouldGuard ? '1' : '0'}
+		class={`antialiased font-sans ${isSidebar ? 'bg-[#120606] text-white' : 'bg-gradient-to-b from-slate-100 via-slate-50 to-blue-50/40 text-slate-950'} selection:bg-blue-600 selection:text-white min-h-dvh flex flex-col overflow-x-hidden`}
+	>
+		<!-- FULL-SCREEN GAMER BOOT SPLASH -->
+		<div id="studioBootSplash" class="fixed inset-0 z-[100] flex flex-col justify-between overflow-hidden bg-[#07080d] text-white transition-opacity duration-500 select-none">
+			<div class="pointer-events-none absolute inset-0" style="background: radial-gradient(circle at 50% 34%, rgba(251, 146, 60, 0.34), rgba(220, 38, 38, 0.16) 38%, rgba(7, 8, 13, 0.96) 76%);"></div>
+			<svg class="pointer-events-none absolute inset-x-0 bottom-0 w-full h-[46vh] opacity-90" viewBox="0 0 1440 520" preserveAspectRatio="none" aria-hidden="true">
+				<path d="M0,360 L190,260 L360,310 L570,170 L760,275 L980,145 L1190,255 L1440,195 L1440,520 L0,520 Z" fill="#2a0d0a" opacity="0.55" />
+				<path d="M0,430 L240,330 L470,395 L720,250 L940,365 L1220,280 L1440,350 L1440,520 L0,520 Z" fill="#09070b" />
+				<path d="M155,365 L164,322 L170,322 L176,365 Z" fill="#09070b" />
+				<circle cx="167" cy="314" r="5" fill="#09070b" />
+			</svg>
+
+			<div class="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden px-2">
+				<span class="studio-bg-word font-black uppercase tracking-[0.14em] text-[18vw] sm:text-[15vw] leading-none whitespace-nowrap text-transparent bg-clip-text bg-gradient-to-b from-amber-200/35 via-orange-400/20 to-transparent">
+					{name}
+				</span>
+			</div>
+
+			<div class="relative z-10 flex items-center justify-between px-5 sm:px-8 pt-5 text-[11px] font-black uppercase tracking-[0.25em] text-amber-200/80">
+				<span class="inline-flex items-center gap-2">
+					<img src={icon} alt={name} class="w-6 h-6 rounded-lg border border-amber-300/30 bg-black/50 p-0.5" />
+					<span>RMG Technologies</span>
+				</span>
+				<span id="studioBootStage" class="font-mono text-amber-300/90">BOOT_SEQ</span>
+			</div>
+
+			<div class="relative z-10 flex flex-col items-center text-center px-6 max-w-xl mx-auto my-auto">
+				<div class="relative mb-5 flex items-center justify-center">
+					<span class="studio-boot-ring absolute w-32 h-32 rounded-full border border-dashed border-amber-300/45"></span>
+					<div class="relative w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-400 via-orange-600 to-rose-950 p-[2px] shadow-[0_0_50px_rgba(251,146,60,0.35)]">
+						<div class="w-full h-full rounded-[22px] bg-[#0b080c]/90 flex items-center justify-center">
+							<img src={icon} alt={name} class="w-12 h-12 object-contain" />
+						</div>
+					</div>
+				</div>
+
+				<p class="text-[11px] font-black uppercase tracking-[0.3em] text-amber-300/90 mb-1.5">
+					Play · Complete · Conquer
+				</p>
+				<h2 class="text-3xl sm:text-5xl font-black tracking-tight text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.65)]">
+					Welcome to {name}
+				</h2>
+				<p id="studioBootStatus" class="mt-2 text-sm text-amber-100/85 leading-relaxed mb-4">
+					Checking session &amp; gamer profile…
+				</p>
+
+				<div class="w-72 sm:w-80 mt-2 mb-5 select-none">
+					<div class="relative h-12 flex items-end pb-2">
+						<div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden relative">
+							<div class="studio-road-dashes absolute inset-0 opacity-40"></div>
+							<div id="studioBootBar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-500/40 via-orange-500 to-amber-300 transition-[width] duration-200 ease-out shadow-[0_0_12px_rgba(251,191,36,0.65)]"></div>
+						</div>
+
+						<span class="absolute right-0 bottom-2 text-[10px] font-mono text-amber-300/70 translate-y-[-14px]">FLAG</span>
+
+						<div id="studioBootCar" class="studio-car-bob absolute bottom-[10px] left-[4%] -translate-x-1/2 transition-[left] duration-200 ease-out pointer-events-none">
+							<span id="studioBootPct" class="absolute -top-5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-black/75 border border-amber-400/40 text-[10px] font-mono font-bold text-amber-300 leading-none whitespace-nowrap">0%</span>
+							<svg class="w-10 h-6 drop-shadow-[0_0_10px_rgba(251,146,60,0.65)]" viewBox="0 0 64 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+								<path d="M2 20 L10 18 L10 22 Z" fill="#fb923c" opacity="0.85" />
+								<path d="M10 12 L15 12 L17 17 L12 17 Z" fill="#f59e0b" />
+								<path d="M12 20 L15 14 L26 13 L35 8 L49 9 L58 16 L61 20 L59 23 L12 23 Z" fill="url(#carGrad)" />
+								<path d="M31 13 L36 9.5 L47 10.5 L51 14 Z" fill="#0f172a" />
+								<circle cx="58" cy="18" r="1.8" fill="#fef08a" />
+								<circle cx="22" cy="23" r="5" fill="#09070b" stroke="#fbbf24" stroke-width="1.6" />
+								<circle cx="22" cy="23" r="1.8" fill="#e2e8f0" />
+								<circle cx="49" cy="23" r="5" fill="#09070b" stroke="#fbbf24" stroke-width="1.6" />
+								<circle cx="49" cy="23" r="1.8" fill="#e2e8f0" />
+								<defs>
+									<linearGradient id="carGrad" x1="12" y1="8" x2="61" y2="23" gradientUnits="userSpaceOnUse">
+										<stop stop-color="#f43f5e" />
+										<stop offset="0.5" stop-color="#f97316" />
+										<stop offset="1" stop-color="#fbbf24" />
+									</linearGradient>
+								</defs>
+							</svg>
+						</div>
+					</div>
+				</div>
+
+				<button
+					type="button"
+					id="studioBootSkip"
+					class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-500/25 transition cursor-pointer"
+				>
+					Continue to {name} →
+				</button>
+			</div>
+
+			<div class="relative z-10 pb-5 text-center text-[10px] font-mono uppercase tracking-[0.25em] text-amber-200/50">
+				Arena Sync · Press Start
+			</div>
+		</div>
+
+		<!-- TOP BAR (Default) OR MOBILE DRAWER (Sidebar mode) -->
+		{!isSidebar ? (
+			<header class="sticky top-0 z-50 pt-2.5 sm:pt-3 px-3 sm:px-6">
+				<div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3 rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200/90 px-3 sm:px-4 py-2 sm:py-2.5 shadow-[0_10px_30px_rgba(15,23,42,0.06)]">
+
+					<div class="flex items-center gap-2 shrink-0">
+						<button
+							type="button"
+							id="mobileMenuBtn"
+							aria-label="Open menu"
+							aria-expanded="false"
+							class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 hover:text-blue-600 border border-slate-200/80 transition-colors cursor-pointer"
+						>
+							<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"></path>
+							</svg>
+						</button>
+
+						<a href={homeLink} class="flex items-center gap-2.5 group shrink-0">
+							<img src={icon} alt={`${name} logo`} width="36" height="36" class="w-9 h-9 rounded-xl border border-slate-200 shadow-sm group-hover:scale-105 transition-transform shrink-0" />
+							<span class="font-black tracking-tight text-base sm:text-xl text-slate-950 hidden sm:block xl:inline">{name}</span>
+						</a>
+					</div>
+
+					<nav aria-label="Studio navigation" class="hidden md:flex items-center gap-1 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/90">
+						{mainLinks.map(link => {
+							const active = isLinkActive(link.href);
+							return (
+								<a
+									href={link.href}
+									data-nav-href={link.href}
+									aria-current={active ? 'page' : undefined}
+									class={`studio-nav-link flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3.5 py-2 rounded-xl text-xs font-extrabold tracking-wide whitespace-nowrap transition-all duration-200 ${
+										active
+											? 'bg-slate-950 text-white shadow-sm'
+											: 'text-slate-600 hover:bg-blue-50 hover:text-blue-600'
+									}`}
+								>
+									<svg class={`w-4 h-4 shrink-0 ${active ? 'text-sky-400' : 'text-blue-600/80'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d={link.icon}></path>
+									</svg>
+									<span>{link.label}</span>
+								</a>
+							);
+						})}
+
+						<div class="relative" id="moreMenuWrap">
+							<button
+								type="button"
+								id="moreMenuBtn"
+								aria-expanded="false"
+								class={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold tracking-wide whitespace-nowrap transition-all duration-200 cursor-pointer ${
+									isMoreActive
+										? 'bg-slate-950 text-white shadow-sm'
+										: 'text-slate-600 hover:bg-blue-50 hover:text-blue-600'
+								}`}
+							>
+								<span>More</span>
+								<svg id="moreMenuChevron" class="w-3.5 h-3.5 opacity-75 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
+								</svg>
+							</button>
+
+							<div id="moreMenuPanel" class="hidden absolute right-0 pt-2 w-52 z-50">
+								<div class="p-1.5 rounded-2xl bg-white border border-slate-200 shadow-xl space-y-1">
+									{moreLinks.map(link => {
+										const subActive = isLinkActive(link.href);
+										return (
+											<a
+												href={link.href}
+												data-nav-href={link.href}
+												aria-current={subActive ? 'page' : undefined}
+												class={`studio-sub-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+													subActive
+														? 'bg-slate-950 text-white'
+														: 'text-slate-700 hover:bg-blue-50 hover:text-blue-600'
+												}`}
+											>
+												<svg class="w-4 h-4 shrink-0 text-blue-600/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+													<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={link.icon}></path>
+												</svg>
+												<span>{link.label}</span>
+											</a>
+										);
+									})}
+								</div>
+							</div>
+						</div>
+					</nav>
+
+					<div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+						<span id="studioGamerTag" class="hidden xl:inline-flex items-center gap-1.5 text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl whitespace-nowrap"></span>
+						<a id="studioPortalLink" href="/portal" class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-extrabold text-slate-800 hover:text-blue-600 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 border border-slate-200/80 transition-all whitespace-nowrap">
+							<span class="hidden sm:inline">← RMG Portal</span>
+							<span class="sm:hidden">← Portal</span>
+						</a>
+						<a
+							href={`${homeLink}/games`}
+							class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-black px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-blue-600 hover:bg-slate-950 text-white shadow-[0_6px_20px_rgba(37,99,235,0.25)] transition-all whitespace-nowrap"
+						>
+							<span>Play Free</span>
+							<span>→</span>
+						</a>
+					</div>
+				</div>
+
+				<div id="mobileDrawer" class="hidden md:hidden mt-2 rounded-2xl bg-white border border-slate-200 shadow-2xl p-3 space-y-2 max-h-[78dvh] overflow-y-auto">
+					<div id="mobileGamerRow" class="hidden items-center justify-between px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-xs font-extrabold text-blue-800">
+						<span>Active Player</span>
+						<span id="mobileGamerTag"></span>
+					</div>
+					<div class="grid grid-cols-2 gap-1.5">
+						{allNavLinks.map(link => {
+							const active = isLinkActive(link.href);
+							return (
+								<a
+									href={link.href}
+									data-nav-href={link.href}
+									class={`studio-mob-link flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-extrabold transition-colors ${
+										active
+											? 'bg-slate-950 text-white'
+											: 'bg-slate-50 text-slate-700 hover:bg-blue-50 hover:text-blue-600'
+									}`}
+								>
+									<svg class={`w-4 h-4 shrink-0 ${active ? 'text-sky-400' : 'text-blue-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={link.icon}></path>
+									</svg>
+									<span class="truncate">{link.label}</span>
+								</a>
+							);
+						})}
+					</div>
+				</div>
+			</header>
+		) : (
+			<>
+				<div class="lg:hidden sticky top-0 z-40 flex items-center justify-between gap-2 px-3 py-2.5 bg-[#160707]/95 backdrop-blur border-b border-rose-500/20 text-white">
+					<div class="flex items-center gap-2">
+						<button
+							type="button"
+							id="mobileMenuBtn"
+							aria-label="Open menu"
+							aria-expanded="false"
+							class="w-9 h-9 rounded-xl bg-[#2a1010] border border-white/10 flex items-center justify-center text-white cursor-pointer"
+						>
+							<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"></path>
+							</svg>
+						</button>
+						<a href={homeLink} class="flex items-center gap-2 font-black text-sm">
+							<img src={icon} alt={name} class="w-7 h-7 rounded-lg border border-white/15" />
+							<span>{name}</span>
+						</a>
+					</div>
+					<a href={`${homeLink}/games`} class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-black">
+						Play Free →
+					</a>
+				</div>
+
+				<div id="mobileDrawer" class="hidden lg:hidden fixed inset-x-3 top-16 z-50 rounded-2xl bg-[#1c0a0a] border border-rose-500/25 shadow-2xl p-3 text-white max-h-[78dvh] overflow-y-auto">
+					<div id="mobileGamerRow" class="hidden items-center justify-between px-3 py-2 mb-2 rounded-xl bg-rose-950/70 border border-rose-500/30 text-xs font-extrabold text-rose-200">
+						<span>Active Player</span>
+						<span id="mobileGamerTag"></span>
+					</div>
+					<div class="grid grid-cols-2 gap-1.5">
+						{allNavLinks.map(link => {
+							const active = isLinkActive(link.href);
+							return (
+								<a
+									href={link.href}
+									data-nav-href={link.href}
+									class={`studio-mob-link flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-extrabold transition-colors ${
+										active
+											? 'bg-rose-600 text-white'
+											: 'bg-white/5 text-white/80 hover:bg-rose-600/30'
+									}`}
+								>
+									<svg class="w-4 h-4 shrink-0 text-rose-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={link.icon}></path>
+									</svg>
+									<span class="truncate">{link.label}</span>
+								</a>
+							);
+						})}
+					</div>
+				</div>
+			</>
+		)}
+
+		{isSidebar ? (
+			<div class="flex-grow flex min-w-0">
+				<aside class="hidden lg:flex w-60 shrink-0 flex-col justify-between bg-[#180808] border-r border-rose-500/20 p-3.5 text-white sticky top-0 h-dvh overflow-y-auto">
+					<div class="space-y-4">
+						<a href={homeLink} class="flex items-center gap-2.5 px-2.5 py-2 rounded-2xl hover:bg-white/5 transition">
+							<img src={icon} alt={name} class="w-9 h-9 rounded-xl border border-rose-400/30 shrink-0" />
+							<div class="min-w-0">
+								<p class="font-black text-sm leading-tight truncate">{name}</p>
+								<p id="studioGamerTag" class="text-[11px] font-mono text-rose-300/80 truncate">@player</p>
+							</div>
+						</a>
+
+						<nav aria-label="Sidebar studio navigation" class="space-y-1">
+							{allNavLinks.map(link => {
+								const active = isLinkActive(link.href);
+								return (
+									<a
+										href={link.href}
+										data-nav-href={link.href}
+										aria-current={active ? 'page' : undefined}
+										class={`studio-side-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-extrabold transition-all ${
+											active
+												? 'bg-rose-600 text-white shadow-[0_6px_20px_rgba(225,29,72,0.35)]'
+												: 'text-white/70 hover:bg-white/10 hover:text-white'
+										}`}
+									>
+										<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d={link.icon}></path>
+										</svg>
+										<span class="truncate">{link.label}</span>
+									</a>
+								);
+							})}
+						</nav>
+					</div>
+
+					<div class="space-y-2 pt-3 border-t border-white/10">
+						<a
+							id="studioPortalLink"
+							href="/portal"
+							class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-white/80 transition"
+						>
+							<span>← RMG Portal</span>
+						</a>
+						<a
+							href={`${homeLink}/games`}
+							class="flex items-center justify-center px-3 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-600 text-white text-xs font-black uppercase tracking-wider transition"
+						>
+							Play Free →
+						</a>
+					</div>
+				</aside>
+
+				<main class="flex-grow min-w-0">
+					<slot />
+				</main>
+			</div>
+		) : (
+			<main class="flex-grow min-w-0">
+				<slot />
+			</main>
+		)}
+
+		<footer class={`border-t mt-auto py-6 sm:py-8 px-4 text-center text-xs font-medium ${isSidebar ? 'border-rose-500/20 bg-[#160707] text-white/50' : 'border-slate-200 bg-white text-slate-500'}`}>
+			<p>© {new Date().getFullYear()} {name}. All rights reserved. Powered by RMG Technologies.</p>
+		</footer>
+
+		<script is:inline>
+			(() => {
+				const studioHome = document.body?.dataset.studioHome || '/reezgames';
+				const studioName = document.body?.dataset.studioName || 'ReezGames';
+				const shouldGuard = document.body?.dataset.studioGuard === '1';
+				const flagKey = studioHome.replace(/\W+/g, '_') + '_from_outside';
+
+				const syncActiveNav = () => {
 					const path = location.pathname.replace(/\/+$/, '') || '/';
-					if (path === '/gaming-setup') return;
+					const norm = (h) => (h || '').split('#')[0].split('?')[0].replace(/\/+$/, '') || '/';
+					const matches = (h) => {
+						const t = norm(h);
+						if (t === studioHome) return path === studioHome;
+						if (t === '/reezgames/games' && path === '/reezgames/play') return true;
+						return path === t || path.startsWith(t + '/');
+					};
+
+					document.querySelectorAll('.studio-nav-link').forEach((a) => {
+						const active = matches(a.dataset.navHref);
+						a.classList.toggle('bg-slate-950', active);
+						a.classList.toggle('text-white', active);
+						a.classList.toggle('shadow-sm', active);
+						a.classList.toggle('text-slate-600', !active);
+						a.classList.toggle('hover:bg-blue-50', !active);
+						a.classList.toggle('hover:text-blue-600', !active);
+						if (active) a.setAttribute('aria-current', 'page');
+						else a.removeAttribute('aria-current');
+					});
+
+					document.querySelectorAll('.studio-sub-link').forEach((a) => {
+						const active = matches(a.dataset.navHref);
+						a.classList.toggle('bg-slate-950', active);
+						a.classList.toggle('text-white', active);
+						a.classList.toggle('text-slate-700', !active);
+					});
+
+					document.querySelectorAll('.studio-side-link').forEach((a) => {
+						const active = matches(a.dataset.navHref);
+						a.classList.toggle('bg-rose-600', active);
+						a.classList.toggle('text-white', active);
+						a.classList.toggle('shadow-[0_6px_20px_rgba(225,29,72,0.35)]', active);
+						a.classList.toggle('text-white/70', !active);
+						if (active) a.setAttribute('aria-current', 'page');
+						else a.removeAttribute('aria-current');
+					});
+
+					document.querySelectorAll('.studio-mob-link').forEach((a) => {
+						const active = matches(a.dataset.navHref);
+						a.classList.toggle('bg-rose-600', active);
+						a.classList.toggle('text-white', active);
+					});
+				};
+
+				const shouldShowSplash = () => {
+					const flag = sessionStorage.getItem(flagKey);
+					if (flag === '0') return false;
+					if (flag === '1' || !document.referrer) return true;
+					try { return !new URL(document.referrer, location.origin).pathname.startsWith(studioHome); }
+					catch (_) { return true; }
+				};
+
+				const createSplash = () => {
+					const splash = document.getElementById('studioBootSplash');
+					if (!splash) return { active: false, setProgress: () => {}, finish: () => {}, fail: () => {} };
+					if (!shouldShowSplash()) {
+						splash.remove();
+						return { active: false, setProgress: () => {}, finish: () => {}, fail: () => {} };
+					}
+
+					const bar = document.getElementById('studioBootBar');
+					const car = document.getElementById('studioBootCar');
+					const pct = document.getElementById('studioBootPct');
+					const status = document.getElementById('studioBootStatus');
+					const stage = document.getElementById('studioBootStage');
+					const skip = document.getElementById('studioBootSkip');
+
+					const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+					const effType = conn?.effectiveType || '4g';
+					const MIN_SHOW_MS = effType === 'slow-2g' || effType === '2g' ? 3200
+						: effType === '3g' ? 2500
+						: 1900;
+					const MAX_WAIT_MS = 7000;
+
+					const startTime = Date.now();
+					let current = 0, dismissed = false, finishTimer = null;
+
+					const setProgress = (val, msg) => {
+						if (dismissed) return;
+						current = Math.max(current, Math.min(100, val));
+						const clamped = Math.min(96, Math.max(4, current));
+						if (bar) bar.style.width = current + '%';
+						if (car) car.style.left = clamped + '%';
+						if (pct) pct.textContent = Math.round(current) + '%';
+						if (status && msg) status.textContent = msg;
+						if (stage && msg) stage.textContent = msg.split(' ')[0].toUpperCase();
+					};
+
+					const dismiss = () => {
+						if (dismissed) return;
+						dismissed = true;
+						if (finishTimer) clearTimeout(finishTimer);
+						sessionStorage.setItem(flagKey, '0');
+						splash.classList.add('opacity-0', 'pointer-events-none');
+						setTimeout(() => splash.remove(), 500);
+					};
+
+					const creep = setInterval(() => {
+						if (dismissed || current >= 88) { clearInterval(creep); return; }
+						const elapsed = Date.now() - startTime;
+						const target = Math.min(88, 15 + (elapsed / MIN_SHOW_MS) * 65);
+						if (target > current) setProgress(target);
+					}, 180);
+
+					if (skip) skip.onclick = dismiss;
+					setProgress(15, 'Checking session & gamer profile…');
+
+					const maxTimer = setTimeout(() => {
+						if (!dismissed) {
+							clearInterval(creep);
+							setProgress(100, 'Taking a bit longer — tap below to enter.');
+							if (skip) skip.textContent = `Enter ${studioName} anyway →`;
+						}
+					}, MAX_WAIT_MS);
+
+					return {
+						active: true,
+						setProgress,
+						finish: msg => {
+							clearInterval(creep);
+							clearTimeout(maxTimer);
+							const remaining = Math.max(0, MIN_SHOW_MS - (Date.now() - startTime));
+							setProgress(96, msg || `Loading ${studioName} arena…`);
+							finishTimer = setTimeout(() => {
+								setProgress(100, `Ready — entering ${studioName}…`);
+								setTimeout(dismiss, 380);
+							}, remaining);
+						},
+						fail: msg => {
+							clearInterval(creep);
+							clearTimeout(maxTimer);
+							setProgress(100, msg || 'Tap below to continue.');
+							if (skip) skip.textContent = 'Continue anyway →';
+						}
+					};
+				};
+
+				const bootStudio = async () => {
+					syncActiveNav();
+					const splash = createSplash();
+
+					const tag = localStorage.getItem('rmg_gamer_tag');
+					const pill = document.getElementById('studioGamerTag');
+					if (tag && pill) { pill.textContent = '@' + tag; pill.classList.remove('hidden'); }
+					const mRow = document.getElementById('mobileGamerRow');
+					const mTag = document.getElementById('mobileGamerTag');
+					if (tag && mRow && mTag) { mTag.textContent = '@' + tag; mRow.classList.remove('hidden'); mRow.classList.add('flex'); }
+
+					const portalLink = document.getElementById('studioPortalLink');
+					if (portalLink) {
+						if (localStorage.getItem('rmg_role') === 'admin') {
+							portalLink.href = '/dashboard';
+							portalLink.textContent = '← Admin Dashboard';
+						}
+						portalLink.onclick = () => sessionStorage.setItem(flagKey, '1');
+					}
+
+					const mobileBtn = document.getElementById('mobileMenuBtn');
+					const mobileDrawer = document.getElementById('mobileDrawer');
+					if (mobileBtn && mobileDrawer) {
+						mobileBtn.onclick = () => {
+							const hidden = mobileDrawer.classList.toggle('hidden');
+							mobileBtn.setAttribute('aria-expanded', String(!hidden));
+						};
+						mobileDrawer.querySelectorAll('a').forEach((a) => {
+							a.addEventListener('click', () => {
+								mobileDrawer.classList.add('hidden');
+								mobileBtn.setAttribute('aria-expanded', 'false');
+							});
+						});
+					}
+
+					const moreWrap = document.getElementById('moreMenuWrap');
+					const moreBtn = document.getElementById('moreMenuBtn');
+					const morePanel = document.getElementById('moreMenuPanel');
+					const moreChevron = document.getElementById('moreMenuChevron');
+					if (moreBtn && morePanel && moreWrap) {
+						const setMore = open => {
+							morePanel.classList.toggle('hidden', !open);
+							moreBtn.setAttribute('aria-expanded', String(open));
+							if (moreChevron) moreChevron.classList.toggle('rotate-180', open);
+						};
+						moreBtn.onclick = e => { e.stopPropagation(); setMore(morePanel.classList.contains('hidden')); };
+						moreWrap.onmouseenter = () => setMore(true);
+						moreWrap.onmouseleave = () => setMore(false);
+						document.addEventListener('click', e => { if (!moreWrap.contains(e.target)) setMore(false); });
+					}
+
+					if (!shouldGuard) {
+						splash.setProgress(85, 'Loading arcade deck…');
+						splash.finish();
+						return;
+					}
+
+					const path = location.pathname.replace(/\/+$/, '') || '/';
+					if (path === '/gaming-setup') { splash.finish(); return; }
 
 					const token = localStorage.getItem('rmg_token');
 					const target = location.pathname + location.search;
-
 					if (!token) {
 						localStorage.setItem('rmg_next', target);
 						location.replace('/signup?next=' + encodeURIComponent(target));
 						return;
 					}
 
-					document.documentElement.style.visibility = 'hidden';
-
-					fetch('https://rmg-api-e46k.onrender.com/api/games/account/me', {
-						headers: { Authorization: 'Bearer ' + token }
-					})
-						.then(async (res) => {
-							if (res.status === 401) {
-								localStorage.removeItem('rmg_token');
-								localStorage.setItem('rmg_next', target);
-								location.replace('/login?next=' + encodeURIComponent(target));
+					try {
+						splash.setProgress(55, 'Verifying gamer account…');
+						const res = await fetch('https://rmg-api-e46k.onrender.com/api/games/account/me', {
+							headers: { Authorization: 'Bearer ' + token }
+						});
+						if (res.status === 401) {
+							localStorage.removeItem('rmg_token');
+							localStorage.setItem('rmg_next', target);
+							location.replace('/login?next=' + encodeURIComponent(target));
+							return;
+						}
+						if (res.ok) {
+							const info = await res.json();
+							if (!info.has_gaming_account) {
+								localStorage.setItem('rmg_gaming_next', target);
+								location.replace('/gaming-setup?next=' + encodeURIComponent(target));
 								return;
 							}
-							if (res.ok) {
-								const info = await res.json();
-								if (!info.has_gaming_account) {
-									localStorage.setItem('rmg_gaming_next', target);
-									location.replace('/gaming-setup?next=' + encodeURIComponent(target));
-									return;
-								}
-								if (info.profile?.gamer_tag) {
-									localStorage.setItem('rmg_gamer_tag', info.profile.gamer_tag);
-								}
+							if (info.profile?.gamer_tag) {
+								localStorage.setItem('rmg_gamer_tag', info.profile.gamer_tag);
+								if (pill) { pill.textContent = '@' + info.profile.gamer_tag; pill.classList.remove('hidden'); }
 							}
-							document.documentElement.style.visibility = '';
-						})
-						.catch(() => {
-							document.documentElement.style.visibility = '';
-						});
-				})();
-			</script>
-		)}
-	</head>
-	<body class="antialiased font-sans bg-slate-50 text-slate-950 selection:bg-blue-600 selection:text-white min-h-dvh flex flex-col overflow-x-hidden">
-
-		<!-- GLOBAL STUDIO NAVIGATION -->
-		<header class="sticky top-0 z-50 pt-2.5 sm:pt-3 px-3 sm:px-6">
-			<div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3 rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200 px-3 sm:px-4 py-2 sm:py-2.5 shadow-[0_8px_28px_rgba(15,23,42,0.06)]">
-
-				<!-- Brand Logo + Mobile Menu Trigger -->
-				<div class="flex items-center gap-2 shrink-0">
-					<button
-						type="button"
-						id="mobileMenuBtn"
-						aria-label="Open menu"
-						aria-expanded="false"
-						class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 hover:text-blue-600 border border-slate-200/80 transition-colors cursor-pointer"
-					>
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"></path>
-						</svg>
-					</button>
-
-					<a href={homeLink} class="flex items-center gap-2.5 group shrink-0">
-						<img src={icon} alt={`${name} logo`} width="36" height="36" class="w-9 h-9 rounded-xl border border-slate-200 shadow-sm group-hover:scale-105 transition-transform shrink-0" />
-						<span class="font-black tracking-tight text-base sm:text-xl text-slate-950 hidden sm:block xl:inline">{name}</span>
-					</a>
-				</div>
-
-				<!-- Segmented Pill Nav Track (Desktop / Tablet) -->
-				<nav aria-label="Studio navigation" class="hidden md:flex items-center gap-1 p-1 rounded-2xl bg-slate-100 border border-slate-200/90">
-					{mainLinks.map(link => {
-						const active = currentPath === link.href;
-						return (
-							<a
-								href={link.href}
-								class={`flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3.5 py-2 rounded-xl text-xs font-extrabold tracking-wide whitespace-nowrap transition-all duration-200 ${
-									active
-										? 'bg-slate-950 text-white shadow-sm'
-										: 'text-slate-600 hover:bg-blue-50 hover:text-blue-600'
-								}`}
-							>
-								<svg class={`w-4 h-4 shrink-0 ${active ? 'text-sky-400' : 'text-blue-600/80'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d={link.icon}></path>
-								</svg>
-								<span>{link.label}</span>
-							</a>
-						);
-					})}
-
-					<!-- More Dropdown Pill -->
-					<div class="relative" id="moreMenuWrap">
-						<button
-							type="button"
-							id="moreMenuBtn"
-							aria-expanded="false"
-							class={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold tracking-wide whitespace-nowrap transition-all duration-200 cursor-pointer ${
-								isMoreActive
-									? 'bg-slate-950 text-white shadow-sm'
-									: 'text-slate-600 hover:bg-blue-50 hover:text-blue-600'
-							}`}
-						>
-							<span>More</span>
-							<svg id="moreMenuChevron" class="w-3.5 h-3.5 opacity-75 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
-							</svg>
-						</button>
-
-						<div id="moreMenuPanel" class="hidden absolute right-0 pt-2 w-52 z-50">
-							<div class="p-1.5 rounded-2xl bg-white border border-slate-200 shadow-xl space-y-1">
-								{moreLinks.map(link => {
-									const subActive = currentPath === link.href.split('#')[0].split('?')[0];
-									return (
-										<a
-											href={link.href}
-											class={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
-												subActive
-													? 'bg-slate-950 text-white'
-													: 'text-slate-700 hover:bg-blue-50 hover:text-blue-600'
-											}`}
-										>
-											<svg class="w-4 h-4 shrink-0 text-blue-600/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={link.icon}></path>
-											</svg>
-											<span>{link.label}</span>
-										</a>
-									);
-								})}
-							</div>
-						</div>
-					</div>
-				</nav>
-
-				<!-- Right Actions -->
-				<div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-					<span id="studioGamerTag" class="hidden xl:inline-flex items-center gap-1.5 text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl whitespace-nowrap"></span>
-					<a id="studioPortalLink" href="/portal" class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-extrabold text-slate-800 hover:text-blue-600 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 border border-slate-200/80 transition-all whitespace-nowrap">
-						<span class="hidden sm:inline">← RMG Portal</span>
-						<span class="sm:hidden">← Portal</span>
-					</a>
-					<a
-						href={`${homeLink}/games`}
-						class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-black px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-[0_6px_20px_rgba(37,99,235,0.28)] transition-all whitespace-nowrap"
-					>
-						<span>Play Free</span>
-						<span>→</span>
-					</a>
-				</div>
-
-			</div>
-
-			<!-- MOBILE DRAWER MENU -->
-			<div id="mobileDrawer" class="hidden md:hidden mt-2 rounded-2xl bg-white border border-slate-200 shadow-2xl p-3 space-y-2 max-h-[78dvh] overflow-y-auto">
-				<div id="mobileGamerRow" class="hidden items-center justify-between px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-xs font-extrabold text-blue-800">
-					<span>Active Player</span>
-					<span id="mobileGamerTag"></span>
-				</div>
-				<div class="grid grid-cols-2 gap-1.5">
-					{allNavLinks.map(link => {
-						const cleanHref = link.href.split('#')[0].split('?')[0];
-						const active = currentPath === cleanHref;
-						return (
-							<a
-								href={link.href}
-								class={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-extrabold transition-colors ${
-									active
-										? 'bg-slate-950 text-white'
-										: 'bg-slate-50 text-slate-700 hover:bg-blue-50 hover:text-blue-600'
-								}`}
-							>
-								<svg class={`w-4 h-4 shrink-0 ${active ? 'text-sky-400' : 'text-blue-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={link.icon}></path>
-								</svg>
-								<span class="truncate">{link.label}</span>
-							</a>
-						);
-					})}
-				</div>
-			</div>
-		</header>
-
-		<main class="flex-grow min-w-0">
-			<slot />
-		</main>
-
-		<!-- FOOTER -->
-		<footer class="border-t border-slate-200 bg-white mt-auto py-6 sm:py-8 px-4 text-center text-slate-500 text-xs font-medium">
-			<p>© {new Date().getFullYear()} {name}. All rights reserved. Powered by RMG Technologies.</p>
-		</footer>
-
-		<script is:inline>
-			(function () {
-				const tag = localStorage.getItem('rmg_gamer_tag');
-				const pill = document.getElementById('studioGamerTag');
-				if (tag && pill) {
-					pill.textContent = '@' + tag;
-					pill.classList.remove('hidden');
-				}
-				const mRow = document.getElementById('mobileGamerRow');
-				const mTag = document.getElementById('mobileGamerTag');
-				if (tag && mRow && mTag) {
-					mTag.textContent = '@' + tag;
-					mRow.classList.remove('hidden');
-					mRow.classList.add('flex');
-				}
-				if (localStorage.getItem('rmg_role') === 'admin') {
-					const portalLink = document.getElementById('studioPortalLink');
-					if (portalLink) {
-						portalLink.href = '/dashboard';
-						portalLink.innerHTML = '<span class="hidden sm:inline">← Admin Dashboard</span><span class="sm:hidden">← Admin</span>';
+						}
+						splash.finish();
+					} catch (_) {
+						splash.fail('Offline mode — tap below to continue.');
 					}
-				}
+				};
 
-				const mobileBtn = document.getElementById('mobileMenuBtn');
-				const mobileDrawer = document.getElementById('mobileDrawer');
-				if (mobileBtn && mobileDrawer) {
-					mobileBtn.addEventListener('click', () => {
-						const isHidden = mobileDrawer.classList.toggle('hidden');
-						mobileBtn.setAttribute('aria-expanded', String(!isHidden));
-					});
-					mobileDrawer.querySelectorAll('a').forEach(a => {
-						a.addEventListener('click', () => {
-							mobileDrawer.classList.add('hidden');
-							mobileBtn.setAttribute('aria-expanded', 'false');
-						});
-					});
-				}
-
-				const moreWrap = document.getElementById('moreMenuWrap');
-				const moreBtn = document.getElementById('moreMenuBtn');
-				const morePanel = document.getElementById('moreMenuPanel');
-				const moreChevron = document.getElementById('moreMenuChevron');
-				if (moreBtn && morePanel && moreWrap) {
-					const setMore = open => {
-						morePanel.classList.toggle('hidden', !open);
-						moreBtn.setAttribute('aria-expanded', String(open));
-						if (moreChevron) moreChevron.classList.toggle('rotate-180', open);
-					};
-					moreBtn.addEventListener('click', e => {
-						e.stopPropagation();
-						setMore(morePanel.classList.contains('hidden'));
-					});
-					moreWrap.addEventListener('mouseenter', () => setMore(true));
-					moreWrap.addEventListener('mouseleave', () => setMore(false));
-					document.addEventListener('click', e => {
-						if (!moreWrap.contains(e.target)) setMore(false);
-					});
+				bootStudio();
+				if (!window.__studioPageLoadBound) {
+					window.__studioPageLoadBound = true;
+					document.addEventListener('astro:page-load', bootStudio);
 				}
 			})();
 		</script>

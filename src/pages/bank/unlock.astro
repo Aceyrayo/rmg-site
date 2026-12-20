@@ -5,10 +5,10 @@ import '../../styles/global.css';
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Welcome & Unlock | SavannaBank by RMG</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2310b981'/%3E%3Cstop offset='1' stop-color='%230e7490'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M8 20a8 8 0 0116 0' stroke='%23fde68a' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M10 24h12' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2310b981'/%3E%3Cstop offset='1' stop-color='%230e7490'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='10' fill='url(%23g)'/%3E%3Cpath d='M8 20a8 8 0 0116 0' stroke='%23fef3c7' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M10 24h12' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
     <script is:inline>
       if (localStorage.getItem('rmg_theme') === 'dark' || (!('rmg_theme' in localStorage) && matchMedia('(prefers-color-scheme: dark)').matches)) {
         document.documentElement.classList.add('dark');
@@ -17,26 +17,17 @@ import '../../styles/global.css';
       }
     </script>
     <style is:global>
-      @keyframes sbRise {
-        from { opacity: 0; transform: translateY(18px) scale(0.985); }
-        to   { opacity: 1; transform: translateY(0) scale(1); }
+      @keyframes sbMesh {
+        0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+        50%      { transform: translate3d(4%, -5%, 0) rotate(6deg) scale(1.12); }
       }
-      @keyframes sbFloat {
-        0%, 100% { transform: translateY(0px); }
-        50%      { transform: translateY(-7px); }
+      @keyframes sbCardFloat {
+        0%, 100% { transform: perspective(1100px) rotateY(-8deg) rotateX(5deg) translateY(0px); }
+        50%      { transform: perspective(1100px) rotateY(-4deg) rotateX(2deg) translateY(-10px); }
       }
-      @keyframes sbDriftA {
-        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-        50%      { transform: translate3d(-34px, 24px, 0) scale(1.14); }
-      }
-      @keyframes sbDriftB {
-        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-        50%      { transform: translate3d(28px, -20px, 0) scale(1.1); }
-      }
-      @keyframes sbPulseRing {
-        0%   { transform: scale(0.92); opacity: 0.65; }
-        70%  { transform: scale(1.36); opacity: 0; }
-        100% { transform: scale(1.36); opacity: 0; }
+      @keyframes sbShine {
+        0%        { transform: translateX(-160%) skewX(-20deg); }
+        42%, 100% { transform: translateX(260%) skewX(-20deg); }
       }
       @keyframes sbShake {
         0%, 100% { transform: translateX(0); }
@@ -45,255 +36,282 @@ import '../../styles/global.css';
         60%      { transform: translateX(-5px); }
         80%      { transform: translateX(5px); }
       }
-      @keyframes sbSheen {
-        0%        { transform: translateX(-140%) skewX(-18deg); }
-        45%, 100% { transform: translateX(240%) skewX(-18deg); }
+      @keyframes sbPop {
+        from { opacity: 0; transform: translateY(14px); }
+        to   { opacity: 1; transform: translateY(0); }
       }
 
-      .sb-canvas {
+      .sb-bg {
         background:
-          radial-gradient(circle at 12% 18%, rgba(52, 211, 153, 0.24), transparent 36%),
-          radial-gradient(circle at 86% 80%, rgba(34, 211, 238, 0.20), transparent 40%),
-          linear-gradient(135deg, #042422 0%, #053a36 44%, #071926 100%);
+          radial-gradient(ellipse 75% 60% at 15% 15%, rgba(16, 185, 129, 0.28), transparent 60%),
+          radial-gradient(ellipse 65% 55% at 85% 85%, rgba(6, 182, 212, 0.22), transparent 60%),
+          linear-gradient(160deg, #031d1b 0%, #052e2b 48%, #06131d 100%);
       }
-      .sb-grid {
-        background-image:
-          linear-gradient(to right, rgba(167, 243, 208, 0.06) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(167, 243, 208, 0.06) 1px, transparent 1px);
-        background-size: 44px 44px;
-        mask-image: radial-gradient(ellipse at 35% 45%, #000 35%, transparent 82%);
+      .sb-aurora {
+        animation: sbMesh 14s ease-in-out infinite;
       }
-
-      .sb-rise { opacity: 0; animation: sbRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-      .sb-d1 { animation-delay: 0.08s; }
-      .sb-d2 { animation-delay: 0.16s; }
-      .sb-float { animation: sbFloat 4.4s ease-in-out infinite; }
-      .sb-orb-a { animation: sbDriftA 13s ease-in-out infinite; }
-      .sb-orb-b { animation: sbDriftB 15s ease-in-out infinite; }
-      .sb-ring::after {
-        content: '';
-        position: absolute;
-        inset: -4px;
-        border-radius: 1.15rem;
-        border: 1.5px solid rgba(52, 211, 153, 0.65);
-        animation: sbPulseRing 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-        pointer-events: none;
+      .sb-metal-card {
+        background:
+          radial-gradient(circle at 85% 15%, rgba(167, 243, 208, 0.35), transparent 45%),
+          radial-gradient(circle at 15% 90%, rgba(34, 211, 238, 0.28), transparent 50%),
+          linear-gradient(135deg, #065f46 0%, #0f766e 48%, #0e7490 100%);
+        box-shadow:
+          0 28px 60px -18px rgba(0, 0, 0, 0.65),
+          inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        animation: sbCardFloat 6.5s ease-in-out infinite;
       }
-      .sb-shake { animation: sbShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
-      .sb-btn-sheen { position: relative; overflow: hidden; }
-      .sb-btn-sheen::after {
+      .sb-sweep {
+        position: relative;
+        overflow: hidden;
+      }
+      .sb-sweep::after {
         content: '';
         position: absolute;
         inset: 0;
-        width: 45%;
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
-        animation: sbSheen 3.8s ease-in-out infinite;
+        width: 42%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+        animation: sbShine 4s ease-in-out infinite;
         pointer-events: none;
       }
+      .sb-shake { animation: sbShake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+      .sb-pop   { animation: sbPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-      .sb-track {
+      /* Touch-friendly swipe track on mobile, controlled track on desktop */
+      .sb-deck {
         display: flex;
-        width: 100%;
-        transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
       }
-      .sb-slide {
-        min-width: 100%;
-        flex-shrink: 0;
+      .sb-deck::-webkit-scrollbar { display: none; }
+      .sb-panel {
+        flex: 0 0 100%;
+        width: 100%;
+        scroll-snap-align: start;
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .sb-rise, .sb-float, .sb-orb-a, .sb-orb-b, .sb-ring::after, .sb-shake, .sb-btn-sheen::after {
+        .sb-aurora, .sb-metal-card, .sb-sweep::after, .sb-shake, .sb-pop {
           animation: none !important;
-          opacity: 1 !important;
           transform: none !important;
         }
-        .sb-track { transition: none !important; }
       }
     </style>
   </head>
-  <body class="sb-canvas text-white font-sans antialiased min-h-screen w-full relative overflow-x-hidden flex flex-col">
-    <!-- Full-page animated ambient layers -->
-    <div class="fixed inset-0 sb-grid pointer-events-none"></div>
-    <div class="sb-orb-a fixed -top-32 -left-24 w-[30rem] h-[30rem] rounded-full bg-emerald-400/15 blur-3xl pointer-events-none"></div>
-    <div class="sb-orb-b fixed -bottom-36 left-1/3 w-[34rem] h-[34rem] rounded-full bg-cyan-400/15 blur-3xl pointer-events-none"></div>
+  <body class="sb-bg text-white font-sans antialiased min-h-[100dvh] w-full relative overflow-x-hidden flex flex-col">
+    <!-- Ambient mesh -->
+    <div class="sb-aurora fixed -top-40 -left-32 w-[36rem] h-[36rem] rounded-full bg-emerald-400/15 blur-3xl pointer-events-none"></div>
+    <div class="sb-aurora fixed -bottom-44 right-1/4 w-[38rem] h-[38rem] rounded-full bg-cyan-400/15 blur-3xl pointer-events-none" style="animation-delay:-6s"></div>
 
-    <!-- Full-bleed split layout -->
-    <div class="relative z-10 flex-1 w-full grid lg:grid-cols-12 min-h-screen">
-      <!-- Left Side: Sliding Bank Advertisements -->
-      <section id="promoStage" class="sb-rise sb-d1 lg:col-span-7 xl:col-span-8 flex flex-col justify-between p-6 sm:p-10 xl:p-14">
-        <header class="flex items-center justify-between gap-4 flex-wrap">
-          <a href="/bank/welcome" class="flex items-center gap-3">
-            <svg class="sb-float" width="42" height="42" viewBox="0 0 32 32">
-              <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
-              <rect width="32" height="32" rx="10" fill="url(#lg)"/>
-              <path d="M8 20a8 8 0 0116 0" stroke="#fef3c7" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-              <path d="M10 24h12" stroke="#064e3b" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
-            <div class="leading-tight">
-              <p class="font-extrabold tracking-tight text-white text-lg">SavannaBank</p>
-              <p class="text-[10px] uppercase tracking-[0.2em] text-emerald-300/80 font-bold">by RMG Technologies</p>
-            </div>
-          </a>
+    <!-- Compact Top Header -->
+    <header class="relative z-20 w-full px-4 sm:px-8 lg:px-12 pt-4 sm:pt-6 flex items-center justify-between gap-3">
+      <a href="/bank/welcome" class="flex items-center gap-2.5 min-w-0">
+        <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 shadow-lg" style="background:linear-gradient(135deg,#34d399,#22d3ee)">
+          <svg width="22" height="22" viewBox="0 0 32 32">
+            <path d="M8 20a8 8 0 0116 0" stroke="#fef3c7" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M10 24h12" stroke="#064e3b" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div class="leading-tight truncate">
+          <p class="font-extrabold tracking-tight text-sm sm:text-base text-white truncate">SavannaBank</p>
+          <p class="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-emerald-300/80 font-bold truncate">RMG Treasury</p>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 border border-white/15 text-emerald-100">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+          Vault Locked · 15m
+        </span>
+        <button id="themeToggle" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/15 cursor-pointer transition active:scale-95">
+          Theme
+        </button>
+        <a href="/portal" class="px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-100/80 hover:text-white hover:bg-white/10 transition">
+          Portal
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Full-Bleed Split -->
+    <main class="relative z-10 flex-1 w-full grid lg:grid-cols-12 gap-6 lg:gap-8 items-center px-4 sm:px-8 lg:px-12 py-5 sm:py-8">
+      <!-- Left: Swipeable / Sliding Bank Campaign Stage -->
+      <section id="promoStage" class="sb-pop lg:col-span-7 xl:col-span-8 min-w-0 order-2 lg:order-1 flex flex-col justify-center">
+        <div class="relative rounded-[1.75rem] border border-white/15 bg-slate-950/45 backdrop-blur-xl overflow-hidden shadow-2xl">
+          <div id="deck" class="sb-deck">
+            <!-- Slide 1: Signature Card & Multi-Currency -->
+            <article class="sb-panel p-5 sm:p-8 xl:p-10 grid md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-7 space-y-3 sm:space-y-4">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-400/15 text-emerald-200 border border-emerald-300/25">
+                  01 · Multi-Currency Freedom
+                </span>
+                <h1 id="welcomeHeading" class="text-2xl sm:text-4xl xl:text-5xl font-black tracking-tight leading-[1.06]">
+                  Money that moves <span class="text-emerald-300">at savanna speed.</span>
+                </h1>
+                <p class="text-xs sm:text-base text-emerald-50/80 leading-relaxed">
+                  Hold KES, USD, EUR, GBP, and 4 more currencies with instant FX conversion, zero surprise spreads, and clean statements.
+                </p>
+                <div class="flex flex-wrap gap-2 pt-1 text-[11px] font-semibold text-emerald-100/90">
+                  <span class="px-2.5 py-1 rounded-lg bg-white/10">8 Fiat Wallets</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-white/10">Instant FX</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-white/10">PDF Statements</span>
+                </div>
+              </div>
+
+              <!-- Metal Card Mockup -->
+              <div class="md:col-span-5 flex justify-center">
+                <div class="sb-metal-card w-full max-w-[290px] aspect-[1.6/1] rounded-2xl p-4 sm:p-5 flex flex-col justify-between border border-emerald-200/30">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] uppercase tracking-[0.22em] font-extrabold text-emerald-100/90">Savanna Black</span>
+                    <span class="w-8 h-6 rounded-md bg-amber-200/80 border border-amber-100/70"></span>
+                  </div>
+                  <div>
+                    <p class="font-mono text-xs sm:text-sm tracking-[0.2em] text-white/95">•••• •••• •••• 4092</p>
+                    <div class="flex items-end justify-between mt-2">
+                      <div>
+                        <p class="text-[9px] uppercase tracking-wider text-emerald-100/70">Vault Holder</p>
+                        <p id="cardHolder" class="text-xs font-bold text-white truncate max-w-[150px]">RMG Member</p>
+                      </div>
+                      <span class="text-[11px] font-extrabold tracking-widest text-emerald-100">KES / USD</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Slide 2: Crypto & Credit -->
+            <article class="sb-panel p-5 sm:p-8 xl:p-10 grid md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-7 space-y-3 sm:space-y-4">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-400/15 text-cyan-200 border border-cyan-300/25">
+                  02 · Credit & Digital Assets
+                </span>
+                <h2 class="text-2xl sm:text-4xl xl:text-5xl font-black tracking-tight leading-[1.06]">
+                  Trade, borrow, and <span class="text-cyan-300">build score.</span>
+                </h2>
+                <p class="text-xs sm:text-base text-emerald-50/80 leading-relaxed">
+                  Swap crypto pairs, watch sparkline markets, and unlock flexible credit lines backed by transparent repayment schedules.
+                </p>
+                <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+                  <div class="rounded-xl bg-white/10 p-2.5">
+                    <p class="text-sm sm:text-lg font-extrabold text-emerald-200 tabular-nums">850</p>
+                    <p class="text-[10px] text-emerald-100/70">Max Score</p>
+                  </div>
+                  <div class="rounded-xl bg-white/10 p-2.5">
+                    <p class="text-sm sm:text-lg font-extrabold text-cyan-200">24/7</p>
+                    <p class="text-[10px] text-emerald-100/70">Crypto Desk</p>
+                  </div>
+                  <div class="rounded-xl bg-white/10 p-2.5">
+                    <p class="text-sm sm:text-lg font-extrabold text-teal-200">0%</p>
+                    <p class="text-[10px] text-emerald-100/70">Hidden Fees</p>
+                  </div>
+                </div>
+              </div>
+              <div class="md:col-span-5 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/10 border border-white/15 p-5 space-y-3">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-cyan-200">Market Pulse</span>
+                  <span class="text-emerald-300 font-mono">+4.8%</span>
+                </div>
+                <div class="h-20 flex items-end gap-1.5">
+                  <span class="flex-1 h-[38%] rounded-t bg-emerald-400/50"></span>
+                  <span class="flex-1 h-[55%] rounded-t bg-emerald-400/65"></span>
+                  <span class="flex-1 h-[48%] rounded-t bg-cyan-400/60"></span>
+                  <span class="flex-1 h-[74%] rounded-t bg-emerald-300/75"></span>
+                  <span class="flex-1 h-[66%] rounded-t bg-cyan-300/80"></span>
+                  <span class="flex-1 h-[95%] rounded-t bg-emerald-300"></span>
+                </div>
+                <p class="text-[11px] text-emerald-100/75">Live portfolio sparklines & instant swaps inside your vault.</p>
+              </div>
+            </article>
+
+            <!-- Slide 3: Vault Security -->
+            <article class="sb-panel p-5 sm:p-8 xl:p-10 grid md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-7 space-y-3 sm:space-y-4">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-400/15 text-teal-200 border border-teal-300/25">
+                  03 · Zero-Trust Vault
+                </span>
+                <h2 class="text-2xl sm:text-4xl xl:text-5xl font-black tracking-tight leading-[1.06]">
+                  Verified identity, <span class="text-teal-300">every session.</span>
+                </h2>
+                <p class="text-xs sm:text-base text-emerald-50/80 leading-relaxed">
+                  Anti-phishing phrases, per-transfer PIN approvals, 15-minute idle lock, and instant freeze controls protect every shilling.
+                </p>
+                <div class="flex flex-wrap gap-2 pt-1 text-[11px] font-semibold text-emerald-100/90">
+                  <span class="px-2.5 py-1 rounded-lg bg-white/10">Anti-Phishing Tag</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-white/10">PIN Gate</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-white/10">Instant Freeze</span>
+                </div>
+              </div>
+              <div class="md:col-span-5 rounded-2xl bg-black/30 border border-emerald-300/20 p-5 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between py-1.5 border-b border-white/10">
+                  <span class="text-emerald-100/75">Password Vault</span>
+                  <span class="text-emerald-300 font-bold">Required</span>
+                </div>
+                <div class="flex items-center justify-between py-1.5 border-b border-white/10">
+                  <span class="text-emerald-100/75">Auto-Lock Timer</span>
+                  <span class="text-cyan-300 font-mono">15:00</span>
+                </div>
+                <div class="flex items-center justify-between py-1.5">
+                  <span class="text-emerald-100/75">Session Guard</span>
+                  <span class="text-emerald-300 font-bold">Active</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Slide Controls -->
+        <div class="mt-3.5 flex items-center justify-between gap-3 px-1">
+          <div id="dots" class="flex items-center gap-2">
+            <button type="button" data-i="0" aria-label="Slide 1" class="h-2 w-7 rounded-full bg-emerald-300 transition-all cursor-pointer"></button>
+            <button type="button" data-i="1" aria-label="Slide 2" class="h-2 w-2 rounded-full bg-white/30 hover:bg-white/60 transition-all cursor-pointer"></button>
+            <button type="button" data-i="2" aria-label="Slide 3" class="h-2 w-2 rounded-full bg-white/30 hover:bg-white/60 transition-all cursor-pointer"></button>
+          </div>
           <div class="flex items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-400/15 border border-emerald-300/30 text-emerald-200">
-              <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
-              Featured Campaign
-            </span>
-            <button id="themeToggle" type="button" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 hover:bg-white/20 border border-white/20 cursor-pointer transition-all active:scale-95">
-              Theme
-            </button>
-          </div>
-        </header>
-
-        <!-- Carousel Viewport -->
-        <div class="my-auto py-8">
-          <div class="overflow-hidden rounded-3xl border border-white/15 bg-white/[0.05] backdrop-blur-md shadow-2xl">
-            <div id="slideTrack" class="sb-track">
-              <!-- Slide 1: Multi-Currency & FX -->
-              <article class="sb-slide p-7 sm:p-10 xl:p-12 space-y-6">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                  <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">01 · Global & Local Wallets</span>
-                  <span class="text-xs font-mono text-emerald-200/80">KES · USD · EUR · GBP</span>
-                </div>
-                <div class="space-y-3 max-w-2xl">
-                  <h1 id="welcomeHeading" class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]">
-                    Borderless banking, <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 via-teal-200 to-cyan-200">built around you.</span>
-                  </h1>
-                  <p class="text-emerald-50/85 text-sm sm:text-lg leading-relaxed">
-                    Hold 8 fiat currencies under one roof, convert FX at transparent rates, and move funds between personal savings and daily spending with zero friction.
-                  </p>
-                </div>
-                <div class="grid sm:grid-cols-3 gap-3 pt-1">
-                  <div class="rounded-2xl bg-black/25 border border-white/10 p-4">
-                    <p class="text-xs text-emerald-200/80 font-semibold">Instant FX</p>
-                    <p class="text-xl font-extrabold tabular-nums mt-1">8 Currencies</p>
-                  </div>
-                  <div class="rounded-2xl bg-black/25 border border-white/10 p-4">
-                    <p class="text-xs text-cyan-200/80 font-semibold">Statements</p>
-                    <p class="text-xl font-extrabold mt-1">PDF & CSV</p>
-                  </div>
-                  <div class="rounded-2xl bg-black/25 border border-white/10 p-4">
-                    <p class="text-xs text-teal-200/80 font-semibold">Insights</p>
-                    <p class="text-xl font-extrabold mt-1">Cash-Flow AI</p>
-                  </div>
-                </div>
-              </article>
-
-              <!-- Slide 2: Credit & Crypto -->
-              <article class="sb-slide p-7 sm:p-10 xl:p-12 space-y-6">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                  <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-400/20 text-cyan-200 border border-cyan-300/30">02 · Smart Credit & Markets</span>
-                  <span class="text-xs font-mono text-cyan-200/80">LOANS · CRYPTO · SPARKLINES</span>
-                </div>
-                <div class="space-y-3 max-w-2xl">
-                  <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]">
-                    Grow your capital with <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 to-emerald-200">clearer credit.</span>
-                  </h2>
-                  <p class="text-emerald-50/85 text-sm sm:text-lg leading-relaxed">
-                    Track your live credit score ring, manage repayment schedules, and buy, sell, or swap digital assets alongside real-time market watchlists.
-                  </p>
-                </div>
-                <div class="grid sm:grid-cols-3 gap-3 pt-1">
-                  <div class="rounded-2xl bg-black/25 border border-white/10 p-4">
-                    <p class="text-xs text-emerald-200/80 font-semibold">Credit Score</p>
-                    <p class="text-xl font-extrabold tabular-nums mt-1">300 – 850</p>
-                  </div>
-                  <div class="rounded-2xl bg-black/25 border border-white/10 p-4">
-                    <p class="text-xs text-cyan-200/80 font-semibold">Crypto Desk</p>
-                    <p class="text-xl font-extrabold mt-1">Buy · Sell · Swap</p>
-                  </div>
-                  <div class="rounded-2xl bg-black/25 border border-white/10 p-4">
-                    <p class="text-xs text-teal-200/80 font-semibold">Schedules</p>
-                    <p class="text-xl font-extrabold mt-1">Auto-Tracked</p>
-                  </div>
-                </div>
-              </article>
-
-              <!-- Slide 3: Vault Security -->
-              <article class="sb-slide p-7 sm:p-10 xl:p-12 space-y-6">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                  <span class="px-3 py-1 rounded-full text-xs font-bold bg-teal-400/20 text-teal-200 border border-teal-300/30">03 · Bank-Grade Protection</span>
-                  <span class="text-xs font-mono text-teal-200/80">ANTI-PHISHING · PIN · FREEZE</span>
-                </div>
-                <div class="space-y-3 max-w-2xl">
-                  <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]">
-                    Protected before the <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 to-teal-200">first tap.</span>
-                  </h2>
-                  <p class="text-emerald-50/85 text-sm sm:text-lg leading-relaxed">
-                    Every session pairs your personal anti-phishing phrase, transaction PIN approval, instant freeze controls, and 15-minute vault auto-lock.
-                  </p>
-                </div>
-                <div class="grid sm:grid-cols-3 gap-3 pt-1">
-                  <div class="rounded-2xl bg-black/25 border border-white/10 p-4">
-                    <p class="text-xs text-emerald-200/80 font-semibold">Vault Lock</p>
-                    <p class="text-xl font-extrabold mt-1">15m Idle</p>
-                  </div>
-                  <div class="rounded-2xl bg-black/25 border border-white/10 p-4">
-                    <p class="text-xs text-cyan-200/80 font-semibold">Verification</p>
-                    <p class="text-xl font-extrabold mt-1">Phrase + PIN</p>
-                  </div>
-                  <div class="rounded-2xl bg-black/25 border border-white/10 p-4">
-                    <p class="text-xs text-teal-200/80 font-semibold">Control</p>
-                    <p class="text-xl font-extrabold mt-1">1-Click Freeze</p>
-                  </div>
-                </div>
-              </article>
-            </div>
-          </div>
-
-          <!-- Carousel Controls -->
-          <div class="mt-5 flex items-center justify-between gap-4">
-            <div id="slideDots" class="flex items-center gap-2">
-              <button type="button" data-slide="0" aria-label="Slide 1" class="h-2.5 w-8 rounded-full bg-emerald-300 transition-all cursor-pointer"></button>
-              <button type="button" data-slide="1" aria-label="Slide 2" class="h-2.5 w-2.5 rounded-full bg-white/30 hover:bg-white/60 transition-all cursor-pointer"></button>
-              <button type="button" data-slide="2" aria-label="Slide 3" class="h-2.5 w-2.5 rounded-full bg-white/30 hover:bg-white/60 transition-all cursor-pointer"></button>
-            </div>
-            <div class="flex items-center gap-2">
-              <button id="prevSlide" type="button" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer transition-all">← Prev</button>
-              <button id="nextSlide" type="button" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold cursor-pointer transition-all">Next →</button>
-            </div>
-          </div>
-        </div>
-
-        <footer class="pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-100/80">
-          <span id="accountMeta">Checking RMG session…</span>
-          <a href="/portal" class="hover:text-white font-semibold transition-colors">← Return to RMG Portal</a>
-        </footer>
-      </section>
-
-      <!-- Right Side: Contained / Inset Unlock Card -->
-      <section class="sb-rise sb-d2 lg:col-span-5 xl:col-span-4 flex items-center justify-center p-5 sm:p-8 lg:p-10 border-t lg:border-t-0 lg:border-l border-white/10">
-        <div id="unlockCard" class="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl text-center relative overflow-hidden min-w-0 text-slate-900 dark:text-slate-200">
-          <div class="sb-orb-b absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-teal-500/20 blur-3xl rounded-full pointer-events-none"></div>
-
-          <div class="sb-ring sb-float w-16 h-16 bg-teal-100 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 rounded-2xl flex items-center justify-center mx-auto mb-6 relative z-10">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-            </svg>
-          </div>
-
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-2 relative z-10">Security Check</h2>
-          <p id="lockSub" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-6 relative z-10">Please enter your account password to access SavannaBank.</p>
-
-          <form id="unlockForm" class="space-y-4 text-left relative z-10">
-            <div>
-              <label for="password" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Password</label>
-              <input type="password" id="password" autocomplete="current-password" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all" placeholder="••••••••">
-            </div>
-
-            <button type="submit" id="submitBtn" class="sb-btn-sheen w-full bg-teal-600 hover:bg-teal-500 disabled:opacity-60 text-white font-bold py-3 px-4 rounded-lg shadow-md transition-all mt-4 cursor-pointer active:scale-[0.98]">
-              Unlock Bank
-            </button>
-
-            <p id="errorMsg" class="text-red-500 text-xs sm:text-sm text-center hidden bg-red-50 dark:bg-red-900/20 py-2 px-3 rounded-lg border border-red-200 dark:border-red-900/50 mt-4 break-words"></p>
-          </form>
-
-          <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 relative z-10">
-            <a href="/portal" class="text-sm font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors">Cancel & return to portal</a>
+            <button id="prevBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/15 cursor-pointer transition">Prev</button>
+            <button id="nextBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/15 cursor-pointer transition">Next</button>
           </div>
         </div>
       </section>
-    </div>
+
+      <!-- Right (Top on Mobile): Inset Vault Unlock Card -->
+      <section class="lg:col-span-5 xl:col-span-4 min-w-0 order-1 lg:order-2 flex items-center justify-center">
+        <div id="unlockCard" class="sb-pop w-full max-w-md bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-[1.75rem] p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+          <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-60 h-32 bg-emerald-500/20 blur-3xl rounded-full pointer-events-none"></div>
+
+          <div class="relative z-10 text-center">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-300 flex items-center justify-center mx-auto mb-4 shadow-inner">
+              <svg class="w-7 h-7 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+              </svg>
+            </div>
+
+            <h2 class="text-xl sm:text-2xl font-black tracking-tight">Unlock Vault</h2>
+            <p id="lockSub" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 mb-5">
+              Enter your RMG account password to continue.
+            </p>
+
+            <form id="unlockForm" class="space-y-4 text-left">
+              <div>
+                <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Password</label>
+                <input type="password" id="password" autocomplete="current-password" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 text-sm sm:text-base text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition" placeholder="••••••••">
+              </div>
+
+              <button type="submit" id="submitBtn" class="sb-sweep w-full text-white font-bold py-3 px-4 rounded-xl shadow-lg transition cursor-pointer disabled:opacity-60 active:scale-[0.98]" style="background:linear-gradient(135deg,#059669,#0e7490)">
+                Unlock Bank
+              </button>
+
+              <p id="errorMsg" class="text-rose-600 dark:text-rose-400 text-xs sm:text-sm text-center hidden bg-rose-50 dark:bg-rose-950/40 py-2.5 px-3 rounded-xl border border-rose-200 dark:border-rose-900/60 break-words"></p>
+            </form>
+
+            <div class="mt-6 pt-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span id="accountMeta" class="truncate">Session active</span>
+              <a href="/login" class="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline shrink-0 ml-2">Switch account</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
 
     <script is:inline>
       const form = document.getElementById('unlockForm');
@@ -302,10 +320,11 @@ import '../../styles/global.css';
       const errorMsg = document.getElementById('errorMsg');
       const lockSub = document.getElementById('lockSub');
       const welcomeHeading = document.getElementById('welcomeHeading');
+      const cardHolder = document.getElementById('cardHolder');
       const accountMeta = document.getElementById('accountMeta');
       const themeToggle = document.getElementById('themeToggle');
-      const slideTrack = document.getElementById('slideTrack');
-      const dots = [...document.querySelectorAll('#slideDots button')];
+      const deck = document.getElementById('deck');
+      const dots = [...document.querySelectorAll('#dots button')];
       const promoStage = document.getElementById('promoStage');
       const token = localStorage.getItem('rmg_token');
 
@@ -313,10 +332,10 @@ import '../../styles/global.css';
 
       const name = (localStorage.getItem('rmg_name') || '').trim();
       if (name) {
-        welcomeHeading.innerHTML = `Welcome back, <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 via-teal-200 to-cyan-200">${name.split(' ')[0]}</span>`;
-        accountMeta.textContent = `Signed in as ${name}`;
-      } else {
-        accountMeta.textContent = 'RMG session verified';
+        const first = name.split(' ')[0];
+        welcomeHeading.innerHTML = `Welcome back, <span class="text-emerald-300">${first}</span>.`;
+        cardHolder.textContent = name;
+        accountMeta.textContent = first;
       }
 
       themeToggle.addEventListener('click', () => {
@@ -324,25 +343,37 @@ import '../../styles/global.css';
         localStorage.setItem('rmg_theme', dark ? 'dark' : 'light');
       });
 
-      // Sliding bank ads carousel
-      let slideIdx = 0;
-      const totalSlides = dots.length;
-      const goSlide = (idx) => {
-        slideIdx = (idx + totalSlides) % totalSlides;
-        slideTrack.style.transform = `translateX(-${slideIdx * 100}%)`;
-        dots.forEach((d, i) => {
-          d.className = i === slideIdx
-            ? 'h-2.5 w-8 rounded-full bg-emerald-300 transition-all cursor-pointer'
-            : 'h-2.5 w-2.5 rounded-full bg-white/30 hover:bg-white/60 transition-all cursor-pointer';
+      let idx = 0;
+      const total = dots.length;
+      const syncDots = (i) => {
+        idx = ((i % total) + total) % total;
+        dots.forEach((d, n) => {
+          d.className = n === idx
+            ? 'h-2 w-7 rounded-full bg-emerald-300 transition-all cursor-pointer'
+            : 'h-2 w-2 rounded-full bg-white/30 hover:bg-white/60 transition-all cursor-pointer';
         });
       };
-      dots.forEach((d, i) => d.addEventListener('click', () => goSlide(i)));
-      document.getElementById('prevSlide').addEventListener('click', () => goSlide(slideIdx - 1));
-      document.getElementById('nextSlide').addEventListener('click', () => goSlide(slideIdx + 1));
+      const goTo = (i) => {
+        syncDots(i);
+        deck.scrollTo({ left: idx * deck.clientWidth, behavior: 'smooth' });
+      };
 
-      let autoSlide = setInterval(() => goSlide(slideIdx + 1), 5500);
-      promoStage.addEventListener('mouseenter', () => clearInterval(autoSlide));
-      promoStage.addEventListener('mouseleave', () => { autoSlide = setInterval(() => goSlide(slideIdx + 1), 5500); });
+      dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
+      document.getElementById('prevBtn').addEventListener('click', () => goTo(idx - 1));
+      document.getElementById('nextBtn').addEventListener('click', () => goTo(idx + 1));
+
+      let scrollTimer;
+      deck.addEventListener('scroll', () => {
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          if (!deck.clientWidth) return;
+          syncDots(Math.round(deck.scrollLeft / deck.clientWidth));
+        }, 80);
+      }, { passive: true });
+
+      let auto = setInterval(() => goTo(idx + 1), 5200);
+      promoStage.addEventListener('pointerenter', () => clearInterval(auto));
+      promoStage.addEventListener('pointerleave', () => { auto = setInterval(() => goTo(idx + 1), 5200); });
 
       const triggerError = (msg) => {
         errorMsg.innerText = msg;
@@ -357,7 +388,7 @@ import '../../styles/global.css';
       try {
         const reason = sessionStorage.getItem('bank_lock_reason');
         if (reason) {
-          lockSub.textContent = `${reason}. Enter your account password to unlock SavannaBank.`;
+          lockSub.textContent = `${reason}. Enter your password to unlock.`;
           sessionStorage.removeItem('bank_lock_reason');
         }
       } catch (_) {}
@@ -384,9 +415,6 @@ import '../../styles/global.css';
           if (response.ok) {
             localStorage.setItem('bank_vault_token', String(Date.now() + (15 * 60 * 1000)));
             submitBtn.innerText = 'Unlocked ✓';
-            unlockCard.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-            unlockCard.style.opacity = '0.92';
-            unlockCard.style.transform = 'scale(0.99)';
             window.location.replace('/bank');
           } else {
             localStorage.removeItem('bank_vault_token');
