@@ -1,0 +1,96 @@
+---
+import StudioLayout from '../../layouts/StudioLayout.astro';
+---
+
+<StudioLayout
+  title="Settings | ReezGames"
+  description="Configure your ReezGames launcher profile, audio, and engine defaults."
+  icon="/brands/reezgames-icon.svg"
+  themeColor="#0c0405"
+  navMode="sidebar"
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-6">
+    <header class="rounded-3xl bg-[#140607] border border-red-500/20 p-6 sm:p-8 shadow-2xl">
+      <span class="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30 mb-2">
+        Preferences
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+        Launcher <span class="text-amber-400">Settings</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-rose-200/70 mt-1">
+        Saved locally in your browser for instant hub and arcade personalization.
+      </p>
+    </header>
+
+    <form id="rgSettingsForm" class="rounded-3xl bg-[#140607] border border-red-500/20 p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="grid sm:grid-cols-2 gap-4">
+        <label class="block text-xs font-bold text-rose-100">
+          Gamer Tag
+          <input id="rgSetTag" type="text" placeholder="e.g. king" class="mt-1.5 w-full rounded-xl bg-[#1c0809] border border-red-500/25 px-3.5 py-2.5 text-sm text-white" />
+        </label>
+        <label class="block text-xs font-bold text-rose-100">
+          Display Name
+          <input id="rgSetName" type="text" placeholder="e.g. Admin" class="mt-1.5 w-full rounded-xl bg-[#1c0809] border border-red-500/25 px-3.5 py-2.5 text-sm text-white" />
+        </label>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3 pt-1">
+        <label class="flex items-center justify-between rounded-2xl bg-[#1c0809] border border-red-500/20 px-4 py-3 text-xs font-bold text-white cursor-pointer">
+          <span>Arcade SFX Audio</span>
+          <input id="rgSetSfx" type="checkbox" checked class="accent-amber-400" />
+        </label>
+        <label class="flex items-center justify-between rounded-2xl bg-[#1c0809] border border-red-500/20 px-4 py-3 text-xs font-bold text-white cursor-pointer">
+          <span>Compact Cards</span>
+          <input id="rgSetCompact" type="checkbox" class="accent-amber-400" />
+        </label>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-red-500/20">
+        <p id="rgSetStatus" class="text-xs font-mono text-amber-300"></p>
+        <div class="flex items-center gap-2.5">
+          <button id="rgSetClearFeed" type="button" class="px-4 py-2.5 rounded-xl bg-[#1c0809] border border-red-500/25 text-rose-200 text-xs font-bold cursor-pointer">
+            Reset Local Cache
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs uppercase tracking-wider cursor-pointer">
+            Save Settings
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const tagEl = document.getElementById('rgSetTag');
+      const nameEl = document.getElementById('rgSetName');
+      const sfxEl = document.getElementById('rgSetSfx');
+      const compactEl = document.getElementById('rgSetCompact');
+      const statusEl = document.getElementById('rgSetStatus');
+
+      tagEl.value = localStorage.getItem('rmg_gamer_tag') || '';
+      nameEl.value = localStorage.getItem('rmg_name') || '';
+      sfxEl.checked = localStorage.getItem('rmg_rg_sfx') !== 'false';
+      compactEl.checked = localStorage.getItem('rmg_rg_compact') === 'true';
+
+      const notify = (msg) => {
+        statusEl.textContent = msg;
+        setTimeout(() => { statusEl.textContent = ''; }, 3000);
+      };
+
+      document.getElementById('rgSettingsForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        localStorage.setItem('rmg_gamer_tag', tagEl.value.trim().replace(/^@/, ''));
+        localStorage.setItem('rmg_name', nameEl.value.trim());
+        localStorage.setItem('rmg_rg_sfx', String(sfxEl.checked));
+        localStorage.setItem('rmg_rg_compact', String(compactEl.checked));
+        notify('Saved launcher settings.');
+      });
+
+      document.getElementById('rgSetClearFeed')?.addEventListener('click', () => {
+        localStorage.removeItem('rmg_live_feedback_reez');
+        localStorage.removeItem('rmg_game_issue_reports');
+        notify('Cleared local ReezGames cache.');
+      });
+    })();
+  </script>
+</StudioLayout>

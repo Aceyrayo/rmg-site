@@ -1,190 +1,199 @@
 ---
 import StudioLayout from '../../layouts/StudioLayout.astro';
-
-const queueModes = [
-  { title: 'Memory Match', sub: '4×4 Grid · Leaderboard', href: '/reezgames/play' },
-  { title: 'Neon Reflex', sub: '20s Arcade Sprint', href: '/reezgames/games#reflex-arcade' },
-  { title: 'Color Blitz', sub: '25s Swatch Round', href: '/reezgames/games#blitz-arcade' },
-];
-
-const weeklyGames = [
-  {
-    title: 'Memory Match',
-    tag: 'Puzzle',
-    note: 'Fewer moves ranks higher',
-    href: '/reezgames/play',
-    img: 'https://images.unsplash.com/photo-1614680376573-df3480f0c6ff?q=80&w=600&auto=format&fit=crop',
-  },
-  {
-    title: 'Neon Reflex',
-    tag: 'Arcade',
-    note: 'Tap active blue pads',
-    href: '/reezgames/games#reflex-arcade',
-    img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=600&auto=format&fit=crop',
-  },
-  {
-    title: 'Color Blitz',
-    tag: 'Reflex',
-    note: 'Match swatch before clock ends',
-    href: '/reezgames/games#blitz-arcade',
-    img: 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=600&auto=format&fit=crop',
-  },
-];
 ---
-<StudioLayout
-  title="ReezGames — Arcade Hub"
-  description="Play free browser games from ReezGames."
-  icon="/brands/reezgames-icon.svg"
-  themeColor="#f8fafc"
->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
-    <div class="grid grid-cols-1 xl:grid-cols-[1fr_68px] gap-4">
 
-      <div class="space-y-4 min-w-0">
-        <!-- Top Utility Row -->
-        <div class="rounded-2xl bg-white border border-slate-200 px-4 py-3 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p class="text-sm font-black text-slate-950 truncate">
-            Hello, <span id="rgDashTag" class="text-blue-600">@player</span>
-          </p>
-          <div class="flex items-center gap-2 sm:w-80">
-            <input
-              id="rgDashFilter"
-              type="search"
-              placeholder="Filter games…"
-              class="w-full rounded-xl bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white focus:outline-none px-3.5 py-2 text-xs sm:text-sm text-slate-900"
-            />
-            <a href="/reezgames/store" aria-label="Store" class="p-2 rounded-xl border border-slate-200 hover:border-blue-500 text-slate-700 hover:text-blue-600 shrink-0">
-              Store
-            </a>
+<StudioLayout
+  title="ReezGames — Gaming Launcher Hub"
+  description="Play free browser games and track stats in ReezGames."
+  icon="/brands/reezgames-icon.svg"
+  themeColor="#0c0405"
+  navMode="sidebar"
+>
+  <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Top Utility Bar -->
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#140607]/90 border border-red-500/20 rounded-2xl px-6 py-4 backdrop-blur shadow-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-rose-600 to-red-950 p-[1px] shadow-[0_0_20px_rgba(244,63,94,0.35)]">
+          <div class="w-full h-full rounded-[11px] bg-[#0c0405] flex items-center justify-center font-black text-amber-300 text-sm">
+            R
           </div>
         </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black text-white tracking-tight">
+            Hello, <span id="rgDashTag" class="text-amber-300">Player</span>
+          </h1>
+          <p class="text-[11px] font-mono text-rose-300/70">ReezGames Launcher v2.5</p>
+        </div>
+      </div>
 
-        <!-- Row 1: Hero + Queue Stack -->
-        <div class="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] gap-4">
-          <section class="relative rounded-3xl overflow-hidden bg-slate-950 text-white border border-slate-200 min-h-[240px] flex items-end p-6 sm:p-8">
+      <div class="flex items-center gap-3">
+        <div class="relative w-full sm:w-80">
+          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-rose-300/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+          <input
+            id="rgDashFilter"
+            type="search"
+            placeholder="Search games, tournaments…"
+            class="w-full rounded-xl bg-[#1c0809] border border-red-500/25 focus:border-amber-400 focus:outline-none pl-10 pr-4 py-2.5 text-xs text-white placeholder-rose-300/40"
+          />
+        </div>
+        <a href="/reezgames/store" aria-label="Store" class="w-10 h-10 rounded-xl bg-[#1c0809] border border-red-500/25 hover:border-amber-400 flex items-center justify-center text-rose-200 transition">
+          🛒
+        </a>
+        <a href="/reezgames/support" aria-label="Notifications" class="w-10 h-10 rounded-xl bg-[#1c0809] border border-red-500/25 hover:border-amber-400 flex items-center justify-center text-rose-200 transition relative">
+          🔔
+          <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Grid: Center Content + Right Community Sidebar -->
+    <div class="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-6">
+
+      <!-- Center Main Content -->
+      <div class="space-y-6 min-w-0">
+
+        <!-- Top Section: Hero Banner + Quick Game Queue -->
+        <div class="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-6">
+
+          <!-- Hero Game Banner -->
+          <section class="relative rounded-3xl overflow-hidden bg-[#140607] border border-red-500/25 min-h-[320px] flex items-end p-6 sm:p-8 shadow-2xl">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0c0405] via-[#140607]/60 to-transparent z-10"></div>
             <img
               src="https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=1200&auto=format&fit=crop"
-              alt="ReezGames"
-              class="absolute inset-0 w-full h-full object-cover opacity-35"
+              alt="ReezGames Arena"
+              class="absolute inset-0 w-full h-full object-cover opacity-50 hover:scale-105 transition-transform duration-700"
             />
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent"></div>
-            <div class="relative z-10 max-w-lg">
-              <span class="inline-block px-3 py-1 rounded-full bg-blue-600 text-[10px] font-black uppercase tracking-wider mb-3">
-                ReezGames Hub
+            <div class="absolute top-4 left-4 z-20">
+              <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 shadow-lg">
+                Playable Catalog
               </span>
-              <h1 class="text-3xl sm:text-5xl font-black tracking-tight">
-                Bright games, <span class="text-sky-400">instant play.</span>
-              </h1>
-              <p class="mt-2 text-xs sm:text-sm text-slate-300">
-                Jump into browser rounds, track your best move count, and head to the library anytime.
+            </div>
+            <div class="relative z-20 max-w-md space-y-3">
+              <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight uppercase">
+                ReezGames <span class="text-amber-400">Arcade</span>
+              </h2>
+              <p class="text-xs sm:text-sm text-rose-100/80 leading-relaxed">
+                Jump into browser games, submit verified scores, and build scenes inside Reez Engine.
               </p>
-              <div class="mt-4 flex flex-wrap gap-2.5">
-                <a href="/reezgames/play" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-black uppercase tracking-wider">
-                  Play Memory Match →
+              <div class="flex items-center gap-3 pt-2">
+                <a href="/reezgames/play" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs uppercase tracking-wider hover:opacity-90 transition shadow-lg shadow-orange-500/25">
+                  Play Now →
                 </a>
-                <a href="/reezgames/games" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">
-                  All Games
+                <a href="/reezgames/tournaments" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">
+                  Tournaments
                 </a>
               </div>
             </div>
           </section>
 
+          <!-- Right Mini Game List -->
           <div class="flex flex-col justify-between gap-3">
-            {queueModes.map((m) => (
+            {[
+              { title: 'Memory Match', sub: 'Puzzle · Scoreboard', href: '/reezgames/play', img: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=400&auto=format&fit=crop' },
+              { title: 'Neon Reflex', sub: 'Arcade · Reflex Mode', href: '/reezgames/games#reflex-arcade', img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=400&auto=format&fit=crop' },
+              { title: 'Reez Engine', sub: '2D / 3D Studio', href: '/reezgames/engine', img: 'https://images.unsplash.com/photo-1614680376573-df3480f0c6ff?q=80&w=400&auto=format&fit=crop' },
+            ].map((g) => (
               <a
-                href={m.href}
-                data-rg-item={m.title.toLowerCase()}
-                class="flex items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200 hover:border-blue-500 p-4 shadow-sm transition"
+                href={g.href}
+                data-rg-item={g.title.toLowerCase()}
+                class="group relative flex items-center gap-4 rounded-2xl bg-[#140607] border border-red-500/20 hover:border-amber-400 p-3.5 transition-all shadow-md overflow-hidden"
               >
-                <div class="min-w-0">
-                  <p class="text-sm font-black text-slate-950 truncate">{m.title}</p>
-                  <p class="text-xs text-slate-500 truncate">{m.sub}</p>
+                <img src={g.img} alt={g.title} class="w-16 h-16 rounded-xl object-cover shrink-0 group-hover:scale-105 transition" />
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-black text-white truncate group-hover:text-amber-300 transition">{g.title}</p>
+                  <p class="text-[11px] text-rose-300/70 truncate">{g.sub}</p>
                 </div>
-                <span class="text-blue-600 font-black">→</span>
+                <span class="w-8 h-8 rounded-xl bg-red-950/50 border border-red-500/30 flex items-center justify-center text-amber-300 font-bold shrink-0">
+                  →
+                </span>
               </a>
             ))}
           </div>
+
         </div>
 
-        <!-- Row 2: Weekly Cards + Player Stats -->
-        <div class="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] gap-4">
-          <div class="space-y-4">
-            <section class="rounded-3xl bg-white border border-slate-200 p-5 shadow-sm">
-              <div class="flex items-center justify-between mb-4">
-                <h2 class="text-base sm:text-lg font-black text-slate-950">Games of the Week</h2>
-                <a href="/reezgames/games" class="text-xs font-extrabold text-blue-600 hover:text-slate-950">View All →</a>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                {weeklyGames.map((g) => (
-                  <a
-                    href={g.href}
-                    data-rg-item={`${g.title} ${g.tag}`.toLowerCase()}
-                    class="group relative rounded-2xl overflow-hidden border border-slate-200 hover:border-blue-500 bg-slate-950 aspect-[4/5] flex items-end p-3.5"
-                  >
-                    <img src={g.img} alt={g.title} class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-500" />
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
-                    <div class="relative z-10 text-white">
-                      <span class="text-[10px] font-black uppercase tracking-wider text-sky-400">{g.tag}</span>
-                      <p class="text-sm font-black">{g.title}</p>
-                      <p class="text-[11px] text-slate-300">{g.note}</p>
-                    </div>
-                  </a>
-                ))}
-              </div>
-            </section>
+        <!-- Row 2: Recent Scores + Real Player Statistics -->
+        <div class="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-6">
 
-            <section class="rounded-2xl bg-slate-950 text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <p class="text-[10px] font-black uppercase tracking-wider text-sky-400">Latest Launch</p>
-                <p class="text-sm font-black">Memory Match · Hall of Fame Sync</p>
-              </div>
-              <a href="/reezgames/leaderboards" class="text-xs font-black text-sky-400 hover:text-white">
-                Check Rankings →
-              </a>
-            </section>
-          </div>
-
-          <aside class="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+          <!-- Recent Leaderboard Submissions -->
+          <section class="rounded-3xl bg-[#140607] border border-red-500/20 p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
-              <h2 class="text-base sm:text-lg font-black text-slate-950">Player Statistics</h2>
-              <a href="/reezgames/leaderboards" class="text-xs font-extrabold text-blue-600">Leaders →</a>
+              <h3 class="text-base sm:text-lg font-black text-white tracking-tight">Recent Scores</h3>
+              <a href="/reezgames/leaderboards" class="text-xs font-extrabold text-amber-300 hover:text-white transition">View All →</a>
             </div>
 
-            <div class="my-6 flex items-center justify-center">
-              <div class="w-40 h-40 rounded-full border-4 border-blue-600 bg-slate-950 text-white flex flex-col items-center justify-center shadow-lg">
-                <span class="text-[10px] font-black uppercase tracking-widest text-sky-400">Best Run</span>
-                <span id="rgBestMoves" class="text-3xl font-black tabular-nums mt-0.5">--</span>
-                <span class="text-[11px] text-slate-400 font-mono">moves</span>
+            <div id="rgRecentScores" class="space-y-2.5">
+              <p class="text-xs text-rose-300/60">Loading database scores…</p>
+            </div>
+          </section>
+
+          <!-- Real Database Statistics Card -->
+          <section class="rounded-3xl bg-[#140607] border border-red-500/20 p-6 shadow-2xl flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base sm:text-lg font-black text-white tracking-tight">Hub Statistics</h3>
+              <a href="/reezgames/leaderboards" class="text-xs font-extrabold text-amber-300 hover:text-white transition">→</a>
+            </div>
+
+            <div class="relative my-auto flex items-center justify-center py-4">
+              <div class="absolute w-44 h-44 rounded-full bg-gradient-to-tr from-amber-500 via-rose-600 to-red-600 opacity-30 blur-2xl animate-pulse"></div>
+              <div class="relative w-40 h-40 rounded-full border-4 border-transparent bg-gradient-to-br from-amber-400 via-rose-500 to-red-600 p-[3px] shadow-[0_0_30px_rgba(244,63,94,0.4)]">
+                <div class="w-full h-full rounded-full bg-[#0c0405] flex flex-col items-center justify-center text-center">
+                  <span class="text-[10px] font-black uppercase tracking-widest text-rose-300/80">Scores Logged</span>
+                  <span id="rgStatScores" class="text-3xl font-black text-white tracking-tight mt-0.5 tabular-nums">0</span>
+                </div>
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2 text-center pt-4 border-t border-slate-100">
-              <div>
-                <p class="text-sm font-black text-slate-950">3</p>
-                <p class="text-[11px] text-slate-500">Free Games</p>
+            <div class="grid grid-cols-3 gap-2 text-center pt-4 border-t border-red-500/20">
+              <div class="bg-[#1c0809] p-2.5 rounded-2xl border border-red-500/15">
+                <p id="rgStatMembers" class="text-sm font-black text-amber-300 tabular-nums">0</p>
+                <p class="text-[10px] text-rose-300/70">Gamers</p>
               </div>
-              <div>
-                <p class="text-sm font-black text-blue-600">4×4</p>
-                <p class="text-[11px] text-slate-500">Board</p>
+              <div class="bg-[#1c0809] p-2.5 rounded-2xl border border-red-500/15">
+                <p id="rgStatProjects" class="text-sm font-black text-amber-300 tabular-nums">0</p>
+                <p class="text-[10px] text-rose-300/70">Projects</p>
               </div>
-              <div>
-                <p class="text-sm font-black text-slate-950">RMG</p>
-                <p class="text-[11px] text-slate-500">Synced</p>
+              <div class="bg-[#1c0809] p-2.5 rounded-2xl border border-red-500/15">
+                <p id="rgStatLibrary" class="text-sm font-black text-amber-300 tabular-nums">0</p>
+                <p class="text-[10px] text-rose-300/70">Library Adds</p>
               </div>
             </div>
-          </aside>
+          </section>
+
         </div>
+
+        <!-- Row 3: Catalog & Workspace Status -->
+        <section class="rounded-3xl bg-[#140607] border border-red-500/20 p-5 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <p class="text-[10px] font-black uppercase tracking-wider text-amber-400">Studio Status</p>
+            <h4 class="text-sm font-black text-white">Live PostgreSQL / API Sync</h4>
+            <p id="rgCatalogSummary" class="text-xs font-mono text-rose-300/80">Checking catalog &amp; community totals…</p>
+          </div>
+          <a href="/reezgames/workspace" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-black text-white whitespace-nowrap transition">
+            Open My Studio →
+          </a>
+        </section>
+
       </div>
 
-      <!-- Slim Side Rail -->
-      <aside class="hidden xl:flex flex-col items-center gap-3 rounded-3xl bg-white border border-slate-200 py-4 shadow-sm">
-        <span id="rgRailInitial" class="w-10 h-10 rounded-2xl bg-slate-950 text-sky-400 font-black flex items-center justify-center text-sm">R</span>
-        <a href="/reezgames/community" title="Community" class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-blue-600 text-slate-700 hover:text-white flex items-center justify-center text-xs font-black transition">
-          CM
-        </a>
-        <a href="/reezgames/engine" title="Engine" class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-blue-600 text-slate-700 hover:text-white flex items-center justify-center text-xs font-black transition">
-          EN
-        </a>
+      <!-- Right Real Community Sidebar -->
+      <aside class="hidden xl:flex flex-col gap-4 rounded-3xl bg-[#140607] border border-red-500/20 p-4 shadow-2xl h-fit sticky top-6">
+        <div class="flex items-center justify-between px-2">
+          <h3 class="text-xs font-black uppercase tracking-wider text-rose-300/80">Community</h3>
+          <span id="rgMemberBadge" class="px-2 py-0.5 rounded-full bg-red-950 text-amber-300 text-[10px] font-mono font-bold tabular-nums">0 Profiles</span>
+        </div>
+
+        <div id="rgCommunityList" class="space-y-2">
+          <p class="text-xs text-rose-300/60 px-2">Loading community profiles…</p>
+        </div>
+
+        <div class="pt-3 border-t border-red-500/20 text-center">
+          <a href="/reezgames/community" class="text-xs font-extrabold text-amber-300 hover:text-white transition">
+            Open Community →
+          </a>
+        </div>
       </aside>
 
     </div>
@@ -192,17 +201,15 @@ const weeklyGames = [
 
   <script is:inline>
     (() => {
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+
       const tag = localStorage.getItem('rmg_gamer_tag');
       const name = localStorage.getItem('rmg_name');
       const label = tag ? '@' + tag : (name || 'Player');
       const tagEl = document.getElementById('rgDashTag');
-      const initEl = document.getElementById('rgRailInitial');
       if (tagEl) tagEl.textContent = label;
-      if (initEl) initEl.textContent = label.replace(/^@/, '').charAt(0).toUpperCase() || 'R';
-
-      const best = localStorage.getItem('reez_best_moves');
-      const bestEl = document.getElementById('rgBestMoves');
-      if (best && bestEl) bestEl.textContent = best;
 
       const filter = document.getElementById('rgDashFilter');
       if (filter) {
@@ -213,6 +220,79 @@ const weeklyGames = [
           });
         });
       }
+
+      const loadHubSummary = async () => {
+        const scoresEl = document.getElementById('rgRecentScores');
+        const communityEl = document.getElementById('rgCommunityList');
+        const badgeEl = document.getElementById('rgMemberBadge');
+        const summaryEl = document.getElementById('rgCatalogSummary');
+
+        try {
+          const res = await fetch('https://rmg-api-e46k.onrender.com/api/games/hub-summary?brand=ReezGames');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+
+          const setNum = (id, val) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = Number(val || 0).toLocaleString();
+          };
+          setNum('rgStatScores', data.scores_count);
+          setNum('rgStatMembers', data.community_members_count);
+          setNum('rgStatProjects', data.projects_count);
+          setNum('rgStatLibrary', data.library_entries_count);
+
+          if (badgeEl) {
+            const count = Number(data.community_members_count || 0);
+            badgeEl.textContent = `${count} ${count === 1 ? 'Profile' : 'Profiles'}`;
+          }
+
+          if (summaryEl) {
+            summaryEl.textContent = `${Number(data.catalog_count || 0)} catalog games · ${Number(data.community_members_count || 0)} gamer profiles · ${Number(data.scores_count || 0)} scores`;
+          }
+
+          if (scoresEl) {
+            const recent = Array.isArray(data.recent_scores) ? data.recent_scores : [];
+            if (!recent.length) {
+              scoresEl.innerHTML = '<p class="text-xs text-rose-300/60">No scores recorded yet. Play a round to populate this feed.</p>';
+            } else {
+              scoresEl.innerHTML = recent.map((s) => `
+                <div class="flex items-center justify-between gap-3 rounded-2xl bg-[#1c0809] border border-red-500/15 px-4 py-3">
+                  <div class="min-w-0">
+                    <p class="text-xs font-black text-white truncate">${esc(s.player_name)}</p>
+                    <p class="text-[10px] font-mono text-rose-300/70 truncate">${esc(s.game_name)} · ${esc(s.date)}</p>
+                  </div>
+                  <span class="text-xs font-mono font-black text-amber-300 shrink-0">${esc(s.score)}</span>
+                </div>
+              `).join('');
+            }
+          }
+
+          if (communityEl) {
+            const members = Array.isArray(data.members) ? data.members : [];
+            if (!members.length) {
+              communityEl.innerHTML = '<p class="text-xs text-rose-300/60 px-2">No gamer profiles registered yet.</p>';
+            } else {
+              communityEl.innerHTML = members.map((m) => `
+                <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#1c0809]/60 border border-red-500/15">
+                  <div class="w-9 h-9 rounded-xl bg-red-950 border border-red-500/30 flex items-center justify-center text-xs font-black text-amber-300 shrink-0">
+                    ${esc(String(m.gamer_tag || '?').charAt(0).toUpperCase())}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs font-black text-white truncate">@${esc(m.gamer_tag)}</p>
+                    <p class="text-[10px] text-rose-300/70 truncate">${esc(m.bio || m.favorite_studio || 'ReezGames')}</p>
+                  </div>
+                </div>
+              `).join('');
+            }
+          }
+        } catch (_) {
+          if (scoresEl) scoresEl.innerHTML = '<p class="text-xs text-rose-300/60">Could not reach the gaming API right now.</p>';
+          if (communityEl) communityEl.innerHTML = '<p class="text-xs text-rose-300/60 px-2">Community feed unavailable offline.</p>';
+          if (summaryEl) summaryEl.textContent = 'Offline — unable to fetch live hub totals.';
+        }
+      };
+
+      loadHubSummary();
     })();
   </script>
 </StudioLayout>

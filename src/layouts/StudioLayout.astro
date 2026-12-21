@@ -23,15 +23,16 @@ const icons = {
 	games: 'M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
 	leaderboards: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
 	tournaments: 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z',
-	community: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
-	news: 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z',
-	support: 'M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z',
 	engine: 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4',
 	studio: 'M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z',
 	careers: 'M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
 	about: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
 	store: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z',
-	feedback: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'
+	feedback: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
+	news: 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v12a2 2 0 01-2 2zM7 8h10M7 12h6M7 16h4',
+	community: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
+	settings: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z',
+	support: 'M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z'
 };
 
 const mainLinks = isReez ? [
@@ -50,13 +51,14 @@ const mainLinks = isReez ? [
 	{ label: 'Engine', href: '/clutchco/engine', icon: icons.engine }
 ];
 
-const moreLinks = isReez ? [
+const moreLinksIsReez = isReez ? [
 	{ label: 'My Studio', href: '/reezgames/workspace', icon: icons.studio },
 	{ label: 'News', href: '/reezgames/news', icon: icons.news },
 	{ label: 'Store', href: '/reezgames/store', icon: icons.store },
 	{ label: 'Support', href: '/reezgames/support', icon: icons.support },
 	{ label: 'Careers', href: '/reezgames/careers', icon: icons.careers },
-	{ label: 'Feedback', href: '/feedback?studio=reez', icon: icons.feedback },
+	{ label: 'Settings', href: '/reezgames/settings', icon: icons.settings },
+
 	{ label: 'About', href: '/reezgames#about', icon: icons.about }
 ] : [
 	{ label: 'News', href: '/clutchco/news', icon: icons.news },
@@ -66,6 +68,8 @@ const moreLinks = isReez ? [
 	{ label: 'Feedback', href: '/feedback?studio=clutch', icon: icons.feedback },
 	{ label: 'About', href: '/clutchco#about', icon: icons.about }
 ];
+
+const allNavLinks = [...mainLinks, ...moreLinksIsReez];
 
 const normalizeRoute = (href: string): string => {
 	const clean = href.split('#')[0].split('?')[0].replace(/\/+$/, '') || '/';
@@ -79,10 +83,10 @@ const isLinkActive = (href: string): boolean => {
 	return currentPath === target || currentPath.startsWith(target + '/');
 };
 
-const allNavLinks = [...mainLinks, ...moreLinks];
-const isMoreActive = moreLinks.some((l) => isLinkActive(l.href));
+const isMoreActive = moreLinksIsReez.some((l) => isLinkActive(l.href));
+
 ---
-<html lang="en" class="scroll-smooth overflow-x-hidden">
+<html lang="en" class={`scroll-smooth ${isSidebar ? 'lg:overflow-hidden' : 'overflow-x-hidden'}`}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -129,7 +133,11 @@ const isMoreActive = moreLinks.some((l) => isLinkActive(l.href));
 		data-studio-name={name}
 		data-studio-home={homeLink}
 		data-studio-guard={shouldGuard ? '1' : '0'}
-		class={`antialiased font-sans ${isSidebar ? 'bg-[#120606] text-white' : 'bg-gradient-to-b from-slate-100 via-slate-50 to-blue-50/40 text-slate-950'} selection:bg-blue-600 selection:text-white min-h-dvh flex flex-col overflow-x-hidden`}
+		class={`antialiased font-sans ${
+			isSidebar
+				? 'bg-[#120606] text-white min-h-dvh lg:h-dvh lg:overflow-hidden flex flex-col'
+				: 'bg-gradient-to-b from-slate-100 via-slate-50 to-blue-50/40 text-slate-950 min-h-dvh flex flex-col overflow-x-hidden'
+		} selection:bg-blue-600 selection:text-white`}
 	>
 		<!-- FULL-SCREEN GAMER BOOT SPLASH -->
 		<div id="studioBootSplash" class="fixed inset-0 z-[100] flex flex-col justify-between overflow-hidden bg-[#07080d] text-white transition-opacity duration-500 select-none">
@@ -190,12 +198,11 @@ const isMoreActive = moreLinks.some((l) => isLinkActive(l.href));
 								<path d="M2 20 L10 18 L10 22 Z" fill="#fb923c" opacity="0.85" />
 								<path d="M10 12 L15 12 L17 17 L12 17 Z" fill="#f59e0b" />
 								<path d="M12 20 L15 14 L26 13 L35 8 L49 9 L58 16 L61 20 L59 23 L12 23 Z" fill="url(#carGrad)" />
-								<path d="M31 13 L36 9.5 L47 10.5 L51 14 Z" fill="#0f172a" />
 								<circle cx="58" cy="18" r="1.8" fill="#fef08a" />
 								<circle cx="22" cy="23" r="5" fill="#09070b" stroke="#fbbf24" stroke-width="1.6" />
 								<circle cx="22" cy="23" r="1.8" fill="#e2e8f0" />
 								<circle cx="49" cy="23" r="5" fill="#09070b" stroke="#fbbf24" stroke-width="1.6" />
-								<circle cx="49" cy="23" r="1.8" fill="#e2e8f0" />
+								<circle cx="49" cy="23" r="5" fill="#e2e8f0" />
 								<defs>
 									<linearGradient id="carGrad" x1="12" y1="8" x2="61" y2="23" gradientUnits="userSpaceOnUse">
 										<stop stop-color="#f43f5e" />
@@ -208,17 +215,9 @@ const isMoreActive = moreLinks.some((l) => isLinkActive(l.href));
 					</div>
 				</div>
 
-				<button
-					type="button"
-					id="studioBootSkip"
-					class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-500/25 transition cursor-pointer"
-				>
-					Continue to {name} →
-				</button>
-			</div>
-
-			<div class="relative z-10 pb-5 text-center text-[10px] font-mono uppercase tracking-[0.25em] text-amber-200/50">
-				Arena Sync · Press Start
+				<div class="relative z-10 pb-5 text-center text-[10px] font-mono uppercase tracking-[0.25em] text-amber-200/50">
+					Arena Sync · Press Start
+				</div>
 			</div>
 		</div>
 
@@ -226,7 +225,6 @@ const isMoreActive = moreLinks.some((l) => isLinkActive(l.href));
 		{!isSidebar ? (
 			<header class="sticky top-0 z-50 pt-2.5 sm:pt-3 px-3 sm:px-6">
 				<div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3 rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200/90 px-3 sm:px-4 py-2 sm:py-2.5 shadow-[0_10px_30px_rgba(15,23,42,0.06)]">
-
 					<div class="flex items-center gap-2 shrink-0">
 						<button
 							type="button"
@@ -287,7 +285,7 @@ const isMoreActive = moreLinks.some((l) => isLinkActive(l.href));
 
 							<div id="moreMenuPanel" class="hidden absolute right-0 pt-2 w-52 z-50">
 								<div class="p-1.5 rounded-2xl bg-white border border-slate-200 shadow-xl space-y-1">
-									{moreLinks.map(link => {
+									{moreLinksIsReez.map(link => {
 										const subActive = isLinkActive(link.href);
 										return (
 											<a
@@ -327,406 +325,402 @@ const isMoreActive = moreLinks.some((l) => isLinkActive(l.href));
 						</a>
 					</div>
 				</div>
-
-				<div id="mobileDrawer" class="hidden md:hidden mt-2 rounded-2xl bg-white border border-slate-200 shadow-2xl p-3 space-y-2 max-h-[78dvh] overflow-y-auto">
-					<div id="mobileGamerRow" class="hidden items-center justify-between px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-xs font-extrabold text-blue-800">
-						<span>Active Player</span>
-						<span id="mobileGamerTag"></span>
-					</div>
-					<div class="grid grid-cols-2 gap-1.5">
-						{allNavLinks.map(link => {
-							const active = isLinkActive(link.href);
-							return (
-								<a
-									href={link.href}
-									data-nav-href={link.href}
-									class={`studio-mob-link flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-extrabold transition-colors ${
-										active
-											? 'bg-slate-950 text-white'
-											: 'bg-slate-50 text-slate-700 hover:bg-blue-50 hover:text-blue-600'
-									}`}
-								>
-									<svg class={`w-4 h-4 shrink-0 ${active ? 'text-sky-400' : 'text-blue-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={link.icon}></path>
-									</svg>
-									<span class="truncate">{link.label}</span>
-								</a>
-							);
-						})}
-					</div>
-				</div>
-			</header>
-		) : (
-			<>
-				<div class="lg:hidden sticky top-0 z-40 flex items-center justify-between gap-2 px-3 py-2.5 bg-[#160707]/95 backdrop-blur border-b border-rose-500/20 text-white">
-					<div class="flex items-center gap-2">
-						<button
-							type="button"
-							id="mobileMenuBtn"
-							aria-label="Open menu"
-							aria-expanded="false"
-							class="w-9 h-9 rounded-xl bg-[#2a1010] border border-white/10 flex items-center justify-center text-white cursor-pointer"
-						>
-							<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"></path>
-							</svg>
-						</button>
-						<a href={homeLink} class="flex items-center gap-2 font-black text-sm">
-							<img src={icon} alt={name} class="w-7 h-7 rounded-lg border border-white/15" />
-							<span>{name}</span>
+				</header>
+			) : (
+				<>
+					<div class="lg:hidden sticky top-0 z-40 flex items-center justify-between gap-2 px-3 py-2.5 bg-[#160707]/95 backdrop-blur border-b border-rose-500/20 text-white">
+						<div class="flex items-center gap-2">
+							<button
+								type="button"
+								id="mobileMenuBtn"
+								aria-label="Open menu"
+								aria-expanded="false"
+								class="w-9 h-9 rounded-xl bg-[#2a1010] border border-white/10 flex items-center justify-center text-white cursor-pointer"
+							>
+								<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"></path>
+								</svg>
+							</button>
+							<a href={homeLink} class="flex items-center gap-2 font-black text-sm">
+								<img src={icon} alt={name} class="w-7 h-7 rounded-lg border border-white/15" />
+								<span>{name}</span>
+							</a>
+						</div>
+						<a href={`${homeLink}/games`} class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-black">
+							Play Free →
 						</a>
 					</div>
-					<a href={`${homeLink}/games`} class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-black">
-						Play Free →
-					</a>
-				</div>
 
-				<div id="mobileDrawer" class="hidden lg:hidden fixed inset-x-3 top-16 z-50 rounded-2xl bg-[#1c0a0a] border border-rose-500/25 shadow-2xl p-3 text-white max-h-[78dvh] overflow-y-auto">
-					<div id="mobileGamerRow" class="hidden items-center justify-between px-3 py-2 mb-2 rounded-xl bg-rose-950/70 border border-rose-500/30 text-xs font-extrabold text-rose-200">
-						<span>Active Player</span>
-						<span id="mobileGamerTag"></span>
-					</div>
-					<div class="grid grid-cols-2 gap-1.5">
-						{allNavLinks.map(link => {
-							const active = isLinkActive(link.href);
-							return (
-								<a
-									href={link.href}
-									data-nav-href={link.href}
-									class={`studio-mob-link flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-extrabold transition-colors ${
-										active
-											? 'bg-rose-600 text-white'
-											: 'bg-white/5 text-white/80 hover:bg-rose-600/30'
-									}`}
-								>
-									<svg class="w-4 h-4 shrink-0 text-rose-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={link.icon}></path>
-									</svg>
-									<span class="truncate">{link.label}</span>
-								</a>
-							);
-						})}
-					</div>
-				</div>
-			</>
-		)}
-
-		{isSidebar ? (
-			<div class="flex-grow flex min-w-0">
-				<aside class="hidden lg:flex w-60 shrink-0 flex-col justify-between bg-[#180808] border-r border-rose-500/20 p-3.5 text-white sticky top-0 h-dvh overflow-y-auto">
-					<div class="space-y-4">
-						<a href={homeLink} class="flex items-center gap-2.5 px-2.5 py-2 rounded-2xl hover:bg-white/5 transition">
-							<img src={icon} alt={name} class="w-9 h-9 rounded-xl border border-rose-400/30 shrink-0" />
-							<div class="min-w-0">
-								<p class="font-black text-sm leading-tight truncate">{name}</p>
-								<p id="studioGamerTag" class="text-[11px] font-mono text-rose-300/80 truncate">@player</p>
-							</div>
-						</a>
-
-						<nav aria-label="Sidebar studio navigation" class="space-y-1">
+					<div id="mobileDrawer" class="hidden lg:hidden fixed inset-x-3 top-16 z-50 rounded-2xl bg-[#1c0a0a] border border-rose-500/25 shadow-2xl p-3 text-white max-h-[78dvh] overflow-y-auto">
+						<div id="mobileGamerRow" class="hidden items-center justify-between px-3 py-2 mb-2 rounded-xl bg-rose-950/70 border border-rose-500/30 text-xs font-extrabold text-rose-200">
+							<span>Active Player</span>
+							<span id="mobileGamerTag"></span>
+						</div>
+						<div class="grid grid-cols-2 gap-1.5">
 							{allNavLinks.map(link => {
 								const active = isLinkActive(link.href);
 								return (
 									<a
 										href={link.href}
 										data-nav-href={link.href}
-										aria-current={active ? 'page' : undefined}
-										class={`studio-side-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-extrabold transition-all ${
+										class={`studio-mob-link flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-extrabold transition-colors ${
 											active
-												? 'bg-rose-600 text-white shadow-[0_6px_20px_rgba(225,29,72,0.35)]'
-												: 'text-white/70 hover:bg-white/10 hover:text-white'
+												? 'bg-rose-600 text-white'
+												: 'bg-white/5 text-white/80 hover:bg-rose-600/30'
 										}`}
 									>
-										<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d={link.icon}></path>
+										<svg class={`w-4 h-4 shrink-0 ${active ? 'text-sky-400' : 'text-blue-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={link.icon}></path>
 										</svg>
 										<span class="truncate">{link.label}</span>
 									</a>
 								);
 							})}
-						</nav>
+						</div>
 					</div>
+				</>
+			)}
 
-					<div class="space-y-2 pt-3 border-t border-white/10">
-						<a
-							id="studioPortalLink"
-							href="/portal"
-							class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-white/80 transition"
-						>
-							<span>← RMG Portal</span>
-						</a>
-						<a
-							href={`${homeLink}/games`}
-							class="flex items-center justify-center px-3 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-600 text-white text-xs font-black uppercase tracking-wider transition"
-						>
-							Play Free →
-						</a>
+			{isSidebar ? (
+				<div class="flex-1 flex min-w-0 lg:h-dvh lg:overflow-hidden">
+					<aside
+						id="studioSidebar"
+						class="hidden lg:flex w-60 shrink-0 flex-col justify-between bg-[#180808] border-r border-rose-500/20 p-3.5 text-white h-dvh overflow-y-auto transition-[width,padding] duration-200"
+					>
+						<div class="space-y-4">
+							<div class="flex items-center gap-1.5 px-1">
+								<a href={homeLink} title={name} class="flex items-center gap-2.5 px-1.5 py-2 rounded-2xl hover:bg-white/5 transition min-w-0 flex-1">
+									<img src={icon} alt={name} class="w-9 h-9 rounded-xl border border-rose-400/30 shrink-0" />
+									<div class="min-w-0 studio-side-label">
+										<p class="font-black text-sm leading-tight truncate">{name}</p>
+										<p id="studioGamerTag" class="text-[11px] font-mono text-rose-300/80 truncate">@player</p>
+									</div>
+								</a>
+								<button
+									type="button"
+									id="sidebarCollapseBtn"
+									aria-label="Toggle sidebar"
+									aria-expanded="true"
+									title="Collapse sidebar"
+									class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-rose-200 transition cursor-pointer shrink-0"
+								>
+									<svg id="sidebarCollapseIcon" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"></path>
+									</svg>
+								</button>
+							</div>
+
+							<nav aria-label="Sidebar studio navigation" class="space-y-1">
+								{allNavLinks.map(link => {
+									const active = isLinkActive(link.href);
+									return (
+										<a
+											href={link.href}
+											data-nav-href={link.href}
+											title={link.label}
+											aria-current={active ? 'page' : undefined}
+											class={`studio-side-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-extrabold transition-all ${
+												active
+													? 'bg-rose-600 text-white shadow-[0_6px_20px_rgba(225,29,72,0.35)]'
+													: 'text-white/70 hover:bg-white/10 hover:text-white'
+											}`}
+										>
+											<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d={link.icon}></path>
+											</svg>
+											<span class="truncate studio-side-label">{link.label}</span>
+										</a>
+									);
+								})}
+							</nav>
+						</div>
+
+						<div class="space-y-2 pt-3 border-t border-white/10">
+							<a
+								id="studioPortalLink"
+								href="/portal"
+								title="RMG Portal"
+								class="studio-side-link flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-white/80 transition"
+							>
+								<span class="shrink-0">←</span>
+								<span class="truncate studio-side-label">RMG Portal</span>
+							</a>
+							<a
+								href={`${homeLink}/games`}
+								title="Play Free"
+								class="studio-side-link flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-600 text-white text-xs font-black uppercase tracking-wider transition"
+							>
+								<span class="truncate studio-side-label">Play Free</span>
+								<span class="shrink-0">→</span>
+							</a>
+						</div>
+					</aside>
+
+					<div class="flex-1 min-w-0 lg:h-dvh lg:overflow-y-auto flex flex-col">
+						<main class="flex-grow min-w-0">
+							<slot />
+						</main>
+						<footer class="border-t border-rose-500/20 bg-[#160707] text-white/50 mt-auto py-6 sm:py-8 px-4 text-center text-xs font-medium">
+							<p>© {new Date().getFullYear()} {name}. All rights reserved. Powered by RMG Technologies.</p>
+						</footer>
 					</div>
-				</aside>
+				</div>
+			) : (
+				<>
+					<main class="flex-grow min-w-0">
+						<slot />
+					</main>
+					<footer class="border-t border-slate-200 bg-white text-slate-500 mt-auto py-6 sm:py-8 px-4 text-center text-xs font-medium">
+						<p>© {new Date().getFullYear()} {name}. All rights reserved. Powered by RMG Technologies.</p>
+					</footer>
+				</>
+			)}
 
-				<main class="flex-grow min-w-0">
-					<slot />
-				</main>
-			</div>
-		) : (
-			<main class="flex-grow min-w-0">
-				<slot />
-			</main>
-		)}
+			<script is:inline>
+				(() => {
+					const studioHome = document.body?.dataset.studioHome || '/reezgames';
+					const studioName = document.body?.dataset.studioName || 'ReezGames';
+					const shouldGuard = document.body?.dataset.studioGuard === '1';
+					const flagKey = studioHome.replace(/\W+/g, '_') + '_from_outside';
+					const SIDEBAR_KEY = 'rmg_sidebar_collapsed';
 
-		<footer class={`border-t mt-auto py-6 sm:py-8 px-4 text-center text-xs font-medium ${isSidebar ? 'border-rose-500/20 bg-[#160707] text-white/50' : 'border-slate-200 bg-white text-slate-500'}`}>
-			<p>© {new Date().getFullYear()} {name}. All rights reserved. Powered by RMG Technologies.</p>
-		</footer>
+					const applySidebarCollapse = (collapsed) => {
+						const aside = document.getElementById('studioSidebar');
+						const btn = document.getElementById('sidebarCollapseBtn');
+						const icon = document.getElementById('sidebarCollapseIcon');
+						if (!aside) return;
 
-		<script is:inline>
-			(() => {
-				const studioHome = document.body?.dataset.studioHome || '/reezgames';
-				const studioName = document.body?.dataset.studioName || 'ReezGames';
-				const shouldGuard = document.body?.dataset.studioGuard === '1';
-				const flagKey = studioHome.replace(/\W+/g, '_') + '_from_outside';
+						aside.classList.toggle('w-60', !collapsed);
+						aside.classList.toggle('p-3.5', !collapsed);
+						aside.classList.toggle('w-20', collapsed);
+						aside.classList.toggle('p-2.5', collapsed);
 
-				const syncActiveNav = () => {
-					const path = location.pathname.replace(/\/+$/, '') || '/';
-					const norm = (h) => (h || '').split('#')[0].split('?')[0].replace(/\/+$/, '') || '/';
-					const matches = (h) => {
-						const t = norm(h);
-						if (t === studioHome) return path === studioHome;
-						if (t === '/reezgames/games' && path === '/reezgames/play') return true;
-						return path === t || path.startsWith(t + '/');
-					};
-
-					document.querySelectorAll('.studio-nav-link').forEach((a) => {
-						const active = matches(a.dataset.navHref);
-						a.classList.toggle('bg-slate-950', active);
-						a.classList.toggle('text-white', active);
-						a.classList.toggle('shadow-sm', active);
-						a.classList.toggle('text-slate-600', !active);
-						a.classList.toggle('hover:bg-blue-50', !active);
-						a.classList.toggle('hover:text-blue-600', !active);
-						if (active) a.setAttribute('aria-current', 'page');
-						else a.removeAttribute('aria-current');
-					});
-
-					document.querySelectorAll('.studio-sub-link').forEach((a) => {
-						const active = matches(a.dataset.navHref);
-						a.classList.toggle('bg-slate-950', active);
-						a.classList.toggle('text-white', active);
-						a.classList.toggle('text-slate-700', !active);
-					});
-
-					document.querySelectorAll('.studio-side-link').forEach((a) => {
-						const active = matches(a.dataset.navHref);
-						a.classList.toggle('bg-rose-600', active);
-						a.classList.toggle('text-white', active);
-						a.classList.toggle('shadow-[0_6px_20px_rgba(225,29,72,0.35)]', active);
-						a.classList.toggle('text-white/70', !active);
-						if (active) a.setAttribute('aria-current', 'page');
-						else a.removeAttribute('aria-current');
-					});
-
-					document.querySelectorAll('.studio-mob-link').forEach((a) => {
-						const active = matches(a.dataset.navHref);
-						a.classList.toggle('bg-rose-600', active);
-						a.classList.toggle('text-white', active);
-					});
-				};
-
-				const shouldShowSplash = () => {
-					const flag = sessionStorage.getItem(flagKey);
-					if (flag === '0') return false;
-					if (flag === '1' || !document.referrer) return true;
-					try { return !new URL(document.referrer, location.origin).pathname.startsWith(studioHome); }
-					catch (_) { return true; }
-				};
-
-				const createSplash = () => {
-					const splash = document.getElementById('studioBootSplash');
-					if (!splash) return { active: false, setProgress: () => {}, finish: () => {}, fail: () => {} };
-					if (!shouldShowSplash()) {
-						splash.remove();
-						return { active: false, setProgress: () => {}, finish: () => {}, fail: () => {} };
-					}
-
-					const bar = document.getElementById('studioBootBar');
-					const car = document.getElementById('studioBootCar');
-					const pct = document.getElementById('studioBootPct');
-					const status = document.getElementById('studioBootStatus');
-					const stage = document.getElementById('studioBootStage');
-					const skip = document.getElementById('studioBootSkip');
-
-					const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-					const effType = conn?.effectiveType || '4g';
-					const MIN_SHOW_MS = effType === 'slow-2g' || effType === '2g' ? 3200
-						: effType === '3g' ? 2500
-						: 1900;
-					const MAX_WAIT_MS = 7000;
-
-					const startTime = Date.now();
-					let current = 0, dismissed = false, finishTimer = null;
-
-					const setProgress = (val, msg) => {
-						if (dismissed) return;
-						current = Math.max(current, Math.min(100, val));
-						const clamped = Math.min(96, Math.max(4, current));
-						if (bar) bar.style.width = current + '%';
-						if (car) car.style.left = clamped + '%';
-						if (pct) pct.textContent = Math.round(current) + '%';
-						if (status && msg) status.textContent = msg;
-						if (stage && msg) stage.textContent = msg.split(' ')[0].toUpperCase();
-					};
-
-					const dismiss = () => {
-						if (dismissed) return;
-						dismissed = true;
-						if (finishTimer) clearTimeout(finishTimer);
-						sessionStorage.setItem(flagKey, '0');
-						splash.classList.add('opacity-0', 'pointer-events-none');
-						setTimeout(() => splash.remove(), 500);
-					};
-
-					const creep = setInterval(() => {
-						if (dismissed || current >= 88) { clearInterval(creep); return; }
-						const elapsed = Date.now() - startTime;
-						const target = Math.min(88, 15 + (elapsed / MIN_SHOW_MS) * 65);
-						if (target > current) setProgress(target);
-					}, 180);
-
-					if (skip) skip.onclick = dismiss;
-					setProgress(15, 'Checking session & gamer profile…');
-
-					const maxTimer = setTimeout(() => {
-						if (!dismissed) {
-							clearInterval(creep);
-							setProgress(100, 'Taking a bit longer — tap below to enter.');
-							if (skip) skip.textContent = `Enter ${studioName} anyway →`;
-						}
-					}, MAX_WAIT_MS);
-
-					return {
-						active: true,
-						setProgress,
-						finish: msg => {
-							clearInterval(creep);
-							clearTimeout(maxTimer);
-							const remaining = Math.max(0, MIN_SHOW_MS - (Date.now() - startTime));
-							setProgress(96, msg || `Loading ${studioName} arena…`);
-							finishTimer = setTimeout(() => {
-								setProgress(100, `Ready — entering ${studioName}…`);
-								setTimeout(dismiss, 380);
-							}, remaining);
-						},
-						fail: msg => {
-							clearInterval(creep);
-							clearTimeout(maxTimer);
-							setProgress(100, msg || 'Tap below to continue.');
-							if (skip) skip.textContent = 'Continue anyway →';
-						}
-					};
-				};
-
-				const bootStudio = async () => {
-					syncActiveNav();
-					const splash = createSplash();
-
-					const tag = localStorage.getItem('rmg_gamer_tag');
-					const pill = document.getElementById('studioGamerTag');
-					if (tag && pill) { pill.textContent = '@' + tag; pill.classList.remove('hidden'); }
-					const mRow = document.getElementById('mobileGamerRow');
-					const mTag = document.getElementById('mobileGamerTag');
-					if (tag && mRow && mTag) { mTag.textContent = '@' + tag; mRow.classList.remove('hidden'); mRow.classList.add('flex'); }
-
-					const portalLink = document.getElementById('studioPortalLink');
-					if (portalLink) {
-						if (localStorage.getItem('rmg_role') === 'admin') {
-							portalLink.href = '/dashboard';
-							portalLink.textContent = '← Admin Dashboard';
-						}
-						portalLink.onclick = () => sessionStorage.setItem(flagKey, '1');
-					}
-
-					const mobileBtn = document.getElementById('mobileMenuBtn');
-					const mobileDrawer = document.getElementById('mobileDrawer');
-					if (mobileBtn && mobileDrawer) {
-						mobileBtn.onclick = () => {
-							const hidden = mobileDrawer.classList.toggle('hidden');
-							mobileBtn.setAttribute('aria-expanded', String(!hidden));
-						};
-						mobileDrawer.querySelectorAll('a').forEach((a) => {
-							a.addEventListener('click', () => {
-								mobileDrawer.classList.add('hidden');
-								mobileBtn.setAttribute('aria-expanded', 'false');
-							});
+						document.querySelectorAll('.studio-side-label').forEach((el) => {
+							el.classList.toggle('hidden', collapsed);
 						});
-					}
 
-					const moreWrap = document.getElementById('moreMenuWrap');
-					const moreBtn = document.getElementById('moreMenuBtn');
-					const morePanel = document.getElementById('moreMenuPanel');
-					const moreChevron = document.getElementById('moreMenuChevron');
-					if (moreBtn && morePanel && moreWrap) {
-						const setMore = open => {
-							morePanel.classList.toggle('hidden', !open);
-							moreBtn.setAttribute('aria-expanded', String(open));
-							if (moreChevron) moreChevron.classList.toggle('rotate-180', open);
-						};
-						moreBtn.onclick = e => { e.stopPropagation(); setMore(morePanel.classList.contains('hidden')); };
-						moreWrap.onmouseenter = () => setMore(true);
-						moreWrap.onmouseleave = () => setMore(false);
-						document.addEventListener('click', e => { if (!moreWrap.contains(e.target)) setMore(false); });
-					}
-
-					if (!shouldGuard) {
-						splash.setProgress(85, 'Loading arcade deck…');
-						splash.finish();
-						return;
-					}
-
-					const path = location.pathname.replace(/\/+$/, '') || '/';
-					if (path === '/gaming-setup') { splash.finish(); return; }
-
-					const token = localStorage.getItem('rmg_token');
-					const target = location.pathname + location.search;
-					if (!token) {
-						localStorage.setItem('rmg_next', target);
-						location.replace('/signup?next=' + encodeURIComponent(target));
-						return;
-					}
-
-					try {
-						splash.setProgress(55, 'Verifying gamer account…');
-						const res = await fetch('https://rmg-api-e46k.onrender.com/api/games/account/me', {
-							headers: { Authorization: 'Bearer ' + token }
+						document.querySelectorAll('.studio-side-link').forEach((a) => {
+							a.classList.toggle('justify-center', collapsed);
+							a.classList.toggle('px-2', collapsed);
+							a.classList.toggle('px-3', !collapsed);
 						});
-						if (res.status === 401) {
-							localStorage.removeItem('rmg_token');
+
+						if (btn) {
+							btn.setAttribute('aria-expanded', String(!collapsed));
+							btn.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+						}
+						if (icon) icon.classList.toggle('rotate-180', collapsed);
+					};
+
+					const syncActiveNav = () => {
+						const path = location.pathname.replace(/\/+$/, '') || '/';
+						const norm = (h) => (h || '').split('#')[0].split('?')[0].replace(/\/+$/, '') || '/';
+						const matches = (h) => {
+							const t = norm(h);
+							if (t === studioHome) return path === studioHome;
+							if (t === '/reezgames/games' && path === '/reezgames/play') return true;
+							return path === t || path.startsWith(t + '/');
+						};
+
+						document.querySelectorAll('.studio-nav-link').forEach((a) => {
+							const active = matches(a.dataset.navHref);
+							a.classList.toggle('bg-slate-950', active);
+							a.classList.toggle('text-white', active);
+							a.classList.toggle('shadow-sm', active);
+							a.classList.toggle('text-slate-600', !active);
+							a.classList.toggle('hover:bg-blue-50', !active);
+							a.classList.toggle('hover:text-blue-600', !active);
+							if (active) a.setAttribute('aria-current', 'page');
+							else a.removeAttribute('aria-current');
+						});
+
+						document.querySelectorAll('.studio-sub-link').forEach((a) => {
+							const active = matches(a.dataset.navHref);
+							a.classList.toggle('bg-slate-950', active);
+							a.classList.toggle('text-white', active);
+							a.classList.toggle('text-slate-700', !active);
+						});
+
+						document.querySelectorAll('.studio-side-link').forEach((a) => {
+							const href = a.dataset.navHref;
+							if (!href) return;
+							const active = matches(href);
+							a.classList.toggle('bg-rose-600', active);
+							a.classList.toggle('text-white', active);
+							a.classList.toggle('shadow-[0_6px_20px_rgba(225,29,72,0.35)]', active);
+							a.classList.toggle('text-white/70', !active);
+							if (active) a.setAttribute('aria-current', 'page');
+							else a.removeAttribute('aria-current');
+						});
+
+						document.querySelectorAll('.studio-mob-link').forEach((a) => {
+							const active = matches(a.dataset.navHref);
+							a.classList.toggle('bg-rose-600', active);
+							a.classList.toggle('text-white', active);
+						});
+					};
+
+					const shouldShowSplash = () => {
+						const flag = sessionStorage.getItem(flagKey);
+						if (flag === '0') return false;
+						if (flag === '1' || !document.referrer) return true;
+						try { return !new URL(document.referrer, location.origin).pathname.startsWith(studioHome); }
+						catch (_) { return true; }
+					};
+
+					const createSplash = () => {
+						const splash = document.getElementById('studioBootSplash');
+						if (!splash) return { active: false, setProgress: () => {}, finish: () => {}, fail: () => {} };
+						if (!shouldShowSplash()) {
+							splash.remove();
+							return { active: false, setProgress: () => {}, finish: () => {}, fail: () => {} };
+						}
+
+						const bar = document.getElementById('studioBootBar');
+						const car = document.getElementById('studioBootCar');
+						const pct = document.getElementById('studioBootPct');
+						const status = document.getElementById('studioBootStatus');
+						const stage = document.getElementById('studioBootStage');
+						const skip = document.getElementById('studioBootSkip');
+
+						const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+						const effType = conn?.effectiveType || '4g';
+						const MIN_SHOW_MS = effType === 'slow-2g' || effType === '2g' ? 3200
+							: effType === '3g' ? 2500
+							: 1900;
+						const MAX_WAIT_MS = 7000;
+
+						const startTime = Date.now();
+						let current = 0, dismissed = false, finishTimer = null;
+
+						const setProgress = (val, msg) => {
+							if (dismissed) return;
+							current = Math.max(current, Math.min(100, val));
+							const clamped = Math.min(96, Math.max(4, current));
+							if (bar) bar.style.width = current + '%';
+							if (car) car.style.left = clamped + '%';
+							if (pct) pct.textContent = Math.round(current) + '%';
+							if (status && msg) status.textContent = msg;
+							if (stage && msg) stage.textContent = msg.split(' ')[0].toUpperCase();
+						};
+
+						const dismiss = () => {
+							if (dismissed) return;
+							dismissed = true;
+							if (finishTimer) clearTimeout(finishTimer);
+							sessionStorage.setItem(flagKey, '0');
+							splash.classList.add('opacity-0', 'pointer-events-none');
+							setTimeout(() => splash.remove(), 500);
+						};
+
+						const creep = setInterval(() => {
+							if (dismissed || current >= 88) { clearInterval(creep); return; }
+							const elapsed = Date.now() - startTime;
+							const target = Math.min(88, 15 + (elapsed / MIN_SHOW_MS) * 65);
+							if (target > current) setProgress(target);
+						}, 180);
+
+						if (skip) skip.onclick = dismiss;
+						setProgress(15, 'Checking session & gamer profile…');
+
+						const maxTimer = setTimeout(() => {
+							if (!dismissed) {
+								clearInterval(creep);
+								setProgress(100, 'Taking a bit longer — tap below to enter.');
+								if (skip) skip.textContent = `Enter ${studioName} anyway →`;
+							}
+						}, MAX_WAIT_MS);
+
+						return {
+							active: true,
+							setProgress,
+							finish: msg => {
+								clearInterval(creep);
+								clearTimeout(maxTimer);
+								const remaining = Math.max(0, MIN_SHOW_MS - (Date.now() - startTime));
+								setProgress(96, msg || `Loading ${studioName} arena…`);
+								finishTimer = setTimeout(() => {
+									setProgress(100, `Ready — entering ${studioName}…`);
+									setTimeout(dismiss, 380);
+								}, remaining);
+							},
+							fail: msg => {
+								clearInterval(creep);
+								clearTimeout(maxTimer);
+								setProgress(100, msg || 'Tap below to continue.');
+								if (skip) skip.textContent = 'Continue anyway →';
+							}
+						};
+					};
+
+					const bootStudio = async () => {
+						syncActiveNav();
+						applySidebarCollapse(localStorage.getItem(SIDEBAR_KEY) === '1');
+
+						const collapseBtn = document.getElementById('sidebarCollapseBtn');
+						if (collapseBtn) {
+							collapseBtn.onclick = () => {
+								const next = localStorage.getItem(SIDEBAR_KEY) !== '1';
+								localStorage.setItem(SIDEBAR_KEY, next ? '1' : '0');
+								applySidebarCollapse(next);
+							};
+						}
+
+						const splash = createSplash();
+
+						const tag = localStorage.getItem('rmg_gamer_tag');
+						const pill = document.getElementById('studioGamerTag');
+						if (tag && pill) { pill.textContent = '@' + tag; pill.classList.remove('hidden'); }
+						const mRow = document.getElementById('mobileGamerRow');
+						const mTag = document.getElementById('mobileGamerTag');
+						if (tag && mRow && mTag) { mTag.textContent = '@' + tag; mRow.classList.remove('hidden'); mRow.classList.add('flex'); }
+
+						const path = location.pathname.replace(/\/+$/, '') || '/';
+						if (path === '/gaming-setup') { splash.finish(); return; }
+
+						const token = localStorage.getItem('rmg_token');
+						const target = location.pathname + location.search;
+						if (!token) {
 							localStorage.setItem('rmg_next', target);
-							location.replace('/login?next=' + encodeURIComponent(target));
+							location.replace('/signup?next=' + encodeURIComponent(target));
 							return;
 						}
-						if (res.ok) {
-							const info = await res.json();
-							if (!info.has_gaming_account) {
-								localStorage.setItem('rmg_gaming_next', target);
-								location.replace('/gaming-setup?next=' + encodeURIComponent(target));
+
+						try {
+							splash.setProgress(55, 'Verifying gamer account…');
+							const res = await fetch('https://rmg-api-e46k.onrender.com/api/games/account/me', {
+								headers: { Authorization: 'Bearer ' + token }
+							});
+							if (res.status === 401) {
+								localStorage.removeItem('rmg_token');
+								localStorage.setItem('rmg_next', target);
+								location.replace('/login?next=' + encodeURIComponent(target));
 								return;
 							}
-							if (info.profile?.gamer_tag) {
-								localStorage.setItem('rmg_gamer_tag', info.profile.gamer_tag);
-								if (pill) { pill.textContent = '@' + info.profile.gamer_tag; pill.classList.remove('hidden'); }
+							if (res.ok) {
+								const info = await res.json();
+								if (!info.has_gaming_account) {
+									localStorage.setItem('rmg_gaming_next', target);
+									location.replace('/gaming-setup?next=' + encodeURIComponent(target));
+									return;
+								}
+								if (info.profile?.gamer_tag) {
+									localStorage.setItem('rmg_gamer_tag', info.profile.gamer_tag);
+									if (pill) { pill.textContent = '@' + info.profile.gamer_tag; pill.classList.remove('hidden'); }
+								}
 							}
+							splash.finish();
+						} catch (_) {
+							splash.fail('Offline mode — tap below to continue.');
 						}
-						splash.finish();
-					} catch (_) {
-						splash.fail('Offline mode — tap below to continue.');
-					}
-				};
+					};
 
-				bootStudio();
-				if (!window.__studioPageLoadBound) {
-					window.__studioPageLoadBound = true;
-					document.addEventListener('astro:page-load', bootStudio);
-				}
-			})();
-		</script>
-	</body>
-</html>
+					bootStudio();
+					if (!window.__studioPageLoadBound) {
+						window.__studioPageLoadBound = true;
+						document.addEventListener('astro:page-load', bootStudio);
+					}
+				})();
+			</script>
+		</body>
+	</html>

@@ -1,31 +1,942 @@
 ---
-// src/pages/reezgames/engine.astro
 import StudioLayout from '../../layouts/StudioLayout.astro';
-const features = [
-  { title: 'Visual Editor', desc: 'Design levels and test game loops quickly in the browser.' },
-  { title: 'Instant Publishing', desc: 'Ship playable mini-games straight to the library.' },
-  { title: 'Clean UI Kit', desc: 'High-contrast buttons, score counters, and responsive grids.' },
-  { title: 'Team Play', desc: 'Iterate on ideas and test builds together.' },
-];
 ---
-<StudioLayout title="Reez Engine | ReezGames" description="Build mini-games with Reez Engine." icon="/brands/reezgames-icon.svg" themeColor="#f8fafc">
-  <div class="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
-    <div class="text-center max-w-2xl mx-auto mb-9 sm:mb-12">
-      <img src="/brands/reezgames-icon.svg" alt="Reez Engine" class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-2xl border border-slate-200 shadow-sm mb-4 sm:mb-5" />
-      <span class="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 mb-3">Creator Tools</span>
-      <h1 class="text-3xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">Reez <span class="text-blue-600">Engine</span></h1>
-      <p class="text-slate-600 text-sm sm:text-lg mb-6 sm:mb-7">Fast browser game creation designed for bite-sized, replayable fun.</p>
-      <a href="/reezgames/games" class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3 rounded-2xl bg-slate-950 hover:bg-blue-600 text-white font-black text-xs sm:text-sm transition-colors">
-        Try Library Games →
-      </a>
-    </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-      {features.map((f) => (
-        <div class="bg-white border border-slate-200 hover:border-blue-500 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm transition-colors">
-          <h2 class="text-base sm:text-lg font-black text-slate-950 mb-1.5 sm:mb-2">{f.title}</h2>
-          <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">{f.desc}</p>
+
+<StudioLayout
+  title="Reez Engine Studio | ReezGames"
+  description="Build, import assets, and play 2D and 3D games with Reez Engine."
+  icon="/brands/reezgames-icon.svg"
+  themeColor="#0c0405"
+  navMode="sidebar"
+>
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-4">
+    <!-- Top Command Bar -->
+    <header class="bg-[#140607] text-white rounded-3xl px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 shadow-2xl border border-red-500/20">
+      <div class="flex items-center gap-3">
+        <img
+          src="/brands/reezgames-icon.svg"
+          alt="Reez Engine"
+          class="w-10 h-10 rounded-2xl bg-[#1c0809] p-1.5 border border-red-500/30"
+        />
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-2xl font-black tracking-tight">
+              Reez <span class="text-amber-400">Engine</span>
+            </h1>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30">
+              Studio v2.1
+            </span>
+          </div>
+          <p id="scene-title" class="text-xs text-rose-300/75">Character Runner (3D + 2D)</p>
         </div>
-      ))}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-xl bg-[#1c0809] p-1 border border-red-500/20">
+          <button id="mode-3d" type="button" class="px-3 py-1.5 rounded-lg text-xs font-black bg-rose-600 text-white">3D</button>
+          <button id="mode-2d" type="button" class="px-3 py-1.5 rounded-lg text-xs font-black text-rose-200/75 hover:text-white">2D</button>
+        </div>
+
+        <button id="play-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-black bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 transition">
+          Play
+        </button>
+        <button id="reset-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-black bg-white/10 hover:bg-white/15 text-white transition-colors">
+          Reset
+        </button>
+        <button id="undo-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-black bg-rose-600/90 hover:bg-rose-500 text-white transition-colors" title="Undo last change (Mod+Z)">
+          Undo
+        </button>
+        <button id="reset-defaults-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-black bg-[#1c0809] hover:bg-white/10 text-rose-100 border border-red-500/20" title="Reset all settings to defaults">
+          Defaults
+        </button>
+        <button id="export-json" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#1c0809] hover:bg-white/10 text-rose-100 border border-red-500/20">
+          Export JSON
+        </button>
+        <label class="px-3 py-2 rounded-xl text-xs font-bold bg-[#1c0809] hover:bg-white/10 text-rose-100 border border-red-500/20 cursor-pointer">
+          Import JSON
+          <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+    </header>
+
+    <!-- Toast / Guard Feedback -->
+    <div
+      id="toast-banner"
+      class="hidden rounded-2xl px-4 py-2.5 text-xs font-bold border transition-all"
+      role="status"
+    ></div>
+
+    <!-- Live Script Error Readout -->
+    <div
+      id="error-banner"
+      class="hidden rounded-2xl px-4 py-2.5 text-xs font-bold border bg-red-950/80 text-red-200 border-red-500/40 transition-all"
+      role="alert"
+    >
+      <span id="error-message" class="font-mono"></span>
+    </div>
+
+    <!-- HUD Strip -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-[#140607] border border-red-500/20 rounded-2xl px-4 py-2.5 text-xs font-bold text-rose-200/85 shadow-xl">
+      <div class="flex flex-wrap items-center gap-4">
+        <span>Score: <strong id="hud-score" class="text-white font-black">0</strong></span>
+        <span>Combo: <strong id="hud-combo" class="text-amber-300 font-black">x0</strong></span>
+        <span>Status: <strong id="hud-status" class="text-amber-400 font-black">EDIT</strong></span>
+        <span>FPS: <strong id="hud-fps" class="text-white font-black">60</strong></span>
+        <span>Assets: <strong id="hud-assets" class="text-white font-black">0.0 MB</strong></span>
+      </div>
+      <span class="text-rose-300/60">Space play/restart · R reset · Tab inspector · WASD move · Click entity to inspect</span>
+    </div>
+
+    <!-- Main 3-Column Studio Grid -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+      <!-- Left Rail: Scene / Import / Variants / Settings -->
+      <aside class="xl:col-span-3 bg-[#140607] border border-red-500/20 rounded-3xl p-4 shadow-xl flex flex-col gap-4 text-white">
+        <div class="grid grid-cols-4 gap-1 bg-[#1c0809] p-1 rounded-2xl text-[11px] font-black border border-red-500/15">
+          <button data-tab="scene" type="button" class="studio-tab py-2 rounded-xl bg-rose-600 text-white">Scene</button>
+          <button data-tab="import" type="button" class="studio-tab py-2 rounded-xl text-rose-200/70 hover:text-white">Import</button>
+          <button data-tab="variants" type="button" class="studio-tab py-2 rounded-xl text-rose-200/70 hover:text-white">Games</button>
+          <button data-tab="settings" type="button" class="studio-tab py-2 rounded-xl text-rose-200/70 hover:text-white">Setup</button>
+        </div>
+
+        <div class="space-y-2">
+          <section id="panel-scene" class="studio-panel space-y-3 collapsible" data-open="true">
+            <div class="flex items-center justify-between cursor-pointer group" onclick="window.__reezTogglePanel('scene')">
+              <h2 class="text-xs font-black uppercase tracking-wider text-rose-300/75">Hierarchy</h2>
+              <span class="text-rose-300/60 group-hover:text-white">▾</span>
+            </div>
+            <div id="panel-scene-body" class="space-y-1.5 max-h-[380px] overflow-auto pr-1">
+              <div class="flex gap-1.5">
+                <button id="add-box" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-white/10 hover:bg-white/15 text-white">+ Cube</button>
+                <button id="add-sphere" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-white/10 hover:bg-white/15 text-white">+ Sphere</button>
+                <button id="dup-entity" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/30">Duplicate</button>
+              </div>
+              <ul id="entity-list" class="space-y-1.5"></ul>
+            </div>
+          </section>
+
+          <section id="panel-import" class="studio-panel hidden space-y-3 collapsible" data-open="false">
+            <div class="flex items-center justify-between cursor-pointer group" onclick="window.__reezTogglePanel('import')">
+              <h2 class="text-xs font-black uppercase tracking-wider text-rose-300/75">Asset Importers</h2>
+              <span class="text-rose-300/60 group-hover:text-white">▾</span>
+            </div>
+            <div id="panel-import-body" class="space-y-3">
+              <label class="block rounded-2xl border border-dashed border-red-500/30 hover:border-amber-400 p-3 cursor-pointer bg-[#1c0809]">
+                <div class="text-xs font-black text-white">Character Pack</div>
+                <div class="text-[11px] text-rose-300/65 mt-0.5">3D: .glb/.gltf (max 15 MB) · 2D: .png/.webp (max 3 MB)</div>
+                <input id="import-character" type="file" accept=".glb,.gltf,.png,.webp,.jpg,.jpeg" class="hidden" />
+              </label>
+
+              <label class="block rounded-2xl border border-dashed border-red-500/30 hover:border-amber-400 p-3 cursor-pointer bg-[#1c0809]">
+                <div class="text-xs font-black text-white">Environment / Floor</div>
+                <div class="text-[11px] text-rose-300/65 mt-0.5">Textures/models (.png/.webp/.glb/.json, max 8 MB)</div>
+                <input id="import-environment" type="file" accept=".glb,.gltf,.png,.webp,.jpg,.jpeg,.json" class="hidden" />
+              </label>
+
+              <label class="block rounded-2xl border border-dashed border-red-500/30 hover:border-amber-400 p-3 cursor-pointer bg-[#1c0809]">
+                <div class="text-xs font-black text-white">Snake Variant JSON</div>
+                <div class="text-[11px] text-rose-300/65 mt-0.5">Custom Snake scene config (max 512 KB)</div>
+                <input id="import-snake" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+
+              <div class="pt-2 border-t border-red-500/20">
+                <div class="text-[11px] font-black uppercase tracking-wider text-rose-300/75 mb-1.5">Imported Assets</div>
+                <ul id="asset-list" class="space-y-1.5 max-h-40 overflow-auto text-xs"></ul>
+              </div>
+            </div>
+          </section>
+
+          <section id="panel-variants" class="studio-panel hidden space-y-3 collapsible" data-open="false">
+            <div class="flex items-center justify-between cursor-pointer group" onclick="window.__reezTogglePanel('variants')">
+              <h2 class="text-xs font-black uppercase tracking-wider text-rose-300/75">Game Presets</h2>
+              <span class="text-rose-300/60 group-hover:text-white">▾</span>
+            </div>
+            <div id="panel-variants-body" class="space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <button id="preset-runner" type="button" class="px-3 py-2.5 rounded-2xl text-xs font-black bg-rose-600 text-white">
+                  Character Runner
+                </button>
+                <button id="preset-snake" type="button" class="px-3 py-2.5 rounded-2xl text-xs font-black bg-white/10 text-white">
+                  Snake Arena
+                </button>
+              </div>
+
+              <div class="pt-2 border-t border-red-500/20 space-y-2">
+                <label class="block text-xs font-bold text-rose-100">
+                  Snake Visual Variant
+                  <select id="snake-variant" class="mt-1 w-full rounded-xl bg-[#1c0809] border border-red-500/25 px-3 py-2 text-xs font-bold text-white">
+                    <option value="classic">Classic Blocks</option>
+                    <option value="neon">Neon Grid</option>
+                    <option value="ribbon3d">3D Ribbon Taper</option>
+                  </select>
+                </label>
+                <label class="block text-xs font-bold text-rose-100">
+                  Wrap Around
+                  <input id="wrap-around" type="checkbox" class="mt-1 accent-amber-400" />
+                </label>
+                <label class="block text-xs font-bold text-rose-100">
+                  Tick Speed (ms): <span id="tick-ms-val">155</span>
+                  <input id="snake-tick-ms" type="range" min="70" max="320" step="5" value="155" class="mt-1 w-full accent-amber-400" />
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section id="panel-settings" class="studio-panel hidden space-y-3 collapsible" data-open="false">
+            <div class="flex items-center justify-between cursor-pointer group" onclick="window.__reezTogglePanel('settings')">
+              <h2 class="text-xs font-black uppercase tracking-wider text-rose-300/75">Environment & Setup</h2>
+              <span class="text-rose-300/60 group-hover:text-white">▾</span>
+            </div>
+            <div id="panel-settings-body" class="space-y-3 text-xs font-bold text-rose-100">
+              <label class="block">
+                Atmosphere Preset
+                <select id="env-preset" class="mt-1 w-full rounded-xl bg-[#1c0809] border border-red-500/25 px-3 py-2 font-bold text-white">
+                  <option value="studio-day">Studio Day</option>
+                  <option value="cobalt-grid">Cobalt Grid</option>
+                  <option value="sunset-track">Sunset Track</option>
+                  <option value="obsidian-arena">Obsidian Arena</option>
+                </select>
+              </label>
+
+              <label class="block">
+                Runner Track Speed: <span id="runner-speed-val">9.5</span>
+                <input id="set-runner-speed" type="range" min="4" max="20" step="0.5" value="9.5" class="mt-1 w-full accent-amber-400" />
+              </label>
+
+              <label class="block">
+                Obstacle Scale: <span id="obs-scale-val">1.2</span>x
+                <input id="set-obs-scale" type="range" min="0.6" max="2.4" step="0.1" value="1.2" class="mt-1 w-full accent-amber-400" />
+              </label>
+
+              <label class="block">
+                Camera FOV: <span id="fov-val">52</span>°
+                <input id="set-fov" type="range" min="35" max="85" step="1" value="52" class="mt-1 w-full accent-amber-400" />
+              </label>
+
+              <label class="block">
+                Fog Density: <span id="fog-val">0.018</span>
+                <input id="set-fog" type="range" min="0" max="0.06" step="0.002" value="0.018" class="mt-1 w-full accent-amber-400" />
+              </label>
+
+              <label class="block">
+                Light Intensity: <span id="light-val">1.5</span>
+                <input id="set-light" type="range" min="0.4" max="3" step="0.1" value="1.5" class="mt-1 w-full accent-amber-400" />
+              </label>
+
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <label class="flex items-center gap-2 bg-[#1c0809] px-3 py-2 rounded-xl border border-red-500/20">
+                  <input id="set-follow" type="checkbox" checked class="accent-amber-400" /> Follow Cam
+                </label>
+                <label class="flex items-center gap-2 bg-[#1c0809] px-3 py-2 rounded-xl border border-red-500/20">
+                  <input id="set-shadows" type="checkbox" checked class="accent-amber-400" /> Shadows
+                </label>
+                <label class="flex items-center gap-2 bg-[#1c0809] px-3 py-2 rounded-xl border border-red-500/20">
+                  <input id="set-grid" type="checkbox" checked class="accent-amber-400" /> Grid
+                </label>
+                <label class="flex items-center gap-2 bg-[#1c0809] px-3 py-2 rounded-xl border border-red-500/20">
+                  <input id="set-sfx" type="checkbox" checked class="accent-amber-400" /> SFX Audio
+                </label>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Center Viewport -->
+      <div class="xl:col-span-6 bg-[#140607] border border-red-500/20 rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+        <div class="relative flex-1 min-h-[460px] sm:min-h-[540px] bg-[#0c0405]">
+          <div id="viewport-3d" class="w-full h-[460px] sm:h-[540px]"></div>
+          <canvas id="viewport-2d" class="w-full h-[460px] sm:h-[540px] hidden"></canvas>
+
+          <!-- Game Over Overlay -->
+          <div
+            id="gameover-overlay"
+            class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center text-center p-6 z-10"
+          >
+            <span class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-red-500/20 text-red-300 border border-red-400/40 mb-2">
+              Run Ended
+            </span>
+            <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-2">GAME OVER</h2>
+            <p class="text-sm text-rose-200/80 mb-5">
+              Final Score: <strong id="overlay-score" class="text-amber-300">0</strong>
+            </p>
+            <button
+              id="overlay-restart"
+              type="button"
+              class="px-6 py-2.5 rounded-2xl text-xs font-black bg-rose-600 hover:bg-rose-500 text-white transition-colors"
+            >
+              Play Again (Space)
+            </button>
+          </div>
+
+          <!-- Floating Viewport Controls -->
+          <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between pointer-events-none z-20">
+            <button
+              id="reset-cam-btn"
+              type="button"
+              class="pointer-events-auto px-3 py-1.5 rounded-xl text-[11px] font-black bg-[#140607]/90 border border-red-500/30 text-white backdrop-blur hover:bg-rose-600 transition-colors"
+            >
+              Reset Camera
+            </button>
+
+            <!-- Touch / Mobile D-Pad -->
+            <div class="pointer-events-auto grid grid-cols-3 gap-1 bg-[#140607]/85 border border-red-500/25 p-1.5 rounded-2xl backdrop-blur">
+              <div />
+              <button data-key="KeyW" type="button" class="pad-btn w-8 h-8 rounded-lg bg-white/15 text-white text-xs font-black">W</button>
+              <div />
+              <button data-key="KeyA" type="button" class="pad-btn w-8 h-8 rounded-lg bg-white/15 text-white text-xs font-black">A</button>
+              <button data-key="KeyS" type="button" class="pad-btn w-8 h-8 rounded-lg bg-white/15 text-white text-xs font-black">S</button>
+              <button data-key="KeyD" type="button" class="pad-btn w-8 h-8 rounded-lg bg-white/15 text-white text-xs font-black">D</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Inspector -->
+      <aside class="xl:col-span-3 bg-[#140607] border border-red-500/20 rounded-3xl p-4 shadow-xl space-y-3 text-white">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-black uppercase tracking-wider text-rose-300/75">Inspector</h2>
+          <button id="delete-entity" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-300 hover:bg-red-950/60">
+            Delete
+          </button>
+        </div>
+
+        <label class="block text-xs font-bold text-rose-100">
+          Name
+          <input id="prop-name" type="text" class="mt-1 w-full rounded-xl bg-[#1c0809] border border-red-500/25 px-3 py-2 text-sm text-white" />
+        </label>
+
+        <div class="grid grid-cols-3 gap-2">
+          <label class="text-xs font-bold text-rose-100">X <input id="prop-x" type="number" step="0.5" class="mt-1 w-full rounded-xl bg-[#1c0809] border border-red-500/25 px-2 py-1.5 text-sm text-white" /></label>
+          <label class="text-xs font-bold text-rose-100">Y <input id="prop-y" type="number" step="0.5" class="mt-1 w-full rounded-xl bg-[#1c0809] border border-red-500/25 px-2 py-1.5 text-sm text-white" /></label>
+          <label class="text-xs font-bold text-rose-100">Z <input id="prop-z" type="number" step="0.5" class="mt-1 w-full rounded-xl bg-[#1c0809] border border-red-500/25 px-2 py-1.5 text-sm text-white" /></label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <label class="text-xs font-bold text-rose-100">
+            Color
+            <input id="prop-color" type="color" class="mt-1 w-full h-10 rounded-xl bg-[#1c0809] border border-red-500/25 p-1" />
+          </label>
+          <label class="text-xs font-bold text-rose-100">
+            Behavior
+            <select id="prop-behavior" class="mt-1 w-full rounded-xl bg-[#1c0809] border border-red-500/25 px-2 py-2 text-sm text-white">
+              <option value="none">none</option>
+              <option value="spin">spin</option>
+              <option value="bounce">bounce</option>
+              <option value="wasd">wasd</option>
+              <option value="script">script</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="block text-xs font-bold text-rose-100">
+          Entity Script (JS)
+          <textarea id="prop-script" rows="10" class="mt-1 w-full rounded-2xl border border-red-500/25 bg-[#0c0405] text-rose-100 px-3 py-2.5 text-xs font-mono leading-relaxed"></textarea>
+        </label>
+      </aside>
     </div>
   </div>
+
+  <script>
+    import {
+      cloneScene,
+      createRuntimeState,
+      createRunnerScene,
+      createSnakeScene,
+      stepScene,
+      type Entity,
+      type SceneData,
+    } from '../../components/reezengine/EngineCore';
+    import {
+      defaultSettings,
+      ENV_PRESETS,
+      defaultAudio,
+      type EngineSettings,
+      type EnvironmentConfig,
+      type SnakeVariant,
+    } from '../../components/reezengine/EngineSettings';
+    import {
+      formatBytes,
+      importAssetFile,
+      type ImportedAsset,
+    } from '../../components/reezengine/AssetImporter';
+    import { Renderer2D } from '../../components/reezengine/Renderer2D';
+    import { Renderer3D } from '../../components/reezengine/Renderer3D';
+
+    const settings: EngineSettings = structuredClone(defaultSettings);
+    const importedAssets: ImportedAsset[] = [];
+    const undoStack: SceneData[] = [];
+    const MAX_UNDO = 20;
+
+    let savedScene: SceneData = cloneScene(createRunnerScene('3d'));
+    let activeScene: SceneData = cloneScene(savedScene);
+    let runtime = createRuntimeState();
+    runtime.tickRate = settings.snakeTickMs / 1000;
+
+    let selectedId: string | null = activeScene.entities[1]?.id ?? null;
+    let isPlaying = false;
+    let lastTime = performance.now();
+    let fpsAccum = 0;
+    let fpsFrames = 0;
+    let prevScore = 0;
+    let prevGameOver = false;
+    const keys = new Set<string>();
+
+    const viewport3dEl = document.getElementById('viewport-3d') as HTMLElement;
+    const viewport2dEl = document.getElementById('viewport-2d') as HTMLCanvasElement;
+    const entityListEl = document.getElementById('entity-list') as HTMLUListElement;
+    const assetListEl = document.getElementById('asset-list') as HTMLUListElement;
+    const sceneTitleEl = document.getElementById('scene-title') as HTMLElement;
+    const toastEl = document.getElementById('toast-banner') as HTMLElement;
+    const errorEl = document.getElementById('error-banner') as HTMLElement;
+    const errorMsgEl = document.getElementById('error-message') as HTMLElement;
+    const hudScoreEl = document.getElementById('hud-score') as HTMLElement;
+    const hudComboEl = document.getElementById('hud-combo') as HTMLElement;
+    const hudStatusEl = document.getElementById('hud-status') as HTMLElement;
+    const hudFpsEl = document.getElementById('hud-fps') as HTMLElement;
+    const hudAssetsEl = document.getElementById('hud-assets') as HTMLElement;
+    const overlayEl = document.getElementById('gameover-overlay') as HTMLElement;
+    const overlayScoreEl = document.getElementById('overlay-score') as HTMLElement;
+    const playBtn = document.getElementById('play-btn') as HTMLButtonElement;
+
+    const renderer3d = new Renderer3D(viewport3dEl);
+    const renderer2d = new Renderer2D(viewport2dEl);
+
+    const propName = document.getElementById('prop-name') as HTMLInputElement;
+    const propX = document.getElementById('prop-x') as HTMLInputElement;
+    const propY = document.getElementById('prop-y') as HTMLInputElement;
+    const propZ = document.getElementById('prop-z') as HTMLInputElement;
+    const propColor = document.getElementById('prop-color') as HTMLInputElement;
+    const propBehavior = document.getElementById('prop-behavior') as HTMLSelectElement;
+    const propScript = document.getElementById('prop-script') as HTMLTextAreaElement;
+
+    let toastTimer: number | undefined;
+    function showToast(msg: string, kind: 'ok' | 'err' = 'ok'): void {
+      toastEl.textContent = msg;
+      toastEl.className =
+        kind === 'err'
+          ? 'rounded-2xl px-4 py-2.5 text-xs font-bold border bg-red-950/80 text-red-200 border-red-500/40'
+          : 'rounded-2xl px-4 py-2.5 text-xs font-bold border bg-[#1c0809] text-amber-300 border-amber-400/30';
+      toastEl.classList.remove('hidden');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toastEl.classList.add('hidden'), 3000);
+    }
+
+    function showError(msg: string): void {
+      errorMsgEl.textContent = msg;
+      errorEl.classList.remove('hidden');
+      showToast(msg, 'err');
+    }
+
+    function clearError(): void {
+      errorEl.classList.add('hidden');
+    }
+
+    let audioCtx: AudioContext | null = null;
+    let masterGain: GainNode | null = null;
+
+    function ensureAudio(): void {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = settings.audio.masterVolume;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq: number, duration: number, type: OscillatorType = 'sine', volume = 0.08): void {
+      if (!settings.sfxEnabled || !settings.audio.enabled) return;
+      try {
+        ensureAudio();
+        const osc = audioCtx!.createOscillator();
+        const gain = audioCtx!.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = volume * settings.audio.masterVolume;
+        osc.connect(gain);
+        gain.connect(masterGain!);
+        osc.start();
+        osc.stop(audioCtx!.currentTime + duration);
+      } catch {}
+    }
+
+    function playCoin(combo: number): void {
+      playTone(settings.audio.coinPitchBase + settings.audio.coinPitchStep * Math.min(combo, 10), 0.06, 'square', 0.06);
+    }
+    function playCrash(): void { playTone(settings.audio.crashFreq, 0.22, 'sawtooth', 0.09); }
+    function playCombo(combo: number): void { playTone(settings.audio.comboPitchBase + combo * 40, 0.1, 'triangle', 0.07); }
+
+    function getSelected(): Entity | undefined { return activeScene.entities.find((e) => e.id === selectedId); }
+
+    function pushUndo(): void {
+      if (!isPlaying) {
+        undoStack.push(cloneScene(savedScene));
+        if (undoStack.length > MAX_UNDO) undoStack.shift();
+      }
+    }
+
+    function syncHud(fps?: number): void {
+      hudScoreEl.textContent = String(runtime.score);
+      hudComboEl.textContent = runtime.combo > 0 ? `x${runtime.combo}` : 'x0';
+      hudStatusEl.textContent = runtime.gameOver ? 'GAME OVER' : isPlaying ? 'PLAYING' : 'EDIT';
+      if (typeof fps === 'number') hudFpsEl.textContent = String(fps);
+      const totalBytes = importedAssets.reduce((sum, a) => sum + a.sizeBytes, 0);
+      hudAssetsEl.textContent = formatBytes(totalBytes);
+      sceneTitleEl.textContent = `${activeScene.name} · ${activeScene.mode.toUpperCase()}`;
+      overlayEl.classList.toggle('hidden', !runtime.gameOver);
+      overlayScoreEl.textContent = String(runtime.score);
+    }
+
+    function syncInspector(): void {
+      const entity = getSelected();
+      if (!entity) return;
+      propName.value = entity.name;
+      propX.value = String(entity.position.x);
+      propY.value = String(entity.position.y);
+      propZ.value = String(entity.position.z);
+      propColor.value = entity.color;
+      propBehavior.value = entity.behavior;
+      propScript.value = entity.script;
+    }
+
+    function syncEntityList(): void {
+      entityListEl.innerHTML = '';
+      for (const entity of activeScene.entities) {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = `${entity.name} · ${entity.kind}`;
+        btn.className =
+          entity.id === selectedId
+            ? 'w-full text-left px-3 py-2 rounded-xl text-xs font-black bg-rose-600 text-white'
+            : 'w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-[#1c0809] hover:bg-white/10 text-rose-100 border border-red-500/15';
+        btn.addEventListener('click', () => {
+          selectedId = entity.id;
+          syncEntityList();
+          syncInspector();
+        });
+        li.appendChild(btn);
+        entityListEl.appendChild(li);
+      }
+    }
+
+    function syncAssetList(): void {
+      assetListEl.innerHTML = '';
+      for (const asset of importedAssets) {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-2 bg-[#1c0809] border border-red-500/20 rounded-xl px-2.5 py-1.5';
+        li.innerHTML = `<span class="truncate font-bold text-white">${asset.name}</span><span class="text-[10px] text-rose-300/70 shrink-0">${asset.format.toUpperCase()} · ${formatBytes(asset.sizeBytes)}</span>`;
+        assetListEl.appendChild(li);
+      }
+      syncHud();
+    }
+
+    function applyObstacleScale(scaleVal: number): void {
+      for (const e of savedScene.entities) {
+        if (e.id.startsWith('obstacle-')) { e.scale.x = scaleVal; e.scale.z = scaleVal; }
+      }
+      for (const e of activeScene.entities) {
+        if (e.id.startsWith('obstacle-')) { e.scale.x = scaleVal; e.scale.z = scaleVal; }
+      }
+    }
+
+    function syncSettingsToScene(): void {
+      if (activeScene.entities.some((e) => e.id === 'runner-player')) {
+        const cfg = activeScene.runnerConfig ?? { trackSpeed: settings.runnerSpeed, spawnRate: 2, obstacleScale: 1.2 };
+        cfg.trackSpeed = settings.runnerSpeed;
+        cfg.obstacleScale = Number((document.getElementById('set-obs-scale') as HTMLInputElement).value);
+        activeScene.runnerConfig = cfg;
+      }
+      if (activeScene.entities.some((e) => e.id === 'snake-head')) {
+        const head = activeScene.entities.find((e) => e.id === 'snake-head');
+        const wrap = (document.getElementById('wrap-around') as HTMLInputElement).checked;
+        if (head) head.meta = { ...head.meta, wrapAround: wrap };
+        runtime.wrapAround = wrap;
+      }
+    }
+
+    function restartScene(): void {
+      pushUndo();
+      runtime = createRuntimeState();
+      runtime.tickRate = settings.snakeTickMs / 1000;
+      prevScore = 0;
+      prevGameOver = false;
+      runtime.wrapAround = (document.getElementById('wrap-around') as HTMLInputElement).checked;
+      activeScene = cloneScene(savedScene);
+      syncSettingsToScene();
+      if (!activeScene.entities.some((e) => e.id === selectedId)) {
+        selectedId = activeScene.entities.find((e) => e.kind === 'player')?.id ?? activeScene.entities[0]?.id ?? null;
+      }
+      clearError();
+      syncEntityList();
+      syncInspector();
+      syncHud();
+    }
+
+    function loadPreset(preset: 'runner' | 'snake'): void {
+      pushUndo();
+      isPlaying = false;
+      playBtn.textContent = 'Play';
+      const mode = activeScene.mode;
+      savedScene = cloneScene(preset === 'runner' ? createRunnerScene(mode) : createSnakeScene(mode));
+      restartScene();
+      showToast(`Loaded ${preset === 'runner' ? 'Character Runner' : 'Snake Arena'}.`);
+    }
+
+    function resetToDefaults(): void {
+      pushUndo();
+      Object.assign(settings, defaultSettings);
+      settings.environment = { ...ENV_PRESETS[settings.environment.preset] };
+      settings.audio = { ...defaultAudio };
+      (document.getElementById('env-preset') as HTMLSelectElement).value = settings.environment.preset;
+      (document.getElementById('set-fog') as HTMLInputElement).value = String(settings.environment.fogDensity);
+      (document.getElementById('fog-val') as HTMLElement).textContent = String(settings.environment.fogDensity);
+      (document.getElementById('set-light') as HTMLInputElement).value = String(settings.environment.lightIntensity);
+      (document.getElementById('light-val') as HTMLElement).textContent = String(settings.environment.lightIntensity);
+      (document.getElementById('set-runner-speed') as HTMLInputElement).value = String(settings.runnerSpeed);
+      (document.getElementById('runner-speed-val') as HTMLElement).textContent = settings.runnerSpeed.toFixed(1);
+      (document.getElementById('set-obs-scale') as HTMLInputElement).value = '1.2';
+      (document.getElementById('obs-scale-val') as HTMLElement).textContent = '1.2';
+      (document.getElementById('set-fov') as HTMLInputElement).value = String(settings.cameraFov);
+      (document.getElementById('fov-val') as HTMLElement).textContent = String(settings.cameraFov);
+      (document.getElementById('snake-tick-ms') as HTMLInputElement).value = String(settings.snakeTickMs);
+      (document.getElementById('tick-ms-val') as HTMLElement).textContent = String(settings.snakeTickMs);
+      (document.getElementById('wrap-around') as HTMLInputElement).checked = runtime.wrapAround;
+      (document.getElementById('set-follow') as HTMLInputElement).checked = settings.followCamera;
+      (document.getElementById('set-shadows') as HTMLInputElement).checked = settings.shadowsEnabled;
+      (document.getElementById('set-grid') as HTMLInputElement).checked = settings.showGrid;
+      (document.getElementById('set-sfx') as HTMLInputElement).checked = settings.sfxEnabled;
+      (document.getElementById('snake-variant') as HTMLSelectElement).value = settings.snakeVariant;
+      restartScene();
+      showToast('Settings reset to defaults.');
+    }
+
+    function setMode(mode: '3d' | '2d'): void {
+      pushUndo();
+      activeScene.mode = mode;
+      savedScene.mode = mode;
+      const is3d = mode === '3d';
+      viewport3dEl.classList.toggle('hidden', !is3d);
+      viewport2dEl.classList.toggle('hidden', is3d);
+      document.getElementById('mode-3d')?.classList.toggle('bg-rose-600', is3d);
+      document.getElementById('mode-3d')?.classList.toggle('text-white', is3d);
+      document.getElementById('mode-2d')?.classList.toggle('bg-rose-600', !is3d);
+      document.getElementById('mode-2d')?.classList.toggle('text-white', !is3d);
+      renderer3d.resize();
+      renderer2d.resize();
+      syncHud();
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('.studio-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.tab;
+        document.querySelectorAll<HTMLButtonElement>('.studio-tab').forEach((t) => {
+          const active = t.dataset.tab === target;
+          t.classList.toggle('bg-rose-600', active);
+          t.classList.toggle('text-white', active);
+          t.classList.toggle('text-rose-200/70', !active);
+        });
+        for (const panel of ['scene', 'import', 'variants', 'settings']) {
+          document.getElementById(`panel-${panel}`)?.classList.toggle('hidden', panel !== target);
+        }
+      });
+    });
+
+    (window as any).__reezTogglePanel = (name: string) => {
+      const panel = document.getElementById(`panel-${name}`) as HTMLElement;
+      const body = document.getElementById(`panel-${name}-body`) as HTMLElement;
+      const isOpen = panel.getAttribute('data-open') === 'true';
+      panel.setAttribute('data-open', String(!isOpen));
+      if (body) body.hidden = isOpen;
+    };
+
+    async function handleAssetInput(inputId: string, category: 'character' | 'environment' | 'snake'): Promise<void> {
+      const input = document.getElementById(inputId) as HTMLInputElement | null;
+      input?.addEventListener('change', async () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        try {
+          const asset = await importAssetFile(file, category, activeScene.mode);
+          importedAssets.unshift(asset);
+          syncAssetList();
+          if (category === 'character') {
+            const player = savedScene.entities.find((e) => e.kind === 'player');
+            if (player && asset.url) {
+              player.meta = { ...(player.meta || {}), ...(activeScene.mode === '3d' ? { modelUrl: asset.url } : { spriteUrl: asset.url }) };
+              restartScene();
+            }
+          } else if (category === 'environment') {
+            if (asset.format === 'json' && asset.jsonData && typeof asset.jsonData === 'object') {
+              settings.environment = { ...settings.environment, ...(asset.jsonData as Partial<EnvironmentConfig>) };
+            } else if (asset.url) {
+              settings.environment.customFloorUrl = asset.url;
+            }
+          } else if (category === 'snake' && asset.jsonData && typeof asset.jsonData === 'object') {
+            savedScene = asset.jsonData as SceneData;
+            restartScene();
+          }
+          showToast(`Imported ${asset.name} (${formatBytes(asset.sizeBytes)}).`);
+        } catch (err) {
+          showToast(err instanceof Error ? err.message : 'Import failed.', 'err');
+        } finally {
+          input.value = '';
+        }
+      });
+    }
+
+    handleAssetInput('import-character', 'character');
+    handleAssetInput('import-environment', 'environment');
+    handleAssetInput('import-snake', 'snake');
+
+    (document.getElementById('env-preset') as HTMLSelectElement)?.addEventListener('change', (e) => {
+      pushUndo();
+      const key = (e.target as HTMLSelectElement).value as EnvironmentConfig['preset'];
+      const keepFloor = settings.environment.customFloorUrl;
+      settings.environment = { ...ENV_PRESETS[key], customFloorUrl: keepFloor };
+      (document.getElementById('set-fog') as HTMLInputElement).value = String(settings.environment.fogDensity);
+      (document.getElementById('fog-val') as HTMLElement).textContent = String(settings.environment.fogDensity);
+      (document.getElementById('set-light') as HTMLInputElement).value = String(settings.environment.lightIntensity);
+      (document.getElementById('light-val') as HTMLElement).textContent = String(settings.environment.lightIntensity);
+    });
+    (document.getElementById('set-runner-speed') as HTMLInputElement)?.addEventListener('input', (e) => {
+      pushUndo();
+      const val = Number((e.target as HTMLInputElement).value);
+      settings.runnerSpeed = val;
+      (document.getElementById('runner-speed-val') as HTMLElement).textContent = val.toFixed(1);
+      syncSettingsToScene();
+    });
+    (document.getElementById('set-obs-scale') as HTMLInputElement)?.addEventListener('input', (e) => {
+      pushUndo();
+      const val = Number((e.target as HTMLInputElement).value);
+      applyObstacleScale(val);
+      (document.getElementById('obs-scale-val') as HTMLElement).textContent = val.toFixed(1);
+      syncSettingsToScene();
+    });
+    (document.getElementById('snake-variant') as HTMLSelectElement)?.addEventListener('change', (e) => {
+      pushUndo();
+      settings.snakeVariant = (e.target as HTMLSelectElement).value as SnakeVariant;
+    });
+    (document.getElementById('wrap-around') as HTMLInputElement)?.addEventListener('change', () => {
+      pushUndo();
+      runtime.wrapAround = (document.getElementById('wrap-around') as HTMLInputElement).checked;
+    });
+    (document.getElementById('snake-tick-ms') as HTMLInputElement)?.addEventListener('input', (e) => {
+      const ms = Number((e.target as HTMLInputElement).value);
+      settings.snakeTickMs = ms;
+      runtime.tickRate = ms / 1000;
+      (document.getElementById('tick-ms-val') as HTMLElement).textContent = String(ms);
+    });
+    (document.getElementById('set-fov') as HTMLInputElement)?.addEventListener('input', (e) => {
+      pushUndo();
+      settings.cameraFov = Number((e.target as HTMLInputElement).value);
+      (document.getElementById('fov-val') as HTMLElement).textContent = String(settings.cameraFov);
+    });
+    (document.getElementById('set-fog') as HTMLInputElement)?.addEventListener('input', (e) => {
+      pushUndo();
+      settings.environment.fogDensity = Number((e.target as HTMLInputElement).value);
+      (document.getElementById('fog-val') as HTMLElement).textContent = String(settings.environment.fogDensity);
+    });
+    (document.getElementById('set-light') as HTMLInputElement)?.addEventListener('input', (e) => {
+      pushUndo();
+      settings.environment.lightIntensity = Number((e.target as HTMLInputElement).value);
+      (document.getElementById('light-val') as HTMLElement).textContent = String(settings.environment.lightIntensity);
+    });
+    (document.getElementById('set-follow') as HTMLInputElement)?.addEventListener('change', (e) => { pushUndo(); settings.followCamera = (e.target as HTMLInputElement).checked; });
+    (document.getElementById('set-shadows') as HTMLInputElement)?.addEventListener('change', (e) => { pushUndo(); settings.shadowsEnabled = (e.target as HTMLInputElement).checked; });
+    (document.getElementById('set-grid') as HTMLInputElement)?.addEventListener('change', (e) => { pushUndo(); settings.showGrid = (e.target as HTMLInputElement).checked; });
+    (document.getElementById('set-sfx') as HTMLInputElement)?.addEventListener('change', (e) => {
+      pushUndo();
+      settings.sfxEnabled = (e.target as HTMLInputElement).checked;
+      settings.audio.enabled = (e.target as HTMLInputElement).checked;
+    });
+
+    function addEntity(kind: 'box' | 'sphere'): void {
+      pushUndo();
+      const id = `${kind}-${Date.now().toString().slice(-4)}`;
+      const entity: Entity = {
+        id, name: kind === 'box' ? 'Cube' : 'Sphere', kind,
+        position: { x: (Math.random() - 0.5) * 6, y: 1, z: (Math.random() - 0.5) * 6 },
+        rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 },
+        color: kind === 'box' ? '#f43f5e' : '#fbbf24', behavior: 'none', script: '', meta: {},
+      };
+      savedScene.entities.push(entity);
+      activeScene = cloneScene(savedScene);
+      selectedId = entity.id;
+      syncEntityList();
+      syncInspector();
+    }
+
+    function duplicateEntity(): void {
+      if (!selectedId) return;
+      const target = savedScene.entities.find((e) => e.id === selectedId);
+      if (!target) return;
+      pushUndo();
+      const dupe: Entity = { ...target, id: `${target.id}-dup-${Date.now().toString().slice(-4)}`, name: `${target.name} (copy)`, position: { x: target.position.x + 0.5, y: target.position.y, z: target.position.z + 0.5 } };
+      savedScene.entities.push(dupe);
+      activeScene = cloneScene(savedScene);
+      selectedId = dupe.id;
+      syncEntityList();
+      syncInspector();
+      showToast(`Duplicated ${target.name}.`);
+    }
+
+    document.getElementById('delete-entity')?.addEventListener('click', () => {
+      if (!selectedId || selectedId === 'ground-1') return;
+      pushUndo();
+      savedScene.entities = savedScene.entities.filter((e) => e.id !== selectedId);
+      activeScene = cloneScene(savedScene);
+      selectedId = activeScene.entities[1]?.id ?? activeScene.entities[0]?.id ?? null;
+      syncEntityList();
+      syncInspector();
+    });
+    document.getElementById('dup-entity')?.addEventListener('click', duplicateEntity);
+
+    for (const input of [propName, propX, propY, propZ, propColor, propBehavior, propScript]) {
+      input.addEventListener('input', () => {
+        pushUndo();
+        const target = savedScene.entities.find((e) => e.id === selectedId);
+        if (!target) return;
+        target.name = propName.value || target.name;
+        target.position.x = Number(propX.value) || 0;
+        target.position.y = Number(propY.value) || 0;
+        target.position.z = Number(propZ.value) || 0;
+        target.color = propColor.value;
+        target.behavior = propBehavior.value as Entity['behavior'];
+        target.script = propScript.value;
+        if (!isPlaying) activeScene = cloneScene(savedScene);
+        syncEntityList();
+      });
+    }
+
+    document.getElementById('preset-runner')?.addEventListener('click', () => loadPreset('runner'));
+    document.getElementById('preset-snake')?.addEventListener('click', () => loadPreset('snake'));
+    document.getElementById('mode-3d')?.addEventListener('click', () => setMode('3d'));
+    document.getElementById('mode-2d')?.addEventListener('click', () => setMode('2d'));
+    document.getElementById('add-box')?.addEventListener('click', () => addEntity('box'));
+    document.getElementById('add-sphere')?.addEventListener('click', () => addEntity('sphere'));
+    document.getElementById('reset-cam-btn')?.addEventListener('click', () => renderer3d.resetCamera());
+    document.getElementById('overlay-restart')?.addEventListener('click', () => restartScene());
+    document.getElementById('undo-btn')?.addEventListener('click', () => {
+      if (undoStack.length === 0) return;
+      pushUndo();
+      savedScene = undoStack.pop()!;
+      activeScene = cloneScene(savedScene);
+      selectedId = activeScene.entities.find((e) => e.kind === 'player')?.id ?? activeScene.entities[0]?.id ?? null;
+      clearError();
+      syncEntityList();
+      syncInspector();
+      syncHud();
+      showToast('Undid last change.');
+    });
+    document.getElementById('reset-defaults-btn')?.addEventListener('click', resetToDefaults);
+    playBtn.addEventListener('click', () => { isPlaying = !isPlaying; playBtn.textContent = isPlaying ? 'Pause' : 'Play'; syncHud(); });
+    document.getElementById('reset-btn')?.addEventListener('click', () => { isPlaying = false; playBtn.textContent = 'Play'; restartScene(); });
+
+    document.getElementById('export-json')?.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(savedScene, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'reez-scene.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported reez-scene.json.');
+    });
+
+    (document.getElementById('import-json-input') as HTMLInputElement)?.addEventListener('change', async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text()) as SceneData;
+        if (!Array.isArray(parsed.entities)) throw new Error('Invalid scene JSON.');
+        pushUndo();
+        savedScene = parsed;
+        restartScene();
+        showToast(`Loaded ${file.name}.`);
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Invalid JSON.', 'err');
+      }
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.pad-btn').forEach((btn) => {
+      const code = btn.dataset.key;
+      if (!code) return;
+      const down = (ev: Event) => { ev.preventDefault(); keys.add(code); };
+      const up = (ev: Event) => { ev.preventDefault(); keys.delete(code); };
+      btn.addEventListener('pointerdown', down);
+      btn.addEventListener('pointerup', up);
+      btn.addEventListener('pointerleave', up);
+      btn.addEventListener('pointercancel', up);
+    });
+
+    viewport3dEl.addEventListener('click', (e) => {
+      const hit = renderer3d.pickEntity(e.clientX, e.clientY);
+      if (hit) { selectedId = hit; syncEntityList(); syncInspector(); }
+    });
+    viewport2dEl.addEventListener('click', (e) => {
+      const hit = renderer2d.pickEntity(e.clientX, e.clientY, activeScene.entities, activeScene.gridSize);
+      if (hit) { selectedId = hit; syncEntityList(); syncInspector(); }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      keys.add(e.code);
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (runtime.gameOver) restartScene();
+        else { isPlaying = !isPlaying; playBtn.textContent = isPlaying ? 'Pause' : 'Play'; syncHud(); }
+      }
+      if (e.code === 'KeyR' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); isPlaying = false; playBtn.textContent = 'Play'; restartScene(); }
+      if (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        if (undoStack.length === 0) return;
+        savedScene = undoStack.pop()!;
+        activeScene = cloneScene(savedScene);
+        selectedId = activeScene.entities.find((e) => e.kind === 'player')?.id ?? activeScene.entities[0]?.id ?? null;
+        clearError(); syncEntityList(); syncInspector(); syncHud(); showToast('Undid last change.');
+      }
+      if (e.code === 'Tab' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); document.getElementById('prop-name')?.focus(); }
+    });
+    window.addEventListener('keyup', (e) => keys.delete(e.code));
+    window.addEventListener('resize', () => { renderer3d.resize(); renderer2d.resize(); });
+
+    syncEntityList(); syncInspector(); syncAssetList(); syncHud(60);
+
+    function loop(now: number): void {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      fpsAccum += dt; fpsFrames += 1;
+      let nextFps: number | undefined;
+      if (fpsAccum >= 0.5) { nextFps = Math.round(fpsFrames / fpsAccum); fpsAccum = 0; fpsFrames = 0; }
+
+      if (isPlaying && !runtime.gameOver) {
+        try {
+          stepScene(activeScene, runtime, dt, keys, restartScene, {
+            trackSpeed: settings.runnerSpeed, spawnRate: 2,
+            obstacleScale: Number((document.getElementById('set-obs-scale') as HTMLInputElement).value),
+          });
+        } catch (err) {
+          showError(`Script error: ${err instanceof Error ? err.message : String(err)}`);
+          isPlaying = false; playBtn.textContent = 'Play';
+        }
+        if (runtime.score > prevScore) {
+          const delta = runtime.score - prevScore;
+          if (delta >= 25) playCoin(runtime.combo);
+          if (runtime.combo > 0 && runtime.combo % 3 === 0) playCombo(runtime.combo);
+        }
+        if (runtime.gameOver && !prevGameOver) { playCrash(); renderer2d.setShake(6); }
+        prevScore = runtime.score; prevGameOver = runtime.gameOver;
+        syncHud(nextFps);
+      } else if (nextFps !== undefined) syncHud(nextFps);
+
+      renderer2d.updateParticles(dt);
+      if (activeScene.mode === '3d') {
+        renderer3d.sync(activeScene.entities, selectedId, runtime.elapsed, isPlaying && !runtime.gameOver ? dt : 0, isPlaying && settings.followCamera && !runtime.gameOver, settings);
+        renderer3d.render();
+      } else {
+        renderer2d.render(activeScene.entities, selectedId, activeScene.gridSize, settings);
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
 </StudioLayout>

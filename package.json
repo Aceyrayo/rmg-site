@@ -15,9 +15,13 @@
     "@astrojs/vercel": "^12.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.12",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "three": "^0.188.0"
   },
   "devDependencies": {
-    "cross-env": "^10.1.0"
+    "@astrojs/check": "^0.9.12",
+    "@types/three": "^0.187.0",
+    "cross-env": "^10.1.0",
+    "typescript": "^6.0.3"
   }
 }

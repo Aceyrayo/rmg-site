@@ -2,33 +2,65 @@
 import StudioLayout from '../../layouts/StudioLayout.astro';
 
 const posts = [
-  { tag: 'Free Arcade', title: 'Three Free Games Ready in the Library', desc: 'Play Memory Match, Neon Reflex, and Color Blitz right in your browser.', href: '/reezgames/games', cta: 'Play in Library →' },
-  { tag: 'Leaderboards', title: 'Memory Match Scoreboard Live', desc: 'Finish in fewer moves to claim a top spot on the Hall of Fame.', href: '/reezgames/leaderboards', cta: 'View Rankings →' },
-  { tag: 'Creator Tools', title: 'Building Fast Mini-Games in Reez Engine', desc: 'How we keep browser rounds lightweight, snappy, and fun to replay.', href: '/reezgames/engine', cta: 'Explore Engine →' },
-  { tag: 'Cosmetics', title: 'Avatars, Badges & Perks Preview', desc: 'Check out upcoming profile styles and studio extras.', href: '/reezgames/store', cta: 'Visit Store →' },
+  {
+    tag: 'Engine',
+    date: 'Dec 2026',
+    title: 'Reez Engine v2.1: Unified Undo, Presets & 3D Viewport',
+    body: 'Switch between Character Runner and Snake Arena, import character assets, and test scripts without leaving the launcher shell.',
+    href: '/reezgames/engine',
+    cta: 'Open Engine →',
+  },
+  {
+    tag: 'Arcade',
+    date: 'Dec 2026',
+    title: 'Browser Mini-Games Ready in the Library',
+    body: 'Memory Match, Neon Reflex, and Color Blitz run directly in the browser with no sign-up required.',
+    href: '/reezgames/games',
+    cta: 'Browse Library →',
+  },
+  {
+    tag: 'Events',
+    date: 'Dec 2026',
+    title: 'Seasonal Bracket Registration Open',
+    body: 'Check active match schedules and lock in your gamer tag before brackets seed.',
+    href: '/reezgames/tournaments',
+    cta: 'View Tournaments →',
+  },
 ];
 ---
-<StudioLayout title="News | ReezGames" description="Latest updates from ReezGames." icon="/brands/reezgames-icon.svg" themeColor="#f8fafc">
-  <div class="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
-    <div class="text-center mb-8 sm:mb-10">
-      <span class="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 mb-3">
-        Studio News
-      </span>
-      <h1 class="text-3xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">
-        Latest <span class="text-blue-600">Updates</span>
-      </h1>
-      <p class="text-slate-600 text-sm sm:text-lg max-w-xl mx-auto">Announcements, playable releases, and studio notes.</p>
-    </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+<StudioLayout
+  title="News | ReezGames"
+  description="Patch notes and studio updates from ReezGames."
+  icon="/brands/reezgames-icon.svg"
+  themeColor="#0c0405"
+  navMode="sidebar"
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-6">
+    <header class="rounded-3xl bg-[#140607] border border-red-500/20 p-6 sm:p-8 shadow-2xl">
+      <span class="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30 mb-2">
+        Dispatches
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+        Studio <span class="text-amber-400">News</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-rose-200/70 mt-1">
+        Release notes, engine upgrades, and community announcements.
+      </p>
+    </header>
+
+    <div class="space-y-4">
       {posts.map((p) => (
-        <article class="flex flex-col justify-between bg-white border border-slate-200 hover:border-blue-500 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm transition-all">
-          <div>
-            <span class="text-[11px] sm:text-xs font-black uppercase tracking-wider text-blue-600 block mb-1.5 sm:mb-2">{p.tag}</span>
-            <h2 class="text-xl sm:text-2xl font-black text-slate-950 mb-2">{p.title}</h2>
-            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed mb-5 sm:mb-6">{p.desc}</p>
+        <article class="rounded-3xl bg-[#140607] border border-red-500/20 hover:border-amber-400/50 p-6 shadow-xl transition space-y-3">
+          <div class="flex items-center gap-2 text-[11px] font-mono">
+            <span class="px-2.5 py-0.5 rounded-full bg-rose-600/25 text-amber-300 border border-rose-500/30 font-black uppercase">{p.tag}</span>
+            <span class="text-rose-300/65">{p.date}</span>
           </div>
-          <a href={p.href} class="text-xs sm:text-sm font-black text-slate-950 hover:text-blue-600 transition">{p.cta}</a>
+          <h2 class="text-xl sm:text-2xl font-black text-white">{p.title}</h2>
+          <p class="text-xs sm:text-sm text-rose-200/75 leading-relaxed">{p.body}</p>
+          <a href={p.href} class="inline-flex text-xs font-black uppercase tracking-wider text-amber-300 hover:text-white transition">
+            {p.cta}
+          </a>
         </article>
       ))}
     </div>

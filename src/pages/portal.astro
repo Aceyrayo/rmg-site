@@ -27,6 +27,17 @@ const acctLinks = [
 	{ title: 'Billing & Plans', href: '/portal/billing', desc: 'Subscription tier, payment methods and downloadable invoices.', grad: 'from-emerald-500 to-teal-500' },
 	{ title: 'Support & Settings', href: '/portal/settings', desc: 'Profile, password, theme preferences and support tickets.', grad: 'from-slate-700 to-slate-900' },
 ];
+
+const portalData = [
+	{ id: 'bizmanager', name: 'BizManager', href: '/biz', desc: 'Complete business management: POS, inventory, invoicing, customers.', badge: 'Operations', grad: 'from-emerald-500 to-teal-600', division: 'operations', requiredRole: 'admin' },
+	{ id: 'savannabank', name: 'SavannaBank', href: '/bank', desc: 'Multi-currency banking, mobile money, crypto & loans for Africa.', badge: 'Financial', grad: 'from-teal-500 to-cyan-600', division: 'financial', requiredRole: 'admin' },
+	{ id: 'reezgames', name: 'ReezGames', href: '/reezgames', desc: 'Mobile & web gaming studio: arcade, creation, community.', badge: 'Studios', grad: 'from-fuchsia-500 to-purple-600', division: 'studios', requiredRole: 'public' },
+	{ id: 'clutchco', name: 'ClutchCo', href: '/clutchco', desc: 'Competitive esports & tactical arena: 5v5, arena, commander modes.', badge: 'Esports', grad: 'from-amber-500 to-orange-600', division: 'studios', requiredRole: 'admin_only' },
+	{ id: 'klyntar', name: 'Project Klyntar', href: '/klyntar', desc: 'Unified defense platform: Intel, Logistics, C2, ISR, Comms, SIM, Cyber.', badge: 'Defense', grad: 'from-rose-500 to-pink-600', division: 'defense', requiredRole: 'admin_only' },
+	{ id: 'alpha-trade', name: 'Alpha Trade', href: '/portal/trading', desc: 'Ultra-low latency algorithmic trading for crypto & FX.', badge: 'Trading', grad: 'from-indigo-500 to-blue-600', division: 'financial', requiredRole: 'allowlist' },
+	{ id: 'risk-engine', name: 'RiskEngine', href: '/portal/risk', desc: 'Real-time fraud, AML & credit scoring with explainable AI.', badge: 'Risk', grad: 'from-rose-500 to-amber-500', division: 'financial', requiredRole: 'allowlist' },
+	{ id: 'payops', name: 'PayOps', href: '/portal/payments', desc: 'Multi-rail payment orchestration across 100+ processors.', badge: 'Payments', grad: 'from-cyan-500 to-indigo-600', division: 'financial', requiredRole: 'allowlist' },
+];
 ---
 
 <PortalLayout title="Overview">
@@ -184,7 +195,7 @@ const acctLinks = [
 	</section>
 </div>
 
-<script is:inline define:vars={{ products }}>
+<script is:inline define:vars={{ products, portalData }}>
 	(async () => {
 		const n = localStorage.getItem('rmg_name');
 		if (n) document.getElementById('welcomeName').textContent = ', ' + n;
@@ -223,111 +234,155 @@ const acctLinks = [
 			empty?.classList.toggle('hidden', shown > 0);
 		};
 
-		document.querySelectorAll('.portal-tab').forEach((btn) => {
-			btn.addEventListener('click', () => {
-				tab = btn.dataset.tab || 'all';
-				document.querySelectorAll('.portal-tab').forEach((b) => {
-					b.className = b === btn
-						? 'portal-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0b0f1d] text-white cursor-pointer'
-						: 'portal-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer';
+			document.querySelectorAll('.portal-tab').forEach((btn) => {
+				btn.addEventListener('click', () => {
+					tab = btn.dataset.tab || 'all';
+					document.querySelectorAll('.portal-tab').forEach((b) => {
+						b.className = b === btn
+							? 'portal-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0b0f1d] text-white cursor-pointer'
+							: 'portal-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer';
+					});
+					filterCards();
 				});
-				filterCards();
 			});
-		});
-		search?.addEventListener('input', filterCards);
+			search?.addEventListener('input', filterCards);
 
-		const renderLaunchers = (list) => {
-			const launchers = document.getElementById('heroAppLaunchers');
-			if (!launchers) return;
-			launchers.innerHTML = list.slice(0, 3).map(p =>
-				`<a href="${p.href}" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-white text-xs font-bold transition">${p.name} →</a>`
-			).join('');
-		};
-		renderLaunchers(products);
+			const renderLaunchers = (list) => {
+				const launchers = document.getElementById('heroAppLaunchers');
+				if (!launchers) return;
+				launchers.innerHTML = list.slice(0, 3).map(p =>
+					`<a href="${p.href}" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-white text-xs font-bold transition">${p.name} →</a>`
+				).join('');
+			};
+			renderLaunchers(products);
 
-		const markRestrictedSuites = (allowedIds) => {
-			const allowed = new Set(allowedIds);
-			let visibleCount = 0;
-			const unlockedProducts = [];
+			const getModulePolicy = (moduleId) => {
+				const portalProduct = portalData.find(p => p.id === moduleId);
+				return portalProduct ? portalProduct.requiredRole : 'public';
+			};
 
-			document.querySelectorAll('[data-product-id]').forEach((card) => {
-				const id = card.getAttribute('data-product-id') || '';
-				const name = card.getAttribute('data-product-name') || id;
-				const badge = card.querySelector('[data-access-badge]');
-				const meta = products.find(p => p.id === id);
-				const isAllowed = allowed.has(id);
+			const markRestrictedSuites = (allowedIds, module) => {
+				const allowed = new Set(allowedIds);
+				let visibleCount = 0;
+				const unlockedProducts = [];
 
-				if (isAllowed) {
-					visibleCount++;
-					if (meta) unlockedProducts.push(meta);
-					card.dataset.locked = 'false';
-					card.classList.remove('opacity-70', 'border-dashed');
-					if (badge && meta) {
-						badge.textContent = meta.badge;
-						badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0';
+				document.querySelectorAll('[data-product-id]').forEach((card) => {
+					const id = card.getAttribute('data-product-id') || '';
+					const name = card.getAttribute('data-product-name') || id;
+					const badge = card.querySelector('[data-access-badge]');
+					const meta = products.find(p => p.id === id);
+					const policy = getModulePolicy(id);
+
+					if (policy === 'public') {
+						if (meta) {
+							visibleCount++;
+							if (meta) unlockedProducts.push(meta);
+							card.dataset.locked = 'false';
+							card.classList.remove('opacity-70', 'border-dashed');
+							if (badge && meta) {
+								badge.textContent = meta.badge;
+								badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0';
+							}
+						}
+					} else if (policy === 'admin_only') {
+						card.dataset.locked = 'true';
+						card.classList.add('opacity-70', 'border-dashed');
+						card.setAttribute('href', `/contact?request=${encodeURIComponent(name)}`);
+						if (badge) {
+							badge.textContent = 'Request access';
+							badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0';
+						}
+					} else if (policy === 'allowlist') {
+						card.dataset.locked = 'true';
+						card.classList.add('opacity-70', 'border-dashed');
+						card.setAttribute('href', `/contact?request=${encodeURIComponent(name)}`);
+						if (badge) {
+							badge.textContent = 'Request access';
+							badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0';
+						}
+					} else {
+						card.dataset.locked = 'true';
+						card.classList.add('opacity-70', 'border-dashed');
+						card.setAttribute('href', `/contact?request=${encodeURIComponent(name)}`);
+						if (badge) {
+							badge.textContent = 'Request access';
+							badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0';
+						}
 					}
+				});
+
+				document.getElementById('sApps').textContent = String(visibleCount);
+				document.getElementById('suiteScopeLabel').textContent = `${visibleCount} unlocked · ${products.length - visibleCount} requestable`;
+				if (unlockedProducts.length) renderLaunchers(unlockedProducts);
+			};
+
+			try {
+				const token = localStorage.getItem('rmg_token');
+				const apiBase = typeof API_URL !== 'undefined' ? API_URL : 'https://rmg-api-e46k.onrender.com';
+				const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+				let res;
+				let data = null;
+				if (!token) {
+					data = { products: [], module: '' };
+					res = { ok: false };
 				} else {
-					card.dataset.locked = 'true';
-					card.classList.add('opacity-70', 'border-dashed');
-					card.setAttribute('href', `/contact?request=${encodeURIComponent(id)}`);
-					card.setAttribute('title', `Request access to ${name}`);
-					if (badge) {
-						badge.textContent = 'Request access';
-						badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0';
+					res = await fetch(`${apiBase}/api/me/products`, { headers });
+					if (res.status === 401) {
+						localStorage.removeItem('rmg_token');
+						localStorage.setItem('rmg_next', window.location.pathname + window.location.search);
+						location.replace('/login?next=' + encodeURIComponent(window.location.pathname + window.location.search));
+						return;
+					}
+					if (res.status === 403) {
+						data = await res.json();
+					} else {
+						data = await res.json();
 					}
 				}
-			});
 
-			document.getElementById('sApps').textContent = String(visibleCount);
-			document.getElementById('suiteScopeLabel').textContent = `${visibleCount} unlocked · ${products.length - visibleCount} requestable`;
-			if (unlockedProducts.length) renderLaunchers(unlockedProducts);
-		};
-
-		try {
-			const token = localStorage.getItem('rmg_token');
-			const apiBase = typeof API_URL !== 'undefined' ? API_URL : 'https://rmg-api-e46k.onrender.com';
-			const headers = token ? { Authorization: `Bearer ${token}` } : {};
-
-			const res = await fetch(`${apiBase}/api/me/products`, { headers });
-			if (res.ok) {
-				const data = await res.json();
-				if (Array.isArray(data.products) && data.products.length) {
-					markRestrictedSuites(data.products);
+				if (!data || !Array.isArray(data.products)) {
+					markRestrictedSuites([], '');
+					document.getElementById('sKeys').textContent = '0';
+					document.getElementById('sTix').textContent = '0';
+					document.getElementById('sLast').textContent = 'Session expired';
+					return;
 				}
-			}
 
-			const [o, act] = await Promise.all([
-				fetch(`${apiBase}/api/me/overview`, { headers }).then(r => r.ok ? r.json() : {}),
-				fetch(`${apiBase}/api/me/activity?limit=7`, { headers }).then(r => r.ok ? r.json() : [])
-			]);
+				markRestrictedSuites(data.products || [], data.module || '');
 
-			document.getElementById('sKeys').textContent = o.keys?.active ?? 0;
-			document.getElementById('sTix').textContent = o.tickets?.open ?? 0;
-			document.getElementById('sLast').textContent = o.last_login ? 'Last sign-in ' + o.last_login + ' UTC' : 'Session verified';
+				const [o, act] = await Promise.all([
+					fetch(`${apiBase}/api/me/overview`, { headers }).then(r => r.ok ? r.json() : {}),
+					fetch(`${apiBase}/api/me/activity?limit=7`, { headers }).then(r => r.ok ? r.json() : [])
+				]);
 
-			const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
-			const recent = document.getElementById('recent');
-			if (recent) {
-				recent.innerHTML = Array.isArray(act) && act.length
-					? act.map(a => `
-						<div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#f5f4f0]/60 dark:hover:bg-slate-800/40 transition">
-							<div class="min-w-0">
-								<p class="text-xs font-bold text-slate-900 dark:text-white truncate">${esc(String(a.action || '').replace(/_/g, ' '))}</p>
-								<p class="text-[11px] text-slate-500 truncate">${esc(a.detail)}</p>
+				document.getElementById('sKeys').textContent = o.keys?.active ?? 0;
+				document.getElementById('sTix').textContent = o.tickets?.open ?? 0;
+				document.getElementById('sLast').textContent = o.last_login ? 'Last sign-in ' + o.last_login + ' UTC' : 'Session verified';
+
+				const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
+				const recent = document.getElementById('recent');
+				if (recent) {
+					recent.innerHTML = Array.isArray(act) && act.length
+						? act.map(a => `
+							<div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#f5f4f0]/60 dark:hover:bg-slate-800/40 transition">
+								<div class="min-w-0">
+									<p class="text-xs font-bold text-slate-900 dark:text-white truncate">${esc(String(a.action || '').replace(/_/g, ' '))}</p>
+									<p class="text-[11px] text-slate-500 truncate">${esc(a.detail)}</p>
+								</div>
+								<span class="text-[10px] font-mono text-slate-400 shrink-0">${esc(String(a.time || '').slice(5, 16))}</span>
 							</div>
-							<span class="text-[10px] font-mono text-slate-400 shrink-0">${esc(String(a.time || '').slice(5, 16))}</span>
-						</div>
-					`).join('')
-					: '<div class="p-8 text-center text-xs text-slate-400">No activity yet.</div>';
-			}
+						`).join('')
+						: '<div class="p-8 text-center text-xs text-slate-400">No activity yet.</div>';
+				}
 
-			filterCards();
-		} catch (e) {
-			console.error('Portal load error:', e);
-			filterCards();
-			const recent = document.getElementById('recent');
-			if (recent) recent.innerHTML = '<div class="p-8 text-center text-xs text-rose-500">Could not load data.</div>';
-		}
-	})();
+				filterCards();
+			} catch (e) {
+				console.error('Portal load error:', e);
+				filterCards();
+				const recent = document.getElementById('recent');
+				if (recent) recent.innerHTML = '<div class="p-8 text-center text-xs text-rose-500">Could not load data.</div>';
+			}
+		})();
 </script>
 </PortalLayout>

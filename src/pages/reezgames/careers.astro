@@ -7,23 +7,33 @@ const jobs = [
   { role: 'Community Manager', type: 'Remote · Full-Time', desc: 'Host events, highlight top players, and keep the community active.' },
 ];
 ---
-<StudioLayout title="Careers | ReezGames" description="Careers at ReezGames." icon="/brands/reezgames-icon.svg" themeColor="#f8fafc">
-  <div class="max-w-4xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
-    <div class="text-center mb-8 sm:mb-10">
-      <span class="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 mb-3">Careers</span>
-      <h1 class="text-3xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">Join <span class="text-blue-600">ReezGames</span></h1>
-      <p class="text-slate-600 text-sm sm:text-lg">Help us build cheerful, replayable games for everyone.</p>
+<StudioLayout
+  title="Careers | ReezGames"
+  description="Careers at ReezGames."
+  icon="/brands/reezgames-icon.svg"
+  themeColor="#0c0405"
+  navMode="sidebar"
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-8">
+    <div class="rounded-3xl bg-[#140607] border border-red-500/20 p-6 sm:p-10 text-center shadow-2xl">
+      <span class="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30 mb-3">Careers</span>
+      <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-3">Join <span class="text-amber-400">ReezGames</span></h1>
+      <p class="text-rose-200/75 text-sm sm:text-base max-w-xl mx-auto">Help us build cheerful, replayable games for everyone.</p>
     </div>
-    <div class="space-y-4 sm:space-y-5">
+
+    <div class="space-y-4">
       {jobs.map((j) => (
-        <div class="bg-white border border-slate-200 hover:border-blue-500 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
+        <div class="bg-[#140607] border border-red-500/20 hover:border-amber-400/60 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
           <div class="min-w-0">
-            <span class="text-[11px] sm:text-xs font-black uppercase tracking-wider text-blue-600">{j.type}</span>
-            <h2 class="text-xl sm:text-2xl font-black text-slate-950 mt-0.5 mb-1">{j.role}</h2>
-            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">{j.desc}</p>
+            <span class="text-[11px] sm:text-xs font-black uppercase tracking-wider text-amber-300">{j.type}</span>
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5 mb-1">{j.role}</h2>
+            <p class="text-rose-200/70 text-xs sm:text-sm leading-relaxed">{j.desc}</p>
           </div>
-          <a href="mailto:careers@reezgames.com" class="w-full sm:w-auto text-center shrink-0 px-5 py-2.5 rounded-xl bg-slate-950 hover:bg-blue-600 text-white font-black text-xs uppercase tracking-wider transition-colors">
-            Apply →
+          <a
+            href="/reezgames/support"
+            class="w-full sm:w-auto text-center shrink-0 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:opacity-95 text-slate-950 font-black text-xs uppercase tracking-wider transition"
+          >
+            Inquire →
           </a>
         </div>
       ))}

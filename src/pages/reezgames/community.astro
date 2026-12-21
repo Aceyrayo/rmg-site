@@ -2,31 +2,91 @@
 // src/pages/reezgames/community.astro
 import StudioLayout from '../../layouts/StudioLayout.astro';
 const cards = [
-  { title: 'Discord Server', desc: 'Chat, share scores, and join casual game nights.', href: 'https://discord.gg/reezgames', cta: 'Join Discord →', ext: true },
-  { title: 'Community Events', desc: 'Friendly score challenges and seasonal events.', href: '/reezgames/tournaments', cta: 'View Events →', ext: false },
-  { title: 'Leaderboards', desc: 'See who holds the top spots in Memory Match.', href: '/reezgames/leaderboards', cta: 'See Leaders →', ext: false },
-  { title: 'Feedback Hub', desc: 'Share game ideas and suggestions with the studio.', href: '/feedback?studio=reez', cta: 'Send Feedback →', ext: false },
+  { title: 'My Studio', desc: 'Manage your gamer tag, created engine projects, and creator API keys.', href: '/reezgames/workspace', cta: 'Open Studio →' },
+  { title: 'Community Events', desc: 'Friendly score challenges and seasonal events.', href: '/reezgames/tournaments', cta: 'View Events →' },
+  { title: 'Leaderboards', desc: 'See who holds the top spots in Memory Match, Neon Reflex, and Color Blitz.', href: '/reezgames/leaderboards', cta: 'See Leaders →' },
+  { title: 'Feedback Hub', desc: 'Share game ideas and suggestions with the studio.', href: '/feedback?studio=reez', cta: 'Send Feedback →' },
 ];
 ---
-<StudioLayout title="Community | ReezGames" description="ReezGames community hub." icon="/brands/reezgames-icon.svg" themeColor="#f8fafc">
-  <div class="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
-    <div class="text-center mb-8 sm:mb-10">
-      <span class="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 mb-3">Community</span>
-      <h1 class="text-3xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">Join the <span class="text-blue-600">Crew</span></h1>
-      <p class="text-slate-600 text-sm sm:text-lg max-w-xl mx-auto">Connect with players, swap tips, and help shape upcoming games.</p>
+<StudioLayout
+  title="Community | ReezGames"
+  description="ReezGames community hub."
+  icon="/brands/reezgames-icon.svg"
+  themeColor="#0c0405"
+  navMode="sidebar"
+>
+  <div class="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-8">
+    <div class="rounded-3xl bg-[#140607] border border-red-500/20 p-6 sm:p-10 text-center shadow-2xl">
+      <span class="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30 mb-3">Community</span>
+      <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-3">Join the <span class="text-amber-400">Crew</span></h1>
+      <p class="text-rose-200/75 text-sm sm:text-base max-w-xl mx-auto">Connect with players, inspect live profiles, and help shape upcoming games.</p>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
       {cards.map((c) => (
-        <div class="flex flex-col justify-between bg-white border border-slate-200 hover:border-blue-500 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm transition-all">
+        <div class="flex flex-col justify-between bg-[#140607] border border-red-500/20 hover:border-amber-400/60 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-xl transition-all">
           <div>
-            <h2 class="text-lg sm:text-xl font-black text-slate-950 mb-2">{c.title}</h2>
-            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed mb-5 sm:mb-6">{c.desc}</p>
+            <h2 class="text-lg sm:text-xl font-black text-white mb-2">{c.title}</h2>
+            <p class="text-rose-200/70 text-xs sm:text-sm leading-relaxed mb-5 sm:mb-6">{c.desc}</p>
           </div>
-          <a href={c.href} target={c.ext ? '_blank' : undefined} rel={c.ext ? 'noopener noreferrer' : undefined} class="inline-flex items-center text-xs font-black uppercase tracking-wider text-blue-600 hover:text-slate-950 transition">
+          <a href={c.href} class="inline-flex items-center text-xs font-black uppercase tracking-wider text-amber-300 hover:text-white transition">
             {c.cta}
           </a>
         </div>
       ))}
     </div>
+
+    <section class="rounded-3xl bg-[#140607] border border-red-500/20 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-black text-white">Registered Gamer Profiles</h2>
+        <span id="rgCommunityCount" class="px-2.5 py-0.5 rounded-full bg-red-950 text-amber-300 text-xs font-mono font-bold tabular-nums">0</span>
+      </div>
+      <div id="rgCommunityProfiles" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <p class="text-xs text-rose-300/60">Loading live profiles…</p>
+      </div>
+    </section>
   </div>
+
+  <script is:inline>
+    (() => {
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+
+      const loadProfiles = async () => {
+        const listEl = document.getElementById('rgCommunityProfiles');
+        const countEl = document.getElementById('rgCommunityCount');
+        if (!listEl) return;
+
+        try {
+          const res = await fetch('https://rmg-api-e46k.onrender.com/api/games/hub-summary?brand=ReezGames');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const members = Array.isArray(data.members) ? data.members : [];
+          if (countEl) countEl.textContent = String(Number(data.community_members_count || members.length || 0));
+
+          if (!members.length) {
+            listEl.innerHTML = '<p class="text-xs text-rose-300/60">No gamer profiles registered yet.</p>';
+            return;
+          }
+
+          listEl.innerHTML = members.map((m) => `
+            <div class="flex items-center gap-3 rounded-2xl bg-[#1c0809] border border-red-500/15 p-3.5">
+              <div class="w-10 h-10 rounded-xl bg-red-950 border border-red-500/30 flex items-center justify-center text-sm font-black text-amber-300 shrink-0">
+                ${esc(String(m.gamer_tag || '?').charAt(0).toUpperCase())}
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-black text-white truncate">@${esc(m.gamer_tag)}</p>
+                <p class="text-[11px] text-rose-300/70 truncate">${esc(m.bio || m.favorite_studio || 'ReezGames')}</p>
+              </div>
+            </div>
+          `).join('');
+        } catch (_) {
+          listEl.innerHTML = '<p class="text-xs text-rose-300/60">Unable to load community profiles right now.</p>';
+        }
+      };
+
+      loadProfiles();
+    })();
+  </script>
 </StudioLayout>
