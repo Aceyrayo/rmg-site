@@ -9,19 +9,25 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
     <div class="auth-shell">
       <section class="brand-panel" aria-labelledby="brand-title">
         <a class="brand-escape" href={rmgSiteUrl}>
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5M7.5 10H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3v14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M12.5 4.5 7 10l5.5 5.5M7.5 10H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M3 3v14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
           Back to RMG Site
         </a>
 
         <div class="brand-content">
           <div class="brand-mark" aria-label="Klyntar emblem">
-            <span></span><span></span><span></span><span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
           </div>
-          <p class="brand-kicker">Klyntar <span>·</span> Independent platform</p>
-          <h1 id="brand-title">Clarity for every clearance decision.</h1>
-          <p class="brand-description">
-            A standalone vetting and clearance workspace, built to bring trusted identity, review, and readiness into one considered place.
+          <p class="brand-kicker">
+            Klyntar <span>·</span> Independent platform
           </p>
+          <h1 id="brand-title">Clarity for every clearance decision.</h1>
+          <p class="brand-description">A standalone vetting and clearance workspace, built to bring trusted identity, review, and readiness into one considered place.</p>
           <div class="api-status" role="status" aria-live="polite">
             <span id="authApiDot" class="api-status-dot"></span>
             <span>Platform API</span>
@@ -34,7 +40,11 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
           <div class="art-grid"></div>
           <div class="art-orbit art-orbit-one"></div>
           <div class="art-orbit art-orbit-two"></div>
-          <div class="art-core"><span></span><span></span><span></span></div>
+          <div class="art-core">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
           <div class="art-node art-node-one"></div>
           <div class="art-node art-node-two"></div>
           <div class="art-node art-node-three"></div>
@@ -42,13 +52,18 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
           <div class="art-label art-label-two">CLEARANCE / REVIEW</div>
         </div>
 
-        <p class="brand-footnote">Private by design <span>·</span> Connected to the standalone Klyntar service</p>
+        <p class="brand-footnote">
+          Private by design <span>·</span> Connected to the standalone Klyntar service
+        </p>
       </section>
 
       <section class="auth-card" aria-labelledby="auth-heading">
         <div class="auth-card-heading">
           <div class="auth-card-mark" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
           </div>
           <p class="auth-eyebrow">Your secure workspace</p>
           <h2 id="auth-heading">Welcome to Klyntar</h2>
@@ -56,44 +71,177 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
         </div>
 
         <div class="auth-tabs" role="group" aria-label="Account access">
-          <button id="login-mode" type="button" aria-pressed="true" class="auth-tab is-active">Sign In</button>
-          <button id="register-mode" type="button" aria-pressed="false" class="auth-tab">Create Account</button>
+          <button id="login-mode" type="button" aria-pressed="true" class="auth-tab is-active">
+            Sign In
+          </button>
+          <button id="register-mode" type="button" aria-pressed="false" class="auth-tab">
+            Create Account
+          </button>
         </div>
 
         <form id="auth-form" class="auth-form">
           <label class="auth-field">
-            <span>Email address</span>
+            <span>Work / official email</span>
             <span class="auth-input-wrap">
-              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2.2" stroke="currentColor" stroke-width="1.5"/><path d="m3.5 5.5 6.5 5 6.5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" />
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="2.5" y="4" width="15" height="12" rx="2.2" stroke="currentColor" stroke-width="1.5" />
+                <path d="m3.5 5.5 6.5 5 6.5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@organization.gov" aria-describedby="email-error" />
             </span>
+            <span id="email-error" class="auth-field-error" aria-live="polite"></span>
           </label>
 
-          <div class="auth-field">
-            <label for="password">Password</label>
-            <span class="auth-input-wrap">
-              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3.5" y="8.5" width="13" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 8.5V6a3.5 3.5 0 1 1 7 0v2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              <input id="password" name="password" type="password" autocomplete="current-password" required minlength="1" maxlength="128" placeholder="Enter your password" />
-              <button id="toggle-password" class="password-toggle" type="button" aria-label="Show password" aria-controls="password">Show</button>
-            </span>
-            <span id="password-help" class="auth-help">Use your Klyntar account password.</span>
+          <div id="credentials-fields" class="auth-field-stack">
+            <div class="auth-field">
+              <label for="password">Password</label>
+              <span class="auth-input-wrap">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <rect x="3.5" y="8.5" width="13" height="9" rx="2" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M6.5 8.5V6a3.5 3.5 0 1 1 7 0v2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+                <input id="password" name="password" type="password" autocomplete="current-password" required minlength="1" maxlength="256" placeholder="Enter your password" aria-describedby="password-help password-error" />
+                <button id="toggle-password" class="password-toggle" type="button" aria-label="Show password" aria-controls="password">
+                  Show
+                </button>
+              </span>
+              <span id="password-help" class="auth-help">
+                Use your Klyntar account password.
+              </span>
+              <span id="password-error" class="auth-field-error" aria-live="polite"></span>
+              <div id="password-strength" class="password-strength hidden" aria-live="polite">
+                <div class="strength-meter" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+                <span id="password-strength-label">Password strength</span>
+                <span class="strength-requirement">12–128 characters</span>
+              </div>
+            </div>
+
+            <div id="confirm-password-field" class="auth-field hidden">
+              <label for="confirm-password">Confirm password</label>
+              <span class="auth-input-wrap">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <rect x="3.5" y="8.5" width="13" height="9" rx="2" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M6.5 8.5V6a3.5 3.5 0 1 1 7 0v2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+                <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="12" maxlength="256" placeholder="Enter the password again" aria-describedby="confirm-password-error" />
+                <button id="toggle-confirm-password" class="password-toggle" type="button" aria-label="Show confirmation password" aria-controls="confirm-password">
+                  Show
+                </button>
+              </span>
+              <span id="confirm-password-error" class="auth-field-error" aria-live="polite"></span>
+            </div>
           </div>
+
+          <section id="onboarding-fields" class="onboarding-fields hidden" aria-labelledby="onboarding-title">
+            <div class="onboarding-progress" aria-label="Registration step 2 of 2">
+              <span class="progress-step is-complete">
+                <span>1</span> Identity &amp; credentials
+              </span>
+              <span class="progress-line is-complete"></span>
+              <span class="progress-step is-current">
+                <span>2</span> Unit &amp; clearance
+              </span>
+            </div>
+            <div>
+              <h3 id="onboarding-title">Unit &amp; clearance context</h3>
+              <p class="onboarding-copy">This dossier is submitted for administrator review; it does not grant access.</p>
+            </div>
+            <label class="auth-field">
+              <span>Organization / unit</span>
+              <span class="auth-input-wrap">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M3 17h14M5 17V6l5-3 5 3v11M8 9h.01M12 9h.01M8 12h.01M12 12h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <input id="agency" name="agency" type="text" maxlength="150" placeholder="Ministry, unit, or organization" aria-describedby="agency-error" />
+              </span>
+              <span id="agency-error" class="auth-field-error" aria-live="polite"></span>
+            </label>
+            <label class="auth-field">
+              <span>Service / staff / badge reference</span>
+              <span class="auth-input-wrap">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M6 3.5h6l3 3V16a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 5 16V5a1.5 1.5 0 0 1 1-1.5Z" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M8 10h4M8 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+                <input id="reference" name="reference" type="text" maxlength="120" placeholder="Official reference number" aria-describedby="reference-error" />
+              </span>
+              <span id="reference-error" class="auth-field-error" aria-live="polite"></span>
+            </label>
+            <label class="auth-field">
+              <span>Requested role</span>
+              <span class="auth-input-wrap">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <circle cx="10" cy="6" r="3" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M4 17c.7-2.5 2.7-4 6-4s5.3 1.5 6 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+                <select id="requested-role" name="requested_role" aria-label="Requested role">
+                  <option value="VIEWER">Viewer</option>
+                  <option value="LOGISTICS_OFFICER">Logistics officer</option>
+                  <option value="AUDITOR">Auditor</option>
+                  <option value="DEFENSE">Defense</option>
+                </select>
+              </span>
+            </label>
+            <label class="auth-field">
+              <span>Operational justification</span>
+              <textarea id="justification" name="justification" rows="3" maxlength="2000" placeholder="Describe your role, intended use, and readiness for review." aria-describedby="justification-error"></textarea>
+              <span id="justification-error" class="auth-field-error" aria-live="polite"></span>
+            </label>
+            <div class="review-callout" role="note">
+              <strong>Viewer access · pending review</strong>
+              <span>New accounts start as viewers. Klyntar administrators verify the identity, organization, and requested role before any clearance is granted.</span>
+            </div>
+            <button id="back-to-credentials" type="button" class="auth-back-step">
+              ← Back to credentials
+            </button>
+          </section>
 
           <button id="submit-auth" type="submit" class="auth-submit">
             <span>Sign in</span>
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </button>
         </form>
 
         <p id="auth-feedback" role="status" aria-live="polite" class="auth-feedback"></p>
+        <section id="registration-success" class="registration-success hidden" aria-labelledby="registration-success-title">
+          <span class="success-icon" aria-hidden="true">
+            ✓
+          </span>
+          <h3 id="registration-success-title">Dossier submitted for review</h3>
+          <p>
+            Your viewer account is active, but clearance remains <strong>UNDER REVIEW</strong> until an administrator completes verification.
+          </p>
+          <a id="continue-link" href="/klyntar/vetting">
+            Continue to Klyntar <span aria-hidden="true">→</span>
+          </a>
+          <button id="return-to-sign-in" type="button">
+            Return to Sign In
+          </button>
+        </section>
+        <div id="success-toast" class="success-toast hidden" role="status" aria-live="polite">
+          Clearance dossier submitted.
+        </div>
         <div id="active-session" class="active-session hidden">
           <p id="session-summary"></p>
-          <a id="continue-link" href="/klyntar/vetting">Continue to Klyntar <span aria-hidden="true">→</span></a>
+          <a id="active-session-link" href="/klyntar/vetting">
+            Continue to Klyntar <span aria-hidden="true">→</span>
+          </a>
         </div>
 
-        <div class="auth-divider"><span>SECURE ACCESS</span></div>
+        <div class="auth-divider">
+          <span>SECURE ACCESS</span>
+        </div>
         <p class="account-note">New accounts start as viewers and remain restricted until reviewed by a Klyntar administrator.</p>
-        <a class="auth-return" href={rmgSiteUrl}>Return to Defense Hub <span aria-hidden="true">↗</span></a>
+        <a class="auth-return" href={rmgSiteUrl}>
+          Return to Defense Hub <span aria-hidden="true">↗</span>
+        </a>
       </section>
     </div>
   </main>
@@ -103,28 +251,131 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
     const loginModeButton = document.getElementById('login-mode');
     const registerModeButton = document.getElementById('register-mode');
     const submitAuthButton = document.getElementById('submit-auth');
+    const emailInput = document.getElementById('email') as HTMLInputElement | null;
     const passwordInput = document.getElementById('password') as HTMLInputElement | null;
+    const confirmPasswordInput = document.getElementById('confirm-password') as HTMLInputElement | null;
     const passwordToggle = document.getElementById('toggle-password');
+    const confirmPasswordToggle = document.getElementById('toggle-confirm-password');
     const passwordHelp = document.getElementById('password-help');
+    const passwordStrength = document.getElementById('password-strength');
+    const passwordStrengthLabel = document.getElementById('password-strength-label');
+    const credentialsFields = document.getElementById('credentials-fields');
+    const confirmPasswordField = document.getElementById('confirm-password-field');
+    const onboardingFields = document.getElementById('onboarding-fields');
+    const backToCredentials = document.getElementById('back-to-credentials');
     const authFeedback = document.getElementById('auth-feedback');
     const activeSession = document.getElementById('active-session');
+    const activeSessionLink = document.getElementById('active-session-link') as HTMLAnchorElement | null;
     const sessionSummary = document.getElementById('session-summary');
+    const registrationSuccess = document.getElementById('registration-success');
+    const successToast = document.getElementById('success-toast');
     const continueLink = document.getElementById('continue-link') as HTMLAnchorElement | null;
     let authMode: 'login' | 'register' = 'login';
+    let registrationStep: 1 | 2 = 1;
+    let registrationCreated = false;
+
+    const dossierFields = {
+      agency: document.getElementById('agency') as HTMLInputElement | null,
+      reference: document.getElementById('reference') as HTMLInputElement | null,
+      requestedRole: document.getElementById('requested-role') as HTMLSelectElement | null,
+      justification: document.getElementById('justification') as HTMLTextAreaElement | null,
+    };
+
+    const fieldErrors: Record<string, HTMLElement | null> = {
+      email: document.getElementById('email-error'),
+      password: document.getElementById('password-error'),
+      confirm_password: document.getElementById('confirm-password-error'),
+      agency: document.getElementById('agency-error'),
+      reference: document.getElementById('reference-error'),
+      justification: document.getElementById('justification-error'),
+    };
+
+    function updateFieldError(input: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null, shouldShow: boolean) {
+      if (!input) return input;
+      const error = fieldErrors[input.name];
+      let message = '';
+      if (shouldShow && !input.validity.valid) {
+        if (input.validity.valueMissing) message = 'This field is required.';
+        else if (input.validity.typeMismatch) message = 'Enter a valid email address.';
+        else if (input.validity.tooShort && (input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) message = `Use at least ${input.minLength} characters.`;
+        else if (input.validity.tooLong && (input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) message = `Use no more than ${input.maxLength} characters.`;
+        else message = input.validationMessage;
+      }
+      if (error) error.textContent = message;
+      input.setAttribute('aria-invalid', String(Boolean(message)));
+      return input;
+    }
+
+    function updatePasswordValidity() {
+      if (!passwordInput) return;
+      const characterCount = Array.from(passwordInput.value).length;
+      const message = authMode !== 'register' ? '' : characterCount < 12 ? 'Password must contain at least 12 characters.' : characterCount > 128 ? 'Password must contain no more than 128 characters.' : '';
+      passwordInput.setCustomValidity(message);
+    }
+
+    function updatePasswordMatch(shouldShow: boolean) {
+      if (!confirmPasswordInput || !passwordInput) return;
+      const mismatch = confirmPasswordInput.value.length > 0 && confirmPasswordInput.value !== passwordInput.value;
+      confirmPasswordInput.setCustomValidity(mismatch ? 'Passwords do not match.' : '');
+      const error = fieldErrors.confirm_password;
+      const message = shouldShow && mismatch ? 'Passwords do not match.' : '';
+      if (error) error.textContent = message;
+      confirmPasswordInput.setAttribute('aria-invalid', String(Boolean(message)));
+    }
+
+    function updatePasswordStrength() {
+      if (!passwordInput || !passwordStrength || !passwordStrengthLabel) return;
+      const password = passwordInput.value;
+      const characterCount = Array.from(password).length;
+      const score = [characterCount >= 12, characterCount >= 16, /[A-Z]/.test(password) && /[a-z]/.test(password), /\d/.test(password) || /[^A-Za-z0-9]/.test(password)].filter(Boolean).length;
+      const bars = passwordStrength.querySelectorAll('.strength-meter span');
+      bars.forEach((bar, index) => bar.classList.toggle('is-filled', index < score));
+      const level = score < 2 ? 'Needs work' : score < 4 ? 'Good' : 'Strong';
+      passwordStrengthLabel.textContent = password.length ? level : 'Password strength';
+      passwordStrength.dataset.strength = score < 2 ? 'weak' : score < 4 ? 'good' : 'strong';
+    }
+
+    function currentSubmitLabel() {
+      if (authMode === 'login') return 'Sign in';
+      if (registrationCreated) return 'Retry dossier submission';
+      return registrationStep === 1 ? 'Continue to unit details' : 'Create account & submit dossier';
+    }
+
+    function setRegistrationStep(step: 1 | 2) {
+      registrationStep = step;
+      if (credentialsFields) credentialsFields.classList.toggle('hidden', step === 2);
+      if (onboardingFields) onboardingFields.classList.toggle('hidden', step === 1);
+      Object.values(dossierFields).forEach((input) => {
+        if (input) input.required = authMode === 'register' && step === 2;
+      });
+      const submitText = submitAuthButton?.querySelector('span');
+      if (submitText) submitText.textContent = currentSubmitLabel();
+      if (step === 2) dossierFields.agency?.focus();
+    }
 
     function setMode(mode: 'login' | 'register') {
       authMode = mode;
-      const submitLabel = mode === 'login' ? 'Sign in' : 'Create viewer account';
+      registrationCreated = false;
+      setRegistrationStep(1);
+      authFeedback?.replaceChildren();
+      registrationSuccess?.classList.add('hidden');
+      activeSession?.classList.add('hidden');
+      authForm?.classList.remove('hidden');
       const submitText = submitAuthButton?.querySelector('span');
-      if (submitText) submitText.textContent = submitLabel;
+      if (submitText) submitText.textContent = currentSubmitLabel();
       if (passwordInput) {
         passwordInput.autocomplete = mode === 'login' ? 'current-password' : 'new-password';
         passwordInput.minLength = mode === 'login' ? 1 : 12;
       }
+      updatePasswordValidity();
+      if (confirmPasswordField) confirmPasswordField.classList.toggle('hidden', mode === 'login');
+      if (confirmPasswordInput) confirmPasswordInput.required = mode === 'register';
+      passwordStrength?.classList.toggle('hidden', mode === 'login');
+      Object.values(dossierFields).forEach((input) => {
+        if (input) input.required = mode === 'register' && registrationStep === 2;
+      });
       if (passwordHelp) {
-        passwordHelp.textContent = mode === 'login'
-          ? 'Use your Klyntar account password.'
-          : 'Choose a password with at least 12 characters.';
+        passwordHelp.textContent = mode === 'login' ? 'Use your Klyntar account password.' : 'Use 12–128 characters. A longer, varied passphrase is stronger.';
       }
       loginModeButton?.classList.toggle('is-active', mode === 'login');
       registerModeButton?.classList.toggle('is-active', mode === 'register');
@@ -149,7 +400,9 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
         if (sessionSummary) {
           sessionSummary.textContent = `Signed in as ${role || 'VIEWER'} • ${clearance.account_status} • clearance level ${clearance.clearance_level}.`;
         }
-        if (continueLink) continueLink.href = cleared ? '/klyntar/dashboard' : '/klyntar/vetting';
+        const destination = cleared ? '/klyntar/dashboard' : '/klyntar/vetting';
+        if (continueLink) continueLink.href = destination;
+        if (activeSessionLink) activeSessionLink.href = destination;
         activeSession?.classList.remove('hidden');
       } catch {
         if (authFeedback) authFeedback.textContent = 'Could not verify the active session with the Klyntar API.';
@@ -158,48 +411,154 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
 
     loginModeButton?.addEventListener('click', () => setMode('login'));
     registerModeButton?.addEventListener('click', () => setMode('register'));
-    passwordToggle?.addEventListener('click', () => {
-      if (!passwordInput) return;
-      const reveal = passwordInput.type === 'password';
-      passwordInput.type = reveal ? 'text' : 'password';
-      passwordToggle.textContent = reveal ? 'Hide' : 'Show';
-      passwordToggle.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+    function attachPasswordToggle(button: HTMLElement | null, input: HTMLInputElement | null, label: string) {
+      button?.addEventListener('click', () => {
+        if (!input) return;
+        const reveal = input.type === 'password';
+        input.type = reveal ? 'text' : 'password';
+        button.textContent = reveal ? 'Hide' : 'Show';
+        button.setAttribute('aria-label', `${reveal ? 'Hide' : 'Show'} ${label}`);
+      });
+    }
+    attachPasswordToggle(passwordToggle, passwordInput, 'password');
+    attachPasswordToggle(confirmPasswordToggle, confirmPasswordInput, 'confirmation password');
+    passwordInput?.addEventListener('input', () => {
+      updatePasswordValidity();
+      updatePasswordStrength();
+      updateFieldError(passwordInput, passwordInput.value.length > 0);
+      updatePasswordMatch(Boolean(confirmPasswordInput && confirmPasswordInput.value.length > 0));
     });
+    confirmPasswordInput?.addEventListener('input', () => {
+      updatePasswordMatch(true);
+      updateFieldError(confirmPasswordInput, confirmPasswordInput.value.length > 0);
+    });
+    emailInput?.addEventListener('input', () => updateFieldError(emailInput, emailInput.value.length > 0));
+    emailInput?.addEventListener('blur', () => updateFieldError(emailInput, true));
+    Object.values(dossierFields).forEach((input) => {
+      input?.addEventListener('input', () => updateFieldError(input, input.value.length > 0));
+      input?.addEventListener('blur', () => updateFieldError(input, true));
+    });
+    backToCredentials?.addEventListener('click', () => setRegistrationStep(1));
+    document.getElementById('return-to-sign-in')?.addEventListener('click', () => {
+      window.klyntarApi.clearSession();
+      setMode('login');
+    });
+
+    function showRegistrationSuccess() {
+      authForm?.classList.add('hidden');
+      registrationSuccess?.classList.remove('hidden');
+      activeSession?.classList.add('hidden');
+      if (successToast) {
+        successToast.classList.remove('hidden');
+        window.setTimeout(() => successToast.classList.add('hidden'), 3000);
+      }
+    }
+
+    async function submitDossier() {
+      if (!dossierFields.agency || !dossierFields.reference || !dossierFields.requestedRole || !dossierFields.justification) {
+        throw new Error('The clearance form is incomplete. Refresh the page and try again.');
+      }
+      const payload = {
+        agency: dossierFields.agency.value.trim(),
+        reference: dossierFields.reference.value.trim(),
+        requested_role: dossierFields.requestedRole.value,
+        justification: dossierFields.justification.value.trim(),
+      };
+      sessionStorage.setItem('klyntar_vetting_draft', JSON.stringify(payload));
+      const response = await window.klyntarApi.request('/clearances', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || `Dossier submission failed (${response.status}).`);
+      }
+      sessionStorage.removeItem('klyntar_vetting_draft');
+    }
 
     authForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!(authForm instanceof HTMLFormElement)) return;
+      if (authMode === 'register' && !registrationCreated && registrationStep === 1) {
+        updatePasswordValidity();
+        updatePasswordMatch(true);
+        updateFieldError(emailInput, true);
+        updateFieldError(passwordInput, true);
+        updateFieldError(confirmPasswordInput, true);
+        if (!authForm.reportValidity()) return;
+        setRegistrationStep(2);
+        authFeedback?.replaceChildren();
+        return;
+      }
+      if (authMode === 'register') {
+        updatePasswordValidity();
+        const credentialsValid = [emailInput, passwordInput, confirmPasswordInput].every((input) => input?.checkValidity());
+        const dossierValid = Object.values(dossierFields).every((input) => input?.checkValidity());
+        updatePasswordMatch(true);
+        if (!credentialsValid || (!registrationCreated && !dossierValid)) {
+          [emailInput, passwordInput, confirmPasswordInput].forEach((input) => updateFieldError(input, true));
+          Object.values(dossierFields).forEach((input) => updateFieldError(input, true));
+          authForm.reportValidity();
+          return;
+        }
+      } else if (!authForm.reportValidity()) {
+        return;
+      }
+
       const formData = new FormData(authForm);
       const payload = {
         email: String(formData.get('email') || '').trim(),
         password: String(formData.get('password') || ''),
       };
-      if (authFeedback) authFeedback.textContent = 'Contacting the Klyntar platform…';
+      if (authFeedback) authFeedback.textContent = authMode === 'register' ? (registrationCreated ? 'Retrying your clearance dossier…' : 'Creating your viewer account and submitting the dossier…') : 'Contacting the Klyntar platform…';
       if (submitAuthButton) submitAuthButton.setAttribute('disabled', 'true');
+      authForm.setAttribute('aria-busy', 'true');
 
       try {
-        const response = await window.klyntarApi.request(
-          authMode === 'login' ? '/auth/login' : '/auth/register',
-          { method: 'POST', body: JSON.stringify(payload) },
-        );
+        if (authMode === 'register') {
+          if (!registrationCreated) {
+            const response = await window.klyntarApi.request('/auth/register', {
+              method: 'POST',
+              body: JSON.stringify(payload),
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) {
+              if (authFeedback) authFeedback.textContent = result.error || `Account creation failed (${response.status}).`;
+              return;
+            }
+            window.klyntarApi.saveSession(result);
+            registrationCreated = true;
+          }
+          await submitDossier();
+          showRegistrationSuccess();
+          return;
+        }
+        const response = await window.klyntarApi.request('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
-          if (authFeedback) authFeedback.textContent = result.error || `Request failed (${response.status}).`;
+          if (authFeedback) authFeedback.textContent = result.error || `Sign in failed (${response.status}).`;
           return;
         }
         window.klyntarApi.saveSession(result);
-        if (authMode === 'register') {
-          window.location.assign('/klyntar/vetting');
-          return;
-        }
         const cleared = result.account_status === 'CLEARED' && Number(result.clearance_level) >= 1;
         window.location.assign(cleared ? '/klyntar/dashboard' : '/klyntar/vetting');
-      } catch {
+      } catch (error) {
         if (authFeedback) {
-          authFeedback.textContent = `Unable to reach the Klyntar API at ${window.klyntarApi.baseUrl}.`;
+          authFeedback.textContent = registrationCreated ? `${error instanceof Error ? error.message : 'The dossier could not be submitted.'} Your account exists; retry here or continue to the vetting page.` : `Unable to reach the Klyntar API at ${window.klyntarApi.baseUrl}.`;
+        }
+        if (registrationCreated) {
+          if (sessionSummary) sessionSummary.textContent = 'Account created. Clearance dossier still needs to be submitted.';
+          if (activeSessionLink) activeSessionLink.href = '/klyntar/vetting';
+          activeSession?.classList.remove('hidden');
         }
       } finally {
         submitAuthButton?.removeAttribute('disabled');
+        authForm.removeAttribute('aria-busy');
+        const submitText = submitAuthButton?.querySelector('span');
+        if (submitText) submitText.textContent = currentSubmitLabel();
       }
     });
 
@@ -207,28 +566,40 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
   </script>
 
   <style>
+    :global(.hidden) {
+      display: none !important;
+    }
+
     :global(html.auth-page),
     :global(body.auth-page-body) {
       min-width: 320px;
       min-height: 100%;
       background: #faf8f5;
       color: #1a1d24;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family:
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        sans-serif;
     }
 
     .auth-screen {
       min-height: 100svh;
       display: grid;
       place-items: center;
-      overflow: hidden;
+      overflow-x: clip;
+      overflow-y: auto;
       padding: clamp(18px, 4vw, 56px);
-      background:
-        radial-gradient(ellipse at 12% 8%, rgba(225, 29, 72, 0.055), transparent 33%),
-        radial-gradient(ellipse at 92% 88%, rgba(174, 145, 111, 0.09), transparent 32%),
-        linear-gradient(rgba(119, 106, 91, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(119, 106, 91, 0.035) 1px, transparent 1px),
-        #faf8f5;
-      background-size: auto, auto, 36px 36px, 36px 36px, auto;
+      background: radial-gradient(ellipse at 12% 8%, rgba(225, 29, 72, 0.055), transparent 33%), radial-gradient(ellipse at 92% 88%, rgba(174, 145, 111, 0.09), transparent 32%), linear-gradient(rgba(119, 106, 91, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(119, 106, 91, 0.035) 1px, transparent 1px), #faf8f5;
+      background-size:
+        auto,
+        auto,
+        36px 36px,
+        36px 36px,
+        auto;
     }
 
     .auth-shell {
@@ -240,7 +611,9 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
       border: 1px solid #e8e3da;
       border-radius: 30px;
       background: rgba(255, 255, 255, 0.72);
-      box-shadow: 0 28px 80px rgba(61, 47, 34, 0.1), 0 3px 12px rgba(61, 47, 34, 0.035);
+      box-shadow:
+        0 28px 80px rgba(61, 47, 34, 0.1),
+        0 3px 12px rgba(61, 47, 34, 0.035);
     }
 
     .brand-panel {
@@ -251,9 +624,7 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
       justify-content: space-between;
       overflow: hidden;
       padding: clamp(30px, 4vw, 52px);
-      background:
-        radial-gradient(ellipse at 82% 76%, rgba(225, 29, 72, 0.09), transparent 32%),
-        linear-gradient(145deg, #f7f5f0 0%, #f3eee7 100%);
+      background: radial-gradient(ellipse at 82% 76%, rgba(225, 29, 72, 0.09), transparent 32%), linear-gradient(145deg, #f7f5f0 0%, #f3eee7 100%);
     }
 
     .brand-escape,
@@ -270,9 +641,14 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
     }
 
     .brand-escape:hover,
-    .auth-return:hover { color: #be123c; }
+    .auth-return:hover {
+      color: #be123c;
+    }
 
-    .brand-escape svg { width: 18px; height: 18px; }
+    .brand-escape svg {
+      width: 18px;
+      height: 18px;
+    }
 
     .brand-content {
       position: relative;
@@ -303,10 +679,14 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
     }
 
     .brand-mark span:nth-child(2),
-    .auth-card-mark span:nth-child(2) { opacity: 0.58; }
+    .auth-card-mark span:nth-child(2) {
+      opacity: 0.58;
+    }
 
     .brand-mark span:nth-child(3),
-    .auth-card-mark span:nth-child(3) { opacity: 0.74; }
+    .auth-card-mark span:nth-child(3) {
+      opacity: 0.74;
+    }
 
     .brand-kicker {
       margin: 22px 0 12px;
@@ -318,7 +698,10 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
     }
 
     .brand-kicker span,
-    .brand-footnote span { padding: 0 5px; color: #b8a99a; }
+    .brand-footnote span {
+      padding: 0 5px;
+      color: #b8a99a;
+    }
 
     .brand-content h1 {
       max-width: 420px;
@@ -353,9 +736,20 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
       font-weight: 550;
     }
 
-    .api-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #b8a99a; }
-    .api-status-divider { width: 1px; height: 14px; background: #e8e3da; }
-    #authApiStatus { color: #1a1d24; }
+    .api-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #b8a99a;
+    }
+    .api-status-divider {
+      width: 1px;
+      height: 14px;
+      background: #e8e3da;
+    }
+    #authApiStatus {
+      color: #1a1d24;
+    }
 
     .brand-art {
       position: absolute;
@@ -407,9 +801,20 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
       transform: rotate(45deg);
     }
 
-    .art-core span { width: 4px; height: 16px; border-radius: 4px; background: #be123c; }
-    .art-core span:nth-child(2) { height: 23px; opacity: 0.65; }
-    .art-core span:nth-child(3) { height: 11px; opacity: 0.42; }
+    .art-core span {
+      width: 4px;
+      height: 16px;
+      border-radius: 4px;
+      background: #be123c;
+    }
+    .art-core span:nth-child(2) {
+      height: 23px;
+      opacity: 0.65;
+    }
+    .art-core span:nth-child(3) {
+      height: 11px;
+      opacity: 0.42;
+    }
 
     .art-node {
       position: absolute;
@@ -420,9 +825,21 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
       background: #f6f1eb;
     }
 
-    .art-node-one { left: 78px; top: 114px; }
-    .art-node-two { right: 53px; top: 75px; border-color: #646b78; }
-    .art-node-three { right: 88px; bottom: 28px; width: 6px; height: 6px; }
+    .art-node-one {
+      left: 78px;
+      top: 114px;
+    }
+    .art-node-two {
+      right: 53px;
+      top: 75px;
+      border-color: #646b78;
+    }
+    .art-node-three {
+      right: 88px;
+      bottom: 28px;
+      width: 6px;
+      height: 6px;
+    }
 
     .art-label {
       position: absolute;
@@ -432,8 +849,15 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
       letter-spacing: 0.12em;
     }
 
-    .art-label-one { right: 11px; top: 34px; }
-    .art-label-two { left: 9px; bottom: 20px; color: #be123c; }
+    .art-label-one {
+      right: 11px;
+      top: 34px;
+    }
+    .art-label-two {
+      left: 9px;
+      bottom: 20px;
+      color: #be123c;
+    }
 
     .brand-footnote {
       position: relative;
@@ -454,7 +878,13 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
       box-shadow: 0 14px 45px rgba(61, 47, 34, 0.075);
     }
 
-    .auth-card-mark { width: 36px; height: 36px; gap: 3px; padding: 6px; border-radius: 11px; }
+    .auth-card-mark {
+      width: 36px;
+      height: 36px;
+      gap: 3px;
+      padding: 6px;
+      border-radius: 11px;
+    }
 
     .auth-eyebrow {
       margin: 22px 0 7px;
@@ -504,15 +934,38 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
       font: inherit;
       font-size: 13px;
       font-weight: 600;
-      transition: color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+      transition:
+        color 160ms ease,
+        background 160ms ease,
+        box-shadow 160ms ease;
     }
 
-    .auth-tab:hover { color: #1a1d24; }
-    .auth-tab.is-active { border-color: #f1e6e6; background: #fff; color: #be123c; box-shadow: 0 2px 7px rgba(61, 47, 34, 0.07); }
+    .auth-tab:hover {
+      color: #1a1d24;
+    }
+    .auth-tab.is-active {
+      border-color: #f1e6e6;
+      background: #fff;
+      color: #be123c;
+      box-shadow: 0 2px 7px rgba(61, 47, 34, 0.07);
+    }
 
-    .auth-form { display: grid; gap: 17px; }
+    .auth-form {
+      display: grid;
+      gap: 17px;
+    }
+    .auth-field-stack {
+      display: grid;
+      gap: 17px;
+    }
 
-    .auth-field { display: grid; gap: 8px; color: #343943; font-size: 12px; font-weight: 650; }
+    .auth-field {
+      display: grid;
+      gap: 8px;
+      color: #343943;
+      font-size: 12px;
+      font-weight: 650;
+    }
 
     .auth-input-wrap {
       position: relative;
@@ -543,11 +996,196 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
       font: inherit;
       font-size: 13px;
       font-weight: 450;
-      transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+      transition:
+        border-color 150ms ease,
+        box-shadow 150ms ease,
+        background 150ms ease;
     }
 
-    .auth-input-wrap input::placeholder { color: #a2a4aa; }
-    .auth-input-wrap input:focus { border-color: #e11d48; background: #fff; box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12); }
+    .auth-input-wrap input::placeholder {
+      color: #a2a4aa;
+    }
+    .auth-input-wrap input:focus {
+      border-color: #e11d48;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+    }
+    .auth-input-wrap select {
+      width: 100%;
+      min-width: 0;
+      height: 48px;
+      padding: 0 14px 0 42px;
+      appearance: none;
+      border: 1px solid #e8e3da;
+      border-radius: 12px;
+      outline: none;
+      background: #faf9f7;
+      color: #1a1d24;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 450;
+    }
+
+    .auth-field textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      padding: 13px 14px;
+      border: 1px solid #e8e3da;
+      border-radius: 12px;
+      outline: none;
+      background: #faf9f7;
+      color: #1a1d24;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 450;
+      line-height: 1.5;
+    }
+
+    .auth-input-wrap select:focus,
+    .auth-field textarea:focus {
+      border-color: #e11d48;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+    }
+    .auth-field textarea::placeholder {
+      color: #a2a4aa;
+    }
+    .auth-input-wrap :is(input, select)[aria-invalid='true'],
+    .auth-field textarea[aria-invalid='true'] {
+      border-color: #e11d48;
+    }
+
+    .auth-field-error {
+      min-height: 0;
+      color: #be123c;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .password-strength {
+      display: grid;
+      grid-template-columns: minmax(70px, 1fr) auto;
+      align-items: center;
+      gap: 5px 10px;
+      margin-top: 2px;
+      color: #646b78;
+      font-size: 10px;
+      font-weight: 550;
+    }
+
+    .strength-meter {
+      display: flex;
+      gap: 4px;
+    }
+    .strength-meter span {
+      height: 4px;
+      flex: 1;
+      border-radius: 99px;
+      background: #e8e3da;
+    }
+    .strength-meter span.is-filled {
+      background: #e11d48;
+    }
+    .password-strength[data-strength='good'] .strength-meter span.is-filled {
+      background: #d97706;
+    }
+    .password-strength[data-strength='strong'] .strength-meter span.is-filled {
+      background: #15803d;
+    }
+    .strength-requirement {
+      grid-column: 1 / -1;
+      color: #858995;
+      font-weight: 450;
+    }
+
+    .onboarding-fields {
+      display: grid;
+      gap: 15px;
+    }
+    .onboarding-fields h3 {
+      margin: 0;
+      color: #1a1d24;
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    .onboarding-copy {
+      margin: 5px 0 0;
+      color: #646b78;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .onboarding-progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #646b78;
+      font-size: 9px;
+      font-weight: 650;
+    }
+
+    .progress-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .progress-step > span {
+      display: grid;
+      width: 20px;
+      height: 20px;
+      place-items: center;
+      border: 1px solid #e8e3da;
+      border-radius: 50%;
+      background: #fff;
+      color: #646b78;
+      font-size: 10px;
+    }
+    .progress-step.is-complete > span,
+    .progress-step.is-current > span {
+      border-color: #be123c;
+      background: #fff1f2;
+      color: #be123c;
+    }
+    .progress-line {
+      height: 1px;
+      min-width: 12px;
+      flex: 1;
+      background: #e8e3da;
+    }
+
+    .review-callout {
+      display: grid;
+      gap: 5px;
+      padding: 12px 13px;
+      border: 1px solid #f2ccd4;
+      border-radius: 12px;
+      background: #fff6f7;
+      color: #646b78;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .review-callout strong {
+      color: #9f1239;
+      font-size: 11px;
+    }
+    .auth-back-step {
+      justify-self: start;
+      padding: 2px 0;
+      border: 0;
+      background: transparent;
+      color: #646b78;
+      cursor: pointer;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 650;
+    }
+    .auth-back-step:hover {
+      color: #be123c;
+    }
 
     .password-toggle {
       position: absolute;
@@ -563,8 +1201,14 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
       font-weight: 650;
     }
 
-    .password-toggle:hover { color: #be123c; }
-    .auth-help { color: #858995; font-size: 11px; font-weight: 450; }
+    .password-toggle:hover {
+      color: #be123c;
+    }
+    .auth-help {
+      color: #858995;
+      font-size: 11px;
+      font-weight: 450;
+    }
 
     .auth-submit {
       display: flex;
@@ -582,14 +1226,33 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
       font-size: 13px;
       font-weight: 700;
       box-shadow: 0 7px 14px rgba(190, 18, 60, 0.16);
-      transition: transform 150ms ease, background 150ms ease, box-shadow 150ms ease;
+      transition:
+        transform 150ms ease,
+        background 150ms ease,
+        box-shadow 150ms ease;
     }
 
-    .auth-submit svg { width: 18px; height: 18px; }
-    .auth-submit:hover:not(:disabled) { transform: translateY(-1px); background: #a80f34; box-shadow: 0 10px 18px rgba(190, 18, 60, 0.22); }
-    .auth-submit:disabled { cursor: wait; opacity: 0.65; }
+    .auth-submit svg {
+      width: 18px;
+      height: 18px;
+    }
+    .auth-submit:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: #a80f34;
+      box-shadow: 0 10px 18px rgba(190, 18, 60, 0.22);
+    }
+    .auth-submit:disabled {
+      cursor: wait;
+      opacity: 0.65;
+    }
 
-    .auth-feedback { min-height: 18px; margin: 13px 0 0; color: #be123c; font-size: 12px; line-height: 1.5; }
+    .auth-feedback {
+      min-height: 18px;
+      margin: 13px 0 0;
+      color: #be123c;
+      font-size: 12px;
+      line-height: 1.5;
+    }
 
     .active-session {
       margin-top: 12px;
@@ -599,8 +1262,98 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
       background: #faf9f7;
     }
 
-    .active-session p { margin: 0; color: #343943; font-size: 12px; line-height: 1.6; }
-    .active-session a { display: inline-flex; gap: 7px; margin-top: 10px; color: #be123c; font-size: 12px; font-weight: 700; text-decoration: none; }
+    .active-session p {
+      margin: 0;
+      color: #343943;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .active-session a {
+      display: inline-flex;
+      gap: 7px;
+      margin-top: 10px;
+      color: #be123c;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .registration-success {
+      margin-top: 12px;
+      padding: 18px;
+      border: 1px solid #e8e3da;
+      border-radius: 15px;
+      background: #fff;
+      text-align: center;
+    }
+
+    .success-icon {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      margin: 0 auto 10px;
+      place-items: center;
+      border-radius: 50%;
+      background: #ecfdf3;
+      color: #166534;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .registration-success h3 {
+      margin: 0;
+      color: #1a1d24;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .registration-success p {
+      margin: 8px 0 0;
+      color: #646b78;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .registration-success p strong {
+      color: #9f1239;
+    }
+    .registration-success a {
+      display: inline-flex;
+      gap: 7px;
+      margin-top: 13px;
+      color: #be123c;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .registration-success button {
+      display: block;
+      margin: 12px auto 0;
+      padding: 7px 10px;
+      border: 0;
+      background: transparent;
+      color: #646b78;
+      cursor: pointer;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 650;
+    }
+    .registration-success button:hover {
+      color: #be123c;
+    }
+
+    .success-toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      padding: 12px 16px;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      background: #ecfdf3;
+      color: #166534;
+      box-shadow: 0 10px 30px rgba(61, 47, 34, 0.12);
+      font-size: 12px;
+      font-weight: 650;
+    }
 
     .auth-divider {
       display: flex;
@@ -614,10 +1367,28 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
     }
 
     .auth-divider::before,
-    .auth-divider::after { height: 1px; flex: 1; background: #eee9e2; content: ""; }
+    .auth-divider::after {
+      height: 1px;
+      flex: 1;
+      background: #eee9e2;
+      content: '';
+    }
 
-    .account-note { margin: 0; color: #858995; font-size: 11px; line-height: 1.6; text-align: center; }
-    .auth-return { display: flex; justify-content: center; width: 100%; margin-top: 22px; color: #646b78; font-size: 12px; }
+    .account-note {
+      margin: 0;
+      color: #858995;
+      font-size: 11px;
+      line-height: 1.6;
+      text-align: center;
+    }
+    .auth-return {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      margin-top: 22px;
+      color: #646b78;
+      font-size: 12px;
+    }
 
     :global(.auth-page-body) :is(button, a, input):focus-visible {
       outline: 3px solid rgba(225, 29, 72, 0.3);
@@ -625,36 +1396,85 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
     }
 
     @media (max-width: 820px) {
-      .auth-shell { grid-template-columns: minmax(0, 1fr) minmax(350px, 0.92fr); }
-      .brand-art { right: -65px; opacity: 0.58; }
-      .brand-content h1 { font-size: clamp(32px, 5vw, 42px); }
+      .auth-shell {
+        grid-template-columns: minmax(0, 1fr) minmax(350px, 0.92fr);
+      }
+      .brand-art {
+        right: -65px;
+        opacity: 0.58;
+      }
+      .brand-content h1 {
+        font-size: clamp(32px, 5vw, 42px);
+      }
     }
 
     @media (max-width: 680px) {
-      .auth-screen { padding: 12px; }
+      .auth-screen {
+        place-items: start center;
+        padding: 12px;
+      }
       .auth-shell {
         width: min(480px, 100%);
         min-height: auto;
         grid-template-columns: minmax(0, 1fr);
         border-radius: 24px;
       }
-      .brand-panel { min-height: auto; padding: 22px 24px 10px; }
-      .brand-content { margin-top: 24px; }
-      .brand-mark { width: 36px; height: 36px; }
-      .brand-kicker { margin: 15px 0 8px; font-size: 10px; }
-      .brand-content h1 { max-width: 360px; font-size: clamp(27px, 8vw, 36px); }
-      .brand-description { margin-top: 10px; font-size: 13px; line-height: 1.55; }
-      .api-status { min-height: 32px; margin-top: 14px; font-size: 11px; }
+      .brand-panel {
+        min-height: auto;
+        padding: 22px 24px 10px;
+      }
+      .brand-content {
+        margin-top: 24px;
+      }
+      .brand-mark {
+        width: 36px;
+        height: 36px;
+      }
+      .brand-kicker {
+        margin: 15px 0 8px;
+        font-size: 10px;
+      }
+      .brand-content h1 {
+        max-width: 360px;
+        font-size: clamp(27px, 8vw, 36px);
+      }
+      .brand-description {
+        margin-top: 10px;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      .api-status {
+        min-height: 32px;
+        margin-top: 14px;
+        font-size: 11px;
+      }
       .brand-art,
-      .brand-footnote { display: none; }
-      .auth-card { margin: 8px; padding: 22px; border-radius: 20px; }
-      .auth-card-mark { display: none; }
-      .auth-eyebrow { margin-top: 0; }
-      .auth-tabs { margin-top: 19px; }
+      .brand-footnote {
+        display: none;
+      }
+      .auth-card {
+        margin: 8px;
+        padding: 22px;
+        border-radius: 20px;
+      }
+      .auth-card-mark {
+        display: none;
+      }
+      .auth-eyebrow {
+        margin-top: 0;
+      }
+      .auth-tabs {
+        margin-top: 19px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </KlyntarAppLayout>

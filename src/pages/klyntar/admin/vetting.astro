@@ -6,15 +6,17 @@ import KlyntarAppLayout from '../../../layouts/KlyntarAppLayout.astro';
   <section class="mx-auto max-w-5xl">
     <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p class="mb-2 font-mono text-xs font-bold tracking-[0.2em] text-rose-400">ADMINISTRATION</p>
-        <h1 class="text-3xl font-bold text-white">Clearance Review Queue</h1>
-        <p class="mt-3 max-w-2xl text-sm text-slate-400">Review account dossiers and explicitly record the identity, agency, and assessment checks required for clearance.</p>
+        <p class="mb-2 font-mono text-xs font-bold tracking-[0.2em] text-rose-700">ADMINISTRATION</p>
+        <h1 class="text-3xl font-bold klyntar-heading">Clearance Review Queue</h1>
+        <p class="mt-3 max-w-2xl text-sm klyntar-copy">Review account dossiers and explicitly record the identity, agency, and assessment checks required for clearance.</p>
       </div>
-      <button id="refresh-queue" type="button" class="rounded-lg border border-slate-700 px-4 py-2 text-xs font-mono text-slate-200 hover:border-rose-500">Refresh Queue</button>
+      <button id="refresh-queue" type="button" class="rounded-lg border klyntar-border px-4 py-2 text-xs font-mono klyntar-copy hover:border-rose-500">
+        Refresh Queue
+      </button>
     </div>
 
-    <p id="queue-feedback" role="status" aria-live="polite" class="mb-5 min-h-5 font-mono text-xs text-amber-300"></p>
-    <section id="admin-denied" class="hidden rounded-2xl border border-rose-500/30 bg-rose-950/20 p-6 text-sm text-rose-200">
+    <p id="queue-feedback" role="status" aria-live="polite" class="mb-5 min-h-5 font-mono text-xs text-amber-700"></p>
+    <section id="admin-denied" class="hidden rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
       Administrator access is required to view clearance submissions.
     </section>
     <section id="admin-queue" class="hidden space-y-5"></section>
@@ -26,65 +28,69 @@ import KlyntarAppLayout from '../../../layouts/KlyntarAppLayout.astro';
     const adminDenied = document.getElementById('admin-denied');
 
     function escapeHtml(value: unknown) {
-      return String(value).replace(/[&<>"']/g, character => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;',
-      })[character] || character);
+      return String(value).replace(
+        /[&<>"']/g,
+        (character) =>
+          ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;',
+          })[character] || character,
+      );
     }
 
     function renderQueue(records: Record<string, unknown>[]) {
       if (!queueElement) return;
       if (records.length === 0) {
-        queueElement.innerHTML = '<p class="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-sm text-slate-400">No clearance dossiers are currently queued.</p>';
+        queueElement.innerHTML = '<p class="rounded-2xl border klyntar-border klyntar-surface-muted p-6 text-sm klyntar-copy">No clearance dossiers are currently queued.</p>';
         return;
       }
-      queueElement.innerHTML = records.map(record => {
-        const userId = Number(record.user_id);
-        const status = String(record.account_status || 'UNDER_REVIEW');
-        const role = String(record.requested_role || 'VIEWER');
-        const options = ['UNDER_REVIEW', 'TESTING_PHASE', 'CLEARED', 'REJECTED']
-          .map(option => `<option value="${option}" ${status === option ? 'selected' : ''}>${option}</option>`)
-          .join('');
-        const checked = (name: string) => record[name] === true ? 'checked' : '';
-        return `
-          <form data-user-id="${Number.isSafeInteger(userId) ? userId : 0}" class="review-form rounded-2xl border border-slate-800 bg-slate-900 p-6">
-            <div class="mb-5 flex flex-wrap justify-between gap-3 border-b border-slate-800 pb-4">
-              <div>
-                <h2 class="font-semibold text-white">${escapeHtml(record.email)}</h2>
-                <p class="mt-1 text-xs text-slate-400">${escapeHtml(record.agency_or_unit || 'Agency/unit not submitted')} · ${escapeHtml(record.reference_code || 'Reference not submitted')}</p>
-              </div>
-              <span class="h-fit rounded-full border border-rose-500/20 bg-rose-500/10 px-3 py-1 font-mono text-xs text-rose-300">Requested: ${escapeHtml(role)}</span>
-            </div>
-            <p class="mb-5 whitespace-pre-wrap text-sm text-slate-300">${escapeHtml(record.justification || 'No operational justification submitted.')}</p>
-            <div class="grid gap-4 md:grid-cols-2">
-              <label class="block text-xs font-bold uppercase text-slate-400">Account status
-                <select name="account_status" class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">${options}</select>
-              </label>
-              <label class="block text-xs font-bold uppercase text-slate-400">Clearance level (0–5)
-                <input name="clearance_level" type="number" min="0" max="5" value="${Number(record.clearance_level) || 0}" required class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
-              </label>
-            </div>
-            <div class="my-5 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-300">
-              <label class="flex items-center gap-2"><input type="checkbox" name="identity_verified" ${checked('identity_verified')} /> Identity verified</label>
-              <label class="flex items-center gap-2"><input type="checkbox" name="agency_endorsed" ${checked('agency_endorsed')} /> Agency endorsed</label>
-              <label class="flex items-center gap-2"><input type="checkbox" name="assessment_passed" ${checked('assessment_passed')} /> Assessment passed</label>
-            </div>
-            <label class="block text-xs font-bold uppercase text-slate-400">Reviewer notes
-              <textarea name="reviewer_notes" rows="2" maxlength="2000" class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">${escapeHtml(record.reviewer_notes || '')}</textarea>
-            </label>
-            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <span data-form-feedback class="font-mono text-xs text-amber-300"></span>
-              <button type="submit" class="rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700">Save Review</button>
-            </div>
-          </form>
-        `;
-      }).join('');
+      queueElement.innerHTML = records
+        .map((record) => {
+          const userId = Number(record.user_id);
+          const status = String(record.account_status || 'UNDER_REVIEW');
+          const role = String(record.requested_role || 'VIEWER');
+          const options = ['UNDER_REVIEW', 'TESTING_PHASE', 'CLEARED', 'REJECTED'].map((option) => `<option value="${option}" ${status === option ? 'selected' : ''}>${option}</option>`).join('');
+          const checked = (name: string) => (record[name] === true ? 'checked' : '');
+          return `
+ <form data-user-id="${Number.isSafeInteger(userId) ? userId : 0}" class="review-form rounded-2xl border klyntar-border klyntar-surface-muted p-6">
+ <div class="mb-5 flex flex-wrap justify-between gap-3 border-b klyntar-border pb-4">
+ <div>
+ <h2 class="font-semibold klyntar-heading">${escapeHtml(record.email)}</h2>
+ <p class="mt-1 text-xs klyntar-copy">${escapeHtml(record.agency_or_unit || 'Agency/unit not submitted')} · ${escapeHtml(record.reference_code || 'Reference not submitted')}</p>
+ </div>
+ <span class="h-fit rounded-full border border-rose-200 bg-rose-50 px-3 py-1 font-mono text-xs text-rose-700">Requested: ${escapeHtml(role)}</span>
+ </div>
+ <p class="mb-5 whitespace-pre-wrap text-sm klyntar-copy">${escapeHtml(record.justification || 'No operational justification submitted.')}</p>
+ <div class="grid gap-4 md:grid-cols-2">
+ <label class="block text-xs font-bold uppercase klyntar-copy">Account status
+ <select name="account_status" class="mt-2 w-full rounded-lg border klyntar-border klyntar-surface px-3 py-2 text-sm klyntar-heading">${options}</select>
+ </label>
+ <label class="block text-xs font-bold uppercase klyntar-copy">Clearance level (0–5)
+ <input name="clearance_level" type="number" min="0" max="5" value="${Number(record.clearance_level) || 0}" required class="mt-2 w-full rounded-lg border klyntar-border klyntar-surface px-3 py-2 text-sm klyntar-heading" />
+ </label>
+ </div>
+ <div class="my-5 flex flex-wrap gap-x-6 gap-y-3 text-sm klyntar-copy">
+ <label class="flex items-center gap-2"><input type="checkbox" name="identity_verified" ${checked('identity_verified')} /> Identity verified</label>
+ <label class="flex items-center gap-2"><input type="checkbox" name="agency_endorsed" ${checked('agency_endorsed')} /> Agency endorsed</label>
+ <label class="flex items-center gap-2"><input type="checkbox" name="assessment_passed" ${checked('assessment_passed')} /> Assessment passed</label>
+ </div>
+ <label class="block text-xs font-bold uppercase klyntar-copy">Reviewer notes
+ <textarea name="reviewer_notes" rows="2" maxlength="2000" class="mt-2 w-full rounded-lg border klyntar-border klyntar-surface px-3 py-2 text-sm klyntar-heading">${escapeHtml(record.reviewer_notes || '')}</textarea>
+ </label>
+ <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+ <span data-form-feedback class="font-mono text-xs text-amber-700"></span>
+ <button type="submit" class="rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold klyntar-heading hover:bg-rose-700">Save Review</button>
+ </div>
+ </form>
+ `;
+        })
+        .join('');
 
-      queueElement.querySelectorAll<HTMLFormElement>('.review-form').forEach(form => {
-        form.addEventListener('submit', async event => {
+      queueElement.querySelectorAll<HTMLFormElement>('.review-form').forEach((form) => {
+        form.addEventListener('submit', async (event) => {
           event.preventDefault();
           const userId = form.dataset.userId;
           const feedback = form.querySelector('[data-form-feedback]');

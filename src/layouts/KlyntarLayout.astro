@@ -1,60 +1,43 @@
 ---
 import '../styles/global.css';
+import '../styles/klyntar-theme.css';
 
 interface Props {
-	title?: string;
+  title?: string;
 }
 
 const { title = 'Defense Hub | Isolated Defence Perimeter' } = Astro.props;
-const isOverview = Astro.url.pathname.replace(/\/+$/, '') === '/products/klyntar';
 const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321/defense';
 ---
 
 <!doctype html>
-<html lang="en" class:list={[!isOverview && 'dark']}>
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>{title}</title>
-		<script is:inline src="/rmg-client.js"></script>
-	</head>
-	<body class:list={[isOverview ? 'bg-[#FAF8F5] text-[#1A1D24] font-sans' : 'bg-[#030712] text-slate-100', 'antialiased selection:bg-rose-600 selection:text-white']}>
-		<header class:list={[
-			'sticky top-0 z-40 backdrop-blur-md',
-			isOverview
-				? 'border-b border-[#E8E3DA] bg-[#FAF8F5]/90'
-				: 'border-b border-rose-500/30 bg-[#050b18]/95',
-		]}>
-			<div class="max-w-7xl mx-auto px-6 md:px-8 h-16 flex items-center justify-between gap-4">
-				{isOverview ? (
-					<>
-						<div class="flex min-w-0 items-center gap-3">
-							<span class="h-2.5 w-2.5 shrink-0 rounded-full bg-[#BE123C]"></span>
-							<span class="truncate text-sm font-bold tracking-tight text-[#1A1D24]">Klyntar</span>
-							<span class="hidden rounded-full border border-[#E8E3DA] bg-white px-2.5 py-1 text-[10px] font-semibold tracking-wide text-[#646B78] sm:inline-flex">
-								PLATFORM OVERVIEW
-							</span>
-						</div>
-						<a
-							href={rmgSiteUrl}
-							class="shrink-0 rounded-lg border border-[#E8E3DA] bg-white px-3 py-2 text-xs font-semibold text-[#646B78] transition-colors hover:border-[#BE123C]/40 hover:text-[#BE123C] sm:px-4 sm:text-sm"
-						>
-							<span class="hidden sm:inline">← Back to Defense Hub</span>
-							<span class="sm:hidden">← RMG Site</span>
-						</a>
-					</>
-				) : (
-					<div class="flex items-center gap-4">
-						<span class="h-2.5 w-2.5 rounded-full bg-rose-500 animate-pulse"></span>
-						<span class="font-mono text-sm font-bold tracking-wider text-white">RMG // SEC-ENV</span>
-						<span class="px-2 py-0.5 text-xs font-mono bg-rose-900/50 text-rose-300 rounded border border-rose-800/50">
-							ISOLATED PERIMETER
-						</span>
-					</div>
-				)}
-			</div>
-		</header>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <script is:inline src="/rmg-client.js"></script>
+  </head>
+  <body class="klyntar-theme antialiased selection:bg-rose-600 selection:text-white">
+    <header class="sticky top-0 z-40 border-b klyntar-border bg-white/90 backdrop-blur-md">
+      <div class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 md:px-8">
+        <a href="/products/klyntar" class="flex min-w-0 items-center gap-3 text-inherit no-underline">
+          <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-rose-700"></span>
+          <span class="truncate text-sm font-bold tracking-tight klyntar-heading">Klyntar</span>
+          <span class="hidden rounded-full border klyntar-border bg-[#F7F5F0] px-2.5 py-1 text-[10px] font-semibold tracking-wide klyntar-copy sm:inline-flex">STANDALONE PLATFORM</span>
+        </a>
+        <nav aria-label="Klyntar links" class="flex shrink-0 items-center gap-2 sm:gap-3">
+          <a href="/klyntar" class="hidden rounded-xl px-3 py-2 text-xs font-semibold klyntar-copy transition-colors hover:bg-rose-50 hover:text-rose-800 sm:inline-flex">
+            Sign in
+          </a>
+          <a href={rmgSiteUrl} class="whitespace-nowrap rounded-xl border klyntar-border bg-white px-3 py-2 text-xs font-semibold klyntar-copy transition-colors hover:border-rose-300 hover:text-rose-800 sm:px-4 sm:text-sm">
+            <span class="hidden sm:inline">← Back to Defense Hub</span>
+            <span class="sm:hidden">← RMG Site</span>
+          </a>
+        </nav>
+      </div>
+    </header>
 
-		<slot />
-	</body>
+    <slot />
+  </body>
 </html>
