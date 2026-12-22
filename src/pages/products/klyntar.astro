@@ -1,31 +1,390 @@
 ---
 import KlyntarLayout from '../../layouts/KlyntarLayout.astro';
+
+const apiBase = (import.meta.env.PUBLIC_KLYNTAR_API_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '');
+
+const subSystems = [
+	{
+		title: 'Intelligence Fusion & Analytics',
+		href: '/products/klyntar-intelligence',
+		code: 'MOD-INTEL',
+		description: 'Multi-INT fusion (OSINT/HUMINT/SIGINT/GEOINT/CYBINT), entity resolution, predictive threat analytics, automated briefing generation, cross-domain dissemination.',
+		icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0',
+		status: 'New',
+	},
+	{
+		title: 'Logistics & Sustainment',
+		href: '/products/klyntar-logistics',
+		code: 'MOD-LOG',
+		description: 'Predictive maintenance (CBM+), autonomous resupply planning, supply chain optimization, equipment lifecycle management, forward base sustainment, medical logistics.',
+		icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
+		status: 'New',
+	},
+	{
+		title: 'Command & Control (C2)',
+		href: '/products/klyntar-c2',
+		code: 'MOD-C2',
+		description: 'Mission planning, real-time COP, fires coordination, blue force tracking, red force estimation, coalition interoperability (STANAG 4586, MIP, JC3IEDM).',
+		icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+		status: 'New',
+	},
+	{
+		title: 'ISR & Targeting',
+		href: '/products/klyntar-isr',
+		code: 'MOD-ISR',
+		description: 'Multi-platform management (UAS/manned/space), AI target recognition (ATR), automated collection planning, rapid exploitation, persistent surveillance, sovereign deployment.',
+		icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z',
+		status: 'New',
+	},
+	{
+		title: 'Tactical Communications',
+		href: '/products/klyntar-comms',
+		code: 'MOD-COMMS',
+		description: 'End-to-end encrypted tactical comms with mesh networking (BT/Wi-Fi/LoRa/SATCOM), cross-domain guards, ATAK/BFT integration, push-to-talk, situational map.',
+		icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z',
+		status: 'Available',
+	},
+	{
+		title: 'Mission Simulation & Wargaming',
+		href: '/products/klyntar-sim',
+		code: 'MOD-SIM',
+		description: 'Constructive, virtual, and live simulation. HLA/DIS native. One World Terrain. Red-team AI. Mission rehearsal, COA analysis, after-action review.',
+		icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z',
+		status: 'Available',
+	},
+	{
+		title: 'Cyber Defense & Hunting',
+		href: '/products/klyntar-cyber',
+		code: 'MOD-CYBER',
+		description: 'Air-gapped threat intel, SOAR incident response, threat hunting (Jupyter/Sigma/MITRE), vulnerability management, deception, CMMC/NIST compliance.',
+		icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+		status: 'Available',
+	},
+	{
+		title: 'Logistics Readiness',
+		href: '/klyntar/readiness',
+		code: 'MOD-01',
+		description: 'Depot stock thresholds, equipment readiness, maintenance cycles, and inspection updates.',
+		icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
+		status: 'Legacy',
+	},
+	{
+		title: 'Vetting & Clearance',
+		href: '/klyntar/vetting',
+		code: 'MOD-02',
+		description: 'Submit unit/agency credentials, track Stage 01–03 checks, and view clearance state.',
+		icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+		status: 'Legacy',
+	},
+	{
+		title: 'Security & Audit Trail',
+		href: '/klyntar/audit',
+		code: 'MOD-03',
+		description: 'Review denied access attempts, vetting submissions, and operational audit events.',
+		icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+		status: 'Legacy',
+	},
+];
 ---
 
-<KlyntarLayout title="Klyntar | Migrated">
-<main class="min-h-screen bg-[#030712] text-white">
-  <div class="max-w-7xl mx-auto px-6 md:px-8 pt-12 pb-24">
+<KlyntarLayout title="Klyntar | Platform overview">
+	<main data-klyntar-api-base={apiBase} class="klyntar-overview">
+		<div class="overview-shell">
+			<section class="overview-hero" aria-labelledby="overview-title">
+				<div class="hero-copy">
+					<p class="eyebrow"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Standalone clearance platform</p>
+					<h1 id="overview-title">A clearer path to operational readiness.</h1>
+					<p class="hero-description">
+						Klyntar brings identity vetting, clearance review, and mission-ready capabilities together in a standalone platform.
+					</p>
+					<div class="hero-actions">
+						<a href="/klyntar" class="primary-link">Sign In or Create Account <span aria-hidden="true">→</span></a>
+						<a href="/products" class="secondary-link">Browse all products <span aria-hidden="true">↗</span></a>
+					</div>
+				</div>
+				<div class="hero-art" aria-hidden="true">
+					<div class="hero-orbit hero-orbit-one"></div>
+					<div class="hero-orbit hero-orbit-two"></div>
+					<div class="hero-core"><i></i><i></i><i></i></div>
+					<span class="hero-node hero-node-one"></span>
+					<span class="hero-node hero-node-two"></span>
+					<span class="hero-art-label">KLYNTAR / INDEPENDENT</span>
+				</div>
+			</section>
 
-    <!-- MARKETING REDIRECT -->
-    <section class="border-y border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 py-24">
-      <div class="max-w-3xl mx-auto px-6 sm:px-8 text-center">
-        <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">Klyntar Module Migrated</h2>
-        <p class="text-slate-500 dark:text-slate-400 mb-8">The Klyntar module is now available as a standalone hardened service. Please visit the <a href="https://klyntar.standalone" class="font-bold text-rose-600 hover:text-rose-500 transition-colors">standalone Klyntar platform</a> for the latest version.</p>
-        <div class="flex flex-col sm:flex-row gap-4 justify-center">
-          <a href="https://klyntar.standalone" class="bg-rose-600 hover:bg-rose-500 text-white font-bold py-3 rounded-lg transition-colors">Visit Standalone Klyntar →</a>
-          <a href="/products" class="border border-slate-600 text-white font-bold px-6 py-3 rounded-lg hover:bg-slate-800">Browse All Products →</a>
-        </div>
-      </div>
-    </section>
+			<section class="checks-section" aria-labelledby="checks-title">
+				<div class="section-heading">
+					<div>
+						<p class="section-kicker">Live service checks</p>
+						<h2 id="checks-title">Platform readiness</h2>
+					</div>
+					<p class="section-note">Connection and session indicators update in your browser.</p>
+				</div>
 
-    {/* Original content migrated to standalone klyntar service at ~/Desktop/KLYNTAR */}
+				<div class="probe-grid">
+					<article class="probe-card">
+						<div class="probe-label"><span>CHK-01</span><span>TRANSPORT</span></div>
+						<p id="chk-transport" class="probe-status status-pending" role="status" aria-live="polite">Checking secure context…</p>
+						<p class="probe-detail">Browser connection security</p>
+					</article>
+					<article class="probe-card">
+						<div class="probe-label"><span>CHK-02</span><span>API TELEMETRY</span></div>
+						<p id="chk-network" class="probe-status status-pending" role="status" aria-live="polite">Probing standalone API…</p>
+						<p class="probe-detail">Service reachability and latency</p>
+					</article>
+					<article class="probe-card">
+						<div class="probe-label"><span>CHK-03</span><span>SESSION</span></div>
+						<p id="chk-session" class="probe-status status-pending" role="status" aria-live="polite">Checking credentials…</p>
+						<p class="probe-detail">Browser session token state</p>
+					</article>
+					<article class="probe-card">
+						<div class="probe-label"><span>CHK-04</span><span>CLEARANCE</span></div>
+						<p id="chk-clearance" class="probe-status status-review" role="status" aria-live="polite">Under review · Level 0</p>
+						<p class="probe-detail">Server-verified account clearance</p>
+					</article>
+				</div>
+			</section>
 
-  </div>
-</main>
+			<aside class="access-note" aria-label="Important access information">
+				<div class="note-icon" aria-hidden="true">i</div>
+				<div class="note-copy">
+					<h2>App access uses Klyntar accounts and server-side clearance.</h2>
+					<p>These public checks are informational only. They do not grant access to protected Klyntar operations.</p>
+				</div>
+				<a href="/klyntar" class="note-link">Go to sign in <span aria-hidden="true">→</span></a>
+			</aside>
 
-<script is:inline>
-  setTimeout(() => {
-    window.location.href = '/products';
-  }, 3000);
-</script>
+			<section class="modules-section" aria-labelledby="modules-title">
+				<div class="section-heading">
+					<div>
+						<p class="section-kicker">Explore the platform</p>
+						<h2 id="modules-title">Klyntar capabilities</h2>
+					</div>
+					<p class="section-note">Each protected app module checks account clearance at the service.</p>
+				</div>
+				<div class="module-grid">
+					{subSystems.map((mod) => (
+						<a href={mod.href} class="module-card group">
+							<div class="module-meta">
+								<span class="module-code">{mod.code}</span>
+								<span class="module-stage">{mod.status}</span>
+								<span data-lock-badge class="module-state state-locked">LOCKED</span>
+							</div>
+							<div class="module-icon" aria-hidden="true">
+								<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor">
+									<path stroke-linecap="round" stroke-linejoin="round" d={mod.icon} />
+								</svg>
+							</div>
+							<h3>{mod.title}</h3>
+							<p>{mod.description}</p>
+							<span class="module-explore">Explore module <span aria-hidden="true">↗</span></span>
+						</a>
+					))}
+				</div>
+			</section>
+		</div>
+	</main>
+
+	<script>
+		const apiBase = document.querySelector('main')?.getAttribute('data-klyntar-api-base') || 'http://127.0.0.1:3000';
+		const chkTransport = document.getElementById('chk-transport');
+		const chkNetwork = document.getElementById('chk-network');
+		const chkSession = document.getElementById('chk-session');
+		const chkClearance = document.getElementById('chk-clearance');
+		const lockBadges = document.querySelectorAll('[data-lock-badge]');
+
+		let serverCleared = false;
+
+		function setProbe(element: HTMLElement | null, text: string, status: 'pending' | 'pass' | 'warning' | 'offline' | 'review') {
+			if (!element) return;
+			element.textContent = text;
+			element.className = `probe-status status-${status}`;
+		}
+
+		async function runSecurityChecks() {
+			const isSecure = window.isSecureContext || window.location.hostname === 'localhost';
+			setProbe(
+				chkTransport,
+				isSecure ? `PASS · ${window.location.protocol.toUpperCase()} / SECURE CONTEXT` : 'WARN · NON-HTTPS CONTEXT',
+				isSecure ? 'pass' : 'warning',
+			);
+
+			const startedAt = performance.now();
+			try {
+				const response = await fetch(`${apiBase}/health`, { method: 'GET' });
+				const latency = Math.round(performance.now() - startedAt);
+				setProbe(
+					chkNetwork,
+					response.ok ? `Connected · ${latency} ms` : `Offline · HTTP ${response.status}`,
+					response.ok ? 'pass' : 'offline',
+				);
+			} catch {
+				setProbe(chkNetwork, 'Offline · API unavailable', 'offline');
+			}
+
+			const token = sessionStorage.getItem('klyntar_access_token') || '';
+			if (!token) {
+				setProbe(chkSession, 'Guest · No token', 'warning');
+				setProbe(chkClearance, 'Under review · No session', 'review');
+			} else {
+				setProbe(chkSession, 'Session token present', 'pass');
+				try {
+					const response = await fetch(`${apiBase}/clearances/status`, {
+						headers: { Authorization: `Bearer ${token}` },
+					});
+					if (response.ok) {
+						const data = await response.json();
+						const accountStatus = data.account_status || 'UNDER_REVIEW';
+						serverCleared = accountStatus === 'CLEARED' && Number(data.clearance_level || 0) >= 1;
+						setProbe(
+							chkClearance,
+							`${accountStatus === 'CLEARED' ? 'Cleared' : 'Under review'} · Level ${data.clearance_level || 0}`,
+							serverCleared ? 'pass' : 'review',
+						);
+					} else {
+						setProbe(chkClearance, `Denied · HTTP ${response.status}`, 'offline');
+					}
+				} catch {
+					setProbe(chkClearance, 'Unverified · API unavailable', 'offline');
+				}
+			}
+
+			lockBadges.forEach((badge) => {
+				badge.textContent = serverCleared ? 'CLEARED' : 'CLEARANCE REQUIRED';
+				badge.className = serverCleared ? 'module-state state-cleared' : 'module-state state-locked';
+			});
+		}
+
+		runSecurityChecks();
+	</script>
+
+	<style>
+		.klyntar-overview {
+			min-height: 100vh;
+			overflow-x: clip;
+			background:
+				radial-gradient(ellipse at 8% 2%, rgba(225, 29, 72, 0.055), transparent 30%),
+				linear-gradient(rgba(119, 106, 91, 0.035) 1px, transparent 1px),
+				linear-gradient(90deg, rgba(119, 106, 91, 0.035) 1px, transparent 1px),
+				#faf8f5;
+			background-size: auto, 36px 36px, 36px 36px, auto;
+			color: #1a1d24;
+		}
+
+		.overview-shell { width: min(1160px, 100%); margin: 0 auto; padding: clamp(28px, 5vw, 64px) clamp(18px, 4vw, 40px) 72px; }
+
+		.overview-hero {
+			position: relative;
+			display: flex;
+			min-height: 340px;
+			align-items: center;
+			overflow: hidden;
+			padding: clamp(28px, 5vw, 60px);
+			border: 1px solid #e8e3da;
+			border-radius: 30px;
+			background: linear-gradient(120deg, #fff 0%, #fff 58%, #f7f2ec 100%);
+			box-shadow: 0 20px 54px rgba(61, 47, 34, 0.075);
+		}
+
+		.hero-copy { position: relative; z-index: 1; width: min(680px, 75%); }
+		.eyebrow, .section-kicker { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; color: #be123c; font-size: 11px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; }
+		.brand-mark { display: grid; width: 28px; height: 28px; grid-template-columns: repeat(2, 1fr); gap: 3px; padding: 5px; border: 1px solid #f0dce1; border-radius: 9px; background: #fff8f8; }
+		.brand-mark i { border: 1px solid #be123c; border-radius: 2px; transform: rotate(45deg) scale(0.72); }
+		.brand-mark i:nth-child(2) { opacity: 0.6; }
+		.brand-mark i:nth-child(3) { opacity: 0.75; }
+
+		.overview-hero h1 { max-width: 670px; margin: 0; color: #1a1d24; font-size: clamp(36px, 5vw, 58px); font-weight: 650; letter-spacing: -0.05em; line-height: 1.04; }
+		.hero-description { max-width: 600px; margin: 18px 0 0; color: #646b78; font-size: 16px; line-height: 1.75; }
+		.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
+		.primary-link, .secondary-link { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 10px; padding: 0 17px; border-radius: 12px; font-size: 13px; font-weight: 700; text-decoration: none; transition: transform 150ms ease, background 150ms ease, box-shadow 150ms ease; }
+		.primary-link { border: 1px solid #be123c; background: #be123c; color: #fff; box-shadow: 0 7px 15px rgba(190, 18, 60, 0.16); }
+		.primary-link:hover { transform: translateY(-1px); background: #a80f34; box-shadow: 0 10px 19px rgba(190, 18, 60, 0.21); }
+		.secondary-link { border: 1px solid #e8e3da; background: #fff; color: #343943; }
+		.secondary-link:hover { border-color: #d4c8bb; background: #faf8f5; }
+
+		.hero-art { position: absolute; right: 28px; bottom: 18px; width: 290px; height: 255px; opacity: 0.8; }
+		.hero-orbit { position: absolute; top: 39px; left: 55px; width: 190px; height: 155px; border: 1px solid rgba(100, 107, 120, 0.32); border-radius: 50%; transform: rotate(-30deg) scaleY(0.55); }
+		.hero-orbit-two { border-color: rgba(190, 18, 60, 0.4); transform: rotate(38deg) scaleY(0.68); }
+		.hero-core { position: absolute; top: 105px; left: 126px; display: flex; width: 42px; height: 42px; align-items: center; justify-content: center; gap: 3px; border: 1px solid #edd9dd; border-radius: 13px; background: #fff; box-shadow: 0 9px 25px rgba(116, 51, 62, 0.12); transform: rotate(45deg); }
+		.hero-core i { width: 4px; height: 15px; border-radius: 4px; background: #be123c; }
+		.hero-core i:nth-child(2) { height: 22px; opacity: 0.65; }
+		.hero-core i:nth-child(3) { height: 10px; opacity: 0.42; }
+		.hero-node { position: absolute; width: 9px; height: 9px; border: 2px solid #be123c; border-radius: 50%; background: #faf8f5; }
+		.hero-node-one { top: 112px; left: 42px; }
+		.hero-node-two { top: 79px; right: 20px; border-color: #646b78; }
+		.hero-art-label { position: absolute; top: 20px; right: 0; color: #85807a; font-size: 8px; font-weight: 700; letter-spacing: 0.12em; }
+
+		.checks-section, .modules-section { margin-top: 54px; }
+		.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+		.section-kicker { margin-bottom: 7px; font-size: 10px; }
+		.section-heading h2 { margin: 0; color: #1a1d24; font-size: clamp(23px, 3vw, 30px); font-weight: 650; letter-spacing: -0.035em; }
+		.section-note { max-width: 350px; margin: 0 0 2px; color: #858995; font-size: 12px; line-height: 1.6; text-align: right; }
+
+		.probe-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+		.probe-card { min-width: 0; padding: 18px; border: 1px solid #e8e3da; border-radius: 19px; background: #fff; box-shadow: 0 5px 17px rgba(61, 47, 34, 0.035); }
+		.probe-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; color: #858995; font-size: 9px; font-weight: 750; letter-spacing: 0.08em; }
+		.probe-label span:first-child { color: #be123c; }
+		.probe-status { display: table; max-width: 100%; margin: 16px 0 0; padding: 6px 9px; overflow-wrap: anywhere; border: 1px solid transparent; border-radius: 999px; font-size: 10px; font-weight: 700; line-height: 1.35; }
+		.status-pending { border-color: #eee9e2; background: #f7f5f1; color: #646b78; }
+		.status-pass { border-color: #bbf7d0; background: #ecfdf3; color: #166534; }
+		.status-warning { border-color: #fde68a; background: #fffbeb; color: #92400e; }
+		.status-offline, .status-review { border-color: #fecdd3; background: #fff1f2; color: #9f1239; }
+		.probe-detail { margin: 11px 0 0; color: #858995; font-size: 11px; line-height: 1.5; }
+
+		.access-note { display: flex; align-items: center; gap: 15px; margin-top: 18px; padding: 18px 20px; border: 1px solid #e8e3da; border-radius: 18px; background: #f7f5f0; }
+		.note-icon { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border: 1px solid #e4d8ca; border-radius: 50%; color: #646b78; font-size: 14px; font-weight: 700; }
+		.note-copy { min-width: 0; flex: 1; }
+		.note-copy h2 { margin: 0; color: #343943; font-size: 12px; font-weight: 700; line-height: 1.5; }
+		.note-copy p { margin: 3px 0 0; color: #646b78; font-size: 11px; line-height: 1.55; }
+		.note-link { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; color: #be123c; font-size: 12px; font-weight: 700; text-decoration: none; }
+		.note-link:hover, .module-explore:hover { color: #9f1239; }
+
+		.module-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+		.module-card { display: flex; min-width: 0; flex-direction: column; padding: 20px; border: 1px solid #e8e3da; border-radius: 22px; background: #fff; color: inherit; text-decoration: none; box-shadow: 0 5px 17px rgba(61, 47, 34, 0.035); transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
+		.module-card:hover { transform: translateY(-2px); border-color: #e8bdc8; box-shadow: 0 12px 28px rgba(61, 47, 34, 0.08); }
+		.module-meta { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+		.module-code, .module-state { display: inline-flex; max-width: 100%; align-items: center; border-radius: 999px; font-size: 9px; font-weight: 750; letter-spacing: 0.055em; }
+		.module-code { padding: 6px 9px; background: #f7f5f1; color: #646b78; }
+		.module-state { padding: 5px 8px; text-align: right; }
+		.module-stage { color: #858995; font-size: 9px; font-weight: 650; }
+		.state-locked { background: #fff1f2; color: #9f1239; }
+		.state-cleared { background: #ecfdf3; color: #166534; }
+		.module-icon { display: grid; width: 38px; height: 38px; place-items: center; margin: 18px 0 12px; border: 1px solid #f0dce1; border-radius: 12px; background: #fff8f8; color: #be123c; }
+		.module-icon svg { width: 20px; height: 20px; }
+		.module-card h3 { margin: 0; color: #1a1d24; font-size: 15px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.4; }
+		.module-card > p { flex: 1; margin: 8px 0 16px; color: #646b78; font-size: 12px; line-height: 1.65; }
+		.module-explore { display: inline-flex; align-items: center; gap: 7px; color: #be123c; font-size: 11px; font-weight: 700; }
+
+		:global(.klyntar-overview) :is(a, button):focus-visible { outline: 3px solid rgba(225, 29, 72, 0.3); outline-offset: 3px; }
+
+		@media (max-width: 960px) {
+			.probe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+			.module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+			.hero-art { right: -70px; opacity: 0.48; }
+			.hero-copy { width: min(680px, 86%); }
+		}
+
+		@media (max-width: 640px) {
+			.overview-shell { padding-top: 24px; padding-bottom: 48px; }
+			.overview-hero { min-height: auto; padding: 27px 22px; border-radius: 24px; }
+			.hero-copy { width: 100%; }
+			.overview-hero h1 { max-width: 480px; font-size: clamp(34px, 10vw, 46px); }
+			.hero-description { font-size: 14px; }
+			.hero-art { right: -135px; bottom: -106px; opacity: 0.18; }
+			.hero-actions { align-items: stretch; }
+			.primary-link, .secondary-link { width: 100%; }
+			.checks-section, .modules-section { margin-top: 40px; }
+			.section-heading { align-items: start; flex-direction: column; gap: 7px; }
+			.section-note { text-align: left; }
+			.probe-grid, .module-grid { grid-template-columns: minmax(0, 1fr); }
+			.probe-card { padding: 16px; }
+			.access-note { align-items: flex-start; flex-wrap: wrap; padding: 16px; }
+			.note-copy { flex-basis: calc(100% - 48px); }
+			.note-link { margin-left: 45px; }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			*, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+		}
+	</style>
 </KlyntarLayout>

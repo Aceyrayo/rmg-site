@@ -1,0 +1,146 @@
+---
+import KlyntarAppLayout from '../../../layouts/KlyntarAppLayout.astro';
+---
+
+<KlyntarAppLayout title="Klyntar | Admin Clearance Review">
+  <section class="mx-auto max-w-5xl">
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="mb-2 font-mono text-xs font-bold tracking-[0.2em] text-rose-400">ADMINISTRATION</p>
+        <h1 class="text-3xl font-bold text-white">Clearance Review Queue</h1>
+        <p class="mt-3 max-w-2xl text-sm text-slate-400">Review account dossiers and explicitly record the identity, agency, and assessment checks required for clearance.</p>
+      </div>
+      <button id="refresh-queue" type="button" class="rounded-lg border border-slate-700 px-4 py-2 text-xs font-mono text-slate-200 hover:border-rose-500">Refresh Queue</button>
+    </div>
+
+    <p id="queue-feedback" role="status" aria-live="polite" class="mb-5 min-h-5 font-mono text-xs text-amber-300"></p>
+    <section id="admin-denied" class="hidden rounded-2xl border border-rose-500/30 bg-rose-950/20 p-6 text-sm text-rose-200">
+      Administrator access is required to view clearance submissions.
+    </section>
+    <section id="admin-queue" class="hidden space-y-5"></section>
+  </section>
+
+  <script>
+    const queueElement = document.getElementById('admin-queue');
+    const queueFeedback = document.getElementById('queue-feedback');
+    const adminDenied = document.getElementById('admin-denied');
+
+    function escapeHtml(value: unknown) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      })[character] || character);
+    }
+
+    function renderQueue(records: Record<string, unknown>[]) {
+      if (!queueElement) return;
+      if (records.length === 0) {
+        queueElement.innerHTML = '<p class="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-sm text-slate-400">No clearance dossiers are currently queued.</p>';
+        return;
+      }
+      queueElement.innerHTML = records.map(record => {
+        const userId = Number(record.user_id);
+        const status = String(record.account_status || 'UNDER_REVIEW');
+        const role = String(record.requested_role || 'VIEWER');
+        const options = ['UNDER_REVIEW', 'TESTING_PHASE', 'CLEARED', 'REJECTED']
+          .map(option => `<option value="${option}" ${status === option ? 'selected' : ''}>${option}</option>`)
+          .join('');
+        const checked = (name: string) => record[name] === true ? 'checked' : '';
+        return `
+          <form data-user-id="${Number.isSafeInteger(userId) ? userId : 0}" class="review-form rounded-2xl border border-slate-800 bg-slate-900 p-6">
+            <div class="mb-5 flex flex-wrap justify-between gap-3 border-b border-slate-800 pb-4">
+              <div>
+                <h2 class="font-semibold text-white">${escapeHtml(record.email)}</h2>
+                <p class="mt-1 text-xs text-slate-400">${escapeHtml(record.agency_or_unit || 'Agency/unit not submitted')} · ${escapeHtml(record.reference_code || 'Reference not submitted')}</p>
+              </div>
+              <span class="h-fit rounded-full border border-rose-500/20 bg-rose-500/10 px-3 py-1 font-mono text-xs text-rose-300">Requested: ${escapeHtml(role)}</span>
+            </div>
+            <p class="mb-5 whitespace-pre-wrap text-sm text-slate-300">${escapeHtml(record.justification || 'No operational justification submitted.')}</p>
+            <div class="grid gap-4 md:grid-cols-2">
+              <label class="block text-xs font-bold uppercase text-slate-400">Account status
+                <select name="account_status" class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">${options}</select>
+              </label>
+              <label class="block text-xs font-bold uppercase text-slate-400">Clearance level (0–5)
+                <input name="clearance_level" type="number" min="0" max="5" value="${Number(record.clearance_level) || 0}" required class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+              </label>
+            </div>
+            <div class="my-5 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-300">
+              <label class="flex items-center gap-2"><input type="checkbox" name="identity_verified" ${checked('identity_verified')} /> Identity verified</label>
+              <label class="flex items-center gap-2"><input type="checkbox" name="agency_endorsed" ${checked('agency_endorsed')} /> Agency endorsed</label>
+              <label class="flex items-center gap-2"><input type="checkbox" name="assessment_passed" ${checked('assessment_passed')} /> Assessment passed</label>
+            </div>
+            <label class="block text-xs font-bold uppercase text-slate-400">Reviewer notes
+              <textarea name="reviewer_notes" rows="2" maxlength="2000" class="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">${escapeHtml(record.reviewer_notes || '')}</textarea>
+            </label>
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <span data-form-feedback class="font-mono text-xs text-amber-300"></span>
+              <button type="submit" class="rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700">Save Review</button>
+            </div>
+          </form>
+        `;
+      }).join('');
+
+      queueElement.querySelectorAll<HTMLFormElement>('.review-form').forEach(form => {
+        form.addEventListener('submit', async event => {
+          event.preventDefault();
+          const userId = form.dataset.userId;
+          const feedback = form.querySelector('[data-form-feedback]');
+          const formData = new FormData(form);
+          const payload = {
+            account_status: String(formData.get('account_status') || ''),
+            clearance_level: Number(formData.get('clearance_level')),
+            identity_verified: formData.has('identity_verified'),
+            agency_endorsed: formData.has('agency_endorsed'),
+            assessment_passed: formData.has('assessment_passed'),
+            reviewer_notes: String(formData.get('reviewer_notes') || ''),
+          };
+          if (feedback) feedback.textContent = 'Saving review...';
+          try {
+            const response = await window.klyntarApi.request(`/admin/clearances/${encodeURIComponent(userId || '')}`, {
+              method: 'PATCH',
+              body: JSON.stringify(payload),
+            });
+            const body = await response.json().catch(() => ({}));
+            if (!response.ok) {
+              if (feedback) feedback.textContent = body.error || `Review failed (${response.status}).`;
+              return;
+            }
+            if (feedback) feedback.textContent = 'Review saved.';
+            if (queueFeedback) queueFeedback.textContent = 'Clearance queue updated.';
+          } catch {
+            if (feedback) feedback.textContent = 'Could not connect to the Klyntar API.';
+          }
+        });
+      });
+    }
+
+    async function loadQueue() {
+      if (window.klyntarApi.getRole() !== 'ADMIN') {
+        adminDenied?.classList.remove('hidden');
+        queueElement?.classList.add('hidden');
+        return;
+      }
+      adminDenied?.classList.add('hidden');
+      queueElement?.classList.remove('hidden');
+      if (queueFeedback) queueFeedback.textContent = 'Loading clearance dossiers...';
+      try {
+        const response = await window.klyntarApi.request('/admin/clearances');
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          if (queueFeedback) queueFeedback.textContent = body.error || `Could not load queue (${response.status}).`;
+          return;
+        }
+        renderQueue(Array.isArray(body) ? body : []);
+        if (queueFeedback) queueFeedback.textContent = `${body.length} dossier(s) loaded.`;
+      } catch {
+        if (queueFeedback) queueFeedback.textContent = 'Could not connect to the Klyntar API.';
+      }
+    }
+
+    document.getElementById('refresh-queue')?.addEventListener('click', loadQueue);
+    loadQueue();
+  </script>
+</KlyntarAppLayout>
