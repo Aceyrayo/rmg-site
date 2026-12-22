@@ -294,7 +294,7 @@ const nav = [
 								(s.notes ? '<p class="m">' + esc(s.notes) + '</p>' : ''),
 								'<p class="m" style="text-align:center;margin-top:28px">Thank you for your business.</p></body></html>'
 							].join('');
-							w.document.write(html);
+							w.document.documentElement.innerHTML = html;
 							w.document.close();
 							w.focus();
 							setTimeout(() => w.print(), 300);

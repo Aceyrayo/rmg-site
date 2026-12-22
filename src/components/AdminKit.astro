@@ -404,7 +404,7 @@
 	function printTable(title, cols, rows) {
 		const w = window.open('', '_blank');
 		if (!w) return toast('Allow pop-ups to print', true);
-		w.document.write(
+		w.document.documentElement.innerHTML =
 			`<html><head><title>${esc(
 				title
 			)}</title><style>body{font-family:system-ui,sans-serif;padding:32px;color:#0f172a}h1{font-size:20px}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:16px}th,td{border:1px solid #e2e8f0;padding:6px 8px;text-align:left}th{background:#f1f5f9}small{color:#64748b}</style></head><body><h1>${esc(
@@ -413,8 +413,7 @@
 				.map((c) => `<th>${esc(c)}</th>`)
 				.join('')}</tr></thead><tbody>${rows
 				.map((r) => `<tr>${cols.map((c) => `<td>${esc(r[c])}</td>`).join('')}</tr>`)
-				.join('')}</tbody></table></body></html>`
-		);
+				.join('')}</tbody></table></body></html>`;
 		w.document.close();
 		w.focus();
 		setTimeout(() => w.print(), 300);

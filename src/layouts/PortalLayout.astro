@@ -13,7 +13,7 @@ const sidebarItems = [
 	{ id: 'bank', label: 'SavannaBank', href: '/bank', icon: 'bank', chevron: false },
 	{ id: 'games', label: 'ReezGames', href: '/reezgames', icon: 'gamepad', chevron: false },
 	{ id: 'clutch', label: 'ClutchCo', href: '/clutchco', icon: 'trophy', chevron: false },
-	{ id: 'klyntar', label: 'Klyntar', href: '/klyntar', icon: 'shield', chevron: true },
+	{ id: 'audit', label: 'Audit Logs', href: '/portal/audit-logs', icon: 'scroll', chevron: false },
 	{ id: 'keys', label: 'API Keys', href: '/portal/api-keys', icon: 'key', chevron: false },
 	{ id: 'webhooks', label: 'Webhooks', href: '/portal/webhooks', icon: 'webhook', chevron: false },
 	{ id: 'security', label: 'Security', href: '/portal/security', icon: 'lock', chevron: true },
@@ -227,7 +227,6 @@ const iconPaths: Record<string, string> = {
             <a href="/bank" data-top-module="/bank" class="top-mod-link px-2.5 py-1 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">SavannaBank</a>
             <a href="/reezgames" data-top-module="/reezgames" class="top-mod-link px-2.5 py-1 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">ReezGames</a>
             <a href="/clutchco" data-top-module="/clutchco" class="top-mod-link px-2.5 py-1 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">ClutchCo</a>
-            <a href="/klyntar" data-top-module="/klyntar" class="top-mod-link px-2.5 py-1 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Klyntar</a>
           </div>
         </div>
 
@@ -273,7 +272,6 @@ const iconPaths: Record<string, string> = {
             <a href="/bank" data-cmd="savannabank banking wallet loans" class="flex items-center justify-between px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/60"><span class="font-semibold">SavannaBank</span><span class="text-slate-400 font-mono">/bank</span></a>
             <a href="/reezgames" data-cmd="reezgames games studio" class="flex items-center justify-between px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/60"><span class="font-semibold">ReezGames</span><span class="text-slate-400 font-mono">/reezgames</span></a>
             <a href="/clutchco" data-cmd="clutchco esports arena" class="flex items-center justify-between px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/60"><span class="font-semibold">ClutchCo</span><span class="text-slate-400 font-mono">/clutchco</span></a>
-            <a href="/klyntar" data-cmd="klyntar defense security" class="flex items-center justify-between px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/60"><span class="font-semibold">Project Klyntar</span><span class="text-slate-400 font-mono">/klyntar</span></a>
             <a href="/portal/api-keys" data-cmd="api keys credentials tokens" class="flex items-center justify-between px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/60"><span class="font-semibold">API Credentials</span><span class="text-slate-400 font-mono">/portal/api-keys</span></a>
             <a href="/portal/webhooks" data-cmd="webhooks events integrations" class="flex items-center justify-between px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/60"><span class="font-semibold">Webhooks</span><span class="text-slate-400 font-mono">/portal/webhooks</span></a>
             <a href="/portal/audit-logs" data-cmd="audit logs activity security" class="flex items-center justify-between px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/60"><span class="font-semibold">Audit Logs</span><span class="text-slate-400 font-mono">/portal/audit-logs</span></a>

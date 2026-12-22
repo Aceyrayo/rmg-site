@@ -3,84 +3,14 @@ import MarketingLayout from '../layouts/MarketingLayout.astro';
 
 const products = [
   {
-    name: 'Project Klyntar',
+    name: 'Defense Hub',
     tagline: 'Unified defence platform: Intel, Logistics, C2, ISR, Comms, SIM, Cyber',
-    href: '/klyntar',
+    href: '/defense',
     status: 'Platform',
     color: 'rose',
     icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
-    appHref: '/klyntar',
+    appHref: '/defense',
     appLabel: 'Launch App'
-  },
-  {
-    name: 'Klyntar INTEL',
-    tagline: 'Multi-INT fusion, entity resolution, predictive analytics, automated briefings',
-    href: '/klyntar-intelligence',
-    status: 'New',
-    color: 'purple',
-    icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0',
-    appHref: null,
-    appLabel: null
-  },
-  {
-    name: 'Klyntar LOG',
-    tagline: 'Predictive maintenance, autonomous resupply, equipment lifecycle, FOB sustainment',
-    href: '/klyntar-logistics',
-    status: 'New',
-    color: 'amber',
-    icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0',
-    appHref: null,
-    appLabel: null
-  },
-  {
-    name: 'Klyntar C2',
-    tagline: 'Mission planning, real-time COP, fires coordination, BFT, coalition interop',
-    href: '/klyntar-c2',
-    status: 'New',
-    color: 'rose',
-    icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
-    appHref: null,
-    appLabel: null
-  },
-  {
-    name: 'Klyntar ISR',
-    tagline: 'Multi-platform management, AI target recognition, collection planning, rapid exploitation',
-    href: '/klyntar-isr',
-    status: 'New',
-    color: 'blue',
-    icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0',
-    appHref: null,
-    appLabel: null
-  },
-  {
-    name: 'Klyntar COMMS',
-    tagline: 'E2E encrypted tactical comms with mesh networking',
-    href: '/klyntar-comms',
-    status: 'Available',
-    color: 'rose',
-    icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z',
-    appHref: null,
-    appLabel: null
-  },
-  {
-    name: 'Klyntar SIM',
-    tagline: 'Mission rehearsal & wargaming simulation (HLA/DIS)',
-    href: '/klyntar-sim',
-    status: 'Available',
-    color: 'indigo',
-    icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0',
-    appHref: null,
-    appLabel: null
-  },
-  {
-    name: 'Klyntar CYBER',
-    tagline: 'Air-gapped threat intel, IR & hunting for classified nets',
-    href: '/klyntar-cyber',
-    status: 'Available',
-    color: 'purple',
-    icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
-    appHref: null,
-    appLabel: null
   },
 ];
 
@@ -132,7 +62,7 @@ const statusBadges: Record<string, string> = {
   <!-- Platform Overview -->
   <section class="max-w-7xl mx-auto px-6 sm:px-8 pb-16">
     <div class="text-center mb-12">
-      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-4">The Klyntar Platform</h2>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-4">The Defense Platform</h2>
       <p class="text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">Seven interoperable modules. One sovereign perimeter. Zero cloud dependency.</p>
     </div>
     <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -141,7 +71,7 @@ const statusBadges: Record<string, string> = {
         {name: 'LOG', desc: 'Autonomous Sustainment', color: 'amber', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0'},
         {name: 'C2', desc: 'Unified Command', color: 'rose', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'},
         {name: 'ISR', desc: 'Persistent Surveillance', color: 'blue', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0'},
-        {name: 'COMMS', desc: 'Encrypted Mesh', color: 'rose', icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z'},
+        {name: 'COMMS', desc: 'Encrypted Mesh', color: 'rose', icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z'},
         {name: 'SIM', desc: 'Mission Rehearsal', color: 'indigo', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM3.215 16.785a7 7 0 1014 0'},
         {name: 'CYBER', desc: 'Sovereign Defense', color: 'purple', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'},
       ].map(m => {
@@ -236,7 +166,6 @@ const statusBadges: Record<string, string> = {
         <p class="text-slate-300 mb-8 max-w-2xl mx-auto">Whether you're a special operations unit, a coalition HQ, or a critical infrastructure defender — RMG Defense has your six.</p>
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
           <a href="/contact?topic=Defense%20Division" class="w-full sm:w-auto bg-white text-slate-900 font-bold px-8 py-4 rounded-xl hover:bg-slate-100 transition-all shadow-lg shadow-white/10">Contact Defense Sales</a>
-          <a href="/klyntar" class="w-full sm:w-auto border-2 border-slate-600 text-white font-bold px-8 py-4 rounded-xl hover:bg-slate-800 hover:border-slate-500 transition-all">Explore Klyntar Platform →</a>
           <a href="/products" class="w-full sm:w-auto border-2 border-slate-600 text-white font-bold px-8 py-4 rounded-xl hover:bg-slate-800 hover:border-slate-500 transition-all">View All Products →</a>
         </div>
       </div>
