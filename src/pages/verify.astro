@@ -39,8 +39,7 @@ import Layout from '../layouts/layout.astro';
 	</main>
 
 	<script is:inline>
-		const safeNext = (val) => (val && val.startsWith('/') && !val.startsWith('//')) ? val : null;
-		const nextTarget = safeNext(new URLSearchParams(location.search).get('next') || localStorage.getItem('rmg_next'));
+		const nextTarget = RMG.safeNext(new URLSearchParams(location.search).get('next')) || RMG.safeNext(localStorage.getItem('rmg_next'));
 
 		const email = localStorage.getItem('verify_email');
 		if (!email) {

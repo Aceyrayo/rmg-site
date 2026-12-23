@@ -9,6 +9,8 @@ const {
   hideNav = false   // set to true on pages where you don't want the top nav (e.g. unlock)
 } = Astro.props;
 
+const configuredApiBase = import.meta.env.PUBLIC_RMG_API_URL?.trim();
+const apiBase = (configuredApiBase || 'https://rmg-api-e46k.onrender.com').replace(/\/+$/, '');
 const logoSrc = '/my-logo.png'; // tip: '/my-logo.png' avoids URL space encoding
 
 const social = [
@@ -21,7 +23,7 @@ const divisionNav = [['Financial', '/financial'], ['Defense', '/defense'], ['Ope
 const lnk = 'block px-3 py-1.5 -ml-3 rounded-md hover:bg-slate-800 hover:text-white transition-all';
 ---
 
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth" data-rmg-api-base={apiBase}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -195,8 +197,9 @@ const lnk = 'block px-3 py-1.5 -ml-3 rounded-md hover:bg-slate-800 hover:text-wh
       (function () {
         const g = id => document.getElementById(id);
         const token = localStorage.getItem('rmg_token');
+        const currentPath = location.pathname.replace(/\/+$/, '') || '/';
 
-        if (token) {
+        if (token && currentPath !== '/login' && currentPath !== '/signup') {
           const dest = localStorage.getItem('rmg_role') === 'admin' ? '/dashboard' : '/portal';
           g('authButtons')?.classList.add('hidden'); g('authButtons')?.classList.remove('sm:flex');
           g('dashboardBtn')?.classList.remove('hidden'); g('dashboardBtn').href = dest;

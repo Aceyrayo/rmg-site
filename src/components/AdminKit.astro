@@ -37,7 +37,7 @@
 	// ============================================================
 	// CORE HELPERS
 	// ============================================================
-	const API_URL = 'https://rmg-api-e46k.onrender.com';
+	const API_URL = (document.documentElement.dataset.rmgApiBase || 'https://rmg-api-e46k.onrender.com').replace(/\/+$/, '');
 
 	const esc = (s) =>
 		String(s ?? '').replace(/[&<>"']/g, (c) => ({
@@ -58,7 +58,9 @@
 			},
 		});
 		if (res.status === 401) {
-			location.href = '/login';
+			['rmg_token', 'rmg_role', 'rmg_name', 'rmg_email'].forEach(key => localStorage.removeItem(key));
+			const target = location.pathname + location.search + location.hash;
+			location.replace('/login?session=expired&next=' + encodeURIComponent(target));
 			throw new Error('Session expired');
 		}
 		if (res.status === 403 && location.pathname.startsWith('/admin')) {

@@ -17,6 +17,8 @@ const isReez = icon.includes('reez');
 const name = isReez ? 'ReezGames' : 'ClutchCo';
 const homeLink = basePath || (isReez ? '/reezgames' : '/clutchco');
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const configuredApiBase = import.meta.env.PUBLIC_RMG_API_URL?.trim();
+const apiBase = (configuredApiBase || 'https://rmg-api-e46k.onrender.com').replace(/\/+$/, '');
 const shouldGuard = requireAuth !== undefined ? requireAuth : isReez;
 const isSidebar = navMode === 'sidebar';
 
@@ -87,7 +89,7 @@ const isLinkActive = (href: string): boolean => {
 const isMoreActive = moreLinksIsReez.some((l) => isLinkActive(l.href));
 
 ---
-<html lang="en" class={`scroll-smooth ${isSidebar ? 'lg:overflow-hidden' : 'overflow-x-hidden'}`}>
+<html lang="en" data-rmg-api-base={apiBase} class={`scroll-smooth ${isSidebar ? 'lg:overflow-hidden' : 'overflow-x-hidden'}`}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -690,13 +692,14 @@ const isMoreActive = moreLinksIsReez.some((l) => isLinkActive(l.href));
 
 						try {
 							splash.setProgress(55, 'Verifying gamer account…');
-							const res = await fetch('https://rmg-api-e46k.onrender.com/api/games/account/me', {
+							const apiBase = document.documentElement.dataset.rmgApiBase || 'https://rmg-api-e46k.onrender.com';
+							const res = await fetch(`${apiBase}/api/games/account/me`, {
 								headers: { Authorization: 'Bearer ' + token }
 							});
 							if (res.status === 401) {
-								localStorage.removeItem('rmg_token');
+								['rmg_token', 'rmg_role', 'rmg_name', 'rmg_email'].forEach(key => localStorage.removeItem(key));
 								localStorage.setItem('rmg_next', target);
-								location.replace('/login?next=' + encodeURIComponent(target));
+								location.replace('/login?session=expired&next=' + encodeURIComponent(target));
 								return;
 							}
 							if (res.ok) {

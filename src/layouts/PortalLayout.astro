@@ -5,6 +5,8 @@ import CookieConsent from '../components/CookieConsent.astro';
 import AdminKit from '../components/AdminKit.astro';
 
 const { title = 'Portal' } = Astro.props;
+const configuredApiBase = import.meta.env.PUBLIC_RMG_API_URL?.trim();
+const apiBase = (configuredApiBase || 'https://rmg-api-e46k.onrender.com').replace(/\/+$/, '');
 
 const sidebarItems = [
 	{ id: 'overview', label: 'Overview', href: '/portal', icon: 'grid', chevron: false },
@@ -39,7 +41,7 @@ const iconPaths: Record<string, string> = {
 };
 ---
 
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth" data-rmg-api-base={apiBase}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -474,7 +476,7 @@ const iconPaths: Record<string, string> = {
         const loadSystemUpdates = async () => {
           const list = document.getElementById('updatesList');
           if (!list) return;
-          const apiBase = typeof API_URL !== 'undefined' ? API_URL : 'https://rmg-api-e46k.onrender.com';
+          const apiBase = document.documentElement.dataset.rmgApiBase || 'https://rmg-api-e46k.onrender.com';
           const token = localStorage.getItem('rmg_token');
           const headers = token ? { Authorization: `Bearer ${token}` } : {};
           const items = [];
@@ -561,7 +563,7 @@ const iconPaths: Record<string, string> = {
         const pingApi = async () => {
           const dot = document.getElementById('healthDot');
           const lbl = document.getElementById('healthMs');
-          const base = (typeof API_URL !== 'undefined' && API_URL) || 'https://rmg-api-e46k.onrender.com';
+          const base = document.documentElement.dataset.rmgApiBase || 'https://rmg-api-e46k.onrender.com';
           const t0 = performance.now();
           try {
             const res = await fetch(`${base}/api/status`, { cache: 'no-store' });

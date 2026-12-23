@@ -116,12 +116,11 @@ import Layout from '../layouts/layout.astro';
 	</div>
 
 	<script is:inline>
-		const safeNext = (val) => (val && val.startsWith('/') && !val.startsWith('//')) ? val : null;
-		const nextParam = safeNext(new URLSearchParams(location.search).get('next'));
+		const nextParam = RMG.safeNext(new URLSearchParams(location.search).get('next'));
 		if (nextParam) {
 			localStorage.setItem('rmg_next', nextParam);
 			document.getElementById('loginLink').href = '/login?next=' + encodeURIComponent(nextParam);
-		}
+		} else localStorage.removeItem('rmg_next');
 
 		const togglePassword = document.getElementById('togglePassword');
 		const passwordInput = document.getElementById('password');
@@ -189,7 +188,7 @@ import Layout from '../layouts/layout.astro';
 			const r = await RMG.call('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }, () => { submitBtn.innerText = 'Waking up secure server…'; });
 			if (!r.ok) return fail(r.message);
 			localStorage.setItem('verify_email', payload.email);
-			const storedNext = safeNext(localStorage.getItem('rmg_next'));
+			const storedNext = RMG.safeNext(localStorage.getItem('rmg_next'));
 			window.location.href = storedNext ? '/verify?next=' + encodeURIComponent(storedNext) : '/verify';
 		});
 	</script>

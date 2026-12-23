@@ -3,6 +3,8 @@
 import '../styles/global.css';
 import CookieConsent from '../components/CookieConsent.astro';
 const { title } = Astro.props;
+const configuredApiBase = import.meta.env.PUBLIC_RMG_API_URL?.trim();
+const apiBase = (configuredApiBase || 'https://rmg-api-e46k.onrender.com').replace(/\/+$/, '');
 const icons = {
 	home: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
 	wallet: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z',
@@ -26,7 +28,7 @@ const nav: [string, NavItem[]][] = [
 ];
 ---
 
-<html lang="en">
+<html lang="en" data-rmg-api-base={apiBase}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -40,7 +42,8 @@ const nav: [string, NavItem[]][] = [
 			(function () {
 				const token = localStorage.getItem('rmg_token');
 				if (!token) {
-					window.location.replace('/login');
+					const target = location.pathname + location.search + location.hash;
+					window.location.replace('/login?next=' + encodeURIComponent(target));
 					return;
 				}
 				const vaultToken = Number(localStorage.getItem('bank_vault_token') || 0);
@@ -139,8 +142,13 @@ const nav: [string, NavItem[]][] = [
 					<script is:inline>
 					// ======================= BANK: shared UI kit for every SavannaBank page =======================
 					window.BANK = (() => {
-						const B = { API: 'https://rmg-api-e46k.onrender.com', P: null, ready: null, _ok: null };
+						const B = { API: document.documentElement.dataset.rmgApiBase || 'https://rmg-api-e46k.onrender.com', P: null, ready: null, _ok: null };
 						B.ready = new Promise(r => { B._ok = r; });
+						B.redirectToLogin = (expired = false) => {
+							if (expired) ['rmg_token', 'rmg_role', 'rmg_name', 'rmg_email'].forEach(key => localStorage.removeItem(key));
+							const target = location.pathname + location.search + location.hash;
+							location.replace('/login?' + (expired ? 'session=expired&' : '') + 'next=' + encodeURIComponent(target));
+						};
 
 						const newIdempKey = () => {
 							if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
@@ -155,7 +163,7 @@ const nav: [string, NavItem[]][] = [
 
 						B.api = async (path, o = {}) => {
 							const token = localStorage.getItem('rmg_token');
-							if (!token) { location.replace('/login'); throw new Error('Session expired'); }
+							if (!token) { B.redirectToLogin(); throw new Error('Session expired'); }
 							const vExp = Number(localStorage.getItem('bank_vault_token') || 0);
 							if (!vExp || Date.now() > vExp) {
 								B.lockVault('Vault session expired');
@@ -170,7 +178,7 @@ const nav: [string, NavItem[]][] = [
 								...(o.headers || {})
 							};
 							const r = await fetch(B.API + '/api/bank' + path, { ...o, method, headers });
-							if (r.status === 401) { localStorage.clear(); location.replace('/login'); throw new Error('Session expired'); }
+							if (r.status === 401) { B.redirectToLogin(true); throw new Error('Session expired'); }
 							let d = {}; try { d = await r.json(); } catch (e) {}
 							if (!r.ok) { let m = d.detail; if (Array.isArray(m)) m = m.map(x => (x.msg || '').replace(/^Value error, /, '')).join('. '); throw new Error(m || 'Something went wrong (' + r.status + ')'); }
 							return d;
@@ -286,7 +294,7 @@ const nav: [string, NavItem[]][] = [
 		<script is:inline>
 			(async () => {
 				const g = id => document.getElementById(id), B = window.BANK;
-				if (!localStorage.getItem('rmg_token')) { location.replace('/login'); return; }
+				if (!localStorage.getItem('rmg_token')) { B.redirectToLogin(); return; }
 
 				const side = g('side'), ov = g('ov');
 				const tog = () => { side.classList.toggle('-translate-x-full'); ov.classList.toggle('hidden'); };

@@ -3,9 +3,11 @@ import '../styles/global.css';
 import Chatbot from '../components/chatbot.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 const { title } = Astro.props;
+const configuredApiBase = import.meta.env.PUBLIC_RMG_API_URL?.trim();
+const apiBase = (configuredApiBase || 'https://rmg-api-e46k.onrender.com').replace(/\/+$/, '');
 ---
 
-<html lang="en">
+<html lang="en" data-rmg-api-base={apiBase}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -267,13 +269,15 @@ const { title } = Astro.props;
 			}
 
 			document.addEventListener('DOMContentLoaded', () => {
+				const apiBase = document.documentElement.dataset.rmgApiBase || 'https://rmg-api-e46k.onrender.com';
 				const token = localStorage.getItem('rmg_token');
 				const role = localStorage.getItem('rmg_role');
 				const name = localStorage.getItem('rmg_name');
 				const email = localStorage.getItem('rmg_email');
 
 				if (!token) {
-					window.location.href = '/login';
+					const target = window.location.pathname + window.location.search + window.location.hash;
+					window.location.replace('/login?next=' + encodeURIComponent(target));
 					return;
 				}
 
@@ -312,7 +316,6 @@ const { title } = Astro.props;
 				});
 
 				// Pre-load user's active BizManager workspace into the top bar button
-				const apiBase = typeof API_URL !== 'undefined' ? API_URL : 'https://rmg-api-e46k.onrender.com';
 				fetch(`${apiBase}/api/biz/workspaces`, {
 					headers: { Authorization: `Bearer ${token}` }
 				})
