@@ -478,10 +478,15 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 			themeSel.value = localStorage.getItem('rmg_theme') || 'system';
 			themeSel.addEventListener('change', () => {
 				const mode = themeSel.value;
-				localStorage.setItem('rmg_theme', mode);
+				const canPersistTheme = window.RMGConsent?.hasConsent('preferences') ?? false;
+				if (canPersistTheme) {
+					localStorage.setItem('rmg_theme', mode);
+				}
 				const dark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
 				document.documentElement.classList.toggle('dark', dark);
-				toast('Theme updated.');
+				toast(canPersistTheme
+					? 'Theme updated.'
+					: 'Theme changed for this visit. Allow Preferences in Cookie Settings to save it.');
 			});
 
 			const bindSelect = (id, key, fallback) => {

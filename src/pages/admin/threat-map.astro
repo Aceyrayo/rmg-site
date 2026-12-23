@@ -4,7 +4,6 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 <AdminLayout title="Global Threat Map">
 	<div class="max-w-7xl mx-auto"><div id="app"></div></div>
 	<script is:inline>
-import { notify, confirm, prompt } from '../../components/Notifications.astro';
 	const app = document.getElementById('app');
 async function render() { try {
  const reqs = await api('/api/admin/requests?limit=1000'); const bad = reqs.filter(r => [401,403,429].includes(r.status) || r.error === 'firewall' || (r.path === '/api/login' && r.status === 400));

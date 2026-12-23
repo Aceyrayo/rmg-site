@@ -4,7 +4,6 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 <AdminLayout title="BizManager Clients">
 	<div class="max-w-7xl mx-auto"><div id="app"></div></div>
 	<script is:inline>
-		import { notify, confirm, prompt } from '../../components/Notifications.astro';
 		// Every business using BizManager: activate after payment, extend or suspend.
 		listPage({ title: 'BizManager Clients', url: '/api/biz/admin/workspaces', sub: 'businesses', file: 'bizmanager-clients', poll: 30000,
 		 cols: [{ h: 'Business', f: r => '<b>' + esc(r.name) + '</b><div class="text-xs text-slate-500">#' + r.id + ' · ' + esc(r.owner) + '</div>' },

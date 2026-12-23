@@ -13,7 +13,6 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 		</form>
 	</div>
 	<script is:inline>
-		import { notify, confirm, prompt } from '../../components/Notifications.astro';
 		const $ = id => document.getElementById(id);
 		$('form').addEventListener('submit', async e => {
 			e.preventDefault();

@@ -5,6 +5,114 @@ import CookieConsent from '../components/CookieConsent.astro';
 const { title } = Astro.props;
 const configuredApiBase = import.meta.env.PUBLIC_RMG_API_URL?.trim();
 const apiBase = (configuredApiBase || 'https://rmg-api-e46k.onrender.com').replace(/\/+$/, '');
+
+const adminGroups = [
+	{
+		label: 'Command Center',
+		items: [
+			{ label: 'Global Overview', href: '/dashboard', icon: 'grid' },
+			{ label: 'Deep Analytics', href: '/admin/analytics', icon: 'chart' },
+			{ label: 'Live Activity Feed', href: '/admin/live-feed', icon: 'activity' },
+		],
+	},
+	{
+		label: 'User Management',
+		items: [
+			{ label: 'All Accounts', href: '/admin/users', icon: 'users' },
+			{ label: 'Roles & Permissions', href: '/admin/roles', icon: 'shield' },
+			{ label: 'KYC Verification', href: '/admin/verification', icon: 'badge' },
+			{ label: 'Active Sessions', href: '/admin/sessions', icon: 'clock' },
+		],
+	},
+	{
+		label: 'Deployments',
+		items: [
+			{ label: 'Trading Engines', href: '/admin/trading-engines', icon: 'engine' },
+			{ label: 'Defense Protocols', href: '/admin/defense-protocols', icon: 'lock' },
+			{ label: 'Enterprise Nodes', href: '/admin/enterprise-nodes', icon: 'building' },
+			{ label: 'System Updates', href: '/admin/updates', icon: 'refresh' },
+			{ label: 'Rollback Manager', href: '/admin/rollbacks', icon: 'undo' },
+		],
+	},
+	{
+		label: 'Infrastructure',
+		items: [
+			{ label: 'Server Health', href: '/admin/system-health', icon: 'server' },
+			{ label: 'Database Manager', href: '/admin/database', icon: 'database' },
+			{ label: 'API Gateway', href: '/admin/api-gateway', icon: 'network' },
+			{ label: 'Firewall Rules', href: '/admin/firewall', icon: 'flame' },
+			{ label: 'Encryption Keys', href: '/admin/encryption-keys', icon: 'key' },
+			{ label: 'Global Threat Map', href: '/admin/threat-map', icon: 'globe' },
+		],
+	},
+	{
+		label: 'Financials',
+		items: [
+			{ label: 'Revenue Overview', href: '/admin/revenue', icon: 'chart' },
+			{ label: 'Subscriptions', href: '/admin/subscriptions', icon: 'credit' },
+			{ label: 'Global Invoices', href: '/admin/invoices', icon: 'receipt' },
+			{ label: 'Transaction Logs', href: '/admin/transactions', icon: 'activity' },
+			{ label: 'Payout Management', href: '/admin/payouts', icon: 'wallet' },
+		],
+	},
+	{
+		label: 'Communications',
+		items: [
+			{ label: 'Marketing Inbox', href: '/admin/marketing-inbox', icon: 'megaphone' },
+			{ label: 'Support Tickets', href: '/admin/tickets', icon: 'support' },
+			{ label: 'Game Waitlists', href: '/admin/waitlist', icon: 'gamepad' },
+			{ label: 'Broadcast Email', href: '/admin/broadcast', icon: 'mail' },
+			{ label: 'System Announcements', href: '/admin/announcements', icon: 'bell' },
+		],
+	},
+	{
+		label: 'Developer Tools',
+		items: [
+			{ label: 'API Request Logs', href: '/admin/api-logs', icon: 'code' },
+			{ label: 'Error Tracking', href: '/admin/error-tracking', icon: 'warning' },
+			{ label: 'Webhook Logs', href: '/admin/webhooks', icon: 'webhook' },
+			{ label: 'Audit Trail', href: '/admin/audit-trail', icon: 'scroll' },
+		],
+	},
+	{
+		label: 'Workspace',
+		items: [{ label: 'Settings', href: '/admin/settings', icon: 'settings' }],
+	},
+];
+
+const adminIconPaths: Record<string, string> = {
+	grid: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',
+	chart: 'M4 19V5m0 14h16M8 16v-4m4 4V8m4 8v-6m4 6V4',
+	activity: 'M3 12h4l3-8 4 16 3-8h4',
+	users: 'M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m6-10a4 4 0 100-8 4 4 0 000 8zm7-3a4 4 0 010 7m5 6v-2a4 4 0 00-3-3.87',
+	shield: 'M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3z',
+	badge: 'M12 3l2.5 2 3.2-.1.8 3.1 2.5 2-1.2 3 .7 3.1-2.8 1.5-1.3 2.9-3.1-.7-3.1.7-1.3-2.9-2.8-1.5.7-3.1-1.2-3 2.5-2 .8-3.1 3.2.1L12 3zm-3 9l2 2 4-4',
+	clock: 'M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z',
+	engine: 'M4 8h3l2-3h6l2 3h3v11H4V8zm4 5h8m-4-2v4',
+	lock: 'M6 11V8a6 6 0 0112 0v3m-13 0h14v10H5V11z',
+	building: 'M3 21h18M5 21V5l7-2 7 2v16M9 8h1m4 0h1m-6 4h1m4 0h1m-5 9v-5h4v5',
+	refresh: 'M20 7v5h-5M4 17v-5h5m-3.5-3A7 7 0 0118 7l2 5M4 12l2 5a7 7 0 0012.5-2',
+	undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-2',
+	server: 'M4 4h16v6H4zM4 14h16v6H4zM7 7h.01M7 17h.01m4-10h6m-6 10h6',
+	database: 'M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zm-8 3v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6m-16 6c0 1.7 3.6 3 8 3s8-1.3 8-3',
+	network: 'M12 3v6m0 6v6M3 12h6m6 0h6M12 9a3 3 0 100 6 3 3 0 000-6zM4 4h2v2H4zm14 0h2v2h-2zM4 18h2v2H4zm14 0h2v2h-2z',
+	flame: 'M12 22a7 7 0 007-7c0-4-3-6-4-10-2 2-3 4-3 6-2-1-3-3-3-5-3 3-4 6-4 9a7 7 0 007 7zm0-3a3 3 0 01-3-3c0-1.5 1-2.5 2-3.5 0 1.5 1 2 2 2.5 1-.5 1.5-1.5 1.5-2.5 1 1 1.5 2 1.5 3.5a4 4 0 01-4 3z',
+	key: 'M15 7a4 4 0 11-3.9 5L4 19v-4l4-4a4 4 0 017-4zm0 4h.01',
+	globe: 'M12 21a9 9 0 100-18 9 9 0 000 18zm-9-9h18M12 3a15 15 0 010 18m0-18a15 15 0 000 18',
+	credit: 'M3 6h18v12H3zM3 10h18m-14 4h4',
+	receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3zm3 5h6m-6 4h6m-6 4h4',
+	wallet: 'M4 6h15a2 2 0 012 2v11H4a2 2 0 01-2-2V6a3 3 0 013-3h13v3m0 5h4v4h-4a2 2 0 010-4z',
+	megaphone: 'M3 11v2h4l11 5V6L7 11H3zm4 2l2 7h4l-2-5m9-7l3-2m-3 12l3 2',
+	support: 'M4 13v-2a8 8 0 0116 0v2m-16 0H3v5h4v-5H4zm16 0h1v5h-4v-5h3zm-4 8h-4',
+	gamepad: 'M7 8h10a5 5 0 014.8 6.4l-.7 2.5a2 2 0 01-3.3 1l-2.3-2H8.5l-2.3 2a2 2 0 01-3.3-1l-.7-2.5A5 5 0 017 8zm1 3v4m-2-2h4m6-1h.01M17 14h.01',
+	mail: 'M3 5h18v14H3zM3 6l9 7 9-7',
+	bell: 'M18 9a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 004 0',
+	code: 'M8 8l-4 4 4 4m8-8l4 4-4 4m-3-11l-2 14',
+	warning: 'M12 3L2 21h20L12 3zm0 6v5m0 3h.01',
+	webhook: 'M12 4a3 3 0 100 6 3 3 0 000-6zm0 10a3 3 0 100 6 3 3 0 000-6zM4 12a3 3 0 106 0 3 3 0 00-6 0zm10 0a3 3 0 106 0 3 3 0 00-6 0z',
+	scroll: 'M8 4h10a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2v-2h12M8 8h8m-8 4h8',
+	settings: 'M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v2m0 14v2m9-9h-2M5 12H3m15.4-6.4L17 7m-10 10l-1.4 1.4m12.8 0L17 17M7 7L5.6 5.6',
+};
 ---
 
 <html lang="en" data-rmg-api-base={apiBase}>
@@ -15,113 +123,73 @@ const apiBase = (configuredApiBase || 'https://rmg-api-e46k.onrender.com').repla
 		<link rel="icon" type="image/png" href="/my-logo.png" />
 		<script is:inline src="/rmg-consent.js"></script>
 		<script is:inline>
-			if (localStorage.getItem('rmg_theme') === 'dark' || (!('rmg_theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-				document.documentElement.classList.add('dark');
-			} else {
-				document.documentElement.classList.remove('dark');
-			}
+			(() => {
+				const savedTheme = localStorage.getItem('rmg_theme') || 'system';
+				const dark = savedTheme === 'dark' || (savedTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+				document.documentElement.classList.toggle('dark', dark);
+				const isAdmin = localStorage.getItem('rmg_role') === 'admin';
+				document.documentElement.classList.toggle('admin-sidebar-collapsed', isAdmin && localStorage.getItem('rmg_admin_sidebar_collapsed') === 'true');
+			})();
 		</script>
+		<style is:global>
+			:root { --admin-sidebar-w: 16.5rem; }
+			:root.admin-sidebar-collapsed { --admin-sidebar-w: 4.5rem; }
+			.admin-sidebar-collapsed #adminSidebar .admin-collapse-hide { display: none !important; }
+			.admin-sidebar-collapsed #adminSidebar .admin-sidebar-link { justify-content: center; padding-inline: 0.5rem; }
+			.admin-sidebar-collapsed #adminSidebar .admin-sidebar-group { margin-top: 0.35rem; }
+			.admin-sidebar-collapsed #sidebar > div:first-child { padding-inline: 0.5rem; }
+			.admin-sidebar-collapsed #adminHomeLink img { width: 1.75rem; height: 1.75rem; }
+			.admin-sidebar-collapsed #collapseAdminSidebarBtn { padding: 0.25rem; }
+			.admin-sidebar-collapsed #adminWorkspaceBrandText,
+			.admin-sidebar-collapsed #userNameSidebar { display: none; }
+			.admin-sidebar-collapsed #profileBtn { justify-content: center; }
+			.admin-sidebar-collapsed #adminSidebarCollapseIcon { transform: rotate(180deg); }
+			html[data-admin-density="compact"] #appMain { padding: 0.75rem; }
+		</style>
 	</head>
-	<body class="bg-slate-50 dark:bg-[#0b0f19] text-slate-900 dark:text-slate-200 font-sans antialiased flex h-[100dvh] overflow-hidden selection:bg-blue-100 dark:selection:bg-blue-900 selection:text-blue-900 dark:selection:text-white transition-colors duration-200">
+	<body class="bg-[#FAF8F5] dark:bg-[#0b0f19] text-slate-900 dark:text-slate-200 font-sans antialiased flex h-[100dvh] overflow-hidden selection:bg-blue-100 dark:selection:bg-blue-900 selection:text-blue-900 dark:selection:text-white transition-colors duration-200">
 		
 		<!-- MOBILE OVERLAY -->
-		<div id="mobileOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-40 hidden md:hidden transition-opacity" onclick="toggleSidebar()"></div>
+		<div id="mobileOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-40 hidden lg:hidden transition-opacity" onclick="toggleSidebar()"></div>
 
 		<!-- SIDEBAR -->
-		<aside id="sidebar" class="w-[264px] bg-white dark:bg-[#080b12] border-r border-slate-200/90 dark:border-slate-800 flex flex-col h-[100dvh] shrink-0 fixed md:relative inset-y-0 left-0 z-50 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out">
+		<aside id="sidebar" class="w-[264px] lg:w-[var(--admin-sidebar-w)] bg-[#FAF8F5] dark:bg-[#080b12] border-r border-[#E8E3DA] dark:border-slate-800 flex flex-col h-[100dvh] lg:h-screen shrink-0 fixed lg:fixed lg:inset-y-0 lg:left-0 z-50 transform -translate-x-full lg:translate-x-0 transition-[width,transform] duration-300 ease-in-out">
 			
 			<!-- Workspace Selector -->
-			<div class="h-16 flex items-center justify-between px-4 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
-				<div class="flex items-center gap-3 w-full">
-					<img src="/my-logo.png" alt="RMG Logo" class="w-11 h-11 object-contain shrink-0 dark:invert" />
-					<div class="flex-1">
+			<div class="h-16 flex items-center justify-between px-3 border-b border-[#E8E3DA] dark:border-slate-800 shrink-0">
+				<a id="adminHomeLink" href="/dashboard" class="flex items-center gap-2.5 min-w-0 flex-1 rounded-lg hover:bg-white/70 dark:hover:bg-slate-800/70 transition">
+					<img src="/my-logo.png" alt="RMG Logo" class="w-9 h-9 object-contain shrink-0" />
+					<div id="adminWorkspaceBrandText" class="flex-1 min-w-0">
 						<p class="text-sm font-extrabold text-slate-900 dark:text-white leading-tight">RMG Workspace</p>
-						<p class="text-[11px] text-slate-500 dark:text-slate-400">Enterprise</p>
+						<p class="text-[11px] text-slate-500 dark:text-slate-400">Admin Console</p>
 					</div>
-					<button class="md:hidden p-1.5 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors" onclick="toggleSidebar()">
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-					</button>
-				</div>
+				</a>
+				<button id="collapseAdminSidebarBtn" type="button" title="Collapse sidebar" aria-label="Collapse sidebar" class="hidden lg:flex p-1.5 rounded-lg text-slate-500 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">
+					<svg id="adminSidebarCollapseIcon" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+				</button>
+				<button class="lg:hidden p-1.5 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors" onclick="toggleSidebar()">
+					<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+				</button>
 			</div>
 			
 			<!-- Navigation -->
 			<nav class="flex-1 overflow-y-auto py-4 px-3 space-y-6 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
 				
 				<!-- ================= ADMIN SIDEBAR ================= -->
-				<div id="adminSidebar" class="hidden space-y-6">
-					<div>
-						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Command Center</p>
-						<div class="space-y-1">
-							<a data-side-nav href="/dashboard" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Global Overview</a>
-							<a data-side-nav href="/admin/analytics" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Deep Analytics</a>
-							<a data-side-nav href="/admin/live-feed" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Live Activity Feed</a>
+				<div id="adminSidebar" class="hidden space-y-4">
+					{adminGroups.map((group) => (
+						<div class="admin-sidebar-group">
+							<p class="admin-collapse-hide px-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">{group.label}</p>
+							<div class="space-y-0.5">
+								{group.items.map((item) => (
+									<a data-side-nav data-admin-label={item.label.toLowerCase()} href={item.href} title={item.label} class="admin-sidebar-link flex items-center gap-3 px-3 py-2 text-[13px] font-medium text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800/80 hover:text-slate-950 dark:hover:text-white rounded-xl transition-all">
+										<svg class="w-[18px] h-[18px] shrink-0 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d={adminIconPaths[item.icon]} /></svg>
+										<span class="admin-collapse-hide truncate">{item.label}</span>
+									</a>
+								))}
+							</div>
 						</div>
-					</div>
-
-					<div>
-						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">User Management</p>
-						<div class="space-y-1">
-							<a data-side-nav href="/admin/users" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">All Accounts</a>
-							<a data-side-nav href="/admin/roles" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Roles &amp; Permissions</a>
-							<a data-side-nav href="/admin/verification" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">KYC Verification</a>
-							<a data-side-nav href="/admin/sessions" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Active Sessions</a>
-						</div>
-					</div>
-
-					<div>
-						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Deployments</p>
-						<div class="space-y-1">
-							<a data-side-nav href="/admin/trading-engines" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Trading Engines</a>
-							<a data-side-nav href="/admin/defense-protocols" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Defense Protocols</a>
-							<a data-side-nav href="/admin/enterprise-nodes" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Enterprise Nodes</a>
-							<a data-side-nav href="/admin/updates" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">System Updates</a>
-							<a data-side-nav href="/admin/rollbacks" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Rollback Manager</a>
-						</div>
-					</div>
-
-					<div>
-						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Infrastructure</p>
-						<div class="space-y-1">
-							<a data-side-nav href="/admin/system-health" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Server Health</a>
-							<a data-side-nav href="/admin/database" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Database Manager</a>
-							<a data-side-nav href="/admin/api-gateway" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">API Gateway</a>
-							<a data-side-nav href="/admin/firewall" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Firewall Rules</a>
-							<a data-side-nav href="/admin/encryption-keys" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Encryption Keys</a>
-							<a data-side-nav href="/admin/threat-map" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Global Threat Map</a>
-						</div>
-					</div>
-
-					<div>
-						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Financials</p>
-						<div class="space-y-1">
-							<a data-side-nav href="/admin/revenue" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Revenue Overview</a>
-							<a data-side-nav href="/admin/subscriptions" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Subscriptions</a>
-							<a data-side-nav href="/admin/invoices" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Global Invoices</a>
-							<a data-side-nav href="/admin/transactions" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Transaction Logs</a>
-							<a data-side-nav href="/admin/payouts" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Payout Management</a>
-						</div>
-					</div>
-
-					<div>
-						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Communications</p>
-						<div class="space-y-1">
-							<a data-side-nav href="/admin/marketing-inbox" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Marketing Inbox</a>
-							<a data-side-nav href="/admin/tickets" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Support Tickets</a>
-							<a data-side-nav href="/admin/waitlist" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Game Waitlists</a>
-							<a data-side-nav href="/admin/broadcast" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Broadcast Email</a>
-							<a data-side-nav href="/admin/announcements" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">System Announcements</a>
-						</div>
-					</div>
-
-					<div>
-						<p class="px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Developer Tools</p>
-						<div class="space-y-1">
-							<a data-side-nav href="/admin/api-logs" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">API Request Logs</a>
-							<a data-side-nav href="/admin/error-tracking" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Error Tracking</a>
-							<a data-side-nav href="/admin/webhooks" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Webhook Logs</a>
-							<a data-side-nav href="/admin/audit-trail" class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl transition-all">Audit Trail</a>
-						</div>
-					</div>
+					))}
 				</div>
 
 				<!-- ================= CLIENT SIDEBAR ================= -->
@@ -182,74 +250,98 @@ const apiBase = (configuredApiBase || 'https://rmg-api-e46k.onrender.com').repla
 			</nav>
 
 			<!-- User Profile -->
-			<div class="p-4 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/50 relative shrink-0">
-				<div id="profileMenu" class="hidden absolute bottom-full left-4 right-4 mb-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl overflow-hidden z-50">
-					<div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+			<div class="p-3 border-t border-[#E8E3DA] dark:border-slate-800 bg-[#F6F3EC] dark:bg-slate-900/50 relative shrink-0">
+				<input id="adminAvatarInput" type="file" accept="image/*" class="hidden" />
+				<div id="profileMenu" class="hidden absolute bottom-full left-2 right-auto mb-2 w-72 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto bg-white dark:bg-slate-800 border border-[#E8E3DA] dark:border-slate-700 rounded-2xl shadow-xl z-50">
+					<div class="px-4 py-3 border-b border-[#E8E3DA] dark:border-slate-700">
 						<p class="text-sm font-bold text-slate-900 dark:text-white truncate" id="menuName">Loading...</p>
 						<p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="menuEmail">loading@email.com</p>
 					</div>
-					<div class="py-1.5 px-1.5">
-						<button id="menuLogoutBtn" class="w-full text-left flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors cursor-pointer">
-							Sign out
-						</button>
+					<div class="p-2">
+						<button id="adminChangePhotoBtn" type="button" class="w-full text-left px-3 py-2 text-sm rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">Change photo</button>
+						<div class="flex items-center justify-between gap-2 px-3 py-2 text-sm text-slate-700 dark:text-slate-200">
+							<span>Theme</span>
+							<div class="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 text-[10px]">
+								<button type="button" data-theme-set="system" class="px-1.5 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">Auto</button>
+								<button type="button" data-theme-set="light" class="px-1.5 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">Light</button>
+								<button type="button" data-theme-set="dark" class="px-1.5 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">Dark</button>
+							</div>
+						</div>
+						<p id="adminThemeNotice" data-theme-notice role="status" class="hidden px-3 pb-2 text-[11px] leading-4 text-amber-700 dark:text-amber-300"></p>
+						<a href="/" class="block px-3 py-2 text-sm rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700">Home Page</a>
+						<a href="/admin/audit-trail" class="block px-3 py-2 text-sm rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700">Activity &amp; Changelog</a>
+						<a href="/contact" class="block px-3 py-2 text-sm rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700">Help</a>
+						<div class="my-1 border-t border-slate-100 dark:border-slate-700"></div>
+						<button id="menuLogoutBtn" type="button" class="w-full text-left px-3 py-2 text-sm font-semibold rounded-lg text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40 cursor-pointer">Sign out</button>
 					</div>
 				</div>
 
-				<button id="profileBtn" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors group text-left cursor-pointer">
+				<button id="profileBtn" type="button" aria-haspopup="true" aria-expanded="false" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors group text-left cursor-pointer">
 					<div class="flex items-center gap-3">
-						<div class="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/50 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-700 dark:text-blue-400 font-bold text-sm shadow-sm">
+						<div class="relative w-9 h-9 rounded-full bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 flex items-center justify-center text-indigo-700 dark:text-indigo-300 font-bold text-sm shadow-sm overflow-hidden">
 							<span id="userInitial">U</span>
+							<img id="adminAvatar" alt="Profile photo" class="hidden absolute inset-0 w-full h-full object-cover" />
 						</div>
 						<div class="flex-1 overflow-hidden">
 							<p id="userNameSidebar" class="text-sm font-bold text-slate-900 dark:text-white truncate">Loading...</p>
 						</div>
 					</div>
+					<svg class="admin-collapse-hide w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 10l5 5 5-5"></path></svg>
 				</button>
 			</div>
 		</aside>
 
 		<!-- MAIN CONTENT AREA -->
-		<div class="flex-1 flex flex-col h-[100dvh] overflow-hidden w-full">
+		<div class="flex-1 flex flex-col h-[100dvh] overflow-hidden w-full min-w-0">
 			
 <!-- Top Bar (inside AppLayout.astro) -->
-<header class="min-h-16 bg-white/90 dark:bg-[#080b12]/90 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 px-3 sm:px-6 lg:px-8 py-2 shrink-0 transition-colors duration-200">
+<header class="sticky top-0 z-30 lg:ml-[var(--admin-sidebar-w)] min-h-16 bg-white/90 dark:bg-[#080b12]/90 backdrop-blur border-b border-[#E8E3DA] dark:border-slate-800 flex items-center justify-between gap-2 px-3 sm:px-5 lg:px-7 py-2 shrink-0 transition-[margin,color,background-color] duration-300">
 	<div class="flex items-center gap-2 sm:gap-3 min-w-0">
-		<button type="button" aria-label="Toggle navigation" class="md:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors shrink-0" onclick="toggleSidebar()">
+		<button type="button" aria-label="Toggle navigation" class="lg:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors shrink-0" onclick="toggleSidebar()">
 			<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
 		</button>
-		<h1 class="md:hidden text-sm font-bold text-slate-900 dark:text-white truncate">{title}</h1>
-		<div class="hidden md:flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 truncate">
-			<span>RMG Portal</span>
+		<h1 class="lg:hidden text-sm font-bold text-slate-900 dark:text-white truncate">{title}</h1>
+		<div class="hidden lg:flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 truncate">
+			<span>Admin Console</span>
 			<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
 			<span class="text-slate-900 dark:text-white font-semibold truncate">{title}</span>
 		</div>
 	</div>
 
-	<div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-		<a id="topBizBtn" href="/biz" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-all">
+	<div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+		<a id="topBizBtn" href="/biz" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-all">
 			<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
 			<span id="topBizLabel" class="max-w-[76px] sm:max-w-[150px] truncate">BizManager</span>
 		</a>
 
-		<a id="topBankBtn" href="/bank/unlock" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white shadow-sm transition-all">
+		<a id="topBankBtn" href="/bank/unlock" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition-all">
 			<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11m16-11v11M8 14v3m4-3v3m4-3v3"></path>
 			</svg>
-			<span class="hidden sm:inline">SavannaBank</span>
-			<span class="sm:hidden">Bank</span>
+			<span>SavannaBank</span>
 		</a>
 
-		<a id="topReezBtn" href="/reezgames" class="hidden xl:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-fuchsia-600 hover:bg-fuchsia-500 text-white shadow-sm transition-all">
+		<a id="topReezBtn" href="/reezgames" class="hidden xl:inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-fuchsia-50 hover:bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200 transition-all">
 			<span>ReezGames</span>
 		</a>
 
-		<div class="hidden lg:flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/90 px-3 py-1.5 rounded-full border border-slate-200/80 dark:border-slate-700">
-			<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Online
+		<div class="hidden md:flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 px-2.5 py-1.5 rounded-full border border-[#E8E3DA] dark:border-slate-700">
+			<span id="adminStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+			<span id="adminLatencyLabel">Connecting</span>
 		</div>
+		<div class="hidden lg:block relative">
+			<input id="adminQuickSearch" type="search" list="adminQuickLinks" aria-label="Jump to admin page" placeholder="Jump to…" class="w-36 xl:w-44 rounded-xl bg-[#FAF8F5] dark:bg-slate-900 border border-[#E8E3DA] dark:border-slate-700 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+			<datalist id="adminQuickLinks">
+				{adminGroups.flatMap((group) => group.items).map((item) => <option value={item.label} />)}
+			</datalist>
+		</div>
+		<a href="/admin/users" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition-colors">
+			<span class="hidden sm:inline">Manage Accounts</span><span class="sm:hidden">Accounts</span>
+		</a>
 	</div>
 </header>
 
-<main class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-5 md:p-8 pb-24 md:pb-8 relative bg-slate-50 dark:bg-[#0b0f19] transition-colors duration-200">
+<main id="appMain" class="lg:ml-[var(--admin-sidebar-w)] flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-5 md:p-8 pb-24 md:pb-8 relative bg-[#FAF8F5] dark:bg-[#0b0f19] transition-[margin,color,background-color] duration-300">
 	<slot />
 </main>
 		</div>
@@ -301,19 +393,53 @@ const apiBase = (configuredApiBase || 'https://rmg-api-e46k.onrender.com').repla
 				if (role === 'admin') {
 					document.getElementById('adminSidebar').classList.remove('hidden');
 					document.getElementById('clientSidebar').classList.add('hidden');
+					document.documentElement.classList.toggle('admin-sidebar-collapsed', localStorage.getItem('rmg_admin_sidebar_collapsed') === 'true');
 				} else {
 					document.getElementById('clientSidebar').classList.remove('hidden');
 					document.getElementById('adminSidebar').classList.add('hidden');
+					document.documentElement.classList.remove('admin-sidebar-collapsed');
 				}
+				const collapseBtn = document.getElementById('collapseAdminSidebarBtn');
+				collapseBtn?.classList.toggle('hidden', role !== 'admin');
+				const setCollapsed = (collapsed) => {
+					document.documentElement.classList.toggle('admin-sidebar-collapsed', collapsed);
+					if (window.RMGConsent?.hasConsent('preferences')) {
+						localStorage.setItem('rmg_admin_sidebar_collapsed', String(collapsed));
+					} else {
+						showThemeNotice('Sidebar state is visit-only. Allow Preferences in Cookie Settings to save it.');
+					}
+					collapseBtn?.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+					collapseBtn?.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+				};
+				collapseBtn?.addEventListener('click', () => {
+					setCollapsed(!document.documentElement.classList.contains('admin-sidebar-collapsed'));
+				});
+				collapseBtn?.setAttribute('aria-label', document.documentElement.classList.contains('admin-sidebar-collapsed') ? 'Expand sidebar' : 'Collapse sidebar');
+				collapseBtn?.setAttribute('title', document.documentElement.classList.contains('admin-sidebar-collapsed') ? 'Expand sidebar' : 'Collapse sidebar');
 
 				// Highlight current sidebar link
 				const curPath = window.location.pathname.replace(/\/+$/, '') || '/portal';
 				document.querySelectorAll('[data-side-nav]').forEach((a) => {
 					const href = (a.getAttribute('href') || '').replace(/\/+$/, '');
 					if (href === curPath) {
-						a.classList.add('bg-blue-50', 'dark:bg-blue-900/25', 'text-blue-700', 'dark:text-blue-400', 'font-semibold');
+						a.classList.add('bg-white', 'dark:bg-slate-800', 'text-slate-950', 'dark:text-white', 'font-semibold', 'shadow-sm');
 					}
+					a.addEventListener('click', () => {
+						if (window.innerWidth < 1024) toggleSidebar();
+					});
 				});
+
+				const adminHomeLink = document.getElementById('adminHomeLink');
+				if (adminHomeLink) {
+					try {
+						const prefs = JSON.parse(localStorage.getItem('rmg_admin_preferences') || '{}');
+						const destinations = ['/dashboard', '/admin/analytics', '/admin/live-feed'];
+						if (destinations.includes(prefs.defaultLanding)) adminHomeLink.href = prefs.defaultLanding;
+						document.documentElement.dataset.adminDensity = prefs.density === 'compact' ? 'compact' : 'comfortable';
+					} catch (error) {
+						console.error('Unable to load admin workspace preferences.', error);
+					}
+				}
 
 				// Pre-load user's active BizManager workspace into the top bar button
 				fetch(`${apiBase}/api/biz/workspaces`, {
@@ -338,22 +464,144 @@ const apiBase = (configuredApiBase || 'https://rmg-api-e46k.onrender.com').repla
 					profileBtn.addEventListener('click', (e) => {
 						e.stopPropagation();
 						profileMenu.classList.toggle('hidden');
+						profileBtn.setAttribute('aria-expanded', String(!profileMenu.classList.contains('hidden')));
 					});
 
 					document.addEventListener('click', (e) => {
 						if (!profileMenu.contains(e.target) && !profileBtn.contains(e.target)) {
 							profileMenu.classList.add('hidden');
+							profileBtn.setAttribute('aria-expanded', 'false');
 						}
 					});
 				}
 
 				const logout = () => {
-					localStorage.clear();
+					['rmg_token', 'rmg_role', 'rmg_name', 'rmg_email', 'rmg_next'].forEach((key) => localStorage.removeItem(key));
 					window.location.replace('/login');
 				};
 
 				const logoutBtn = document.getElementById('menuLogoutBtn');
 				if (logoutBtn) logoutBtn.addEventListener('click', logout);
+
+				const themeNotices = [...document.querySelectorAll('[data-theme-notice]')];
+				const showThemeNotice = (message) => themeNotices.forEach((notice) => {
+					notice.textContent = message;
+					notice.classList.remove('hidden');
+				});
+				const hideThemeNotices = () => themeNotices.forEach((notice) => notice.classList.add('hidden'));
+				document.querySelectorAll('[data-theme-set]').forEach((button) => {
+					button.addEventListener('click', () => {
+						const mode = button.dataset.themeSet;
+						if (!['system', 'light', 'dark'].includes(mode)) return;
+						if (window.RMGConsent?.hasConsent('preferences')) {
+							try {
+								localStorage.setItem('rmg_theme', mode);
+								hideThemeNotices();
+							} catch (error) {
+								showThemeNotice('Theme could not be saved in this browser.');
+							}
+						} else {
+							showThemeNotice('Theme changed for this visit. Allow Preferences in Cookie Settings to save it.');
+						}
+						const dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+						document.documentElement.classList.toggle('dark', dark);
+					});
+				});
+
+				const avatar = document.getElementById('adminAvatar');
+				const avatarInitial = document.getElementById('userInitial');
+				const avatarKey = 'rmg_avatar_url';
+				const renderAvatar = (value) => {
+					if (!avatar || !avatarInitial) return;
+					if (value) {
+						avatar.src = value;
+						avatar.classList.remove('hidden');
+						avatarInitial.classList.add('hidden');
+					} else {
+						avatar.removeAttribute('src');
+						avatar.classList.add('hidden');
+						avatarInitial.classList.remove('hidden');
+					}
+				};
+				renderAvatar(localStorage.getItem(avatarKey) || '');
+				const avatarInput = document.getElementById('adminAvatarInput');
+				document.getElementById('adminChangePhotoBtn')?.addEventListener('click', () => {
+					if (!(window.RMGConsent?.hasConsent('preferences') ?? false)) {
+						showThemeNotice('Allow Preferences in Cookie Settings to save a profile photo.');
+						return;
+					}
+					avatarInput?.click();
+				});
+				avatarInput?.addEventListener('change', () => {
+					const file = avatarInput.files?.[0];
+					if (!file) return;
+					const reader = new FileReader();
+					reader.onload = () => {
+						const image = new Image();
+						image.onload = () => {
+							const canvas = document.createElement('canvas');
+							canvas.width = 160;
+							canvas.height = 160;
+							const context = canvas.getContext('2d');
+							if (!context) {
+								showThemeNotice('This browser could not process the selected photo.');
+								return;
+							}
+							const scale = Math.max(160 / image.width, 160 / image.height);
+							const width = image.width * scale;
+							const height = image.height * scale;
+							context.drawImage(image, (160 - width) / 2, (160 - height) / 2, width, height);
+							try {
+								const photo = canvas.toDataURL('image/jpeg', 0.82);
+								localStorage.setItem(avatarKey, photo);
+								renderAvatar(photo);
+							} catch (error) {
+								showThemeNotice('The selected photo could not be saved.');
+							}
+						};
+						image.src = String(reader.result || '');
+					};
+					reader.onerror = () => {
+						showThemeNotice('The selected photo could not be read.');
+					};
+					reader.readAsDataURL(file);
+					avatarInput.value = '';
+				});
+
+				const quickSearch = document.getElementById('adminQuickSearch');
+				quickSearch?.addEventListener('change', () => {
+					const query = quickSearch.value.trim().toLowerCase();
+					if (!query) return;
+					const links = [...document.querySelectorAll('#adminSidebar [data-admin-label]')];
+					const match = links.find((link) => link.dataset.adminLabel === query) ||
+						links.find((link) => link.dataset.adminLabel.includes(query));
+					if (match) window.location.assign(match.getAttribute('href'));
+				});
+				quickSearch?.addEventListener('keydown', (event) => {
+					if (event.key === 'Enter') quickSearch.dispatchEvent(new Event('change'));
+				});
+
+				const latencyLabel = document.getElementById('adminLatencyLabel');
+				const statusDot = document.getElementById('adminStatusDot');
+				const updateApiStatus = async () => {
+					if (!latencyLabel || !statusDot) return;
+					const startedAt = performance.now();
+					const controller = new AbortController();
+					const timeout = window.setTimeout(() => controller.abort(), 8000);
+					try {
+						const response = await fetch(`${apiBase}/api/stats`, { cache: 'no-store', signal: controller.signal });
+						if (!response.ok) throw new Error(`Status endpoint returned ${response.status}`);
+						latencyLabel.textContent = `Live · ${Math.round(performance.now() - startedAt)} ms`;
+						statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+					} catch (error) {
+						latencyLabel.textContent = navigator.onLine ? 'API unavailable' : 'Offline';
+						statusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+					} finally {
+						window.clearTimeout(timeout);
+					}
+				};
+				updateApiStatus();
+				window.setInterval(updateApiStatus, 30000);
 			});
 		</script>
 

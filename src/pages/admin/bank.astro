@@ -4,7 +4,6 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 <AdminLayout title="Bank Back Office">
 	<div class="max-w-7xl mx-auto"><div id="app"></div></div>
 	<script is:inline>
-	import { notify, confirm, prompt } from '../../components/Notifications.astro';
 	(async () => {
 	 const app = document.getElementById('app'), P = '/api/bank/admin'; let tab = 'overview';
 	 const TABS = [['overview', 'Overview'], ['requests', 'Requests'], ['loans', 'Loans'], ['customers', 'Customers'], ['ledger', 'Ledger'], ['teller', 'Teller deposit']];

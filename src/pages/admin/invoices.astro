@@ -17,7 +17,6 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 		<div class="card"><div class="p-4 border-b border-slate-200 dark:border-slate-800"><input id="q" class="inp sm:max-w-xs" placeholder="Search invoices…" /></div><div id="tbl" class="overflow-x-auto"></div></div>
 	</div>
 	<script is:inline>
-		import { notify, confirm, prompt } from '../../components/Notifications.astro';
 		const $ = id => document.getElementById(id); let all = [], view = [];
 		const fmtDate = d => new Date(d + 'T00:00').toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
 		async function load() {

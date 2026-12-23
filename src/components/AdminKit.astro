@@ -34,6 +34,69 @@
 		return Promise.resolve(window.confirm(msg));
 	};
 
+	const prompt = (opts = {}) => new Promise((resolve) => {
+		const dialog = document.createElement('dialog');
+		dialog.className = 'card p-0 w-[calc(100%-2rem)] max-w-md text-slate-900 dark:text-slate-100 backdrop:bg-slate-950/60';
+		const form = document.createElement('form');
+		form.className = 'p-6 space-y-4';
+		const heading = document.createElement('h2');
+		heading.className = 'text-lg font-bold';
+		heading.textContent = opts.title || 'Enter Value';
+		const message = document.createElement('p');
+		message.className = 'text-sm text-slate-600 dark:text-slate-300';
+		message.textContent = opts.message || 'Enter a value';
+		const input = document.createElement('input');
+		const allowedTypes = ['text', 'password', 'email', 'number', 'url'];
+		input.type = allowedTypes.includes(opts.inputType) ? opts.inputType : 'text';
+		input.className = 'inp';
+		input.placeholder = opts.placeholder || '';
+		input.value = opts.defaultValue || '';
+		input.autocomplete = 'off';
+		const feedback = document.createElement('p');
+		feedback.className = 'hidden text-sm text-rose-600 dark:text-rose-400';
+		const actions = document.createElement('div');
+		actions.className = 'flex justify-end gap-2';
+		const cancel = document.createElement('button');
+		cancel.type = 'button';
+		cancel.className = 'btn';
+		cancel.textContent = opts.cancelText || 'Cancel';
+		const submit = document.createElement('button');
+		submit.type = 'submit';
+		submit.className = 'btn btn-p';
+		submit.textContent = opts.confirmText || 'OK';
+		actions.append(cancel, submit);
+		form.append(heading, message, input, feedback, actions);
+		dialog.append(form);
+
+		let settled = false;
+		const finish = (value) => {
+			if (settled) return;
+			settled = true;
+			if (dialog.open) dialog.close();
+			dialog.remove();
+			resolve(value);
+		};
+		cancel.addEventListener('click', () => finish(null));
+		dialog.addEventListener('cancel', (event) => {
+			event.preventDefault();
+			finish(null);
+		});
+		form.addEventListener('submit', (event) => {
+			event.preventDefault();
+			if (typeof opts.validate === 'function' && !opts.validate(input.value)) {
+				feedback.textContent = 'Please enter a valid value.';
+				feedback.classList.remove('hidden');
+				input.focus();
+				return;
+			}
+			finish(input.value);
+		});
+		document.body.append(dialog);
+		dialog.showModal();
+		input.focus();
+		input.select();
+	});
+
 	// ============================================================
 	// CORE HELPERS
 	// ============================================================

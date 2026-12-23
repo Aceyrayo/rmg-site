@@ -179,7 +179,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 
 	<script is:inline>
 		const token = localStorage.getItem('rmg_token');
-		const API_URL = 'https://rmg-api-e46k.onrender.com';
+		const BILLING_API_URL = 'https://rmg-api-e46k.onrender.com';
 
 		const PLANS = [
 			{ id: 'financial_starter', n: 'Financial Starter', p: 29900, d: 'SavannaBank Sandbox, LedgerCore, PayOps', interval: 'month' },
@@ -248,7 +248,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		}
 
 		async function api(path, opts = {}) {
-			const res = await fetch(API_URL + path, {
+			const res = await fetch(BILLING_API_URL + path, {
 				...opts,
 				headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, ...opts.headers }
 			});
@@ -1087,7 +1087,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 				const invoice = invoices.find(i => i.id === id);
 				if (!invoice) return;
 
-				const blob = await fetch(API_URL + '/api/payops/invoices/' + id + '/pdf', {
+				const blob = await fetch(BILLING_API_URL + '/api/payops/invoices/' + id + '/pdf', {
 					headers: { 'Authorization': `Bearer ${token}` }
 				}).then(r => r.blob());
 

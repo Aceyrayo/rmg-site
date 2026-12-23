@@ -19,7 +19,6 @@ const sidebarItems = [
 	{ id: 'keys', label: 'API Keys', href: '/portal/api-keys', icon: 'key', chevron: false },
 	{ id: 'webhooks', label: 'Webhooks', href: '/portal/webhooks', icon: 'webhook', chevron: false },
 	{ id: 'security', label: 'Security', href: '/portal/security', icon: 'lock', chevron: true },
-	{ id: 'audit', label: 'Audit Logs', href: '/portal/audit-logs', icon: 'scroll', chevron: false },
 	{ id: 'billing', label: 'Billing & Plans', href: '/portal/billing', icon: 'receipt', chevron: false },
 	{ id: 'settings', label: 'Settings', href: '/portal/settings', icon: 'sliders', chevron: true },
 ];
@@ -48,6 +47,13 @@ const iconPaths: Record<string, string> = {
     <title>{title} | RMG Portal</title>
     <link rel="icon" type="image/png" href="/my-logo.png" />
     <script is:inline src="/rmg-consent.js"></script>
+    <script is:inline>
+      (() => {
+        const savedTheme = localStorage.getItem('rmg_theme') || 'system';
+        const dark = savedTheme === 'dark' || (savedTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+      })();
+    </script>
     <script is:inline src="/rmg-client.js"></script>
     <style is:global>
       .rmg-sidebar[data-collapsed="true"] { width: 4.5rem; }
@@ -460,7 +466,12 @@ const iconPaths: Record<string, string> = {
         document.querySelectorAll('[data-theme-set]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const mode = btn.dataset.themeSet;
-            localStorage.setItem('rmg_theme', mode);
+            const canPersistTheme = window.RMGConsent?.hasConsent('preferences') ?? false;
+            if (canPersistTheme) {
+              localStorage.setItem('rmg_theme', mode);
+            } else {
+              notify({ message: 'Theme changed for this visit. Allow Preferences in Cookie Settings to save it.', type: 'info' });
+            }
             const dark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
             document.documentElement.classList.toggle('dark', dark);
           });

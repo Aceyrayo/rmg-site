@@ -2,32 +2,259 @@
 import PortalLayout from '../layouts/PortalLayout.astro';
 
 const products = [
-  { name: 'BizManager', href: '/biz', description: 'Complete business management: POS, inventory, invoicing, and customers.', badge: 'Operations' },
+  { name: 'BizManager', href: '/biz', description: 'Complete business management for POS, inventory, invoicing, and customers.', badge: 'Operations' },
   { name: 'SavannaBank', href: '/bank', description: 'Multi-currency banking, mobile money, crypto, and loans for Africa.', badge: 'Financial' },
-  { name: 'ReezGames', href: '/reezgames', description: 'Mobile and web gaming studio: arcade, creation, and community.', badge: 'Studios' },
-  { name: 'ClutchCo', href: '/clutchco', description: 'Competitive esports and tactical arena: 5v5, arena, and commander modes.', badge: 'Esports' },
+  { name: 'ReezGames', href: '/reezgames', description: 'Mobile and web gaming for arcade, creation, and community.', badge: 'Studios' },
+  { name: 'ClutchCo', href: '/clutchco', description: 'Competitive esports and tactical arena experiences.', badge: 'Esports' },
+];
+
+const developerLinks = [
+  { title: 'API Credentials', href: '/portal/api-keys', description: 'Generate, scope, and revoke API keys.' },
+  { title: 'API Documentation', href: '/portal/api-docs', description: 'Explore REST endpoints and integration guides.' },
+  { title: 'Webhooks & Integrations', href: '/portal/webhooks', description: 'Manage event delivery and connected services.' },
+  { title: 'Security Center', href: '/portal/security', description: 'Review access policies and active sessions.' },
+  { title: 'Threat & Audit Logs', href: '/portal/audit-logs', description: 'Review account activity and audit events.' },
+  { title: 'Defense Vault', href: '/portal/defense', description: 'Manage encrypted defense workspace data.' },
+];
+
+const accountLinks = [
+  { title: 'Team & Roles', href: '/portal/team', description: 'Invite teammates and manage workspace roles.' },
+  { title: 'Billing & Plans', href: '/portal/billing', description: 'Review your subscription and invoices.' },
+  { title: 'Settings', href: '/portal/settings', description: 'Manage profile, security, and preferences.' },
 ];
 ---
 
-<PortalLayout>
-  <section class="mx-auto max-w-7xl px-6 py-12 md:px-8">
-    <div class="mb-10">
-      <p class="mb-2 text-xs font-bold uppercase tracking-[0.24em] text-emerald-500">RMG Portal</p>
-      <h1 class="text-3xl font-bold text-slate-900 dark:text-white md:text-4xl">Choose a workspace</h1>
-      <p class="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">Access the RMG platforms available to your account.</p>
-    </div>
-
-    <div class="grid gap-5 md:grid-cols-2">
-      {products.map((product) => (
-        <a href={product.href} class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-emerald-500/50 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
-          <div class="mb-4 flex items-center justify-between">
-            <h2 class="text-xl font-bold text-slate-900 dark:text-white">{product.name}</h2>
-            <span class="rounded-full border border-slate-200 px-3 py-1 text-xs font-bold text-slate-500 dark:border-slate-700">{product.badge}</span>
+<PortalLayout title="Overview">
+  <div class="mx-auto max-w-7xl space-y-6">
+    <section class="grid gap-5 lg:grid-cols-2">
+      <div class="flex flex-col justify-between gap-6 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-6 text-white shadow-xl shadow-rose-500/10 sm:p-7">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-white/75">Your RMG workspace</p>
+            <h2 class="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Welcome back<span id="welcomeName"></span></h2>
+            <p class="mt-2 text-sm text-white/80">Launch a suite or manage your account from one place.</p>
           </div>
-          <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-400">{product.description}</p>
-          <span class="mt-5 inline-block text-sm font-bold text-emerald-600 group-hover:text-emerald-500">Open workspace &rarr;</span>
-        </a>
-      ))}
-    </div>
-  </section>
+          <span id="portalGamerHandle" class="hidden shrink-0 rounded-full bg-white/15 px-3 py-1 text-xs font-bold"></span>
+        </div>
+        <div>
+          <p class="mb-2 text-xs font-bold uppercase tracking-widest text-white/60">Your suites</p>
+          <div id="heroAppLaunchers" class="flex flex-wrap gap-2">
+            {products.map((product) => (
+              <a href={product.href} class="rounded-xl bg-white/15 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-white/25">{product.name} →</a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:gap-4 sm:p-6">
+        <div class="col-span-2 flex items-center justify-between gap-3">
+          <div>
+            <h2 class="font-extrabold text-slate-900 dark:text-white">Workspace Pulse</h2>
+            <p id="sLast" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Account activity</p>
+          </div>
+          <span class="rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Portal ready</span>
+        </div>
+        <div class="rounded-2xl bg-[#f5f4f0] p-4 dark:bg-slate-950">
+          <p class="text-[11px] font-bold uppercase text-slate-400">Active suites</p>
+          <p id="sApps" class="mt-1 text-2xl font-black text-slate-900 dark:text-white">{products.length}</p>
+        </div>
+        <div class="rounded-2xl bg-[#f5f4f0] p-4 dark:bg-slate-950">
+          <p class="text-[11px] font-bold uppercase text-slate-400">Active API keys</p>
+          <p id="sKeys" class="mt-1 text-2xl font-black text-slate-900 dark:text-white">—</p>
+        </div>
+        <div class="col-span-2 flex items-center justify-between rounded-2xl bg-[#f5f4f0] px-4 py-3 dark:bg-slate-950">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Open support tickets</span>
+          <span id="sTix" class="text-lg font-black text-slate-900 dark:text-white">—</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center">
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter portal sections">
+        <button type="button" data-portal-tab="all" aria-pressed="true" class="portal-tab rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white dark:bg-white dark:text-slate-900">All</button>
+        <button type="button" data-portal-tab="suites" aria-pressed="false" class="portal-tab rounded-xl px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Suites</button>
+        <button type="button" data-portal-tab="developers" aria-pressed="false" class="portal-tab rounded-xl px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Developers</button>
+        <button type="button" data-portal-tab="account" aria-pressed="false" class="portal-tab rounded-xl px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Account</button>
+      </div>
+      <label class="sr-only" for="moduleSearch">Filter suites, keys, tools</label>
+      <input id="moduleSearch" type="search" placeholder="Filter suites, keys, tools..." class="w-full rounded-xl border border-slate-200 bg-[#f5f4f0] px-3.5 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/30 dark:border-slate-800 dark:bg-slate-950 dark:text-white sm:w-72" />
+    </section>
+
+    <section class="grid items-start gap-5 lg:grid-cols-12">
+      <div class="space-y-6 lg:col-span-8">
+        <section id="suites" data-filter-section="suites" class="space-y-3">
+          <h2 class="px-1 text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">YOUR SUITES</h2>
+          <div class="grid gap-3.5 sm:grid-cols-2">
+            {products.map((product) => (
+              <a href={product.href} data-portal-card data-search={`${product.name} ${product.description} ${product.badge}`} class="group flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 transition hover:border-rose-400/60 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-xs font-black text-white shadow-sm">{product.name.slice(0, 2).toUpperCase()}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="flex items-center justify-between gap-2">
+                    <span class="truncate text-sm font-bold text-slate-900 transition group-hover:text-rose-500 dark:text-white">{product.name}</span>
+                    <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{product.badge}</span>
+                  </span>
+                  <span class="mt-0.5 block truncate text-xs text-slate-500 dark:text-slate-400">{product.description}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section data-filter-section="developers" class="space-y-3">
+          <h2 class="px-1 text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">DEVELOPERS &amp; SECURITY</h2>
+          <div class="grid gap-3.5 sm:grid-cols-2">
+            {developerLinks.map((item) => (
+              <a href={item.href} data-portal-card data-search={`${item.title} ${item.description}`} class="group flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 transition hover:border-rose-400/60 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-xs font-black text-white">{item.title.slice(0, 2).toUpperCase()}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-sm font-bold text-slate-900 transition group-hover:text-rose-500 dark:text-white">{item.title}</span>
+                  <span class="block truncate text-xs text-slate-500 dark:text-slate-400">{item.description}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section data-filter-section="account" class="space-y-3">
+          <h2 class="px-1 text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">WORKSPACE &amp; ACCOUNT</h2>
+          <div class="grid gap-3.5 sm:grid-cols-2">
+            {accountLinks.map((item) => (
+              <a href={item.href} data-portal-card data-search={`${item.title} ${item.description}`} class="group flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 transition hover:border-indigo-400/60 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-700 to-slate-900 text-xs font-black text-white">{item.title.slice(0, 2).toUpperCase()}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-sm font-bold text-slate-900 transition group-hover:text-indigo-500 dark:text-white">{item.title}</span>
+                  <span class="block truncate text-xs text-slate-500 dark:text-slate-400">{item.description}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <div id="noModulesMatch" class="hidden rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">No matching portal tools found.</div>
+      </div>
+
+      <aside class="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-20 lg:col-span-4">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">Activity Feed</h2>
+            <p class="text-[11px] text-slate-400">Recent account &amp; API events</p>
+          </div>
+          <a href="/portal/audit-logs" class="text-xs font-bold text-rose-500 hover:underline">View all</a>
+        </div>
+        <div id="recent" class="divide-y divide-slate-100 dark:divide-slate-800">
+          <div class="p-8 text-center text-xs text-slate-400">Loading activity…</div>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const welcomeName = document.getElementById('welcomeName');
+      const name = localStorage.getItem('rmg_name');
+      if (welcomeName && name) welcomeName.textContent = `, ${name}`;
+
+      const gamerTag = localStorage.getItem('rmg_gamer_tag');
+      const gamerHandle = document.getElementById('portalGamerHandle');
+      if (gamerTag && gamerHandle) {
+        gamerHandle.textContent = `@${gamerTag}`;
+        gamerHandle.classList.remove('hidden');
+      }
+
+      const tabs = [...document.querySelectorAll('[data-portal-tab]')];
+      const sections = [...document.querySelectorAll('[data-filter-section]')];
+      const search = document.getElementById('moduleSearch');
+      const noMatches = document.getElementById('noModulesMatch');
+      let activeTab = 'all';
+
+      const filterCards = () => {
+        const query = (search?.value || '').trim().toLowerCase();
+        let visibleCount = 0;
+        sections.forEach((section) => {
+          const tabMatches = activeTab === 'all' || section.dataset.filterSection === activeTab;
+          let sectionCount = 0;
+          section.querySelectorAll('[data-portal-card]').forEach((card) => {
+            const matches = tabMatches && (!query || (card.dataset.search || '').toLowerCase().includes(query));
+            card.classList.toggle('hidden', !matches);
+            if (matches) sectionCount += 1;
+          });
+          section.classList.toggle('hidden', sectionCount === 0);
+          visibleCount += sectionCount;
+        });
+        noMatches?.classList.toggle('hidden', visibleCount > 0);
+      };
+
+      tabs.forEach((tab) => tab.addEventListener('click', () => {
+        activeTab = tab.dataset.portalTab || 'all';
+        tabs.forEach((item) => {
+          const selected = item === tab;
+          item.setAttribute('aria-pressed', String(selected));
+          item.classList.toggle('bg-slate-900', selected);
+          item.classList.toggle('text-white', selected);
+          item.classList.toggle('dark:bg-white', selected);
+          item.classList.toggle('dark:text-slate-900', selected);
+          item.classList.toggle('font-bold', selected);
+          item.classList.toggle('font-semibold', !selected);
+          item.classList.toggle('text-slate-600', !selected);
+          item.classList.toggle('dark:text-slate-300', !selected);
+          item.classList.toggle('hover:bg-slate-100', !selected);
+          item.classList.toggle('dark:hover:bg-slate-800', !selected);
+        });
+        filterCards();
+      }));
+      search?.addEventListener('input', filterCards);
+
+      const recent = document.getElementById('recent');
+      const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      }[char]));
+      const renderActivity = (events) => {
+        if (!recent) return;
+        if (!events.length) {
+          recent.innerHTML = '<div class="p-8 text-center text-xs text-slate-400">No recent account or API events.</div>';
+          return;
+        }
+        recent.innerHTML = events.slice(0, 7).map((event) => `
+          <div class="flex items-center justify-between gap-3 px-5 py-3.5 transition hover:bg-[#f5f4f0]/60 dark:hover:bg-slate-800/40">
+            <div class="min-w-0">
+              <p class="truncate text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(String(event.action || '').replace(/_/g, ' '))}</p>
+              <p class="truncate text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(event.detail)}</p>
+            </div>
+            <span class="shrink-0 font-mono text-[10px] text-slate-400">${escapeHtml(String(event.time || '').slice(5, 16))}</span>
+          </div>
+        `).join('');
+      };
+
+      const token = localStorage.getItem('rmg_token');
+      if (!token) {
+        renderActivity([]);
+        return;
+      }
+
+      const apiBase = (document.documentElement.dataset.rmgApiBase || 'https://rmg-api-e46k.onrender.com').replace(/\/+$/, '');
+      const headers = { Authorization: `Bearer ${token}` };
+      Promise.all([
+        fetch(`${apiBase}/api/me/overview`, { headers }),
+        fetch(`${apiBase}/api/me/activity?limit=7`, { headers }),
+      ]).then(async ([overviewResponse, activityResponse]) => {
+        if (overviewResponse.ok) {
+          const overview = await overviewResponse.json();
+          document.getElementById('sKeys').textContent = String(overview.keys?.active ?? 0);
+          document.getElementById('sTix').textContent = String(overview.tickets?.open ?? 0);
+          document.getElementById('sLast').textContent = overview.last_login ? `Last sign-in ${overview.last_login} UTC` : 'Session verified';
+        }
+        if (activityResponse.ok) {
+          const activity = await activityResponse.json();
+          renderActivity(Array.isArray(activity) ? activity : activity.events || []);
+        } else {
+          renderActivity([]);
+        }
+      }).catch((error) => {
+        console.error('Portal activity could not be loaded:', error);
+        if (recent) recent.innerHTML = '<div class="p-8 text-center text-xs text-rose-500">Could not load recent activity.</div>';
+      });
+
+      filterCards();
+    })();
+  </script>
 </PortalLayout>

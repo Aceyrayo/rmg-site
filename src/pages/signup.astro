@@ -3,101 +3,131 @@ import Layout from '../layouts/layout.astro';
 ---
 
 <Layout title="Register" hideChat>
-	<div class="flex min-h-screen bg-[#FAF8F5]">
-
-		<!-- Left Side: Fixed Graphic & Branding -->
-		<div class="hidden lg:flex w-1/2 bg-[#101719] fixed h-screen left-0 top-0 pt-28 pb-12 px-12 flex-col justify-between overflow-hidden">
-			<div class="absolute inset-0 bg-gradient-to-br from-[#101719] via-[#143b35] to-[#0b1517] pointer-events-none"></div>
-			<div class="absolute top-1/4 -right-36 w-96 h-96 bg-emerald-400/20 blur-[120px] rounded-full pointer-events-none"></div>
-			<div class="absolute bottom-1/4 -left-40 w-96 h-96 bg-teal-400/15 blur-[120px] rounded-full pointer-events-none"></div>
-
-			<a href="/" class="text-white text-2xl font-bold tracking-widest flex items-center gap-3 relative z-10 uppercase hover:text-emerald-100 transition-colors">
-				<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 2L30 10V22L16 30L2 22V10L16 2Z" stroke="white" stroke-width="2" fill="transparent"/><path d="M16 8L23 12V20L16 24L9 20V12L16 8Z" fill="white"/></svg>
-				RMG Tech
-			</a>
-
-			<div class="relative z-10">
-				<p class="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-300 mb-5">RMG Technologies / Membership</p>
-				<h1 class="text-5xl font-semibold text-white mb-6 leading-[1.08] tracking-tight">Join the<br />elite.</h1>
-				<p class="text-slate-300/80 text-lg max-w-md mb-8 leading-relaxed">Get access to high-performance trading APIs, military-grade security protocols, and dedicated support.</p>
-
-				<ul class="space-y-4 text-sm text-slate-200/90">
-					<li class="flex items-center gap-3"><span class="text-emerald-300 font-bold">✓</span> 99.99% Uptime SLA</li>
-					<li class="flex items-center gap-3"><span class="text-emerald-300 font-bold">✓</span> End-to-end encryption</li>
-					<li class="flex items-center gap-3"><span class="text-emerald-300 font-bold">✓</span> 24/7 dedicated support</li>
-				</ul>
-			</div>
-
-			<div class="relative z-10 text-slate-400/70 text-xs tracking-wide">
-				© 2026 RMG TECHNOLOGIES INC.
-			</div>
+	<div id="signupPortal" class="relative isolate flex min-h-screen flex-col overflow-hidden bg-[#FAF8F5] pt-24 sm:pt-28">
+		<div class="auth-dot-grid absolute inset-0" aria-hidden="true"></div>
+		<div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+			<div class="auth-orb auth-orb-emerald absolute -left-24 top-[8%] h-80 w-80 rounded-full bg-emerald-300/25 blur-[110px]"></div>
+			<div class="auth-orb auth-orb-indigo absolute -right-24 top-[22%] h-96 w-96 rounded-full bg-indigo-300/20 blur-[120px]"></div>
+			<div class="auth-orb auth-orb-rose absolute bottom-[-8rem] left-[28%] h-80 w-80 rounded-full bg-rose-200/20 blur-[120px]"></div>
 		</div>
+		<canvas id="signupConstellation" class="pointer-events-none absolute inset-0 z-10 h-full w-full opacity-20" aria-hidden="true"></canvas>
 
-		<!-- Right Side: The Form -->
-		<div class="w-full lg:w-1/2 lg:ml-[50%] bg-[#FAF8F5] flex items-center justify-center px-6 pt-28 pb-12 sm:px-12 min-h-screen">
-			<div class="w-full max-w-2xl">
-				<div class="bg-white border border-[#E8E3DA] rounded-3xl shadow-xl shadow-slate-900/[0.06] p-8 sm:p-10">
-				<div class="mb-10 text-center lg:text-left">
-					<p class="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-700 mb-3">Create / Account</p>
-					<h2 class="text-3xl font-semibold text-slate-900 mb-2 tracking-tight">Create an enterprise account</h2>
-					<p class="text-slate-500">Fill out your details to request access.</p>
+		<div class="relative mx-auto flex min-h-[calc(100vh-6rem)] w-full max-w-6xl flex-1 items-center px-4 sm:min-h-[calc(100vh-7rem)] sm:px-6 lg:px-8">
+			<div class="my-4 flex w-full flex-col gap-2 overflow-hidden rounded-[28px] border border-[#E5DEC9] bg-white/95 p-2 shadow-sm sm:my-6 lg:flex-row">
+			<section class="relative flex min-w-0 w-full flex-col rounded-2xl border border-[#E5DEC9]/70 bg-[#F6F3EC]/95 px-6 py-10 sm:px-12 lg:flex-1 lg:px-14 lg:py-12">
+				<svg class="pointer-events-none absolute right-5 top-24 z-20 h-52 w-52 text-emerald-800/[0.08] sm:right-12 sm:top-28 sm:h-64 sm:w-64" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+					<circle cx="120" cy="120" r="96" stroke="currentColor" stroke-dasharray="2 7" />
+					<circle cx="120" cy="120" r="68" stroke="currentColor" />
+					<circle cx="120" cy="120" r="38" stroke="currentColor" stroke-dasharray="3 5" />
+					<circle cx="120" cy="24" r="4" fill="currentColor" />
+					<circle cx="54" cy="172" r="4" fill="currentColor" />
+					<circle cx="188" cy="171" r="4" fill="currentColor" />
+				</svg>
+				<div class="relative z-20 flex flex-1 flex-col">
+					<a href="/" class="mx-auto flex flex-col items-center gap-2 text-center text-sm font-bold tracking-[0.18em] text-slate-900 uppercase">
+						<img src="/my-logo.png" alt="" class="h-14 w-14 object-contain" />
+						<span>RMG TECH</span>
+					</a>
+
+					<div class="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center py-12">
+						<span class="mb-7 inline-flex w-fit items-center gap-2 rounded-full border border-emerald-900/10 bg-white/65 px-3 py-1.5 text-xs font-semibold text-emerald-900">
+							<span class="auth-status-pulse h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
+							Secure Gateway
+						</span>
+						<p class="mb-4 text-xs font-semibold uppercase tracking-[0.24em] text-emerald-800">RMG Technologies / Membership</p>
+						<h1 class="mb-5 text-4xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-5xl">Join the<br />elite.</h1>
+						<p class="mb-8 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">Get access to high-performance trading APIs, military-grade security protocols, and dedicated support.</p>
+						<ul class="space-y-4 text-sm text-slate-700 sm:text-base">
+							<li class="flex items-center gap-3"><span class="text-emerald-700 font-bold">✓</span> 99.99% Uptime SLA</li>
+							<li class="flex items-center gap-3"><span class="text-emerald-700 font-bold">✓</span> End-to-end encryption</li>
+							<li class="flex items-center gap-3"><span class="text-emerald-700 font-bold">✓</span> 24/7 dedicated support</li>
+						</ul>
+					</div>
+
+					<div class="text-xs tracking-wide text-slate-500">© 2026 RMG TECHNOLOGIES INC.</div>
+				</div>
+			</section>
+
+			<section class="relative flex min-w-0 w-full flex-1 items-center justify-center rounded-2xl border border-[#E5DEC9]/70 bg-[#FAF8F5]/95 px-6 py-12 sm:px-10 lg:px-12">
+				<div class="relative z-20 mx-auto w-full max-w-2xl">
+					<div class="w-full">
+				<div class="mb-6">
+					<p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-800">Create / Account</p>
+					<h1 class="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Create an enterprise account</h1>
+					<p class="mt-2 text-sm text-slate-600">Fill out your details to request access.</p>
 				</div>
 
 				<div id="planBanner" class="hidden mb-6 rounded-xl border border-emerald-200 bg-emerald-50/60 text-emerald-900 text-sm px-4 py-3"></div>
-				<form id="signupForm" class="space-y-5">
-					<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+				<div class="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+					<a data-oauth-link href="https://rmg-api-e46k.onrender.com/auth/google/login" class="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50/40 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+						<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+						Continue with Google
+					</a>
+					<a data-oauth-link href="https://rmg-api-e46k.onrender.com/auth/github/login" class="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-900 bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3" /><path d="M15 22v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 19.05 4.77 5.07 5.07 0 0 0 18.91 1S17.73.65 15 2.48a13.38 13.38 0 0 0-7 0C5.27.65 4.09 1 4.09 1a5.07 5.07 0 0 0-.14 3.77A5.44 5.44 0 0 0 2.5 8.55c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 8 18.13V22" /><path d="M8 19c-3 .5-3-1.5-4-2" /></svg>
+						Continue with GitHub
+					</a>
+				</div>
+				<div class="mb-5 flex items-center gap-3" aria-hidden="true">
+					<span class="h-px flex-1 bg-slate-200"></span>
+					<span class="text-[10px] font-semibold tracking-[0.2em] text-slate-400">OR</span>
+					<span class="h-px flex-1 bg-slate-200"></span>
+				</div>
+				<form id="signupForm" class="space-y-4">
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<div>
 							<label class="block text-sm font-semibold text-slate-700 mb-1">First Name</label>
-							<input type="text" id="first_name" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-700/25 focus:border-emerald-700 transition-all" required>
+							<input type="text" id="first_name" class="min-h-12 w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-slate-950 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-500/10" required>
 						</div>
 						<div>
 							<label class="block text-sm font-semibold text-slate-700 mb-1">Last Name</label>
-							<input type="text" id="last_name" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-700/25 focus:border-emerald-700 transition-all" required>
+							<input type="text" id="last_name" class="min-h-12 w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-slate-950 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-500/10" required>
 						</div>
 					</div>
 
-					<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<div>
 							<label class="block text-sm font-semibold text-slate-700 mb-1">Company Name</label>
-							<input type="text" id="company_name" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-700/25 focus:border-emerald-700 transition-all" required>
+							<input type="text" id="company_name" class="min-h-12 w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-slate-950 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-500/10" required>
 						</div>
 						<div>
 							<label class="block text-sm font-semibold text-slate-700 mb-1">Job Title</label>
-							<input type="text" id="job_title" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-700/25 focus:border-emerald-700 transition-all" required>
+							<input type="text" id="job_title" class="min-h-12 w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-slate-950 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-500/10" required>
 						</div>
 					</div>
 
-					<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<div>
 							<label class="block text-sm font-semibold text-slate-700 mb-1">Work Email</label>
-							<input type="email" id="email" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-700/25 focus:border-emerald-700 transition-all" required>
+							<input type="email" id="email" class="min-h-12 w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-slate-950 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-500/10" required>
 						</div>
 						<div>
 							<label class="block text-sm font-semibold text-slate-700 mb-1">Phone Number</label>
-							<input type="tel" id="phone" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-700/25 focus:border-emerald-700 transition-all" required>
+							<input type="tel" id="phone" class="min-h-12 w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-slate-950 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-500/10" required>
 						</div>
 					</div>
 
-					<div>
-						<label class="block text-sm font-semibold text-slate-700 mb-1">Desired Username</label>
-						<input type="text" id="username" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-700/25 focus:border-emerald-700 transition-all" required>
-					</div>
-
-					<div>
-						<label class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
-						<div class="relative">
-							<input type="password" id="password" onkeyup="checkStrength()" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-700/25 focus:border-emerald-700 transition-all pr-12" required>
-							<button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-emerald-800">
-								<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-							</button>
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+						<div>
+							<label class="mb-1 block text-sm font-semibold text-slate-700">Desired Username</label>
+							<input type="text" id="username" class="min-h-12 w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-slate-950 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-500/10" required>
 						</div>
-						<div class="mt-2 flex gap-1 h-1">
-							<div id="bar1" class="flex-1 bg-slate-200 rounded"></div>
-							<div id="bar2" class="flex-1 bg-slate-200 rounded"></div>
-							<div id="bar3" class="flex-1 bg-slate-200 rounded"></div>
-							<div id="bar4" class="flex-1 bg-slate-200 rounded"></div>
+						<div>
+							<label class="mb-1 block text-sm font-semibold text-slate-700">Password</label>
+							<div class="relative">
+								<input type="password" id="password" onkeyup="checkStrength()" class="min-h-12 w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-3 pr-12 text-slate-950 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-500/10" required>
+								<button type="button" id="togglePassword" class="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-slate-400 hover:text-emerald-800">
+									<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+								</button>
+							</div>
+							<div class="mt-2 flex h-1 gap-1">
+								<div id="bar1" class="flex-1 rounded bg-slate-200"></div>
+								<div id="bar2" class="flex-1 rounded bg-slate-200"></div>
+								<div id="bar3" class="flex-1 rounded bg-slate-200"></div>
+								<div id="bar4" class="flex-1 rounded bg-slate-200"></div>
+							</div>
+							<p id="strengthText" class="mt-1 text-xs text-slate-500">Password must be at least 8 characters with numbers and symbols.</p>
 						</div>
-						<p id="strengthText" class="text-xs text-slate-500 mt-1">Password must be at least 8 characters with numbers and symbols.</p>
 					</div>
 
 					<div class="flex items-start pt-2">
@@ -105,20 +135,201 @@ import Layout from '../layouts/layout.astro';
 						<label for="terms" class="ml-2 text-sm text-slate-600">I agree to the <a href="/terms" target="_blank" class="text-emerald-800 font-semibold hover:text-teal-700 hover:underline">Terms of Service</a> and <a href="/privacy" target="_blank" class="text-emerald-800 font-semibold hover:text-teal-700 hover:underline">Privacy Policy</a>.</label>
 					</div>
 
-					<button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-[#174b43] to-[#0f766e] hover:from-[#123f38] hover:to-[#0d665f] text-white font-semibold py-3 px-4 rounded-xl shadow-md shadow-emerald-950/10 transition-all mt-4">
+					<button type="submit" id="submitBtn" class="min-h-12 w-full rounded-xl bg-gradient-to-r from-[#047857] to-[#0f766e] px-4 py-3 font-semibold text-white shadow-lg shadow-emerald-900/20 transition hover:brightness-105 disabled:cursor-wait disabled:opacity-60">
 						Register Account
 					</button>
 
 					<p id="errorMsg" class="text-red-600 text-sm text-center hidden bg-red-50 py-2 rounded-lg border border-red-200"></p>
 
-					<div class="text-center text-sm text-slate-500 mt-4">
-						Already have an account? <a id="loginLink" href="/login" class="text-emerald-800 font-semibold hover:text-teal-700 hover:underline">Log in</a>
+					<div class="mt-4 border-t border-[#E7E1D6] pt-5 text-center text-sm text-slate-600">
+						Already have an account? <a id="loginLink" href="/login" class="font-semibold text-emerald-800 hover:text-teal-700 hover:underline">Log in</a>
 					</div>
 				</form>
+					</div>
 				</div>
+			</section>
 			</div>
 		</div>
 	</div>
+
+	<style>
+		.auth-dot-grid {
+			background-image: radial-gradient(rgba(148, 163, 184, 0.26) 0.7px, transparent 0.7px);
+			background-position: center;
+			background-size: 30px 30px;
+			mask-image: radial-gradient(ellipse at center, black 5%, transparent 82%);
+			opacity: 0.18;
+		}
+
+		.auth-orb {
+			will-change: transform;
+			animation: auth-orb-drift 22s ease-in-out infinite alternate;
+		}
+
+		.auth-orb-indigo {
+			animation-duration: 27s;
+			animation-delay: -8s;
+		}
+
+		.auth-orb-rose {
+			animation-duration: 31s;
+			animation-delay: -13s;
+		}
+
+		.auth-status-pulse {
+			box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+			animation: auth-status-pulse 2.4s ease-out infinite;
+		}
+
+		@keyframes auth-orb-drift {
+			from { transform: translate3d(-2%, -1%, 0) scale(0.96); }
+			to { transform: translate3d(3%, 2%, 0) scale(1.08); }
+		}
+
+		@keyframes auth-status-pulse {
+			0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12); }
+			50% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.04); }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.auth-orb,
+			.auth-status-pulse {
+				animation: none;
+			}
+		}
+	</style>
+
+	<script is:inline>
+		(() => {
+			const rail = document.getElementById('signupPortal');
+			const canvas = document.getElementById('signupConstellation');
+			const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+			if (!rail || !canvas) return;
+
+			const context = canvas.getContext('2d');
+			if (!context) return;
+
+			const particles = [];
+			const particleCount = 64;
+			const pointer = { x: -1000, y: -1000 };
+			let frame = 0;
+			let width = 0;
+			let height = 0;
+			let pixelRatio = 1;
+
+			const resize = () => {
+				const bounds = rail.getBoundingClientRect();
+				const nextWidth = bounds.width;
+				const nextHeight = bounds.height;
+				if (!nextWidth || !nextHeight) return;
+				const scaleX = width ? nextWidth / width : 1;
+				const scaleY = height ? nextHeight / height : 1;
+				width = nextWidth;
+				height = nextHeight;
+				pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+				canvas.width = Math.floor(width * pixelRatio);
+				canvas.height = Math.floor(height * pixelRatio);
+				context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+				particles.forEach(particle => {
+					particle.x *= scaleX;
+					particle.y *= scaleY;
+				});
+				if (!particles.length) {
+					for (let index = 0; index < particleCount; index++) {
+						particles.push({
+							x: Math.random() * width,
+							y: Math.random() * height,
+							vx: (Math.random() - 0.5) * 0.16,
+							vy: (Math.random() - 0.5) * 0.16
+						});
+					}
+				}
+			};
+
+			const draw = () => {
+				context.clearRect(0, 0, width, height);
+				for (let index = 0; index < particles.length; index++) {
+					const particle = particles[index];
+					const dx = pointer.x - particle.x;
+					const dy = pointer.y - particle.y;
+					const pointerDistance = Math.hypot(dx, dy);
+					if (pointerDistance < 150 && pointerDistance > 0) {
+						particle.vx -= (dx / pointerDistance) * 0.002;
+						particle.vy -= (dy / pointerDistance) * 0.002;
+					}
+					particle.vx = Math.max(-0.2, Math.min(0.2, particle.vx));
+					particle.vy = Math.max(-0.2, Math.min(0.2, particle.vy));
+					particle.x = (particle.x + particle.vx + width) % width;
+					particle.y = (particle.y + particle.vy + height) % height;
+
+					context.beginPath();
+					context.arc(particle.x, particle.y, 1.25, 0, Math.PI * 2);
+					context.fillStyle = 'rgba(167, 243, 208, 0.5)';
+					context.fill();
+
+					for (let otherIndex = index + 1; otherIndex < particles.length; otherIndex++) {
+						const other = particles[otherIndex];
+						const distance = Math.hypot(particle.x - other.x, particle.y - other.y);
+						if (distance < 112) {
+							context.beginPath();
+							context.moveTo(particle.x, particle.y);
+							context.lineTo(other.x, other.y);
+							context.strokeStyle = `rgba(165, 180, 252, ${0.14 * (1 - distance / 112)})`;
+							context.lineWidth = 0.7;
+							context.stroke();
+						}
+					}
+				}
+				frame = window.requestAnimationFrame(draw);
+			};
+
+			rail.addEventListener('pointermove', event => {
+				const bounds = rail.getBoundingClientRect();
+				pointer.x = event.clientX - bounds.left;
+				pointer.y = event.clientY - bounds.top;
+			}, { passive: true });
+			rail.addEventListener('pointerleave', () => {
+				pointer.x = -1000;
+				pointer.y = -1000;
+			}, { passive: true });
+			window.addEventListener('resize', () => {
+				resize();
+				if (!motionPreference.matches && !frame && width && height) {
+					frame = window.requestAnimationFrame(draw);
+				}
+			}, { passive: true });
+			motionPreference.addEventListener('change', event => {
+				if (event.matches) {
+					window.cancelAnimationFrame(frame);
+					frame = 0;
+				} else if (!frame) {
+					resize();
+					if (!width || !height) return;
+					frame = window.requestAnimationFrame(draw);
+				}
+			});
+
+			resize();
+			if (!motionPreference.matches && width && height) {
+				frame = window.requestAnimationFrame(draw);
+			}
+		})();
+	</script>
+
+	<script is:inline>
+		(() => {
+			const next = RMG.safeNext(new URLSearchParams(location.search).get('next'));
+			if (!next) return;
+			document.querySelectorAll('[data-oauth-link]').forEach(link => {
+				const url = new URL(link.href);
+				url.searchParams.set('next', next);
+				link.href = url.toString();
+				link.addEventListener('click', () => {
+					localStorage.setItem('rmg_oauth_next', next);
+				});
+			});
+		})();
+	</script>
 
 	<script is:inline>
 		const nextParam = RMG.safeNext(new URLSearchParams(location.search).get('next'));

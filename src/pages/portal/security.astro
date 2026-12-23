@@ -4,6 +4,7 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 <PortalLayout title="Security Center">
 	<div class="max-w-6xl mx-auto"><div id="app"></div></div>
 	<script is:inline>
+		(() => {
 		// Use standard browser dialogs since component imports don't work in scripts
 		const confirmDialog = (msg) => window.confirm(msg);
 		const notify = (msg) => alert(msg);
@@ -135,5 +136,6 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
 		};
 		
 		load();
+		})();
 	</script>
 </PortalLayout>

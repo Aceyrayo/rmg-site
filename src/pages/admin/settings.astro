@@ -1,0 +1,111 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Admin Settings">
+	<div class="max-w-5xl mx-auto space-y-6">
+		<section class="rounded-3xl bg-white dark:bg-slate-900 border border-[#E8E3DA] dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+			<div class="max-w-2xl">
+				<p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-indigo-600 dark:text-indigo-400">Preferences</p>
+				<h2 class="mt-2 text-2xl font-black text-slate-900 dark:text-white">Admin Settings</h2>
+				<p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Choose how the command center looks and where your workspace shortcuts take you.</p>
+			</div>
+		</section>
+
+		<section class="rounded-3xl bg-white dark:bg-slate-900 border border-[#E8E3DA] dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+			<div class="flex items-start gap-4">
+				<div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 flex items-center justify-center shrink-0" aria-hidden="true">
+					<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v2m0 14v2m9-9h-2M5 12H3m15.4-6.4L17 7m-10 10l-1.4 1.4m12.8 0L17 17M7 7L5.6 5.6" /></svg>
+				</div>
+				<div class="flex-1">
+					<h3 class="font-bold text-slate-900 dark:text-white">Appearance</h3>
+					<p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Theme is shared with the client portal and applied immediately.</p>
+					<div class="mt-4 inline-flex rounded-xl border border-[#E8E3DA] dark:border-slate-700 bg-[#FAF8F5] dark:bg-slate-950 p-1">
+						<button type="button" data-theme-set="system" class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800">Auto</button>
+						<button type="button" data-theme-set="light" class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800">Light</button>
+						<button type="button" data-theme-set="dark" class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800">Dark</button>
+					</div>
+					<p data-theme-notice role="status" class="hidden mt-3 text-xs text-amber-700 dark:text-amber-300">Theme changes are visit-only until Preferences consent is enabled in Cookie Settings.</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="rounded-3xl bg-white dark:bg-slate-900 border border-[#E8E3DA] dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+			<div class="flex items-start gap-4">
+				<div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0" aria-hidden="true">
+					<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16M4 12h16M4 19h16m-11-3v6m4-18v6m3 4v6" /></svg>
+				</div>
+				<div class="flex-1 max-w-2xl">
+					<h3 class="font-bold text-slate-900 dark:text-white">Workspace preferences</h3>
+					<p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Set the admin home shortcut and choose comfortable or compact page spacing.</p>
+					<form id="adminPreferencesForm" class="mt-5 space-y-5">
+						<div>
+							<label for="adminDefaultLanding" class="block text-sm font-semibold text-slate-700 dark:text-slate-200">Admin home page</label>
+							<select id="adminDefaultLanding" name="defaultLanding" class="mt-2 w-full max-w-sm rounded-xl border border-[#E8E3DA] dark:border-slate-700 bg-[#FAF8F5] dark:bg-slate-950 px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+								<option value="/dashboard">Global Overview</option>
+								<option value="/admin/analytics">Deep Analytics</option>
+								<option value="/admin/live-feed">Live Activity Feed</option>
+							</select>
+						</div>
+						<div>
+							<label for="adminDensity" class="block text-sm font-semibold text-slate-700 dark:text-slate-200">Page spacing</label>
+							<select id="adminDensity" name="density" class="mt-2 w-full max-w-sm rounded-xl border border-[#E8E3DA] dark:border-slate-700 bg-[#FAF8F5] dark:bg-slate-950 px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+								<option value="comfortable">Comfortable</option>
+								<option value="compact">Compact</option>
+							</select>
+						</div>
+						<div class="flex flex-wrap items-center gap-3">
+							<button type="submit" class="rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2.5 text-sm font-bold text-white transition-colors">Save preferences</button>
+							<p id="adminPreferencesStatus" role="status" class="text-sm text-slate-500 dark:text-slate-400"></p>
+						</div>
+						<p id="adminPreferencesConsentNotice" role="status" class="hidden text-xs text-amber-700 dark:text-amber-300">Allow Preferences in Cookie Settings to save workspace preferences.</p>
+					</form>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	<script is:inline>
+		(() => {
+			const form = document.getElementById('adminPreferencesForm');
+			const landing = document.getElementById('adminDefaultLanding');
+			const density = document.getElementById('adminDensity');
+			const status = document.getElementById('adminPreferencesStatus');
+			const consentNotice = document.getElementById('adminPreferencesConsentNotice');
+			const key = 'rmg_admin_preferences';
+			const allowedLandingPages = ['/dashboard', '/admin/analytics', '/admin/live-feed'];
+
+			try {
+				const saved = JSON.parse(localStorage.getItem(key) || '{}');
+				if (allowedLandingPages.includes(saved.defaultLanding)) landing.value = saved.defaultLanding;
+				if (saved.density === 'compact' || saved.density === 'comfortable') density.value = saved.density;
+			} catch (error) {
+				status.textContent = 'Saved preferences could not be read.';
+			}
+
+			form.addEventListener('submit', (event) => {
+				event.preventDefault();
+				if (!(window.RMGConsent?.hasConsent('preferences') ?? false)) {
+					consentNotice.classList.remove('hidden');
+					status.textContent = 'Preferences were not saved.';
+					return;
+				}
+
+				const preferences = {
+					defaultLanding: allowedLandingPages.includes(landing.value) ? landing.value : '/dashboard',
+					density: density.value === 'compact' ? 'compact' : 'comfortable',
+				};
+				try {
+					localStorage.setItem(key, JSON.stringify(preferences));
+					document.documentElement.dataset.adminDensity = preferences.density;
+					const homeLink = document.getElementById('adminHomeLink');
+					if (homeLink) homeLink.href = preferences.defaultLanding;
+					consentNotice.classList.add('hidden');
+					status.textContent = 'Workspace preferences saved.';
+				} catch (error) {
+					status.textContent = 'Preferences could not be saved in this browser.';
+				}
+			});
+		})();
+	</script>
+</AdminLayout>
