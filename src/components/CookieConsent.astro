@@ -1,80 +1,144 @@
----
----
-<div id="rmgCookieBanner" class="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-3xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur p-4 sm:p-5 shadow-2xl hidden" role="dialog" aria-label="Cookie preferences">
-  <div class="flex flex-col gap-4">
-    <div class="space-y-1">
-      <p class="text-sm font-bold text-slate-900 dark:text-white">Cookies & storage preferences</p>
+<div id="rmgCookieBanner" class="fixed bottom-0 left-0 right-0 z-50 w-full border-t border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow-[0_-8px_24px_rgba(15,23,42,0.12)] hidden max-h-[85dvh] overflow-y-auto" role="region" aria-label="Cookie preferences" tabindex="-1">
+  <div class="max-w-7xl mx-auto px-6 py-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <div class="space-y-1 min-w-0 flex-1">
+      <h2 id="rmgCookieHeading" class="text-sm font-bold text-slate-900 dark:text-white">Cookies &amp; storage preferences</h2>
       <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-        We use essential storage to keep you signed in and protect your vault. No ad pixels. Optional preferences stay off until you choose. <a href="/cookies" class="underline font-semibold text-emerald-600 dark:text-emerald-400">Cookie Policy</a>
+        We use essential storage to keep you signed in and protect your vault. No ad pixels. Optional preferences stay off until you choose. <a href="/cookies" class="underline font-semibold text-emerald-600 dark:text-emerald-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500">Cookie Policy</a>
       </p>
+
+      <div id="rmgCookiePrefs" class="hidden mt-3 rounded-xl border border-slate-200 dark:border-slate-800 p-3 text-xs space-y-2 bg-slate-50 dark:bg-slate-950">
+        <label class="flex items-center justify-between gap-3 opacity-80">
+          <span><strong>Strictly necessary</strong> — sign-in, vault lock &amp; security</span>
+          <input type="checkbox" checked disabled />
+        </label>
+        <label class="flex items-center justify-between gap-3 cursor-pointer">
+          <span><strong>Optional preferences</strong> — remember theme &amp; layout choices</span>
+          <input id="optPrefsToggle" data-consent-category="preferences" type="checkbox" class="rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500" />
+        </label>
+        <label class="flex items-center justify-between gap-3 cursor-pointer">
+          <span><strong>Analytics</strong></span>
+          <input id="optAnalyticsToggle" data-consent-category="analytics" type="checkbox" class="rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500" />
+        </label>
+        <label class="flex items-center justify-between gap-3 cursor-pointer">
+          <span><strong>Marketing &amp; third-party embeds</strong></span>
+          <input id="optMarketingToggle" data-consent-category="marketing" type="checkbox" class="rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500" />
+        </label>
+      </div>
     </div>
 
-    <div id="rmgCookiePrefs" class="hidden rounded-xl border border-slate-200 dark:border-slate-800 p-3 text-xs space-y-2 bg-slate-50 dark:bg-slate-950">
-      <label class="flex items-center justify-between gap-3 opacity-80">
-        <span><strong>Strictly necessary</strong> — sign-in, vault lock & security</span>
-        <input type="checkbox" checked disabled />
-      </label>
-      <label class="flex items-center justify-between gap-3 cursor-pointer">
-        <span><strong>Optional preferences</strong> — remember theme & layout choices</span>
-        <input id="optPrefsToggle" type="checkbox" class="rounded" />
-      </label>
-    </div>
-
-    <div class="flex flex-wrap items-center justify-end gap-2">
-      <button id="btnManageCookies" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+    <div class="flex flex-col gap-2.5 w-full md:w-72 shrink-0">
+      <button id="btnManageCookies" type="button" aria-expanded="false" aria-controls="rmgCookiePrefs" class="w-full px-3.5 py-2.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500">
         Manage
       </button>
-      <button id="btnRejectCookies" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+      <button id="btnRejectCookies" type="button" class="w-full px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500">
         Essential only
       </button>
-      <button id="btnSaveCookies" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 cursor-pointer">
+      <button id="btnSaveCookies" type="button" class="hidden w-full px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500">
         Save choices
       </button>
-      <button id="btnAcceptCookies" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+      <button id="btnAcceptCookies" type="button" class="w-full px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500">
         Accept optional
       </button>
     </div>
   </div>
 </div>
+<button id="rmgCookieSettings" type="button" class="fixed bottom-4 right-4 z-40 hidden rounded-xl border border-slate-300 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-lg backdrop-blur hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500">
+  Cookie Settings
+</button>
+
+<style is:global>
+  body.rmg-cookie-safe-area {
+    padding-bottom: var(--rmg-cookie-safe-bottom, 0px);
+  }
+
+  body.rmg-cookie-safe-area :is(main, [data-cookie-scrollable]) {
+    padding-bottom: calc(var(--rmg-cookie-safe-bottom, 0px) + 1rem);
+    scroll-padding-bottom: var(--rmg-cookie-safe-bottom, 0px);
+  }
+</style>
 
 <script is:inline>
   (() => {
-    const KEY = 'rmg_cookie_consent_v1';
     const banner = document.getElementById('rmgCookieBanner');
     const prefs = document.getElementById('rmgCookiePrefs');
-    const optToggle = document.getElementById('optPrefsToggle');
+    const prefToggle = document.getElementById('optPrefsToggle');
+    const analyticsToggle = document.getElementById('optAnalyticsToggle');
+    const marketingToggle = document.getElementById('optMarketingToggle');
     const btnManage = document.getElementById('btnManageCookies');
     const btnReject = document.getElementById('btnRejectCookies');
     const btnSave = document.getElementById('btnSaveCookies');
     const btnAccept = document.getElementById('btnAcceptCookies');
+    const settingsTrigger = document.getElementById('rmgCookieSettings');
+    const consent = window.RMGConsent;
+    if (!banner || !consent) return;
 
-    const saveConsent = (optionalPrefs) => {
-      const record = { optional: Boolean(optionalPrefs), updatedAt: new Date().toISOString() };
-      localStorage.setItem(KEY, JSON.stringify(record));
-      window.dispatchEvent(new CustomEvent('rmg:consent', { detail: record }));
-      banner.classList.add('hidden');
+    const setSafeArea = () => {
+      const visibleControl = banner.classList.contains('hidden') ? settingsTrigger : banner;
+      const height = visibleControl && !visibleControl.classList.contains('hidden')
+        ? visibleControl.getBoundingClientRect().height + 16
+        : 0;
+      document.documentElement.style.setProperty('--rmg-cookie-safe-bottom', `${height}px`);
+      document.body.classList.toggle('rmg-cookie-safe-area', height > 0);
     };
-
-    const existing = (() => {
-      try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { return null; }
-    })();
-
-    if (!existing) banner.classList.remove('hidden');
-
-    btnManage.addEventListener('click', () => {
-      prefs.classList.remove('hidden');
-      btnSave.classList.remove('hidden');
-      optToggle.checked = Boolean(existing?.optional);
-    });
-
-    btnReject.addEventListener('click', () => saveConsent(false));
-    btnAccept.addEventListener('click', () => saveConsent(true));
-    btnSave.addEventListener('click', () => saveConsent(optToggle.checked));
-
-    window.addEventListener('rmg:open-cookie-settings', () => {
-      prefs.classList.remove('hidden');
-      btnSave.classList.remove('hidden');
+    const showBanner = () => {
       banner.classList.remove('hidden');
+      settingsTrigger?.classList.add('hidden');
+      setSafeArea();
+    };
+    const hideBanner = () => {
+      banner.classList.add('hidden');
+      settingsTrigger?.classList.remove('hidden');
+      setSafeArea();
+    };
+    const setPreferencesOpen = (open) => {
+      prefs?.classList.toggle('hidden', !open);
+      btnSave?.classList.toggle('hidden', !open);
+      btnManage?.setAttribute('aria-expanded', String(open));
+      if (open) {
+        const record = consent.getConsent();
+        prefToggle.checked = Boolean(record?.categories.preferences);
+        analyticsToggle.checked = Boolean(record?.categories.analytics);
+        marketingToggle.checked = Boolean(record?.categories.marketing);
+      }
+    };
+    const save = (choices) => {
+      consent.setConsent(choices);
+      hideBanner();
+    };
+    const openSettings = () => {
+      showBanner();
+      setPreferencesOpen(true);
+      banner.focus();
+    };
+    const initialConsent = consent.getConsent();
+    if (initialConsent) {
+      hideBanner();
+    } else {
+      showBanner();
+      settingsTrigger?.classList.add('hidden');
+    }
+
+    btnManage?.addEventListener('click', () => {
+      const open = prefs.classList.contains('hidden');
+      setPreferencesOpen(open);
     });
+    btnReject?.addEventListener('click', () => save({}));
+    btnAccept?.addEventListener('click', () => save({ preferences: true, analytics: true, marketing: true }));
+    btnSave?.addEventListener('click', () => save({
+      preferences: prefToggle.checked,
+      analytics: analyticsToggle.checked,
+      marketing: marketingToggle.checked,
+    }));
+    settingsTrigger?.addEventListener('click', openSettings);
+    window.addEventListener('rmg:open-cookie-settings', openSettings);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !banner.classList.contains('hidden')) {
+        hideBanner();
+        settingsTrigger?.focus();
+      }
+    });
+    window.addEventListener('resize', setSafeArea);
+    if ('ResizeObserver' in window) new ResizeObserver(setSafeArea).observe(banner);
+    setSafeArea();
   })();
 </script>

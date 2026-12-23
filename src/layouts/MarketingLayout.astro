@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import CookieConsent from '../components/CookieConsent.astro';
 
 interface Props {
   title: string;
@@ -40,6 +41,7 @@ const lnk = 'block px-3 py-1.5 -ml-3 rounded-md hover:bg-slate-800 hover:text-wh
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0f172a" />
     <link rel="icon" type="image/png" href={logoSrc} />
+    <script is:inline src="/rmg-consent.js"></script>
     <script is:inline src="/rmg-client.js"></script>
   </head>
   <body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-blue-500 selection:text-white flex flex-col min-h-screen">
@@ -277,5 +279,6 @@ const lnk = 'block px-3 py-1.5 -ml-3 rounded-md hover:bg-slate-800 hover:text-wh
         });
       })();
     </script>
+    <CookieConsent />
   </body>
 </html>

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import CookieConsent from '../components/CookieConsent.astro';
 export const prerender = false;
 ---
 <html lang="en">
@@ -7,6 +8,7 @@ export const prerender = false;
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>Community Feedback | RMG</title>
+		<script is:inline src="/rmg-consent.js"></script>
 		<script is:inline>
 			if (localStorage.getItem('rmg_theme') === 'dark' || (!('rmg_theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
 				document.documentElement.classList.add('dark');
@@ -440,5 +442,6 @@ export const prerender = false;
 				renderFeed();
 			})();
 		</script>
+		<CookieConsent />
 	</body>
 </html>

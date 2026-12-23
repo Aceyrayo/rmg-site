@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/klyntar-theme.css';
+import CookieConsent from '../components/CookieConsent.astro';
 
 interface Props {
   title?: string;
@@ -16,6 +17,7 @@ const rmgBackUrl = import.meta.env.PUBLIC_RMG_SITE_URL || '/defense';
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
+    <script is:inline src="/rmg-consent.js"></script>
     <script is:inline src="/rmg-client.js"></script>
   </head>
   <body class="klyntar-theme antialiased selection:bg-rose-600 selection:text-white">
@@ -39,5 +41,6 @@ const rmgBackUrl = import.meta.env.PUBLIC_RMG_SITE_URL || '/defense';
     </header>
 
     <slot />
+    <CookieConsent />
   </body>
 </html>

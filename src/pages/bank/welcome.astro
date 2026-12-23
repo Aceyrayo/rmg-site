@@ -1,11 +1,15 @@
 ---
+import '../../styles/global.css';
+import CookieConsent from '../../components/CookieConsent.astro';
 ---
+
 <!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>SavannaBank Welcome</title>
+		<script is:inline src="/rmg-consent.js"></script>
 	</head>
 	<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#052e2b;color:#ecfdf5;font-family:system-ui,sans-serif">
 		<div style="max-width:480px;padding:32px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)">
@@ -13,5 +17,6 @@
 			<p style="margin:0 0 20px;color:#a7f3d0">Route is live.</p>
 			<a href="/bank/unlock" style="display:inline-block;padding:10px 16px;border-radius:10px;background:#10b981;color:#052e2b;font-weight:700;text-decoration:none">Unlock Vault</a>
 		</div>
+		<CookieConsent />
 	</body>
 </html>

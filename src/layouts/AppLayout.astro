@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Chatbot from '../components/chatbot.astro';
+import CookieConsent from '../components/CookieConsent.astro';
 const { title } = Astro.props;
 ---
 
@@ -10,6 +11,7 @@ const { title } = Astro.props;
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>{title} | RMG App</title>
 		<link rel="icon" type="image/png" href="/my-logo.png" />
+		<script is:inline src="/rmg-consent.js"></script>
 		<script is:inline>
 			if (localStorage.getItem('rmg_theme') === 'dark' || (!('rmg_theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
 				document.documentElement.classList.add('dark');
@@ -354,5 +356,6 @@ const { title } = Astro.props;
 
 		<!-- CHATBOT -->
 		<Chatbot />
+		<CookieConsent />
 	</body>
 </html>

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
+import CookieConsent from '../components/CookieConsent.astro';
 
 const {
 	title,
@@ -95,6 +96,7 @@ const isMoreActive = moreLinksIsReez.some((l) => isLinkActive(l.href));
 		<meta property="og:image" content={icon.replace('-icon.svg', '-og.png')} />
 		<meta name="theme-color" content={themeColor} />
 		<link rel="icon" type="image/svg+xml" href={icon} />
+		<script is:inline src="/rmg-consent.js"></script>
 		<ClientRouter />
 		<script is:inline src="/rmg-client.js"></script>
 		<style is:global>
@@ -722,5 +724,6 @@ const isMoreActive = moreLinksIsReez.some((l) => isLinkActive(l.href));
 					}
 				})();
 			</script>
+			<CookieConsent />
 		</body>
 	</html>

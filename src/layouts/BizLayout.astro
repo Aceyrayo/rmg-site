@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import AdminKit from '../components/AdminKit.astro';
+import CookieConsent from '../components/CookieConsent.astro';
 const { title } = Astro.props;
 const nav = [
 	['Dashboard', '/biz', 'view', 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
@@ -22,6 +23,7 @@ const nav = [
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>{title} | BizManager by RMG</title>
 		<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M8 22V10h6a4 4 0 010 8H8m6 0l4 4' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+		<script is:inline src="/rmg-consent.js"></script>
 		<ClientRouter />
 		<style>
 			@keyframes bizBootPulse {
@@ -523,5 +525,6 @@ const nav = [
 				}
 			})();
 		</script>
+		<CookieConsent />
 	</body>
 </html>

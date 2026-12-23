@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/klyntar-theme.css';
+import CookieConsent from '../components/CookieConsent.astro';
 
 interface Props {
   title?: string;
@@ -101,6 +102,7 @@ const currentLabel = pageLabels[currentPath] || 'Command Center';
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
+    <script is:inline src="/rmg-consent.js"></script>
     <script is:inline>
       try {
         document.documentElement.dataset.klyntarSidebarCollapsed =
@@ -484,5 +486,6 @@ const currentLabel = pageLabels[currentPath] || 'Command Center';
         }
       });
     </script>
+    <CookieConsent />
   </body>
 </html>
