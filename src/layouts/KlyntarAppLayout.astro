@@ -101,29 +101,44 @@ const currentLabel = pageLabels[currentPath] || 'Command Center';
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
+    <script is:inline>
+      try {
+        document.documentElement.dataset.klyntarSidebarCollapsed =
+          localStorage.getItem('klyntar-sidebar-collapsed') === 'true' ? 'true' : 'false';
+      } catch {
+        document.documentElement.dataset.klyntarSidebarCollapsed = 'false';
+      }
+    </script>
   </head>
   <body data-klyntar-api-base={apiBase} data-rmg-site-url={rmgBackUrl} class:list={[isAuthPage ? 'auth-page-body' : 'klyntar-theme', 'antialiased selection:bg-rose-600 selection:text-white']}>
     {isAuthPage ? (
       <slot />
     ) : (
-      <div class="klyntar-app-shell">
+      <div class="klyntar-app-shell flex min-h-screen">
         <!-- SIDEBAR -->
-        <aside id="klyntarSidebar" class="klyntar-sidebar flex flex-col h-full shrink-0 relative overflow-y-auto">
-          <div class="p-5 border-b klyntar-border">
-            <div class="flex items-center gap-3 mb-4">
-              <div class="relative">
+        <aside id="klyntarSidebar" class="klyntar-sidebar sticky top-0 h-screen shrink-0 flex flex-col overflow-y-auto">
+          <div class="klyntar-sidebar-header p-5 border-b klyntar-border">
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <div class="klyntar-sidebar-brand flex min-w-0 items-center gap-3">
+                <div class="relative shrink-0">
                 <span class="block w-2.5 h-2.5 rounded-full bg-rose-600"></span>
                 <span class="absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full bg-emerald-500 border-2 border-white"></span>
+                </div>
+                <div class="klyntar-sidebar-label min-w-0">
+                  <p class="text-xs font-bold tracking-wider klyntar-heading truncate">KLYNTAR</p>
+                  <p class="text-[10px] klyntar-muted tracking-wider">SECURE WORKSPACE</p>
+                </div>
               </div>
-              <div class="flex-1 min-w-0">
-                <p class="text-xs font-bold tracking-wider klyntar-heading truncate">KLYNTAR</p>
-                <p class="text-[10px] klyntar-muted tracking-wider">SECURE WORKSPACE</p>
-              </div>
+              <button id="sidebarCollapseToggle" type="button" class="klyntar-sidebar-collapse-toggle hidden md:flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border klyntar-border bg-white klyntar-copy transition-colors hover:border-rose-300 hover:text-rose-700" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true">
+                <svg class="h-4 w-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m14 18-6-6 6-6"></path>
+                </svg>
+              </button>
             </div>
             <div class="px-3 py-2 bg-rose-50 border border-rose-100 rounded-xl text-[11px] font-semibold text-rose-800">
               <span class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                <span id="sidebarApiState">Checking platform API</span>
+                <span id="sidebarApiDot" class="w-2 h-2 shrink-0 rounded-full bg-amber-500"></span>
+                <span id="sidebarApiState" class="klyntar-sidebar-label">Checking platform API</span>
               </span>
             </div>
           </div>
@@ -131,13 +146,13 @@ const currentLabel = pageLabels[currentPath] || 'Command Center';
           <nav class="flex-1 px-3 py-4 space-y-1" role="navigation" aria-label="Klyntar modules">
             <!-- Operational Modules -->
             <div class="mb-4">
-              <p class="px-3 py-2 text-[10px] font-bold uppercase tracking-wider klyntar-muted">Operational modules</p>
+              <p class="klyntar-sidebar-section-label px-3 py-2 text-[10px] font-bold uppercase tracking-wider klyntar-muted">Operational modules</p>
               {navItems.map((item) => (
-                <a href={item.href} class="klyntar-nav-link flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl transition-colors group relative overflow-hidden" data-nav-item>
+                <a href={item.href} title={item.label} class="klyntar-nav-link flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl transition-colors group relative overflow-hidden" data-nav-item>
                   <svg class="w-5 h-5 flex-shrink-0 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={item.icon} />
                   </svg>
-                  <span class="truncate">{item.label}</span>
+                  <span class="klyntar-sidebar-label truncate">{item.label}</span>
                   <span class="ml-auto w-1.5 h-1.5 rounded-full bg-[#E8E3DA] group-hover:bg-rose-500 transition-colors"></span>
                 </a>
               ))}
@@ -145,24 +160,25 @@ const currentLabel = pageLabels[currentPath] || 'Command Center';
 
             <!-- Legacy Systems -->
             <div class="border-t klyntar-border pt-4">
-              <p class="px-3 py-2 text-[10px] font-bold uppercase tracking-wider klyntar-muted">Account &amp; review</p>
+              <p class="klyntar-sidebar-section-label px-3 py-2 text-[10px] font-bold uppercase tracking-wider klyntar-muted">Account &amp; review</p>
               {legacyItems.map((item) => (
-                <a href={item.href} class="klyntar-nav-link flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl transition-colors group" data-nav-item>
+                <a href={item.href} title={item.label} class="klyntar-nav-link flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl transition-colors group" data-nav-item>
                   <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={item.icon} />
                   </svg>
-                  <span class="truncate">{item.label}</span>
+                  <span class="klyntar-sidebar-label truncate">{item.label}</span>
                 </a>
               ))}
             </div>
           </nav>
 
           <!-- System Status Footer -->
-          <div class="p-4 border-t klyntar-border space-y-3">
+          <div class="klyntar-sidebar-footer p-4 border-t klyntar-border space-y-3">
             <div class="flex items-center justify-between text-[10px]">
               <span class="klyntar-muted">PLATFORM API</span>
-              <span id="sidebarNetStatus" class="flex items-center gap-1.5 text-amber-700">
-                CHECKING
+              <span id="sidebarNetStatus" class="flex items-center gap-1.5 text-amber-700" title="Checking API">
+                <span class="klyntar-api-status-dot w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                <span class="klyntar-sidebar-label">CHECKING</span>
               </span>
             </div>
             <div class="flex items-center justify-between text-[10px]">
@@ -171,8 +187,11 @@ const currentLabel = pageLabels[currentPath] || 'Command Center';
                 SESSION CHECK
               </span>
             </div>
-            <a href={rmgBackUrl} class="block w-full text-center px-3 py-2.5 text-xs font-semibold border klyntar-border klyntar-surface-muted hover:text-rose-700 rounded-xl transition-colors">
-              Back to RMG Site
+            <a href={rmgBackUrl} title="Back to RMG Site" class="klyntar-back-link flex w-full items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold border klyntar-border klyntar-surface-muted hover:text-rose-700 rounded-xl transition-colors">
+              <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0 7-7m-7 7h18"></path>
+              </svg>
+              <span class="klyntar-sidebar-label">Back to RMG Site</span>
             </a>
           </div>
         </aside>
@@ -290,6 +309,23 @@ const currentLabel = pageLabels[currentPath] || 'Command Center';
       const sidebar = document.getElementById('klyntarSidebar');
       const toggle = document.getElementById('sidebarToggle');
       const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+      const collapseToggle = document.getElementById('sidebarCollapseToggle');
+      const sidebarStateKey = 'klyntar-sidebar-collapsed';
+      const applySidebarCollapsed = (collapsed) => {
+        document.documentElement.dataset.klyntarSidebarCollapsed = String(collapsed);
+        collapseToggle?.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+        collapseToggle?.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+        collapseToggle?.setAttribute('aria-expanded', String(!collapsed));
+        try {
+          localStorage.setItem(sidebarStateKey, String(collapsed));
+        } catch {
+          // The layout remains usable when browser storage is unavailable.
+        }
+      };
+      applySidebarCollapsed(document.documentElement.dataset.klyntarSidebarCollapsed === 'true');
+      collapseToggle?.addEventListener('click', () => {
+        applySidebarCollapsed(document.documentElement.dataset.klyntarSidebarCollapsed !== 'true');
+      });
       const closeSidebar = () => {
         sidebar?.classList.remove('is-open');
         sidebarBackdrop?.classList.add('hidden');
@@ -377,10 +413,18 @@ const currentLabel = pageLabels[currentPath] || 'Command Center';
             const color = online ? 'text-emerald-700' : 'text-rose-700';
             const dot = online ? 'bg-emerald-500' : 'bg-rose-500';
             const sidebarApiState = document.getElementById('sidebarApiState');
+            const sidebarApiDot = document.getElementById('sidebarApiDot');
             if (badge) {
               badge.className = `flex items-center gap-1.5 ${color}`;
-              badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dot} animate-pulse"></span>${text}`;
+              const label = badge.querySelector('.klyntar-sidebar-label');
+              if (label) label.textContent = text.toUpperCase();
             }
+            if (sidebarApiDot) sidebarApiDot.className = `w-2 h-2 shrink-0 rounded-full ${dot}`;
+            if (badge) badge.title = text;
+            const sidebarStatusDot = document.querySelector('#sidebarNetStatus .klyntar-api-status-dot');
+            if (sidebarStatusDot) sidebarStatusDot.className = `klyntar-api-status-dot w-1.5 h-1.5 rounded-full ${dot}`;
+            const sidebarStatus = document.getElementById('sidebarNetStatus');
+            if (sidebarStatus) sidebarStatus.title = text;
             if (topBadge) topBadge.className = `w-1.5 h-1.5 rounded-full ${dot} animate-pulse`;
             if (topText) {
               topText.textContent = text;
@@ -391,9 +435,22 @@ const currentLabel = pageLabels[currentPath] || 'Command Center';
             if (authDot) authDot.className = `h-2 w-2 rounded-full ${dot}`;
           })
           .catch(() => {
+            const sidebarApiDot = document.getElementById('sidebarApiDot');
             if (badge) {
               badge.className = 'flex items-center gap-1.5 text-rose-700';
-              badge.textContent = 'API offline';
+              badge.title = 'API offline';
+              const label = badge.querySelector('.klyntar-sidebar-label');
+              if (label) label.textContent = 'API OFFLINE';
+            }
+            if (sidebarApiDot) sidebarApiDot.className = 'w-2 h-2 shrink-0 rounded-full bg-rose-500';
+            const sidebarStatusDot = document.querySelector('#sidebarNetStatus .klyntar-api-status-dot');
+            if (sidebarStatusDot) sidebarStatusDot.className = 'klyntar-api-status-dot w-1.5 h-1.5 rounded-full bg-rose-500';
+            const sidebarStatus = document.getElementById('sidebarNetStatus');
+            if (sidebarStatus) {
+              sidebarStatus.title = 'API offline';
+              sidebarStatus.className = 'flex items-center gap-1.5 text-rose-700';
+              const statusLabel = sidebarStatus.querySelector('.klyntar-sidebar-label');
+              if (statusLabel) statusLabel.textContent = 'API OFFLINE';
             }
             if (topText) {
               topText.textContent = 'API offline';
