@@ -6,28 +6,29 @@ import Layout from '../layouts/layout.astro';
 	<div class="flex min-h-screen bg-[#FAF8F5]">
 
 		<!-- Left Side: Fixed Graphic & Branding -->
-		<div class="hidden lg:flex w-1/2 bg-slate-900 fixed h-screen left-0 top-0 pt-28 pb-12 px-12 flex-col justify-between overflow-hidden">
-			<div class="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-slate-800/50 to-slate-900 pointer-events-none"></div>
-			<div class="absolute top-1/2 -right-40 w-96 h-96 bg-emerald-500/20 blur-[100px] rounded-full pointer-events-none"></div>
-			<div class="absolute bottom-1/4 -left-40 w-96 h-96 bg-rose-500/15 blur-[110px] rounded-full pointer-events-none"></div>
+		<div class="hidden lg:flex w-1/2 bg-[#101719] fixed h-screen left-0 top-0 pt-28 pb-12 px-12 flex-col justify-between overflow-hidden">
+			<div class="absolute inset-0 bg-gradient-to-br from-[#101719] via-[#143b35] to-[#0b1517] pointer-events-none"></div>
+			<div class="absolute top-1/4 -right-36 w-96 h-96 bg-emerald-400/20 blur-[120px] rounded-full pointer-events-none"></div>
+			<div class="absolute bottom-1/4 -left-40 w-96 h-96 bg-teal-400/15 blur-[120px] rounded-full pointer-events-none"></div>
 
-			<a href="/" class="text-white text-2xl font-bold tracking-widest flex items-center gap-3 relative z-10 uppercase">
+			<a href="/" class="text-white text-2xl font-bold tracking-widest flex items-center gap-3 relative z-10 uppercase hover:text-emerald-100 transition-colors">
 				<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 2L30 10V22L16 30L2 22V10L16 2Z" stroke="white" stroke-width="2" fill="transparent"/><path d="M16 8L23 12V20L16 24L9 20V12L16 8Z" fill="white"/></svg>
 				RMG Tech
 			</a>
 
 			<div class="relative z-10">
-				<h1 class="text-5xl font-bold text-white mb-6 leading-tight tracking-tight">Join the elite.</h1>
-				<p class="text-slate-400 text-lg max-w-md mb-8">Get access to high-performance trading APIs, military-grade security protocols, and dedicated support.</p>
+				<p class="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-300 mb-5">RMG Technologies / Membership</p>
+				<h1 class="text-5xl font-semibold text-white mb-6 leading-[1.08] tracking-tight">Join the<br />elite.</h1>
+				<p class="text-slate-300/80 text-lg max-w-md mb-8 leading-relaxed">Get access to high-performance trading APIs, military-grade security protocols, and dedicated support.</p>
 
-				<ul class="space-y-4 text-sm text-slate-300">
-					<li class="flex items-center gap-3"><span class="text-emerald-500 font-bold">✓</span> 99.99% Uptime SLA</li>
-					<li class="flex items-center gap-3"><span class="text-emerald-500 font-bold">✓</span> End-to-end encryption</li>
-					<li class="flex items-center gap-3"><span class="text-emerald-500 font-bold">✓</span> 24/7 dedicated support</li>
+				<ul class="space-y-4 text-sm text-slate-200/90">
+					<li class="flex items-center gap-3"><span class="text-emerald-300 font-bold">✓</span> 99.99% Uptime SLA</li>
+					<li class="flex items-center gap-3"><span class="text-emerald-300 font-bold">✓</span> End-to-end encryption</li>
+					<li class="flex items-center gap-3"><span class="text-emerald-300 font-bold">✓</span> 24/7 dedicated support</li>
 				</ul>
 			</div>
 
-			<div class="relative z-10 text-slate-500 text-sm">
+			<div class="relative z-10 text-slate-400/70 text-xs tracking-wide">
 				© 2026 RMG TECHNOLOGIES INC.
 			</div>
 		</div>
@@ -35,57 +36,58 @@ import Layout from '../layouts/layout.astro';
 		<!-- Right Side: The Form -->
 		<div class="w-full lg:w-1/2 lg:ml-[50%] bg-[#FAF8F5] flex items-center justify-center px-6 pt-28 pb-12 sm:px-12 min-h-screen">
 			<div class="w-full max-w-2xl">
-				<div class="bg-white border border-[#E8E3DA] rounded-2xl shadow-sm p-8 sm:p-10">
+				<div class="bg-white border border-[#E8E3DA] rounded-3xl shadow-xl shadow-slate-900/[0.06] p-8 sm:p-10">
 				<div class="mb-10 text-center lg:text-left">
-					<h2 class="text-3xl font-bold text-slate-900 mb-2 tracking-tight">Create an enterprise account</h2>
+					<p class="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-700 mb-3">Create / Account</p>
+					<h2 class="text-3xl font-semibold text-slate-900 mb-2 tracking-tight">Create an enterprise account</h2>
 					<p class="text-slate-500">Fill out your details to request access.</p>
 				</div>
 
-				<div id="planBanner" class="hidden mb-6 rounded-xl border border-[#E8E3DA] bg-[#FAF8F5] text-slate-700 text-sm px-4 py-3"></div>
+				<div id="planBanner" class="hidden mb-6 rounded-xl border border-emerald-200 bg-emerald-50/60 text-emerald-900 text-sm px-4 py-3"></div>
 				<form id="signupForm" class="space-y-5">
 					<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
 						<div>
 							<label class="block text-sm font-semibold text-slate-700 mb-1">First Name</label>
-							<input type="text" id="first_name" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all" required>
+							<input type="text" id="first_name" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-700/25 focus:border-emerald-700 transition-all" required>
 						</div>
 						<div>
 							<label class="block text-sm font-semibold text-slate-700 mb-1">Last Name</label>
-							<input type="text" id="last_name" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all" required>
+							<input type="text" id="last_name" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-700/25 focus:border-emerald-700 transition-all" required>
 						</div>
 					</div>
 
 					<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
 						<div>
 							<label class="block text-sm font-semibold text-slate-700 mb-1">Company Name</label>
-							<input type="text" id="company_name" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all" required>
+							<input type="text" id="company_name" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-700/25 focus:border-emerald-700 transition-all" required>
 						</div>
 						<div>
 							<label class="block text-sm font-semibold text-slate-700 mb-1">Job Title</label>
-							<input type="text" id="job_title" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all" required>
+							<input type="text" id="job_title" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-700/25 focus:border-emerald-700 transition-all" required>
 						</div>
 					</div>
 
 					<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
 						<div>
 							<label class="block text-sm font-semibold text-slate-700 mb-1">Work Email</label>
-							<input type="email" id="email" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all" required>
+							<input type="email" id="email" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-700/25 focus:border-emerald-700 transition-all" required>
 						</div>
 						<div>
 							<label class="block text-sm font-semibold text-slate-700 mb-1">Phone Number</label>
-							<input type="tel" id="phone" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all" required>
+							<input type="tel" id="phone" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-700/25 focus:border-emerald-700 transition-all" required>
 						</div>
 					</div>
 
 					<div>
 						<label class="block text-sm font-semibold text-slate-700 mb-1">Desired Username</label>
-						<input type="text" id="username" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all" required>
+						<input type="text" id="username" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-700/25 focus:border-emerald-700 transition-all" required>
 					</div>
 
 					<div>
 						<label class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
 						<div class="relative">
-							<input type="password" id="password" onkeyup="checkStrength()" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all pr-12" required>
-							<button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-900">
+							<input type="password" id="password" onkeyup="checkStrength()" class="w-full bg-[#FAF8F5] border border-[#E8E3DA] rounded-xl px-4 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-700/25 focus:border-emerald-700 transition-all pr-12" required>
+							<button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-emerald-800">
 								<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
 							</button>
 						</div>
@@ -99,18 +101,18 @@ import Layout from '../layouts/layout.astro';
 					</div>
 
 					<div class="flex items-start pt-2">
-						<input id="terms" type="checkbox" required class="mt-1 w-4 h-4 rounded border-[#E8E3DA] text-rose-600 focus:ring-rose-500">
-						<label for="terms" class="ml-2 text-sm text-slate-600">I agree to the <a href="/terms" target="_blank" class="text-rose-600 font-semibold hover:underline">Terms of Service</a> and <a href="/privacy" target="_blank" class="text-rose-600 font-semibold hover:underline">Privacy Policy</a>.</label>
+						<input id="terms" type="checkbox" required class="mt-1 w-4 h-4 rounded border-[#E8E3DA] text-emerald-700 focus:ring-emerald-600">
+						<label for="terms" class="ml-2 text-sm text-slate-600">I agree to the <a href="/terms" target="_blank" class="text-emerald-800 font-semibold hover:text-teal-700 hover:underline">Terms of Service</a> and <a href="/privacy" target="_blank" class="text-emerald-800 font-semibold hover:text-teal-700 hover:underline">Privacy Policy</a>.</label>
 					</div>
 
-					<button type="submit" id="submitBtn" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-4 rounded-xl transition-all mt-4">
+					<button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-[#174b43] to-[#0f766e] hover:from-[#123f38] hover:to-[#0d665f] text-white font-semibold py-3 px-4 rounded-xl shadow-md shadow-emerald-950/10 transition-all mt-4">
 						Register Account
 					</button>
 
 					<p id="errorMsg" class="text-red-600 text-sm text-center hidden bg-red-50 py-2 rounded-lg border border-red-200"></p>
 
 					<div class="text-center text-sm text-slate-500 mt-4">
-						Already have an account? <a id="loginLink" href="/login" class="text-slate-900 font-semibold hover:underline">Log in</a>
+						Already have an account? <a id="loginLink" href="/login" class="text-emerald-800 font-semibold hover:text-teal-700 hover:underline">Log in</a>
 					</div>
 				</form>
 				</div>
@@ -158,10 +160,10 @@ import Layout from '../layouts/layout.astro';
 				bars[0].className = 'flex-1 bg-yellow-500 rounded'; bars[1].className = 'flex-1 bg-yellow-500 rounded';
 				text.innerText = "Fair password"; text.className = "text-xs text-yellow-600 mt-1";
 			} else if (strength === 3) {
-				bars[0].className = 'flex-1 bg-blue-500 rounded'; bars[1].className = 'flex-1 bg-blue-500 rounded'; bars[2].className = 'flex-1 bg-blue-500 rounded';
+				bars[0].className = 'flex-1 bg-teal-500 rounded'; bars[1].className = 'flex-1 bg-teal-500 rounded'; bars[2].className = 'flex-1 bg-teal-500 rounded';
 				text.innerText = "Good password"; text.className = "text-xs text-blue-600 mt-1";
 			} else if (strength === 4) {
-				bars.forEach(bar => bar.className = 'flex-1 bg-emerald-500 rounded');
+				bars.forEach(bar => bar.className = 'flex-1 bg-emerald-600 rounded');
 				text.innerText = "Strong password"; text.className = "text-xs text-emerald-600 mt-1";
 			}
 		}
