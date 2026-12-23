@@ -7,7 +7,7 @@ interface Props {
 }
 
 const { title = 'Defense Hub | Isolated Defence Perimeter' } = Astro.props;
-const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321/defense';
+const rmgBackUrl = import.meta.env.PUBLIC_RMG_SITE_URL || '/defense';
 ---
 
 <!doctype html>
@@ -30,7 +30,7 @@ const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321
           <a href="/klyntar" class="hidden rounded-xl px-3 py-2 text-xs font-semibold klyntar-copy transition-colors hover:bg-rose-50 hover:text-rose-800 sm:inline-flex">
             Sign in
           </a>
-          <a href={rmgSiteUrl} class="whitespace-nowrap rounded-xl border klyntar-border bg-white px-3 py-2 text-xs font-semibold klyntar-copy transition-colors hover:border-rose-300 hover:text-rose-800 sm:px-4 sm:text-sm">
+          <a href={rmgBackUrl} class="whitespace-nowrap rounded-xl border klyntar-border bg-white px-3 py-2 text-xs font-semibold klyntar-copy transition-colors hover:border-rose-300 hover:text-rose-800 sm:px-4 sm:text-sm">
             <span class="hidden sm:inline">← Back to Defense Hub</span>
             <span class="sm:hidden">← RMG Site</span>
           </a>

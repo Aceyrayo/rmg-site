@@ -8,7 +8,7 @@ interface Props {
 
 const { title = 'Project Klyntar | Command Center' } = Astro.props;
 const apiBase = (import.meta.env.PUBLIC_KLYNTAR_API_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '');
-const rmgSiteUrl = import.meta.env.PUBLIC_RMG_SITE_URL || 'http://localhost:4321/defense';
+const rmgBackUrl = import.meta.env.PUBLIC_RMG_SITE_URL || '/defense';
 const isAuthPage = Astro.url.pathname.replace(/\/+$/, '') === '/klyntar';
 
 const navItems = [
@@ -102,7 +102,7 @@ const currentLabel = pageLabels[currentPath] || 'Command Center';
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
   </head>
-  <body data-klyntar-api-base={apiBase} data-rmg-site-url={rmgSiteUrl} class:list={[isAuthPage ? 'auth-page-body' : 'klyntar-theme', 'antialiased selection:bg-rose-600 selection:text-white']}>
+  <body data-klyntar-api-base={apiBase} data-rmg-site-url={rmgBackUrl} class:list={[isAuthPage ? 'auth-page-body' : 'klyntar-theme', 'antialiased selection:bg-rose-600 selection:text-white']}>
     {isAuthPage ? (
       <slot />
     ) : (
@@ -171,7 +171,7 @@ const currentLabel = pageLabels[currentPath] || 'Command Center';
                 SESSION CHECK
               </span>
             </div>
-            <a href={rmgSiteUrl} class="block w-full text-center px-3 py-2.5 text-xs font-semibold border klyntar-border klyntar-surface-muted hover:text-rose-700 rounded-xl transition-colors">
+            <a href={rmgBackUrl} class="block w-full text-center px-3 py-2.5 text-xs font-semibold border klyntar-border klyntar-surface-muted hover:text-rose-700 rounded-xl transition-colors">
               Back to RMG Site
             </a>
           </div>
@@ -196,7 +196,7 @@ const currentLabel = pageLabels[currentPath] || 'Command Center';
             </div>
 
             <div class="flex min-w-0 items-center gap-2 sm:gap-4">
-              <a href={rmgSiteUrl} aria-label="Back to RMG Site" class="whitespace-nowrap rounded-xl border klyntar-border bg-white px-3 py-2 text-xs font-semibold klyntar-copy transition-colors hover:border-rose-300 hover:text-rose-700 sm:text-sm">
+              <a href={rmgBackUrl} aria-label="Back to RMG Site" class="whitespace-nowrap rounded-xl border klyntar-border bg-white px-3 py-2 text-xs font-semibold klyntar-copy transition-colors hover:border-rose-300 hover:text-rose-700 sm:text-sm">
                 <span class="hidden sm:inline">← Back to Defense Hub</span>
                 <span class="sm:hidden">← RMG Site</span>
               </a>
@@ -242,7 +242,7 @@ const currentLabel = pageLabels[currentPath] || 'Command Center';
                     Sign out
                   </a>
                   <hr class="my-1 border-[#E8E3DA]" />
-                  <a href={rmgSiteUrl} class="block rounded-xl px-3 py-2 text-sm klyntar-copy hover:bg-rose-50 hover:text-rose-800 transition-colors">
+                  <a href={rmgBackUrl} class="block rounded-xl px-3 py-2 text-sm klyntar-copy hover:bg-rose-50 hover:text-rose-800 transition-colors">
                     Back to RMG Site
                   </a>
                 </div>
