@@ -4,13 +4,9 @@ import BankLayout from '../../layouts/BankLayout.astro';
 <BankLayout title="Security Center">
 	<div id="app" class="max-w-6xl mx-auto"></div>
 	<script is:inline>
-		// Use standard browser dialogs
-		const confirmDialog = (msg) => window.confirm(msg);
-		const notify = (msg) => alert(msg);
-
 		BANK.ready.then(async () => {
 			const B = BANK, e = B.esc, app = document.getElementById('app');
-			
+
 			// Build the security UI
 			app.innerHTML = `
 				<div class="bk-fade">
@@ -30,32 +26,41 @@ import BankLayout from '../../layouts/BankLayout.astro';
 				</div>
 			`;
 
-			// Handle Freeze
+			// Handle Freeze with confirmation modal
 			document.getElementById('freezeBtn').onclick = async () => {
-				if (!confirmDialog('Freeze all outgoing banking now?')) return;
+				const m = B.modal(`<div class="rounded-2xl p-6 text-white mb-4"><p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Emergency Freeze</p><p class="text-sm text-slate-500 mb-4">Are you sure you want to freeze all outgoing banking? This cannot be undone without admin assistance.</p></div>`, { wide: false, pin: true, sub: '', confirm: 'Freeze', cancel: 'Keep Active' });
+				if (!m) return;
+				const ok = await new Promise(res => { const okBtn = m.el.querySelector('#rv_ok'); const cancelBtn = m.el.querySelector('#rv_cancel'); if (okBtn) { okBtn.onclick = () => { m.close(); res(true); }; } if (cancelBtn) { cancelBtn.onclick = () => { m.close(); res(false); }; } });
+				if (!ok) return;
 				try {
 					await B.post('/security/freeze');
 					localStorage.removeItem('bank_vault_token');
-					notify('Banking frozen');
+					B.toast('Banking frozen', false);
 					location.reload();
 				} catch (x) {
-					notify(x.message);
+					const errStr = (x.detail || x.error || x.message || (typeof x === 'string' ? x : JSON.stringify(x))).toString().replace(/["{}]/g, '');
+					B.toast(`Freeze failed: ${errStr}`, true);
 				}
 			};
 
-			// Handle Logout
+			// Handle Logout with confirmation modal
 			document.getElementById('logoutBtn').onclick = async () => {
-				if (!confirmDialog('Sign out on every device, including this one?')) return;
+				const m = B.modal(`<div class="rounded-2xl p-6 text-white mb-4"><p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Sign out everywhere</p><p class="text-sm text-slate-500 mb-4">Are you sure you want to sign out on every device, including this one?</p></div>`, { wide: false, pin: true, sub: '', confirm: 'Sign out', cancel: 'Stay signed in' });
+				if (!m) return;
+				const ok = await new Promise(res => { const okBtn = m.el.querySelector('#rv_ok'); const cancelBtn = m.el.querySelector('#rv_cancel'); if (okBtn) { okBtn.onclick = () => { m.close(); res(true); }; } if (cancelBtn) { cancelBtn.onclick = () => { m.close(); res(false); }; } });
+				if (!ok) return;
 				try {
-					await fetch(B.API + '/api/me/sessions/revoke', { 
-						method: 'POST', 
-						headers: { Authorization: 'Bearer ' + localStorage.getItem('rmg_token') } 
+					await fetch(B.API + '/api/me/sessions/revoke', {
+						method: 'POST',
+						headers: { Authorization: 'Bearer ' + localStorage.getItem('rmg_token') }
 					});
-					localStorage.clear(); 
-					sessionStorage.clear(); 
+					localStorage.clear();
+					sessionStorage.clear();
+					B.toast('Signed out everywhere', false);
 					location.replace('/login');
 				} catch (x) {
-					notify(x.message);
+					const errStr = (x.detail || x.error || x.message || (typeof x === 'string' ? x : JSON.stringify(x))).toString().replace(/["{}]/g, '');
+					B.toast(`Sign out failed: ${errStr}`, true);
 				}
 			};
 		});
