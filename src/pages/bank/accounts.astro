@@ -1,5 +1,6 @@
 ---
 import BankLayout from '../../layouts/BankLayout.astro';
+import Layout from '../../layouts/layout.astro';
 ---
 <BankLayout title="Accounts & Wallets">
 	<div id="app" class="max-w-6xl mx-auto"></div>
@@ -14,7 +15,8 @@ BANK.ready.then(async () => {
   return `<div class="bk-card p-5 flex items-center gap-4"><div class="text-emerald-500 flex-none">${B.ring(pct, 76)}</div><div class="min-w-0 flex-1"><p class="font-bold truncate">${e(a.label)}</p><p class="text-sm text-slate-500">${B.fmt(a.balance, a.currency)} of ${B.fmt(a.target, a.currency)}</p><p class="text-xs text-slate-400">${left === null ? 'No deadline' : left >= 0 ? left + ' days left' : 'Past deadline'}</p>
    <div class="flex gap-2 mt-2"><button data-fund="${a.id}" class="bk-btn bk-p !py-1 !px-3 text-xs">Add money</button><button data-manage="${a.id}" class="bk-btn !py-1 !px-3 text-xs">Manage</button></div></div></div>`; };
  const draw = () => { const fiat = accts.filter(a => a.kind === 'fiat' && a.wallet_type !== 'Goal'), goals = accts.filter(a => a.wallet_type === 'Goal'), cr = accts.filter(a => a.kind === 'crypto'), tot = accts.reduce((s, a) => s + a.usd, 0);
-  app.innerHTML = `<div class="bk-fade">${B.head('Accounts & Wallets', `${accts.length} accounts · total value ≈ ${B.mask('$' + B.num(tot))} USD`, '<button id="addm" class="bk-btn">+ Add money</button><button id="newacc" class="bk-btn bk-p">+ Open account</button>')}
+  const pesapalBtn = B.P && B.P.sandbox ? '<button id="pesapal-topup" class="bk-btn bk-p w-full !py-3 text-sm sm:text-base cursor-pointer" title="Top up via Pesapal Sandbox">Top Up via Pesapal →</button>' : '';
+  app.innerHTML = `<div class="bk-fade">${B.head('Accounts & Wallets', `${accts.length} accounts · total value ≈ ${B.mask('$' + B.num(tot))} USD`, pesapalBtn + '<button id="addm" class="bk-btn">+ Add money</button><button id="newacc" class="bk-btn bk-p">+ Open account</button>')}
    <h3 class="font-extrabold mb-3">Money accounts</h3><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${fiat.map(card).join('') || '<p class="text-sm text-slate-500">No accounts yet.</p>'}</div>
    <h3 class="font-extrabold mt-8 mb-3">Savings goals</h3>${goals.length ? `<div class="grid md:grid-cols-2 gap-4">${goals.map(goal).join('')}</div>` : `<div class="bk-card">${B.empty('🎯', 'Save for what matters', 'Create a goal — a new car, school fees, emergency fund — and watch it grow.', '<button id="newgoal" class="bk-btn bk-p mt-4">Create a goal</button>')}</div>`}
    <div class="flex items-center justify-between mt-8 mb-3"><h3 class="font-extrabold">Crypto wallets</h3><a href="/bank/crypto" class="text-sm font-semibold text-emerald-600 hover:underline">Go to Crypto →</a></div>
@@ -39,6 +41,52 @@ BANK.ready.then(async () => {
   el.querySelector('[data-f]').onclick = async () => { try { await B.patch('/accounts/' + id, { status: a.status === 'Active' ? 'Frozen' : 'Active' }); B.toast('Updated'); done(); } catch (x) { B.toast(x.message, true); } };
   el.querySelector('[data-x]').onclick = async () => { if (!confirm({ message: 'Close this account? Its balance must be zero.', variant: 'danger', confirmText: 'Close' })) return; try { await B.patch('/accounts/' + id, { status: 'Closed' }); B.toast('Account closed'); done(); } catch (x) { B.toast(x.message, true); } }; };
  app.addEventListener('click', ev => { const c = ev.target.closest('[data-copy]'), mg = ev.target.closest('[data-manage]'), f = ev.target.closest('[data-fund]'); if (c) B.copy(c.dataset.copy); else if (mg) manage(mg.dataset.manage); else if (f) fund(f.dataset.fund); });
+
+// Pesapal Top-Up handler
+const pesapalTopup = async () => {
+  if (B.pesapalBusy) return;
+  const acct = accts.find(a => a.status === 'Active' && a.kind === 'fiat');
+  if (!acct) return B.toast('Open a fiat account first', true);
+  B.pesapalBusy = true;
+  try {
+    // Open a form to get the amount
+    const v = await B.form('Top Up via Pesapal', [
+      { k: 'amount', l: 'Amount', t: 'number', req: 1, p: '0.00', hint: 'Enter amount in your home currency' },
+      { t: 'info', v: B.P && B.P.sandbox ? '🧪 Sandbox mode: funds are added instantly as demo money.' : '' }
+    ], { submit: 'Top Up' });
+    if (!v) { B.pesapalBusy = false; return; }
+    if (!Number.isFinite(Number(v.amount)) || Number(v.amount) <= 0) { B.pesapalBusy = false; return B.toast('Enter a valid positive amount', true); }
+
+    const token = localStorage.getItem('rmg_token');
+    if (!token) { B.pesapalBusy = false; B.redirectToLogin(); throw new Error('Session expired'); }
+
+    // Submit to our Pesapal initiate endpoint via direct fetch
+    const idempKey = `pesapal-topup-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+    const apiBase = document.documentElement.dataset.rmgApiBase || 'https://rmg-api-e46k.onrender.com';
+    const r = await fetch(`${apiBase}/api/savannah/pesapal/initiate`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        amount: v.amount,
+        currency: acct.currency,
+        purpose: 'account_topup',
+        idempotency_key: idempKey
+      })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || `Pesapal error: ${r.status}`);
+    B.toast(data.message || 'Pesapal top-up initiated');
+  } catch (x) {
+    B.toast(x.message || 'Pesapal top-up failed', true);
+  } finally {
+    B.pesapalBusy = false;
+  }
+};
+
+app.addEventListener('click', ev => { const c = ev.target.closest('[data-copy]'), mg = ev.target.closest('[data-manage]'), f = ev.target.closest('[data-fund]'), p = ev.target.closest('#pesapal-topup'); if (c) B.copy(c.dataset.copy); else if (mg) manage(mg.dataset.manage); else if (f) fund(f.dataset.fund); else if (p) pesapalTopup(); });
  const load = async () => { try { accts = await B.get('/accounts'); draw(); } catch (x) { app.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${e(x.message)}</div>`; } };
  load();
 });
