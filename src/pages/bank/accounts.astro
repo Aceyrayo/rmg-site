@@ -40,63 +40,245 @@ BANK.ready.then(async () => {
   el.querySelector('[data-r]').onclick = async () => { m.close(); const v = await B.form('Rename account', [{ k: 'label', l: 'Name', v: a.label, req: 1 }], { submit: 'Save' }); if (v) { try { await B.patch('/accounts/' + id, v); B.toast('Saved'); load(); } catch (x) { B.toast(x.message, true); } } };
   el.querySelector('[data-f]').onclick = async () => { try { await B.patch('/accounts/' + id, { status: a.status === 'Active' ? 'Frozen' : 'Active' }); B.toast('Updated'); done(); } catch (x) { B.toast(x.message, true); } };
   el.querySelector('[data-x]').onclick = async () => { const m = B.modal(`<div class="rounded-2xl p-6 text-white mb-4"><p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Close account</p><p class="text-sm text-slate-500 mb-4">Are you sure you want to close account <b>${e(a.label)}</b>? Its balance must be zero.</p><p class="text-xs text-slate-500">All transactions will be permanently removed.</p></div>`, { wide: false, pin: true, sub: '', confirm: 'Close', cancel: 'Cancel' }); if (!m) return; const ok = await new Promise(res => { const okBtn = m.el.querySelector('#rv_ok'); const cancelBtn = m.el.querySelector('#rv_cancel'); if (okBtn) { okBtn.onclick = () => { m.close(); res(true); }; } if (cancelBtn) { cancelBtn.onclick = () => { m.close(); res(false); }; } }); if (!ok) return; try { await B.patch('/accounts/' + id, { status: 'Closed' }); B.toast('Account closed'); done(); } catch (x) { B.toast(x.message, true); } }; };
- app.addEventListener('click', ev => { const c = ev.target.closest('[data-copy]'), mg = ev.target.closest('[data-manage]'), f = ev.target.closest('[data-fund]'); if (c) B.copy(c.dataset.copy); else if (mg) manage(mg.dataset.manage); else if (f) fund(f.dataset.fund); });
+ app.addEventListener('click', ev => { const c = ev.target.closest('[data-copy]'), mg = ev.target.closest('[data-manage]'), f = ev.target.closest('[data-fund]'), p = ev.target.closest('#pesapal-topup'); if (c) B.copy(c.dataset.copy); else if (mg) manage(mg.dataset.manage); else if (f) fund(f.dataset.fund); else if (p) pesapalTopup(); });
 
 // Pesapal Top-Up handler
 const pesapalTopup = async () => {
   if (B.pesapalBusy) return;
-  const acct = accts.find(a => a.status === 'Active' && a.kind === 'fiat');
-  if (!acct) return B.toast('Open a fiat account first', true);
+  const fiatAccts = accts.filter(a => a.status === 'Active' && a.kind === 'fiat');
+  if (!fiatAccts.length) return B.toast('Open a fiat account first', true);
   B.pesapalBusy = true;
-  try {
-    // Open a form to get the amount
-    const v = await B.form('Top Up via Pesapal', [
-      { k: 'amount', l: 'Amount', t: 'number', req: 1, p: '0.00', hint: 'Enter amount in your home currency' },
-      { t: 'info', v: B.P && B.P.sandbox ? '🧪 Sandbox mode: funds are added instantly as demo money.' : '' }
-    ], { submit: 'Top Up' });
-    if (!v) { B.pesapalBusy = false; return; }
-    if (!Number.isFinite(Number(v.amount)) || Number(v.amount) <= 0) { B.pesapalBusy = false; return B.toast('Enter a valid positive amount', true); }
 
-    const token = localStorage.getItem('rmg_token');
-    if (!token) { B.pesapalBusy = false; B.redirectToLogin(); throw new Error('Session expired'); }
+  // Build the Top-Up modal with account dropdown, amount, currency, phone/email fields
+  const modal = B.modal(`
+    <div class="rounded-2xl p-6 text-white mb-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Top Up via Pesapal Sandbox</p>
+      <div class="space-y-3">
+        <div>
+          <label class="bk-lbl">Account</label>
+          <select id="pesapal-acct" class="bk-in">
+            ${fiatAccts.map(a => `<option value="${a.id}">${B.FLAG[a.currency] || ''} ${e(a.label)} (${a.currency})</option>`).join('')}
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="bk-lbl">Amount</label>
+            <input id="pesapal-amount" type="number" class="bk-in" placeholder="0.00" min="0.01" step="0.01" />
+          </div>
+          <div>
+            <label class="bk-lbl">Currency</label>
+            <input id="pesapal-currency" type="text" class="bk-in" disabled />
+          </div>
+        </div>
+        <div>
+          <label class="bk-lbl">Phone (Pesapal billing)</label>
+          <input id="pesapal-phone" type="text" class="bk-in" placeholder="2547XXXXXXXX" />
+        </div>
+        <div>
+          <label class="bk-lbl">Email (Pesapal billing)</label>
+          <input id="pesapal-email" type="email" class="bk-in" placeholder="you@example.com" />
+        </div>
+        <div class="rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-900/50 p-3 text-xs text-amber-800 dark:text-amber-300">
+          🧪 Sandbox mode: funds are added instantly as demo money. No real money moves.
+        </div>
+      </div>
+    </div>
+  `, { wide: false, pin: false, sub: '', confirm: 'Top Up', cancel: 'Cancel' });
 
-    // Submit to our Pesapal initiate endpoint via direct fetch
-    const idempKey = `pesapal-topup-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
-    const apiBase = document.documentElement.dataset.rmgApiBase || 'https://rmg-api-e46k.onrender.com';
-    const r = await fetch(`${apiBase}/api/savannah/pesapal/initiate`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        amount: v.amount,
-        currency: acct.currency,
-        purpose: 'account_topup',
-        idempotency_key: idempKey
-      })
-    });
-    const data = await r.json();
-    if (!r.ok) {
-      const errMsg = (data.detail || data.error || data.message || `Pesapal error: ${r.status}`).toString().replace(/["{}]/g, '');
-      B.toast(`Pesapal top-up failed: ${errMsg}`, true);
-      B.pesapalBusy = false;
+  if (!modal) { B.pesapalBusy = false; return; }
+
+  const acctSelect = modal.el.querySelector('#pesapal-acct');
+  const currencyInput = modal.el.querySelector('#pesapal-currency');
+  const amountInput = modal.el.querySelector('#pesapal-amount');
+  const phoneInput = modal.el.querySelector('#pesapal-phone');
+  const emailInput = modal.el.querySelector('#pesapal-email');
+  const okBtn = modal.el.querySelector('#rv_ok');
+  const cancelBtn = modal.el.querySelector('#rv_cancel');
+
+  // Preselect first account and update currency
+  const updateCurrency = () => {
+    const sel = fiatAccts.find(a => String(a.id) === String(acctSelect.value));
+    if (sel) currencyInput.value = sel.currency;
+  };
+  updateCurrency();
+  acctSelect.addEventListener('change', updateCurrency);
+
+  // Pre-fill email from profile if available
+  if (B.P && B.P.email) emailInput.value = B.P.email;
+
+  // Track loading state
+  let submitting = false;
+
+  const showError = (msg) => {
+    const existing = modal.el.querySelector('.pesapal-error');
+    if (existing) existing.remove();
+    const errDiv = document.createElement('div');
+    errDiv.className = 'pesapal-error rounded-xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-900/50 p-3 text-xs text-rose-800 dark:text-rose-300 mt-2';
+    errDiv.textContent = msg;
+    modal.el.querySelector('.rounded-2xl').appendChild(errDiv);
+  };
+
+  const showLoading = () => {
+    modal.el.innerHTML = `
+      <div class="rounded-2xl p-6 text-white mb-4 text-center">
+        <div class="w-12 h-12 mx-auto rounded-full border-4 border-slate-300 border-t-emerald-500 animate-spin mb-4"></div>
+        <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Redirecting to Pesapal Sandbox...</p>
+        <p class="text-xs text-slate-500 mt-2">Please wait while we prepare your checkout.</p>
+      </div>
+    `;
+  };
+
+  const submit = async () => {
+    if (submitting) return;
+    submitting = true;
+
+    // Remove any existing error
+    const existingErr = modal.el.querySelector('.pesapal-error');
+    if (existingErr) existingErr.remove();
+
+    const amount = amountInput.value.trim();
+    if (!amount || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
+      showError('Enter a valid positive amount.');
+      submitting = false;
       return;
     }
-    // Extract checkout/redirect URL from any known key
-    const url = data.redirect_url || data.checkout_url || data.payment_url || data.iframe_url || data.redirectUrl || data.url || '';
-    if (url && typeof url === 'string' && url.trim()) {
-      window.location.assign(url);
-    } else {
-      B.toast(data.message || 'Pesapal top-up initiated', false);
+
+    const token = localStorage.getItem('rmg_token');
+    if (!token) {
+      modal.close();
+      B.pesapalBusy = false;
+      B.redirectToLogin();
+      return;
     }
-    B.pesapalBusy = false;
+
+    const selectedAcct = fiatAccts.find(a => String(a.id) === String(acctSelect.value));
+    if (!selectedAcct) {
+      showError('Select a valid account.');
+      submitting = false;
+      return;
+    }
+
+    showLoading();
+
+    try {
+      const idempKey = `pesapal-topup-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+      const apiBase = document.documentElement.dataset.rmgApiBase || 'https://rmg-api-e46k.onrender.com';
+      const r = await fetch(`${apiBase}/api/savannah/pesapal/initiate`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          amount: amount,
+          currency: selectedAcct.currency,
+          purpose: 'account_topup',
+          idempotency_key: idempKey,
+          phone: phoneInput.value.trim(),
+          email: emailInput.value.trim()
+        })
+      });
+
+      let data = {};
+      try { data = await r.json(); } catch (e) { data = {}; }
+
+      if (!r.ok) {
+        const errMsg = (data.detail || data.error || data.message || `Pesapal error: ${r.status}`).toString().replace(/["{}]/g, '');
+        // Restore modal with error
+        modal.el.innerHTML = `
+          <div class="rounded-2xl p-6 text-white mb-4">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Top Up via Pesapal Sandbox</p>
+            <div class="pesapal-error rounded-xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-900/50 p-3 text-xs text-rose-800 dark:text-rose-300 mb-2">
+              Pesapal top-up failed: ${errMsg}
+            </div>
+            <p class="text-xs text-slate-500">Response keys: ${Object.keys(data).join(', ') || '(none)'}</p>
+          </div>
+        `;
+        submitting = false;
+        return;
+      }
+
+      // Extract checkout/redirect URL
+      const url = data.redirect_url || data.checkout_url || data.payment_url || data.iframe_url || data.redirectUrl || data.url || '';
+      if (url && typeof url === 'string' && url.trim()) {
+        window.location.assign(url);
+      } else {
+        // No URL - show response keys so it's never silent
+        modal.el.innerHTML = `
+          <div class="rounded-2xl p-6 text-white mb-4">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Top Up via Pesapal Sandbox</p>
+            <div class="pesapal-error rounded-xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-900/50 p-3 text-xs text-rose-800 dark:text-rose-300 mb-2">
+              No checkout URL returned. Response: ${JSON.stringify(data).replace(/["{}]/g, '')}
+            </div>
+          </div>
+        `;
+        submitting = false;
+      }
+    } catch (x) {
+      const errStr = (x.detail || x.error || x.message || (typeof x === 'string' ? x : JSON.stringify(x))).toString().replace(/["{}]/g, '');
+      modal.el.innerHTML = `
+        <div class="rounded-2xl p-6 text-white mb-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Top Up via Pesapal Sandbox</p>
+          <div class="pesapal-error rounded-xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-900/50 p-3 text-xs text-rose-800 dark:text-rose-300 mb-2">
+            Pesapal top-up failed: ${errStr}
+          </div>
+        </div>
+      `;
+      submitting = false;
+    }
+  };
+
+  if (okBtn) okBtn.onclick = submit;
+  if (cancelBtn) cancelBtn.onclick = () => { modal.close(); B.pesapalBusy = false; };
+};
+
+// Handle return from Pesapal with OrderTrackingId in URL
+const handlePesapalReturn = async () => {
+  const params = new URLSearchParams(window.location.search);
+  const trackingId = params.get('OrderTrackingId') || params.get('orderTrackingId') || params.get('orderTrackingID') || params.get('order_tracking_id');
+  if (!trackingId) return;
+
+  const token = localStorage.getItem('rmg_token');
+  if (!token) return;
+
+  try {
+    const apiBase = document.documentElement.dataset.rmgApiBase || 'https://rmg-api-e46k.onrender.com';
+    const r = await fetch(`${apiBase}/api/savannah/pesapal/status/${encodeURIComponent(trackingId)}`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await r.json();
+
+    if (!r.ok) {
+      const errMsg = (data.detail || data.error || data.message || `Pesapal error: ${r.status}`).toString().replace(/["{}]/g, '');
+      B.modal(`<div class="rounded-2xl p-6 text-white mb-4"><p class="text-xs font-bold uppercase tracking-wider text-rose-400 mb-3">Payment failed</p><p class="text-sm text-slate-500 mb-4">${errMsg}</p></div>`, { wide: false, pin: false, sub: '', confirm: 'OK', cancel: '' });
+      return;
+    }
+
+    const status = (data.status || '').toLowerCase();
+    const amount = data.amount || data.pesapal_raw?.amount || '';
+    const currency = data.currency || data.pesapal_raw?.currency || '';
+    const acct = accts.find(a => a.currency === currency) || accts[0];
+
+    if (status === 'completed') {
+      B.modal(`<div class="rounded-2xl p-6 text-white mb-4"><p class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3">Top-up completed</p><p class="text-sm text-slate-500 mb-4">Your payment of ${e(amount)} ${e(currency)} has been processed successfully.</p><p class="text-xs text-slate-500">Account: ${e(acct ? acct.label : 'N/A')}</p></div>`, { wide: false, pin: false, sub: '', confirm: 'Done', cancel: '' });
+    } else if (status === 'payment_failed' || status === 'reversed') {
+      B.modal(`<div class="rounded-2xl p-6 text-white mb-4"><p class="text-xs font-bold uppercase tracking-wider text-rose-400 mb-3">Payment failed</p><p class="text-sm text-slate-500 mb-4">Your top-up could not be completed. Status: ${e(status)}</p></div>`, { wide: false, pin: false, sub: '', confirm: 'OK', cancel: '' });
+    }
+
+    // Clean URL and refresh accounts
+    window.history.replaceState({}, document.title, window.location.pathname);
+    load();
   } catch (x) {
     const errStr = (x.detail || x.error || x.message || (typeof x === 'string' ? x : JSON.stringify(x))).toString().replace(/["{}]/g, '');
-    B.toast(`Pesapal top-up failed: ${errStr}`, true);
-  } finally {
-    B.pesapalBusy = false;
+    B.toast(`Failed to check payment status: ${errStr}`, true);
   }
+};
+
+// Call handlePesapalReturn after accounts load
+const origLoad = load;
+load = async () => {
+  await origLoad();
+  handlePesapalReturn();
 };
 
 app.addEventListener('click', ev => { const c = ev.target.closest('[data-copy]'), mg = ev.target.closest('[data-manage]'), f = ev.target.closest('[data-fund]'), p = ev.target.closest('#pesapal-topup'); if (c) B.copy(c.dataset.copy); else if (mg) manage(mg.dataset.manage); else if (f) fund(f.dataset.fund); else if (p) pesapalTopup(); });
