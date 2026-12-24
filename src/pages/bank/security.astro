@@ -28,9 +28,23 @@ import BankLayout from '../../layouts/BankLayout.astro';
 
 			// Handle Freeze with confirmation modal
 			document.getElementById('freezeBtn').onclick = async () => {
-				const m = B.modal(`<div class="rounded-2xl p-6 text-white mb-4"><p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Emergency Freeze</p><p class="text-sm text-slate-500 mb-4">Are you sure you want to freeze all outgoing banking? This cannot be undone without admin assistance.</p></div>`, { wide: false, pin: true, sub: '', confirm: 'Freeze', cancel: 'Keep Active' });
+				const m = openModal(`
+					<div class="rounded-2xl p-6 text-white mb-4">
+						<p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Emergency Freeze</p>
+						<p class="text-sm text-slate-500 mb-4">Are you sure you want to freeze all outgoing banking? This cannot be undone without admin assistance.</p>
+					</div>
+					<div class="flex gap-2 mt-6">
+						<button type="button" class="bk-btn flex-1" data-cancel>Cancel</button>
+						<button type="button" class="bk-btn bk-d flex-1" data-confirm>Confirm Freeze</button>
+					</div>
+				`, { wide: false });
 				if (!m) return;
-				const ok = await new Promise(res => { const okBtn = m.el.querySelector('#rv_ok'); const cancelBtn = m.el.querySelector('#rv_cancel'); if (okBtn) { okBtn.onclick = () => { m.close(); res(true); }; } if (cancelBtn) { cancelBtn.onclick = () => { m.close(); res(false); }; } });
+				const ok = await new Promise(res => {
+					const okBtn = m.el.querySelector('[data-confirm]');
+					const cancelBtn = m.el.querySelector('[data-cancel]');
+					if (okBtn) okBtn.onclick = () => { m.close(); res(true); };
+					if (cancelBtn) cancelBtn.onclick = () => { m.close(); res(false); };
+				});
 				if (!ok) return;
 				try {
 					await B.post('/security/freeze');
@@ -45,9 +59,23 @@ import BankLayout from '../../layouts/BankLayout.astro';
 
 			// Handle Logout with confirmation modal
 			document.getElementById('logoutBtn').onclick = async () => {
-				const m = B.modal(`<div class="rounded-2xl p-6 text-white mb-4"><p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Sign out everywhere</p><p class="text-sm text-slate-500 mb-4">Are you sure you want to sign out on every device, including this one?</p></div>`, { wide: false, pin: true, sub: '', confirm: 'Sign out', cancel: 'Stay signed in' });
+				const m = openModal(`
+					<div class="rounded-2xl p-6 text-white mb-4">
+						<p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Sign out everywhere</p>
+						<p class="text-sm text-slate-500 mb-4">Are you sure you want to sign out on every device, including this one?</p>
+					</div>
+					<div class="flex gap-2 mt-6">
+						<button type="button" class="bk-btn flex-1" data-cancel>Cancel</button>
+						<button type="button" class="bk-btn bk-p flex-1" data-signout>Sign out</button>
+					</div>
+				`, { wide: false });
 				if (!m) return;
-				const ok = await new Promise(res => { const okBtn = m.el.querySelector('#rv_ok'); const cancelBtn = m.el.querySelector('#rv_cancel'); if (okBtn) { okBtn.onclick = () => { m.close(); res(true); }; } if (cancelBtn) { cancelBtn.onclick = () => { m.close(); res(false); }; } });
+				const ok = await new Promise(res => {
+					const okBtn = m.el.querySelector('[data-signout]');
+					const cancelBtn = m.el.querySelector('[data-cancel]');
+					if (okBtn) okBtn.onclick = () => { m.close(); res(true); };
+					if (cancelBtn) cancelBtn.onclick = () => { m.close(); res(false); };
+				});
 				if (!ok) return;
 				try {
 					await fetch(B.API + '/api/me/sessions/revoke', {

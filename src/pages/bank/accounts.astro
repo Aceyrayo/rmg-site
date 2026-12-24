@@ -99,7 +99,7 @@ import Layout from '../../layouts/layout.astro';
 	       <div class="space-y-3">
 	         <div>
 	           <label class="bk-lbl">Account</label>
-	           <select id="pesapal-acct" class="bk-in">
+	           <select id="pesapalAccountSelect" class="bk-in">
 	             ${fiatAccts.map(a => `<option value="${a.id}">${B.FLAG[a.currency] || ''} ${e(a.label)} (${a.currency})</option>`).join('')}
 	           </select>
 	         </div>
@@ -134,7 +134,7 @@ import Layout from '../../layouts/layout.astro';
 
 	   if (!modal) { B.pesapalBusy = false; return; }
 
-	   const acctSelect = modal.el.querySelector('#pesapal-acct');
+	   const acctSelect = modal.el.querySelector('#pesapalAccountSelect');
 	   const currencyInput = modal.el.querySelector('#pesapal-currency');
 	   const amountInput = modal.el.querySelector('#pesapal-amount');
 	   const phoneInput = modal.el.querySelector('#pesapal-phone');
