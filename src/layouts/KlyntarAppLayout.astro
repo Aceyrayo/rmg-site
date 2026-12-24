@@ -9,6 +9,7 @@ interface Props {
 
 const { title = 'Project Klyntar | Command Center' } = Astro.props;
 const apiBase = (import.meta.env.PUBLIC_KLYNTAR_API_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '');
+const rmgApiBase = (import.meta.env.PUBLIC_RMG_API_URL?.trim() || 'https://rmg-api-e46k.onrender.com').replace(/\/+$/, '');
 const rmgBackUrl = import.meta.env.PUBLIC_RMG_SITE_URL || '/defense';
 const isAuthPage = Astro.url.pathname.replace(/\/+$/, '') === '/klyntar';
 
@@ -112,7 +113,7 @@ const currentLabel = pageLabels[currentPath] || 'Command Center';
       }
     </script>
   </head>
-  <body data-klyntar-api-base={apiBase} data-rmg-site-url={rmgBackUrl} class:list={[isAuthPage ? 'auth-page-body' : 'klyntar-theme', 'antialiased selection:bg-rose-600 selection:text-white']}>
+  <body data-klyntar-api-base={apiBase} data-rmg-api-base={rmgApiBase} data-rmg-site-url={rmgBackUrl} class:list={[isAuthPage ? 'auth-page-body' : 'klyntar-theme', 'antialiased selection:bg-rose-600 selection:text-white']}>
     {isAuthPage ? (
       <slot />
     ) : (

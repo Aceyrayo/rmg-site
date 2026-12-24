@@ -8,10 +8,63 @@ import PortalLayout from '../../layouts/PortalLayout.astro';
  app.innerHTML=pageHead('Analytics & Reports','Performance metrics from your own account data','<button id="csv" class="btn">Export CSV</button><button id="pdf" class="btn btn-p">Print / PDF</button>')+`
  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">${stat('Running bots',o.bots.running,'text-emerald-500')}${stat('Active API keys',o.keys.active)}${stat('API calls (all keys)',o.keys.calls.toLocaleString())}${stat('Open tickets',o.tickets.open,o.tickets.open?'text-amber-500':'')}</div>
  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">${stat('Total billed',money(o.invoices.total))}${stat('Invoices',o.invoices.count)}${stat('Team members',o.team)}${stat('Failed logins',o.failed_logins,o.failed_logins?'text-red-500':'')}</div>
- <div class="grid md:grid-cols-2 gap-6 mt-6">${panel('Account activity (last 14 days)',bars(o.activity_by_day.map(([d,n])=>[d.slice(5),n])))}${panel('Tickets by category',bars(o.tickets.by_category))}${panel('Tickets by status',bars(o.tickets.by_status))}${panel('Workspace inventory',bars([['Bots',o.bots.total],['Webhooks',o.webhooks],['Integrations',o.integrations],['CRM contacts',o.crm],['Vault files',o.vault]]))}</div>`;
+ <div class="grid md:grid-cols-2 gap-6 mt-6">${panel('Account activity (last 14 days)',bars(o.activity_by_day.map(([d,n])=>[d.slice(5),n])))}${panel('Tickets by category',bars(o.tickets.by_category))}${panel('Tickets by status',bars(o.tickets.by_status))}${panel('Workspace inventory',bars([['Bots',o.bots.total],['Webhooks',o.webhooks],['Integrations',o.integrations],['CRM contacts',o.crm],['Vault files',o.vault]]))}</div>
+ <section class="card mt-8 p-5">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+   <div><h2 class="text-lg font-bold text-slate-900 dark:text-white">ReezGames &amp; ClutchCo Analytics</h2><p class="text-xs text-slate-500 mt-1">Distinct studio metrics; score-submitter activity is explicitly marked as a proxy.</p></div>
+   <div class="flex flex-wrap items-end gap-2">
+    <label class="text-xs text-slate-500">Studio<select id="game-brand" class="inp mt-1 !w-auto"><option value="ReezGames">ReezGames</option><option value="ClutchCo">ClutchCo</option><option value="all">All available</option></select></label>
+    <label class="text-xs text-slate-500">From<input id="game-start" type="date" class="inp mt-1 !w-auto"></label>
+    <label class="text-xs text-slate-500">To<input id="game-end" type="date" class="inp mt-1 !w-auto"></label>
+    <select id="game-format" class="inp !w-auto" aria-label="Export format"><option value="csv">CSV</option><option value="xlsx">XLSX</option><option value="pdf">PDF</option><option value="json">JSON</option></select>
+    <button id="game-export" type="button" class="btn btn-p">Export</button>
+   </div>
+  </div>
+  <p id="game-feedback" role="status" class="mt-3 text-xs text-amber-600"></p>
+  <div id="game-metrics" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3"></div>
+  <div class="flex flex-wrap gap-2 mt-5"><input id="game-search" class="inp sm:max-w-xs" placeholder="Search title…" /><select id="game-sort" class="inp !w-auto"><option value="top">Most active titles</option><option value="bottom">Least active titles</option><option value="alpha">Title A–Z</option></select></div>
+  <div class="overflow-x-auto mt-3"><table class="w-full text-sm"><thead class="text-xs uppercase text-slate-500"><tr><th class="text-left p-2">Studio</th><th class="text-left p-2">Title</th><th class="text-right p-2">Score submissions</th><th class="text-right p-2">Players</th><th class="text-right p-2">Average score</th></tr></thead><tbody id="game-titles" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody></table></div>
+  <div id="game-cohorts" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 mt-4"></div>
+ </section>`;
  const rows=[['Running bots',o.bots.running],['Paused bots',o.bots.paused],['Stopped bots',o.bots.stopped],['Active API keys',o.keys.active],['API calls',o.keys.calls],['Open tickets',o.tickets.open],['Total tickets',o.tickets.total],['Invoices',o.invoices.count],['Total billed (USD)',o.invoices.total],['Team members',o.team],['Failed logins',o.failed_logins]].map(([metric,value])=>({metric,value}));
  document.getElementById('csv').onclick=()=>downloadCsv('rmg-analytics.csv',rows);
  document.getElementById('pdf').onclick=()=>printTable('RMG Analytics Report',['metric','value'],rows);
+ const query=new URLSearchParams(location.search), today=new Date(), iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ const gameStart=document.getElementById('game-start'), gameEnd=document.getElementById('game-end'), brand=document.getElementById('game-brand');
+ gameStart.value=query.get('start')||`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-01`;
+ gameEnd.value=query.get('end')||iso(today); brand.value=query.get('brand')||'ReezGames';
+ let gameReport=null;
+ const updateGameUrl=()=>{const p=new URLSearchParams(location.search);p.set('start',gameStart.value);p.set('end',gameEnd.value);p.set('brand',brand.value);history.replaceState(null,'',`${location.pathname}?${p.toString()}${location.hash}`);};
+ const renderTitles=()=>{
+  const body=document.getElementById('game-titles'), term=document.getElementById('game-search').value.toLowerCase(), mode=document.getElementById('game-sort').value;
+  let titles=(gameReport?.titles||[]).filter(t=>`${t.brand} ${t.title}`.toLowerCase().includes(term));
+  titles.sort(mode==='alpha'?(a,b)=>a.title.localeCompare(b.title):mode==='bottom'?(a,b)=>a.score_submissions-b.score_submissions:(a,b)=>b.score_submissions-a.score_submissions);
+  body.innerHTML=titles.length?titles.map(t=>`<tr><td class="p-2">${esc(t.brand)}</td><td class="p-2 font-semibold">${esc(t.title)}</td><td class="p-2 text-right">${Number(t.score_submissions||0).toLocaleString()}</td><td class="p-2 text-right">${Number(t.unique_players||0).toLocaleString()}</td><td class="p-2 text-right">${Number(t.average_score||0).toLocaleString()}</td></tr>`).join(''):'<tr><td colspan="5" class="p-5 text-center text-slate-500">No title activity for these filters.</td></tr>';
+ };
+ const loadGames=async()=>{
+  updateGameUrl(); document.getElementById('game-feedback').textContent='Loading studio metrics…';
+  try{
+   const params=new URLSearchParams({start:gameStart.value,end:gameEnd.value,group_by:'month',brand:brand.value});
+   gameReport=await api('/api/reports/games?'+params);
+   const cards=(gameReport.brands||[]).map(b=>`<div class="card p-3"><p class="text-xs text-slate-500">${esc(b.brand)} profiles</p><b class="text-xl">${Number(b.profiles||0).toLocaleString()}</b><p class="text-xs mt-2">Score-submit DAU peak: ${Number(b.score_submitter_dau_peak||0).toLocaleString()} · MAU peak: ${Number(b.score_submitter_mau_peak||0).toLocaleString()}</p><p class="text-[11px] text-amber-600 mt-1">Launches/session duration are not tracked.</p></div>`).join('');
+   document.getElementById('game-metrics').innerHTML=cards||'<p class="text-sm text-slate-500">No studio records available.</p>';
+   document.getElementById('game-cohorts').innerHTML=(gameReport.monthly_cohorts||[]).map(c=>`<div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 text-xs"><span class="text-slate-500">Profile cohort ${esc(c.period)}</span><b class="float-right">${Number(c.profiles_created||0)}</b></div>`).join('');
+   document.getElementById('game-feedback').textContent=(gameReport.data_limitations||[]).join(' ');
+   renderTitles();
+  }catch(error){document.getElementById('game-feedback').textContent=error.message;document.getElementById('game-metrics').innerHTML='';document.getElementById('game-titles').innerHTML='';}
+ };
+ ['game-brand','game-start','game-end'].forEach(id=>document.getElementById(id).addEventListener('change',loadGames));
+ ['game-search','game-sort'].forEach(id=>document.getElementById(id).addEventListener('input',renderTitles));
+ document.getElementById('game-export').onclick=async()=>{
+  try{
+   const params=new URLSearchParams({module:'games',format:document.getElementById('game-format').value,start:gameStart.value,end:gameEnd.value,brand:brand.value});
+   const base=document.documentElement.dataset.rmgApiBase||'https://rmg-api-e46k.onrender.com', token=localStorage.getItem('rmg_token')||'';
+   const response=await fetch(`${base}/api/reports/export?${params}`,{headers:{Authorization:`Bearer ${token}`}});
+   if(!response.ok){const body=await response.json().catch(()=>({}));throw new Error(body.detail||`Export failed (${response.status}).`);}
+   const url=URL.createObjectURL(await response.blob()),a=document.createElement('a');a.href=url;a.download=`games-${brand.value}.${params.get('format')}`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(error){document.getElementById('game-feedback').textContent=error.message;}
+ };
+ loadGames();
  }catch(e){toast(e.message,true);} })();
 	</script>
 </PortalLayout>

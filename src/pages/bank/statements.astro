@@ -6,7 +6,7 @@ import BankLayout from '../../layouts/BankLayout.astro';
 	<script is:inline>
 BANK.ready.then(async () => {
  const B = BANK, e = B.esc, app = document.getElementById('app'), g = id => document.getElementById(id), qs = new URLSearchParams(location.search);
- let accts = [], st = null, reqs = [], savedViews = [], busyPdf = false;
+ let accts = [], st = null, reqs = [], savedViews = [], busyPdf = false, analysis = null;
  let viewFilter = { acct: 'all', from: '', to: '' };
  const pad = n => String(n).padStart(2, '0'), iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), now = new Date();
  const PRE = {
@@ -15,6 +15,38 @@ BANK.ready.then(async () => {
   q3: () => [iso(new Date(now.getFullYear(), now.getMonth() - 2, 1)), iso(now)],
   year: () => [now.getFullYear() + '-01-01', iso(now)],
   d30: () => [iso(new Date(now - 29 * 864e5)), iso(now)]
+ };
+ const updateUrl = () => {
+  const params = new URLSearchParams(location.search);
+  if (g('s_acc')?.value) params.set('account', g('s_acc').value);
+  if (g('s_f')?.value) params.set('start', g('s_f').value); else params.delete('start');
+  if (g('s_t')?.value) params.set('end', g('s_t').value); else params.delete('end');
+  history.replaceState(null, '', `${location.pathname}?${params.toString()}${location.hash}`);
+ };
+ const loadAnalysis = async accountId => {
+  const params = new URLSearchParams({ start: g('s_f').value, end: g('s_t').value, group_by: 'month' });
+  if (accountId) params.set('account_id', accountId);
+  const response = await fetch(`${B.API}/api/reports/savannah?${params}`, {
+   headers: { Authorization: `Bearer ${localStorage.getItem('rmg_token') || ''}` }
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.detail || `Analytics failed (${response.status}).`);
+  return body;
+ };
+ const exportBankReport = async () => {
+  const format = g('bank-export-format').value;
+  const params = new URLSearchParams({
+   module: 'savannah', format, start: g('s_f').value, end: g('s_t').value
+  });
+  if (format === 'csv') params.set('report', 'ledger');
+  if (g('s_acc').value) params.set('account_id', g('s_acc').value);
+  const response = await fetch(`${B.API}/api/reports/export?${params}`, {
+   headers: { Authorization: `Bearer ${localStorage.getItem('rmg_token') || ''}` }
+  });
+  if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(body.detail || `Export failed (${response.status}).`); }
+  const url = URL.createObjectURL(await response.blob()), anchor = document.createElement('a');
+  anchor.href = url; anchor.download = `savannah-statement.${format}`; anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
  };
 
  const loadSavedViews = () => {
@@ -58,8 +90,13 @@ BANK.ready.then(async () => {
   const pre = () => { const k = g('s_pre').value; if (k !== 'custom') { const [a, b] = PRE[k](); g('s_f').value = a; g('s_t').value = b; } };
   g('s_pre').onchange = () => { pre(); run(); };
   ['s_f', 's_t'].forEach(i => g(i).onchange = () => { g('s_pre').value = 'custom'; });
+  g('s_acc').onchange = run;
   g('s_go').onclick = run;
-  pre();
+  if (qs.get('start') || qs.get('end')) {
+   g('s_pre').value = 'custom';
+   g('s_f').value = qs.get('start') || PRE.month()[0];
+   g('s_t').value = qs.get('end') || PRE.month()[1];
+  } else pre();
   renderSavedStrip();
   if (accts.length) run();
  };
@@ -175,22 +212,54 @@ BANK.ready.then(async () => {
   if (!g('s_acc')) return;
   g('s_out').innerHTML = B.skel(4);
   try {
+   updateUrl();
    st = await B.get(`/accounts/${g('s_acc').value}/statement?date_from=${g('s_f').value}&date_to=${g('s_t').value}`);
    saveStatementSnapshot(st);
    renderSavedStrip();
+   try { analysis = await loadAnalysis(g('s_acc').value); }
+   catch (error) { analysis = null; B.toast(error.message, true); }
    show();
   } catch (x) { g('s_out').innerHTML = ''; B.toast(x.message, true); }
  };
 
  const show = () => {
   const c = st.account.currency, f = v => B.fmt(v, c);
+  const loanSummary = analysis?.loans || {};
+  const reportPanel = analysis ? `<div class="bk-card p-4 sm:p-5 mb-5">
+   <div class="flex flex-wrap items-center justify-between gap-3 mb-3"><div><p class="font-extrabold">Ledger &amp; loan analytics</p><p class="text-xs text-slate-500">${e(analysis.from)} → ${e(analysis.to)}</p></div>
+   </div>
+   <div class="grid md:grid-cols-3 gap-4"><div><p class="text-xs font-bold uppercase text-slate-400">Balances</p>${(analysis.balances || []).map(r => `<div class="flex justify-between gap-3 py-1 text-xs"><span>${e(r.currency)}</span><b>${e(r.balance)}</b></div>`).join('') || '<p class="text-xs text-slate-500">No balances.</p>'}</div>
+    <div><p class="text-xs font-bold uppercase text-slate-400">Overdue aging</p>${(loanSummary.aging || []).map(r => `<div class="flex justify-between gap-3 py-1 text-xs"><span>${e(r.bucket)}</span><b>${e(JSON.stringify(r.amount_by_currency || {}))}</b></div>`).join('') || '<p class="text-xs text-slate-500">No overdue installments.</p>'}</div>
+    <div><p class="text-xs font-bold uppercase text-slate-400">Loan cohort status</p><div class="flex justify-between gap-3 py-1 text-xs"><span>Active</span><b>${e(loanSummary.active || 0)}</b></div><div class="flex justify-between gap-3 py-1 text-xs"><span>Repaid</span><b>${e(loanSummary.repaid || 0)}</b></div><div class="flex justify-between gap-3 py-1 text-xs"><span>Overdue</span><b>${e(loanSummary.overdue || 0)}</b></div><p class="mt-2 text-[11px] text-slate-500">Inflows: ${e(JSON.stringify(analysis.inflows?.total_by_currency || {}))} · Outflows: ${e(JSON.stringify(analysis.outflows?.total_by_currency || {}))}</p></div></div>
+  </div>` : '';
   g('s_out').innerHTML = `
+   ${reportPanel}
    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 min-w-0">
     <div class="min-w-0"><p class="font-extrabold text-base sm:text-lg truncate">${e(st.account.label)}</p><p class="text-xs sm:text-sm text-slate-500 font-mono break-all">${e(st.account.account_number)} · ${e(st.from)} → ${e(st.to)}</p></div>
-    <div class="flex gap-2 flex-wrap"><button type="button" class="bk-btn cursor-pointer" data-o="inspect">Individual view</button><button type="button" class="bk-btn bk-p cursor-pointer" data-o="save" id="dlPdfBtn">Download PDF</button><button type="button" class="bk-btn cursor-pointer" data-o="view">View PDF</button><button type="button" class="bk-btn cursor-pointer" data-o="print">Print</button><button type="button" class="bk-btn cursor-pointer" data-o="csv">CSV</button></div>
+    <div class="flex gap-2 flex-wrap"><select id="bank-export-format" class="bk-in !py-2" aria-label="Export format"><option value="pdf">PDF</option><option value="csv">CSV</option><option value="xlsx">XLSX</option><option value="json">JSON</option></select><button type="button" class="bk-btn bk-p cursor-pointer" data-o="export">Export</button><button type="button" class="bk-btn cursor-pointer" data-o="inspect">Individual view</button><button type="button" class="bk-btn bk-p cursor-pointer" data-o="save" id="dlPdfBtn">Download PDF</button><button type="button" class="bk-btn cursor-pointer" data-o="view">View PDF</button><button type="button" class="bk-btn cursor-pointer" data-o="print">Print</button><button type="button" class="bk-btn cursor-pointer" data-o="csv">CSV</button></div>
    </div>
    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 min-w-0">${B.stat('Opening balance', B.mask(f(st.opening)))}${B.stat('Money in', B.mask(f(st.credits)), '', 'text-emerald-600')}${B.stat('Money out', B.mask(f(st.debits)))}${B.stat('Closing balance', B.mask(f(st.closing)))}</div>
-   <div class="bk-card overflow-x-auto max-h-[60vh]">${(st.rows && st.rows.length) ? `<table class="bk-table min-w-[600px] tabular-nums"><thead><tr><th>Date</th><th>Description</th><th>Type</th><th class="text-right">Money out</th><th class="text-right">Money in</th><th class="text-right">Balance</th></tr></thead><tbody>${st.rows.map(t => { const numAmt = Number(t.amount); return `<tr class="${t.status === 'Failed' ? 'opacity-50 line-through' : ''}"><td class="whitespace-nowrap">${e(String(t.created_at || '').slice(0, 16))}</td><td><b>${e(t.counterparty || t.tx_type)}</b><p class="text-xs text-slate-500">${e(t.description || t.channel || '')}</p></td><td>${e(t.tx_type)}${t.status !== 'Completed' ? ' ' + B.status(t.status) : ''}</td><td class="text-right">${numAmt < 0 ? B.mask(f(-numAmt)) : ''}</td><td class="text-right text-emerald-600">${numAmt > 0 ? B.mask(f(numAmt)) : ''}</td><td class="text-right font-semibold">${B.mask(f(t.balance_after))}</td></tr>`; }).join('')}</tbody></table>` : B.empty('📄', 'No transactions in this period', 'Try a wider date range.')}</div>`;
+   <div class="flex flex-wrap items-end gap-2 mb-2"><label class="bk-lbl">Search statement<input id="ledger-search" type="search" class="bk-in mt-1" placeholder="Description, type, counterparty…" /></label><label class="bk-lbl">Sort<select id="ledger-sort" class="bk-in mt-1"><option value="">Statement order</option><option value="date_desc">Newest first</option><option value="date_asc">Oldest first</option><option value="amount_desc">Largest amount</option><option value="amount_asc">Smallest amount</option><option value="balance_desc">Balance: high to low</option><option value="balance_asc">Balance: low to high</option></select></label><span id="ledger-count" class="text-xs text-slate-500"></span></div>
+   <div id="ledger-rows" class="bk-card overflow-x-auto max-h-[60vh]"></div>`;
+  const ledgerRows = Array.isArray(st.rows) ? st.rows : [];
+  const renderLedger = () => {
+   const search = (g('ledger-search')?.value || '').trim().toLowerCase();
+   const sort = g('ledger-sort')?.value || '';
+   const rows = ledgerRows.filter(t => !search || [t.created_at, t.counterparty, t.tx_type, t.description, t.channel, t.status].some(v => String(v || '').toLowerCase().includes(search)));
+   if (sort) {
+    const [key, direction] = sort.split('_');
+    rows.sort((a, b) => {
+     const left = key === 'date' ? String(a.created_at || '') : key === 'amount' ? Number(a.amount || 0) : Number(a.balance_after || 0);
+     const right = key === 'date' ? String(b.created_at || '') : key === 'amount' ? Number(b.amount || 0) : Number(b.balance_after || 0);
+     return (typeof left === 'number' ? left - Number(right) : left.localeCompare(String(right))) * (direction === 'desc' ? -1 : 1);
+    });
+   }
+   g('ledger-count').textContent = `${rows.length} of ${ledgerRows.length} transactions`;
+   g('ledger-rows').innerHTML = rows.length ? `<table class="bk-table min-w-[600px] tabular-nums"><thead><tr><th>Date</th><th>Description</th><th>Type</th><th class="text-right">Money out</th><th class="text-right">Money in</th><th class="text-right">Balance</th></tr></thead><tbody>${rows.map(t => { const numAmt = Number(t.amount); return `<tr class="${t.status === 'Failed' ? 'opacity-50 line-through' : ''}"><td class="whitespace-nowrap">${e(String(t.created_at || '').slice(0, 16))}</td><td><b>${e(t.counterparty || t.tx_type)}</b><p class="text-xs text-slate-500">${e(t.description || t.channel || '')}</p></td><td>${e(t.tx_type)}${t.status !== 'Completed' ? ' ' + B.status(t.status) : ''}</td><td class="text-right">${numAmt < 0 ? B.mask(f(-numAmt)) : ''}</td><td class="text-right text-emerald-600">${numAmt > 0 ? B.mask(f(numAmt)) : ''}</td><td class="text-right font-semibold">${B.mask(f(t.balance_after))}</td></tr>`; }).join('')}</tbody></table>` : B.empty('📄', 'No transactions match these filters', 'Change your search or try a wider date range.');
+  };
+  g('ledger-search').oninput = renderLedger;
+  g('ledger-sort').onchange = renderLedger;
+  renderLedger();
  };
 
  const loadJs = src => new Promise((ok, no) => {
@@ -295,6 +364,7 @@ BANK.ready.then(async () => {
   const b = ev.target.closest('[data-o]');
   if (!b || !st) return;
   const m = b.dataset.o, c = st.account.currency;
+  if (m === 'export') { exportBankReport().catch(x => B.toast(x.message, true)); return; }
   if (m === 'inspect') return openIndividualModal(st);
   if (m === 'csv') return B.csv(nm(st) + '.csv', (st.rows || []).map(t => ({ date: t.created_at, description: t.counterparty || t.tx_type, details: t.description, type: t.tx_type, status: t.status, amount: t.amount, balance: t.balance_after, currency: c })));
   if (m === 'print') return openPrintSheet(st);

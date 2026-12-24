@@ -26,7 +26,10 @@ import BizLayout from '../../layouts/BizLayout.astro';
 	  year: () => [today().slice(0, 4) + '-01-01', today()]
 	 };
 
-	 let kind = 'daily', rep = null;
+	 const pageQuery = new URLSearchParams(location.search);
+	 const apiBase = document.documentElement.dataset.rmgApiBase || 'https://rmg-api-e46k.onrender.com';
+	 const apiHeaders = () => ({ Authorization: `Bearer ${localStorage.getItem('rmg_token') || ''}`, 'X-Biz-Workspace': String(BIZ.id || '') });
+	 let kind = 'daily', rep = null, reportSearch = '', reportSort = '', reportSortDir = 1;
 	 app.innerHTML = pageHead('Report Center', 'Detailed reports for every day, month and transaction — view, print or download as PDF / CSV') + `
 	  <div class="card mt-6 p-4 sm:p-5 space-y-5">
 	   <div class="flex flex-wrap items-end gap-3">
@@ -51,8 +54,26 @@ import BizLayout from '../../layouts/BizLayout.astro';
 	 const cell = (c, v) => c.type === 'money' ? fmt(v) : c.type === 'pct' ? numVal(v).toFixed(1) + '%' : c.type === 'number' ? (v === '' || v == null ? '' : String(+numVal(v).toFixed(2))) : esc(v ?? '');
 	 const plain = (c, v) => c.type === 'money' ? num(v) : c.type === 'pct' ? numVal(v).toFixed(1) + '%' : c.type === 'number' ? (v === '' || v == null ? '' : String(+numVal(v).toFixed(2))) : String(v ?? '');
 	 const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-	 const q = k => new URLSearchParams({ kind: k, date_from: g('f').value, date_to: g('t').value, hide_empty: g('he').checked }).toString();
-	 const fetchRep = k => bapi('/reports/detail?' + q(k));
+	 const q = k => new URLSearchParams({ kind: k, start: g('f').value, end: g('t').value, hide_empty: g('he').checked, workspace_id: String(BIZ.id), group_by: 'day' }).toString();
+	 const fetchRep = async k => {
+	  const response = await fetch(`${apiBase}/api/reports/bizmanager?${q(k)}`, { headers: apiHeaders() });
+	  const body = await response.json().catch(() => ({}));
+	  if (!response.ok) throw new Error(body.detail || `Report failed (${response.status}).`);
+	  return body;
+	 };
+	 const exportRep = async (k, format) => {
+	  const params = new URLSearchParams({ module: 'bizmanager', format, start: g('f').value, end: g('t').value, workspace_id: String(BIZ.id), kind: k, hide_empty: String(g('he').checked) });
+	  const response = await fetch(`${apiBase}/api/reports/export?${params}`, { headers: apiHeaders() });
+	  if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(body.detail || `Export failed (${response.status}).`); }
+	  const url = URL.createObjectURL(await response.blob()), anchor = document.createElement('a');
+	  anchor.href = url; anchor.download = `bizmanager-${k}.${format}`; anchor.click();
+	  setTimeout(() => URL.revokeObjectURL(url), 1000);
+	 };
+	 const updateUrl = () => {
+	  const params = new URLSearchParams(location.search);
+	  params.set('kind', kind); params.set('start', g('f').value); params.set('end', g('t').value); params.set('hide_empty', String(g('he').checked));
+	  history.replaceState(null, '', `${location.pathname}?${params.toString()}${location.hash}`);
+	 };
 	 const days = () => Math.round((new Date(g('t').value) - new Date(g('f').value)) / 864e5) + 1;
 
 	 const tiles = () => {
@@ -62,19 +83,42 @@ import BizLayout from '../../layouts/BizLayout.astro';
 	 const render = r => {
 	  const sum = (r.summary || []).map(s => `<div class="card p-4"><p class="text-[11px] font-semibold text-slate-500">${esc(s.label)}</p><p class="text-lg font-bold mt-1 text-slate-900 dark:text-white">${s.type === 'money' ? fmt(s.value) : esc(s.value)}</p></div>`).join('');
 	  const br = (r.breakdowns || []).map(b => `<div class="card p-4"><h3 class="text-sm font-bold text-slate-900 dark:text-white mb-2">${esc(b.title)}</h3>${(b.rows || []).map(([l, v, t]) => `<div class="flex justify-between gap-2 text-sm py-1 border-t border-slate-100 dark:border-slate-800"><span class="text-slate-500">${esc(l)}</span><b>${t === 'money' ? fmt(v) : esc(v)}</b></div>`).join('')}</div>`).join('');
-	  const rows = r.rows || [], shown = rows.slice(0, 500), hasSum = (r.columns || []).some(c => c.sum);
+	  const rows = r.rows || [], hasSum = (r.columns || []).some(c => c.sum);
+	  const filteredRows = rows.filter(row => !reportSearch.trim() || (r.columns || []).some(c => String(row[c.key] ?? '').toLowerCase().includes(reportSearch.trim().toLowerCase())));
+	  const sortColumn = (r.columns || []).find(c => c.key === reportSort);
+	  if (sortColumn) filteredRows.sort((a, b) => {
+	   const left = a[sortColumn.key], right = b[sortColumn.key];
+	   const order = isNum(sortColumn)
+	    ? numVal(left) - numVal(right)
+	    : String(left ?? '').localeCompare(String(right ?? ''), undefined, { numeric: true, sensitivity: 'base' });
+	   return order * reportSortDir;
+	  });
+	  const shown = filteredRows.slice(0, 500);
 	  g('res').innerHTML = `
 	   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-	    <div><h2 class="text-xl font-bold text-slate-900 dark:text-white">${esc(r.title)}</h2><p class="text-sm text-slate-500">${esc(r.business.name)} · ${esc(r.from)} to ${esc(r.to)} · ${rows.length} rows</p></div>
-	    <div class="flex flex-wrap gap-2"><button type="button" class="btn btn-p" data-out="view">View PDF</button><button type="button" class="btn" data-out="save">Download PDF</button><button type="button" class="btn" data-out="print">Print</button><button type="button" class="btn" data-out="csv">Download CSV</button></div>
+	    <div><h2 class="text-xl font-bold text-slate-900 dark:text-white">${esc(r.title)}</h2><p class="text-sm text-slate-500">${esc(r.business.name)} · ${esc(r.from)} to ${esc(r.to)} · ${filteredRows.length} of ${rows.length} rows</p></div>
+	    <div class="flex flex-wrap gap-2"><select id="report-format" class="inp !w-auto" aria-label="Export format"><option value="csv">CSV</option><option value="xlsx">XLSX</option><option value="pdf">PDF</option><option value="json">JSON</option></select><button type="button" class="btn" data-out="export">Export</button><button type="button" class="btn btn-p" data-out="view">View PDF</button><button type="button" class="btn" data-out="save">Download PDF</button><button type="button" class="btn" data-out="print">Print</button></div>
 	   </div>
+	   <div class="flex flex-wrap gap-2 mb-3"><input id="report-search" type="search" class="inp !w-auto" placeholder="Search report rows…" value="${esc(reportSearch)}" aria-label="Search report rows"><select id="report-sort" class="inp !w-auto" aria-label="Sort report rows"><option value="">Original order</option>${(r.columns || []).map(c => `<option value="${esc(c.key)}" ${reportSort === c.key ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select><button id="report-sort-direction" type="button" class="btn">${reportSortDir === 1 ? 'Ascending' : 'Descending'}</button></div>
 	   <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">${sum}</div>
 	   ${br ? `<div class="grid md:grid-cols-3 gap-3 mt-3">${br}</div>` : ''}
-	   <div class="card mt-4 overflow-x-auto max-h-[70vh]">${rows.length ? `<table class="w-full text-sm"><thead class="bg-slate-50 dark:bg-slate-900 text-xs uppercase text-slate-500 sticky top-0"><tr>${r.columns.map(c => `<th class="px-3 py-2.5 ${isNum(c) ? 'text-right' : 'text-left'} font-semibold whitespace-nowrap">${esc(c.label)}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">${shown.map(row => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 ${row._void ? 'opacity-50 line-through' : ''}">${r.columns.map(c => `<td class="px-3 py-2 whitespace-nowrap ${isNum(c) ? 'text-right tabular-nums' : ''}">${cell(c, row[c.key])}</td>`).join('')}</tr>`).join('')}</tbody>${hasSum ? `<tfoot class="bg-slate-50 dark:bg-slate-900 font-bold sticky bottom-0"><tr>${r.columns.map((c, i) => `<td class="px-3 py-2.5 ${isNum(c) ? 'text-right tabular-nums' : ''}">${i === 0 ? 'TOTAL' : c.sum ? cell(c, r.totals[c.key]) : ''}</td>`).join('')}</tr></tfoot>` : ''}</table>` : '<div class="p-10 text-center text-sm text-slate-500">No records for this period.</div>'}</div>
-	   ${rows.length > 500 ? `<p class="text-xs text-slate-500 mt-2">Showing the first 500 of ${rows.length} rows. PDF, print and CSV include every row.</p>` : ''}${r.truncated ? '<p class="text-xs text-amber-600 mt-2">This range has more than 5,000 rows; narrow the period to see them all.</p>' : ''}`;
+	   <div class="card mt-4 overflow-x-auto max-h-[70vh]">${filteredRows.length ? `<table class="w-full text-sm"><thead class="bg-slate-50 dark:bg-slate-900 text-xs uppercase text-slate-500 sticky top-0"><tr>${r.columns.map(c => `<th class="px-3 py-2.5 ${isNum(c) ? 'text-right' : 'text-left'} font-semibold whitespace-nowrap">${esc(c.label)}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">${shown.map(row => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 ${row._void ? 'opacity-50 line-through' : ''}">${r.columns.map(c => `<td class="px-3 py-2 whitespace-nowrap ${isNum(c) ? 'text-right tabular-nums' : ''}">${cell(c, row[c.key])}</td>`).join('')}</tr>`).join('')}</tbody>${hasSum ? `<tfoot class="bg-slate-50 dark:bg-slate-900 font-bold sticky bottom-0"><tr>${r.columns.map((c, i) => `<td class="px-3 py-2.5 ${isNum(c) ? 'text-right tabular-nums' : ''}">${i === 0 ? 'TOTAL' : c.sum ? cell(c, r.totals[c.key]) : ''}</td>`).join('')}</tr></tfoot>` : ''}</table>` : '<div class="p-10 text-center text-sm text-slate-500">No records match this search.</div>'}</div>
+	   ${filteredRows.length > 500 ? `<p class="text-xs text-slate-500 mt-2">Showing the first 500 of ${filteredRows.length} matching rows. PDF, print and CSV include every row.</p>` : ''}${r.truncated ? '<p class="text-xs text-amber-600 mt-2">This range has more than 5,000 rows; narrow the period to see them all.</p>' : ''}`;
+	  const searchInput = g('report-search');
+	  searchInput.oninput = () => {
+	   reportSearch = searchInput.value;
+	   const caret = searchInput.selectionStart;
+	   render(r);
+	   const nextInput = g('report-search');
+	   nextInput.focus();
+	   if (caret !== null) nextInput.setSelectionRange(caret, caret);
+	  };
+	  g('report-sort').onchange = event => { reportSort = event.target.value; render(r); };
+	  g('report-sort-direction').onclick = () => { reportSortDir *= -1; render(r); };
 	 };
 
 	 const run = async () => {
+	  updateUrl();
 	  g('res').innerHTML = '<div class="p-10 text-center text-sm text-slate-500 animate-pulse">Generating…</div>';
 	  try { rep = await fetchRep(kind); render(rep); } catch (e) { g('res').innerHTML = ''; toast(e.message, true); }
 	 };
@@ -177,17 +221,27 @@ import BizLayout from '../../layouts/BizLayout.astro';
 
 	 const preset = () => { const k = g('pre').value; if (k !== 'custom') { const [a, b] = PRE[k](); g('f').value = a; g('t').value = b; } };
 	 g('pre').onchange = () => { preset(); run(); };
-	 ['f', 't'].forEach(i => g(i).onchange = () => { g('pre').value = 'custom'; });
+	 ['f', 't'].forEach(i => g(i).onchange = () => { g('pre').value = 'custom'; updateUrl(); });
 	 g('run').onclick = run;
-	 g('he').onchange = () => { if (rep && rep.type === 'daily') run(); };
+	 g('he').onchange = () => { if (rep && rep.type === 'daily') run(); else updateUrl(); };
 	 g('tiles').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { kind = b.dataset.k; tiles(); run(); } };
 	 app.addEventListener('click', e => {
 	  const p = e.target.closest('[data-pack]'), o = e.target.closest('[data-out]');
 	  if (p) pack(p.dataset.pack);
-	  else if (o && rep) { o.dataset.out === 'csv' ? csvOut(rep) : deliver(o.dataset.out, [rep], rep.title); }
+	  else if (o && rep) {
+	   if (o.dataset.out === 'export') exportRep(kind, g('report-format').value).catch(error => toast(error.message, true));
+	   else if (o.dataset.out === 'csv') csvOut(rep);
+	   else deliver(o.dataset.out, [rep], rep.title);
+	  }
 	 });
 
-	 preset(); tiles(); run();
+	 const kinds = TYPES.flatMap(([, items]) => items.map(([key]) => key));
+	 if (kinds.includes(pageQuery.get('kind'))) kind = pageQuery.get('kind');
+	 if (pageQuery.get('start')) g('f').value = pageQuery.get('start');
+	 if (pageQuery.get('end')) g('t').value = pageQuery.get('end');
+	 if (pageQuery.has('hide_empty')) g('he').checked = pageQuery.get('hide_empty') === 'true';
+	 if (pageQuery.has('start') || pageQuery.has('end')) g('pre').value = 'custom'; else preset();
+	 tiles(); run();
 	});
 	</script>
 </BizLayout>

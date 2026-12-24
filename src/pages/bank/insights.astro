@@ -6,8 +6,42 @@ import BankLayout from '../../layouts/BankLayout.astro';
 	<script is:inline>
 BANK.ready.then(async () => {
  const B = BANK, e = B.esc, app = document.getElementById('app');
- let days = 30, d, busy = false;
+ const query = new URLSearchParams(location.search);
+ let days = Number(query.get('days')) || 30, d, report = null, reportError = '', busy = false;
+ const dateIso = value => { const date = new Date(value); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; };
+ const today = dateIso(new Date());
+ let reportStart = query.get('start') || dateIso(new Date(Date.now() - 29 * 864e5)), reportEnd = query.get('end') || today;
  const n = v => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
+ const apiBase = B.API;
+ const updateUrl = () => {
+  const params = new URLSearchParams(location.search);
+  params.set('days', String(days)); params.set('start', reportStart); params.set('end', reportEnd);
+  history.replaceState(null, '', `${location.pathname}?${params.toString()}${location.hash}`);
+ };
+ const loadCentral = async () => {
+  const params = new URLSearchParams({ start: reportStart, end: reportEnd, group_by: 'month' });
+  const response = await fetch(`${apiBase}/api/reports/savannah?${params}`, {
+   headers: { Authorization: `Bearer ${localStorage.getItem('rmg_token') || ''}` }
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.detail || `Analytics failed (${response.status}).`);
+  report = body; reportError = '';
+ };
+ const exportCentral = async () => {
+  const params = new URLSearchParams({
+   module: 'savannah',
+   format: app.querySelector('#report-format').value,
+   start: reportStart,
+   end: reportEnd,
+  });
+  const response = await fetch(`${apiBase}/api/reports/export?${params}`, {
+   headers: { Authorization: `Bearer ${localStorage.getItem('rmg_token') || ''}` }
+  });
+  if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(body.detail || `Export failed (${response.status}).`); }
+  const url = URL.createObjectURL(await response.blob()), anchor = document.createElement('a');
+  anchor.href = url; anchor.download = `savannah-insights.${params.get('format')}`; anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+ };
 
  const draw = () => {
   const hc = d.home_currency || (B.P && B.P.home_currency) || 'USD';
@@ -21,6 +55,24 @@ BANK.ready.then(async () => {
   app.innerHTML = `
    <div class="bk-fade min-w-0">
     ${B.head('Financial insights', 'Understand where your money goes — in ' + e(hc), B.tabs([[7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '1 year']], days))}
+    <section class="bk-card p-4 sm:p-5 mb-4">
+     <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+      <div><p class="font-extrabold">Ledger reconciliation &amp; loan aging</p><p class="text-xs text-slate-500">Account-owned balances, cash flows, and repayment aging.</p></div>
+      <div class="flex flex-wrap items-end gap-2">
+       <label class="bk-lbl">From<input id="report-start" type="date" class="bk-in mt-1" value="${e(reportStart)}"></label>
+       <label class="bk-lbl">To<input id="report-end" type="date" class="bk-in mt-1" value="${e(reportEnd)}"></label>
+       <select id="report-format" class="bk-in" aria-label="Export format"><option value="pdf">PDF</option><option value="csv">CSV</option><option value="xlsx">XLSX</option><option value="json">JSON</option></select>
+       <button type="button" id="report-export" class="bk-btn bk-p cursor-pointer">Export</button>
+      </div>
+     </div>
+     ${reportError ? `<p class="text-xs text-rose-600 mb-3">${e(reportError)}</p>` : ''}
+     ${report ? `<div class="grid md:grid-cols-3 gap-4">
+      <div><p class="text-xs font-bold uppercase text-slate-400 mb-1">Wallet balances</p>${(report.balances || []).map(r => `<div class="flex justify-between py-1 text-xs"><span>${e(r.currency)}</span><b>${e(r.balance)}</b></div>`).join('') || '<p class="text-xs text-slate-500">No accounts.</p>'}</div>
+      <div><p class="text-xs font-bold uppercase text-slate-400 mb-1">Cash flow by currency</p>${(report.cashflow || []).slice(-6).map(r => `<div class="flex justify-between gap-2 py-1 text-xs"><span>${e(r.period)} · ${e(r.currency)}</span><b>${e(r.net)}</b></div>`).join('') || '<p class="text-xs text-slate-500">No transactions.</p>'}</div>
+      <div><p class="text-xs font-bold uppercase text-slate-400 mb-1">Loan status &amp; aging</p><div class="flex justify-between py-1 text-xs"><span>Active / repaid / overdue</span><b>${n(report.loans?.active)} / ${n(report.loans?.repaid)} / ${n(report.loans?.overdue)}</b></div>${(report.loans?.aging || []).map(r => `<div class="flex justify-between gap-2 py-1 text-xs"><span>${e(r.bucket)}</span><b>${e(JSON.stringify(r.amount_by_currency || {}))}</b></div>`).join('') || '<p class="text-xs text-slate-500">No overdue installments.</p>'}</div>
+     </div>` : '<p class="text-xs text-slate-500">Loading report…</p>'}
+     ${report ? `<p class="mt-3 text-xs ${report.ledger_reconciliation?.ok ? 'text-emerald-700' : 'text-amber-700'}">${report.ledger_reconciliation?.ok ? 'Wallet ledger balances reconcile.' : `Reconciliation exceptions: ${(report.ledger_reconciliation?.mismatched_accounts || []).map(e).join(', ') || 'review required'}`}</p>` : ''}
+    </section>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 min-w-0">
      ${B.stat('Money in', f(d.income), '', 'text-emerald-600')}
      ${B.stat('Money out', f(d.spend))}
@@ -69,7 +121,14 @@ BANK.ready.then(async () => {
     </div>
    </div>`;
 
-  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { days = +b.dataset.tab; load(); });
+  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+   days = +b.dataset.tab; reportEnd = today; reportStart = dateIso(new Date(Date.now() - (days - 1) * 864e5)); load();
+  });
+  ['report-start', 'report-end'].forEach(id => app.querySelector('#' + id).onchange = event => {
+   if (id === 'report-start') reportStart = event.target.value; else reportEnd = event.target.value;
+   loadCentral().then(() => { updateUrl(); draw(); }).catch(error => { reportError = error.message; updateUrl(); draw(); });
+  });
+  app.querySelector('#report-export').onclick = () => exportCentral().catch(error => B.toast(error.message, true));
   ['bud', 'bud2'].forEach(i => { const x = app.querySelector('#' + i); if (x) x.onclick = budgets; });
  };
 
@@ -91,7 +150,11 @@ BANK.ready.then(async () => {
  };
 
  const load = async () => {
-  try { d = await B.get('/insights?days=' + days); draw(); }
+  try {
+   d = await B.get('/insights?days=' + days);
+   try { await loadCentral(); } catch (error) { report = null; reportError = error.message; }
+   updateUrl(); draw();
+  }
   catch (x) { app.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${e(x.message)}</div>`; }
  };
  app.innerHTML = B.skel(6);
