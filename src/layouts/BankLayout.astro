@@ -135,7 +135,36 @@ const nav: [string, NavItem[]][] = [
 					<div id="avatar" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-500 text-white font-bold flex items-center justify-center text-xs sm:text-sm shrink-0">·</div>
 				</div>
 			</header>
-			<div id="banner"></div>
+
+			<div id="banner" class="shrink-0">
+				<div
+					id="sb-desktop-dev-banner"
+					role="status"
+					aria-live="polite"
+					class="w-full border-b border-emerald-400/25 bg-slate-950/95 text-emerald-50 backdrop-blur"
+				>
+					<div class="flex items-center justify-between gap-3 px-3 sm:px-4 md:px-8 py-2 text-xs">
+						<div class="flex min-w-0 items-center gap-2.5">
+							<span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+								<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+								Desktop Dev
+							</span>
+							<p class="truncate text-slate-200">
+								<strong class="font-semibold text-white">SavannaBank Desktop</strong> is in active development — some features may be unavailable or temporarily restricted.
+							</p>
+						</div>
+						<button
+							type="button"
+							id="sb-dismiss-dev-banner"
+							aria-label="Dismiss development notice"
+							class="shrink-0 rounded-lg px-2 py-1 text-[11px] font-semibold text-emerald-200/80 transition hover:bg-white/10 hover:text-white cursor-pointer"
+						>
+							Dismiss
+						</button>
+					</div>
+				</div>
+			</div>
+
 			<main class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-4 md:p-8 pb-24 md:pb-8 min-w-0">
 				<div id="gate" class="max-w-lg mx-auto min-w-0"></div>
 				<div id="content" class="hidden bk-fade min-w-0">
@@ -294,6 +323,23 @@ const nav: [string, NavItem[]][] = [
 		<script is:inline>
 			(async () => {
 				const g = id => document.getElementById(id), B = window.BANK;
+
+				// Dismissible Desktop Dev banner (persists for the browser session)
+				const devKey = 'sb_desktop_dev_banner_dismissed';
+				const devBanner = g('sb-desktop-dev-banner');
+				if (devBanner) {
+					try {
+						if (sessionStorage.getItem(devKey) === '1') devBanner.remove();
+					} catch (_) {}
+					const dismissBtn = g('sb-dismiss-dev-banner');
+					if (dismissBtn) {
+						dismissBtn.onclick = () => {
+							try { sessionStorage.setItem(devKey, '1'); } catch (_) {}
+							devBanner.remove();
+						};
+					}
+				}
+
 				if (!localStorage.getItem('rmg_token')) { B.redirectToLogin(); return; }
 
 				const side = g('side'), ov = g('ov');
@@ -338,7 +384,12 @@ const nav: [string, NavItem[]][] = [
 						return;
 					}
 					g('phrase').textContent = '🔒 ' + p.anti_phish; g('phrase').classList.remove('hidden'); g('phrase').classList.add('md:inline-flex');
-					if (p.status === 'Frozen') g('banner').innerHTML = '<div class="bg-sky-50 dark:bg-sky-900/20 border-b border-sky-200 dark:border-sky-900/50 text-sky-800 dark:text-sky-300 text-xs sm:text-sm px-4 sm:px-6 py-3">❄️ Your banking is <b>frozen</b>. You can see your accounts but cannot send money. <a class="underline font-semibold" href="/bank/security">Unfreeze in Security</a>.</div>';
+					if (p.status === 'Frozen') {
+						g('banner').insertAdjacentHTML(
+							'beforeend',
+							'<div class="bg-sky-50 dark:bg-sky-900/20 border-b border-sky-200 dark:border-sky-900/50 text-sky-800 dark:text-sky-300 text-xs sm:text-sm px-4 sm:px-6 py-2.5">❄️ Your banking is <b>frozen</b>. You can see your accounts but cannot send money. <a class="underline font-semibold" href="/bank/security">Unfreeze in Security</a>.</div>'
+						);
+					}
 					gate.innerHTML = ''; content.classList.remove('hidden'); B._ok();
 				} catch (err) { gate.innerHTML = `<div class="bk-card p-8 text-center text-rose-600">${B.esc(err.message)}</div>`; }
 			})();
