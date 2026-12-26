@@ -7,74 +7,197 @@ import BankLayout from '../../layouts/BankLayout.astro';
 		BANK.ready.then(async () => {
 			const B = BANK, e = B.esc, app = document.getElementById('app');
 
-			// Build the security UI
+			const closeAllModals = () => {
+				document.querySelectorAll('.bk-ov').forEach(ov => {
+					ov.classList.remove('on');
+					setTimeout(() => ov.remove(), 180);
+				});
+			};
+
+			const openModal = (html, opts = {}) => {
+				closeAllModals();
+				const m = B.modal(html, opts);
+				const escHandler = (ev) => {
+					if (ev.key === 'Escape') {
+						m.close();
+						document.removeEventListener('keydown', escHandler);
+					}
+				};
+				document.addEventListener('keydown', escHandler);
+				const ov = m.el?.parentElement;
+				if (ov) {
+					ov.addEventListener('mousedown', (ev) => {
+						if (ev.target === ov) {
+							m.close();
+							document.removeEventListener('keydown', escHandler);
+						}
+					});
+				}
+				return m;
+			};
+
+			const fmtErr = (x) => (
+				x?.detail?.message || x?.detail || x?.message || x?.error ||
+				(typeof x === 'string' ? x : JSON.stringify(x))
+			).toString().replace(/["{}]/g, '');
+
+			let prof = B.P || {};
+			let activity = [];
+			let beneficiaries = [];
+			try { prof = await B.get('/profile'); } catch (_) {}
+			try { activity = await B.get('/security/activity'); } catch (_) {}
+			try { beneficiaries = await B.get('/beneficiaries'); } catch (_) {}
+
+			const isFrozen = prof.status === 'Frozen';
+			const tier = prof.kyc_tier || 1;
+			const limits = prof.limits || {};
+
 			app.innerHTML = `
-				<div class="bk-fade">
-					${B.head('Security Center', 'Manage your PIN, freeze your account, and monitor activity.')}
-					<div class="grid md:grid-cols-2 gap-6">
-						<div class="bk-card p-6">
-							<h3 class="font-bold mb-2">Emergency Freeze</h3>
-							<p class="text-sm text-slate-500 mb-4">Instantly freeze all outgoing transactions if you suspect fraud.</p>
-							<button id="freezeBtn" class="bk-btn bk-d w-full !py-2">Freeze Account</button>
+				<div class="bk-fade space-y-6">
+					${B.head('Security Center', 'Manage your PIN, limits, freeze status, beneficiaries, and audit activity.')}
+
+					<!-- Status Banner -->
+					<div class="bk-card p-5 flex flex-wrap items-center justify-between gap-4">
+						<div>
+							<p class="text-xs font-bold uppercase tracking-wider text-slate-400">Banking Status</p>
+							<p class="text-lg font-extrabold ${isFrozen ? 'text-rose-600' : 'text-emerald-600'}">${isFrozen ? 'Frozen (Outgoing Blocked)' : 'Active'}</p>
+							<p class="text-xs text-slate-500">Verification: Tier ${tier} (${e(prof.tier_name || 'Basic')}) · Anti-phishing phrase: <b>${e(prof.anti_phish || 'Not set')}</b></p>
 						</div>
-						<div class="bk-card p-6">
-							<h3 class="font-bold mb-2">Active Sessions</h3>
-							<p class="text-sm text-slate-500 mb-4">Sign out of all devices immediately.</p>
-							<button id="logoutBtn" class="bk-btn w-full !py-2">Sign Out Everywhere</button>
+						<div class="flex gap-2">
+							${isFrozen
+								? '<button id="unfreezeBtn" class="bk-btn bk-p">Unfreeze with PIN</button>'
+								: '<button id="freezeBtn" class="bk-btn bk-d">Freeze Account</button>'}
+							<button id="logoutBtn" class="bk-btn">Sign Out Everywhere</button>
+						</div>
+					</div>
+
+					<div class="grid lg:grid-cols-2 gap-6">
+						<!-- Transaction PIN -->
+						<div class="bk-card p-6 space-y-3">
+							<h3 class="font-bold">Transaction PIN</h3>
+							<p class="text-sm text-slate-500">4–6 digits required for payouts, external transfers, and unfreezing.</p>
+							<div class="grid sm:grid-cols-2 gap-3">
+								<input id="oldPin" type="password" inputmode="numeric" maxlength="6" class="bk-in" placeholder="Current PIN" />
+								<input id="newPin" type="password" inputmode="numeric" maxlength="6" class="bk-in" placeholder="New PIN (4–6 digits)" />
+							</div>
+							<button id="savePinBtn" class="bk-btn bk-p w-full">Update PIN</button>
+						</div>
+
+						<!-- Limits, Whitelist & Anti-Phishing -->
+						<div class="bk-card p-6 space-y-3">
+							<h3 class="font-bold">Spend Limits & Payee Controls</h3>
+							<p class="text-sm text-slate-500">Tier caps: $${limits.tier_per_tx_usd ?? 300}/tx · $${limits.tier_daily_usd ?? 500}/day. Confirm with current PIN.</p>
+							<div class="grid sm:grid-cols-2 gap-3">
+								<input id="perTxLim" type="number" step="10" class="bk-in" placeholder="Per-tx USD cap" value="${prof.per_tx_limit_usd ?? ''}" />
+								<input id="dailyLim" type="number" step="10" class="bk-in" placeholder="Daily USD cap" value="${prof.daily_limit_usd ?? ''}" />
+							</div>
+							<input id="antiPhish" type="text" maxlength="24" class="bk-in" placeholder="Anti-phishing code" value="${e(prof.anti_phish || '')}" />
+							<label class="flex items-center gap-2 text-sm">
+								<input id="whitelistOnly" type="checkbox" ${prof.whitelist_only ? 'checked' : ''} />
+								<span>Trusted-payee mode (block unsaved recipients)</span>
+							</label>
+							<div class="flex gap-2">
+								<input id="secPin" type="password" inputmode="numeric" maxlength="6" class="bk-in flex-1" placeholder="PIN to save" />
+								<button id="saveSecBtn" class="bk-btn bk-p">Save</button>
+							</div>
+						</div>
+
+						<!-- KYC Tier Upgrade -->
+						<div class="bk-card p-6 space-y-3">
+							<h3 class="font-bold">Identity Verification (KYC)</h3>
+							<p class="text-sm text-slate-500">Current tier: <b>${tier}</b>. Higher tiers unlock higher transfer & loan limits.</p>
+							<div class="flex gap-2">
+								<select id="kycTier" class="bk-in">
+									<option value="2" ${tier >= 2 ? 'disabled' : ''}>Tier 2 — Verified</option>
+									<option value="3" ${tier >= 3 ? 'disabled' : ''}>Tier 3 — Premium</option>
+								</select>
+								<button id="kycBtn" class="bk-btn bk-p">Request Upgrade</button>
+							</div>
+						</div>
+
+						<!-- Trusted Beneficiaries -->
+						<div class="bk-card p-6 space-y-3">
+							<h3 class="font-bold">Trusted Beneficiaries (${beneficiaries.length})</h3>
+							<div class="max-h-44 overflow-auto divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+								${beneficiaries.length
+									? beneficiaries.map(b => `<div class="py-2 flex items-center justify-between gap-2"><div><b>${e(b.name)}</b> <span class="text-xs text-slate-500">${e(b.channel)} · ${e(b.destination)}</span></div><button data-del-ben="${b.id}" class="bk-btn bk-d !py-1 !px-2 text-xs">Remove</button></div>`).join('')
+									: '<p class="text-slate-500 py-2">No saved beneficiaries yet.</p>'}
+							</div>
+						</div>
+					</div>
+
+					<!-- Audit Activity -->
+					<div class="bk-card p-6">
+						<h3 class="font-bold mb-3">Recent Security Activity</h3>
+						<div class="overflow-auto text-sm">
+							${activity.length
+								? `<table class="w-full text-left"><thead><tr class="text-xs text-slate-400 border-b"><th class="py-2">Time</th><th class="py-2">Action</th><th class="py-2">Detail</th></tr></thead><tbody>${activity.map(a => `<tr class="border-b border-slate-100 dark:border-slate-800"><td class="py-2 font-mono text-xs">${e(a.time)}</td><td class="py-2 font-semibold">${e(a.action)}</td><td class="py-2 text-slate-500">${e(a.detail)}</td></tr>`).join('')}</tbody></table>`
+								: '<p class="text-slate-500">No recent security events.</p>'}
 						</div>
 					</div>
 				</div>
 			`;
 
-			// Handle Freeze with confirmation modal
-			document.getElementById('freezeBtn').onclick = async () => {
-				const m = openModal(`
-					<div class="rounded-2xl p-6 text-white mb-4">
-						<p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Emergency Freeze</p>
-						<p class="text-sm text-slate-500 mb-4">Are you sure you want to freeze all outgoing banking? This cannot be undone without admin assistance.</p>
-					</div>
-					<div class="flex gap-2 mt-6">
-						<button type="button" class="bk-btn flex-1" data-cancel>Cancel</button>
-						<button type="button" class="bk-btn bk-d flex-1" data-confirm>Confirm Freeze</button>
-					</div>
-				`, { wide: false });
-				if (!m) return;
-				const ok = await new Promise(res => {
-					const okBtn = m.el.querySelector('[data-confirm]');
-					const cancelBtn = m.el.querySelector('[data-cancel]');
-					if (okBtn) okBtn.onclick = () => { m.close(); res(true); };
-					if (cancelBtn) cancelBtn.onclick = () => { m.close(); res(false); };
-				});
-				if (!ok) return;
-				try {
-					await B.post('/security/freeze');
-					localStorage.removeItem('bank_vault_token');
-					B.toast('Banking frozen', false);
-					location.reload();
-				} catch (x) {
-					const errStr = (x.detail || x.error || x.message || (typeof x === 'string' ? x : JSON.stringify(x))).toString().replace(/["{}]/g, '');
-					B.toast(`Freeze failed: ${errStr}`, true);
-				}
-			};
+			const freezeBtn = document.getElementById('freezeBtn');
+			if (freezeBtn) {
+				freezeBtn.onclick = async () => {
+					const m = openModal(`
+						<div class="rounded-2xl p-6 text-slate-900 dark:text-white mb-4">
+							<p class="text-xs font-bold uppercase tracking-wider text-rose-500 mb-2">Emergency Freeze</p>
+							<p class="text-sm text-slate-500">Freeze all outgoing banking now? You can unfreeze later using your transaction PIN.</p>
+						</div>
+						<div class="flex gap-2 mt-4">
+							<button type="button" class="bk-btn flex-1" data-cancel>Cancel</button>
+							<button type="button" class="bk-btn bk-d flex-1" data-confirm>Confirm Freeze</button>
+						</div>
+					`, { wide: false });
+					if (!m) return;
+					const ok = await new Promise(res => {
+						m.el.querySelector('[data-confirm]').onclick = () => { m.close(); res(true); };
+						m.el.querySelector('[data-cancel]').onclick = () => { m.close(); res(false); };
+					});
+					if (!ok) return;
+					try {
+						await B.post('/security/freeze');
+						localStorage.removeItem('bank_vault_token');
+						B.toast('Banking frozen', false);
+						location.reload();
+					} catch (x) {
+						B.toast(`Freeze failed: ${fmtErr(x)}`, true);
+					}
+				};
+			}
 
-			// Handle Logout with confirmation modal
+			const unfreezeBtn = document.getElementById('unfreezeBtn');
+			if (unfreezeBtn) {
+				unfreezeBtn.onclick = async () => {
+					const pin = await B.promptPin?.('Enter your PIN to unfreeze banking') || prompt('Enter your transaction PIN:');
+					if (!pin) return;
+					try {
+						await B.post('/security/unfreeze', { pin });
+						B.toast('Banking unfrozen', false);
+						location.reload();
+					} catch (x) {
+						B.toast(`Unfreeze failed: ${fmtErr(x)}`, true);
+					}
+				};
+			}
+
 			document.getElementById('logoutBtn').onclick = async () => {
 				const m = openModal(`
-					<div class="rounded-2xl p-6 text-white mb-4">
-						<p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Sign out everywhere</p>
-						<p class="text-sm text-slate-500 mb-4">Are you sure you want to sign out on every device, including this one?</p>
+					<div class="rounded-2xl p-6 text-slate-900 dark:text-white mb-4">
+						<p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Sign out everywhere</p>
+						<p class="text-sm text-slate-500">Revoke active sessions on every device, including this one?</p>
 					</div>
-					<div class="flex gap-2 mt-6">
+					<div class="flex gap-2 mt-4">
 						<button type="button" class="bk-btn flex-1" data-cancel>Cancel</button>
 						<button type="button" class="bk-btn bk-p flex-1" data-signout>Sign out</button>
 					</div>
 				`, { wide: false });
 				if (!m) return;
 				const ok = await new Promise(res => {
-					const okBtn = m.el.querySelector('[data-signout]');
-					const cancelBtn = m.el.querySelector('[data-cancel]');
-					if (okBtn) okBtn.onclick = () => { m.close(); res(true); };
-					if (cancelBtn) cancelBtn.onclick = () => { m.close(); res(false); };
+					m.el.querySelector('[data-signout]').onclick = () => { m.close(); res(true); };
+					m.el.querySelector('[data-cancel]').onclick = () => { m.close(); res(false); };
 				});
 				if (!ok) return;
 				try {
@@ -87,10 +210,60 @@ import BankLayout from '../../layouts/BankLayout.astro';
 					B.toast('Signed out everywhere', false);
 					location.replace('/login');
 				} catch (x) {
-					const errStr = (x.detail || x.error || x.message || (typeof x === 'string' ? x : JSON.stringify(x))).toString().replace(/["{}]/g, '');
-					B.toast(`Sign out failed: ${errStr}`, true);
+					B.toast(`Sign out failed: ${fmtErr(x)}`, true);
 				}
 			};
+
+			document.getElementById('savePinBtn').onclick = async () => {
+				try {
+					await B.post('/security/pin', {
+						old_pin: document.getElementById('oldPin').value.trim(),
+						new_pin: document.getElementById('newPin').value.trim()
+					});
+					B.toast('PIN updated', false);
+				} catch (x) {
+					B.toast(fmtErr(x), true);
+				}
+			};
+
+			document.getElementById('saveSecBtn').onclick = async () => {
+				const dVal = document.getElementById('dailyLim').value;
+				const pVal = document.getElementById('perTxLim').value;
+				try {
+					await B.put('/security/settings', {
+						pin: document.getElementById('secPin').value.trim(),
+						anti_phish: document.getElementById('antiPhish').value.trim(),
+						daily_limit_usd: dVal === '' ? null : Number(dVal),
+						per_tx_limit_usd: pVal === '' ? null : Number(pVal),
+						whitelist_only: document.getElementById('whitelistOnly').checked
+					});
+					B.toast('Security settings saved', false);
+					location.reload();
+				} catch (x) {
+					B.toast(fmtErr(x), true);
+				}
+			};
+
+			document.getElementById('kycBtn').onclick = async () => {
+				try {
+					const r = await B.post('/kyc', { tier: Number(document.getElementById('kycTier').value) });
+					B.toast(r.message || 'Upgrade requested', false);
+				} catch (x) {
+					B.toast(fmtErr(x), true);
+				}
+			};
+
+			app.addEventListener('click', async (ev) => {
+				const btn = ev.target.closest('[data-del-ben]');
+				if (!btn) return;
+				try {
+					await B.del('/beneficiaries/' + btn.dataset.delBen);
+					B.toast('Beneficiary removed', false);
+					location.reload();
+				} catch (x) {
+					B.toast(fmtErr(x), true);
+				}
+			});
 		});
 	</script>
 </BankLayout>
